@@ -20,6 +20,7 @@ const OPEN_FIRST = new Set([
   'Result',
   'Money',
   'Dates',
+  'On Site',
   'Team',
   'Next Visit',
   'Account',
@@ -65,7 +66,7 @@ export function abgSum(fs, v) {
 export function abRow(f, v) {
   if (f.t == 'calc' && f.href)
     return String(
-      html`<div class="rf calc"><span>${f.l}</span><output><a class="nocap" href="${f.href}" ${raw(/^https:/.test(f.href) ? 'target="_blank" rel="noopener noreferrer"' : '')}>${f.calc(v) || ''}</a></output></div>`
+      html`<div class="rf calc"><span>${f.l}</span><output><a class="nocap" href="${f.href}" title="${f.calc(v) || ''}" ${raw(/^https:/.test(f.href) ? 'target="_blank" rel="noopener noreferrer"' : '')}>${f.calc(v) || ''}</a></output></div>`
     );
   if (f.t == 'calc')
     return String(html`<div class="rf calc"><span>${f.l}</span><output>${f.calc(v) || ''}</output></div>`);

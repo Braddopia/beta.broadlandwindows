@@ -179,8 +179,9 @@ export const CDETF = (W) => [
     t: 'calc',
     calc: (v) => (SAFE_DATE.test(v.cdate || '') ? 'Week ' + isoWeek(v.cdate) + ', ' + v.cdate.slice(0, 4) : ''),
   },
-  { k: 'officeRef', l: 'Office ref 1', g: 'Office Refs' },
-  { k: 'officeRef2', l: 'Office ref 2', g: 'Office Refs' },
+  /* (v19.18.16) always in view: for a builder's work, Office Ref is their project name */
+  { k: 'officeRef', l: 'Office ref (project)', max: 80 },
+  { k: 'officeRef2', l: 'Office ref 2', max: 80 },
   { k: 'supplyOnly', l: 'Supply only', t: 'tick', g: 'Supply Only', head: 1 },
   { k: 'supplyNote', l: 'Supply only notes', max: 200, g: 'Supply Only' },
   { k: 'contractType', l: 'Contract type', t: 'select', o: CTYPES },
@@ -258,6 +259,8 @@ export const CFITF = () => [
   { k: 'order', l: 'Order date', t: 'date', g: 'Dates' },
   { k: 'delDate', l: 'Delivery date', t: 'date', g: 'Dates' },
   { k: 'fit', l: 'Fit date', t: 'date', g: 'Dates' },
+  { k: 'fitDays', l: 'Fitting days needed', t: 'number', dp: 0, g: 'Dates' },
+  { k: 'fitDone', l: 'Fitting completed on', t: 'date', g: 'Dates' },
   ...[1, 2, 3, 4, 5, 6].map((i) => ({
     k: 'fitter' + i,
     l: i == 1 ? 'Fitter 1 (lead fitter)' : 'Fitter ' + i,
@@ -266,6 +269,15 @@ export const CFITF = () => [
     g: 'Team',
   })),
   { k: 'fitNotes', l: 'Fitting notes', t: 'area', max: 600, g: 'Team' },
+  /* (v19.18.16) on site: the signboard, the skip and the customer's sign-off */
+  { k: 'signUp', l: 'Signboard up', t: 'tick', g: 'On Site' },
+  { k: 'signDown', l: 'Signboard taken down', t: 'tick', g: 'On Site' },
+  { k: 'skip', l: 'Skip / waste booked', t: 'tick', g: 'On Site' },
+  { k: 'signedOff', l: 'Customer signed off', t: 'tick', g: 'On Site' },
+  { k: 'signUpDate', l: 'Signboard put up on', t: 'date', g: 'On Site' },
+  { k: 'signDownDate', l: 'Signboard taken down on', t: 'date', g: 'On Site' },
+  { k: 'skipNote', l: 'Skip / waste notes', max: 120, g: 'On Site' },
+  { k: 'signedOffDate', l: 'Signed off on', t: 'date', g: 'On Site' },
   { k: 'fensaCert', l: 'FENSA certificate number', max: 40, g: 'Info For FENSA' },
   { k: 'fensaDate', l: 'Notified to FENSA on', t: 'date', g: 'Info For FENSA' },
 ];

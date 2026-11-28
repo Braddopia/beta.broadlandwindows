@@ -870,3 +870,20 @@ page, page build times and a CPU profile). Findings and fixes:
 - Deliveries (`delCalFit`): a pixel off each week while the page would scroll, and a look again 250ms later (up to 3
   times) in case something else moved by a pixel; round-1918 / round-191812 Deliveries tests had failed now and then
   when the whole suite ran.
+
+## v19.18.16: Fitting tab boxes, Office Ref in view, dark blue numbers, links in their boxes, light Panel board
+
+- Fitting tab (`CFITF` in features/records/fields.js): Fitting days needed (`fitDays`), Fitting completed on (`fitDone`),
+  and an On Site group: `signUp` / `signUpDate`, `signDown` / `signDownDate`, `skip` / `skipNote`, `signedOff` /
+  `signedOffDate` (four ticks in a row, each date or note under its tick: `.abg[data-g="On Site"]`). The owner picked
+  these from a short list. All six fitter boxes always show (`fitReveal` no longer hides 2 to 6).
+- Office Ref: `officeRef` (now "Office ref (project)") and `officeRef2` are in the main Contract card instead of a
+  folding Office Refs group; for a builder's work it is their project name. The contract heading shows it first
+  (`.rw-oref` in `recContactLine`), and the heading keeps its figures on the right however long it is.
+- Number circles (Inventory and record cards, checklist, stock take steps, wizard) are `--num-bg` #034ea2 with white
+  numbers in both themes (were light blue at night).
+- Record windows: links in read-only boxes stay on one line with "…" and a title showing the whole address; supplier
+  cards put phone and email on their own lines, the email cut with "…".
+- Panel Optimiser: the board is light in day mode (it was dark navy in both).
+- Removed `owner/5-settings.png`, a sample screenshot committed by mistake in v19.18.13.
+- Tests: round-191816.spec.js.

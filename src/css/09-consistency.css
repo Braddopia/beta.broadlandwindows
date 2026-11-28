@@ -356,3 +356,19 @@ input[readonly],textarea[readonly],.jt-shared.locked input{color:var(--ro-ink)!i
 /* on the highlighted Products row and on the window's search box the outline is a shade stronger */
 .abgrid tr.sel input:not(:focus),.abgrid tr.sel select:not(:focus),.rw-find input:not(:focus){border-color:color-mix(in srgb,var(--field-line) 70%,var(--ink))!important}
 .abgrid tr:not(.sel) input:not(:hover):not(:focus),.abgrid tr:not(.sel) select:not(:hover):not(:focus){border-color:transparent!important}
+/* (v19.18.16) numbered circles (Inventory and record cards, the checklist, stock take steps, the wizard) are the
+   brand's dark blue with white numbers in day and night; the light blue was hard to read */
+:root{--num-bg:#034ea2;--num-ink:#fff}
+.ie-f legend::before,.mb.ab .abg-t b::before,.wz-rev .wz-r h3 i,.ck-n,.tk-n{background:var(--num-bg)!important;color:var(--num-ink)!important}
+body[data-theme=dark] .ie-f legend::before,body[data-theme=dark] .mb.ab .abg-t b::before,body[data-theme=dark] .wz-rev .wz-r h3 i,body[data-theme=dark] .ck-n,body[data-theme=dark] .tk-n{box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+/* links in a record window's read-only boxes (website, ordering portal, email) stay on one line inside the box, with
+   "…" when too long; the whole address shows when pointed at */
+.mb.ab .rf.calc output{min-width:0;overflow:hidden}
+.mb.ab .rf.calc output a{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* supplier cards: phone and email on their own lines, the email cut with "…" rather than broken mid-word */
+.supw-ct{min-width:0}.supw-ct>span{display:block;min-width:0;overflow:hidden;white-space:nowrap!important;overflow-wrap:normal!important;text-overflow:ellipsis}
+.supw-ct>span.supw-em{color:var(--muted)}
+/* Panel Optimiser in day mode: a light board with faint grid lines (it was dark navy in both modes) */
+body:not([data-theme=dark]) .cut-b{background:#e9eef6}
+body:not([data-theme=dark]) .cut-b .bd{fill:#f4f7fb}
+body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}

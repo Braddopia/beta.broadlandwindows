@@ -63,7 +63,7 @@ test('record navigation: first, previous, next, last, Page Up / Page Down, and C
   await app.page.keyboard.press('PageUp');
   expect(await id()).toBe('1023418');
   // Ctrl+S saves without closing
-  await app.page.locator('#mbox .abg[data-g="Office Refs"] .abg-t').click();
+  // (v19.18.16) the office refs are always in view, in the main Contract card
   await app.page.fill('#f_officeRef2', 'REF-2');
   await app.page.keyboard.press('Control+s');
   await expect(app.page.locator('#mbox .rw')).toHaveCount(1);
@@ -76,17 +76,19 @@ test('Details: groups fold and remember it; a folded group shows its summary; ti
 }) => {
   await app.openContract('1023421');
   const g = (n) => app.page.locator(`#mbox .abg[data-g="${n}"]`);
-  await expect(g('Office Refs')).not.toHaveClass(/open/);
+  // (v19.18.16) Office Ref is always in view (no longer a folding group); Created By starts folded
+  await expect(app.page.locator('#f_officeRef')).toBeVisible();
+  await expect(g('Created By')).not.toHaveClass(/open/);
   await expect(g('Sales Information')).toHaveClass(/open/);
   await g('Sales Information').locator('.abg-t').click();
   await expect(g('Sales Information')).not.toHaveClass(/open/);
   await expect(g('Sales Information').locator('.abg-sum')).toHaveText('Sales A');
-  await g('Office Refs').locator('.abg-t').click();
-  await expect(app.page.locator('#f_officeRef')).toBeVisible();
+  await g('Created By').locator('.abg-t').click();
+  await expect(g('Created By')).toHaveClass(/open/);
   // remembered next time
   await app.closeAll();
   await app.openContract('1023418');
-  await expect(g('Office Refs')).toHaveClass(/open/);
+  await expect(g('Created By')).toHaveClass(/open/);
   await expect(g('Sales Information')).not.toHaveClass(/open/);
   // tick box on a group heading, and the new boxes, save with the contract
   await app.page.check('#f_onHold');

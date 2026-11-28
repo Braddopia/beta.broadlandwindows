@@ -387,3 +387,13 @@ body[data-theme=dark] .mb.ab .abfensa h4{color:#e8eef8}
 .mb.ab .abfensa-g .rf.tk input{margin:0;width:auto}
 /* (v19.18.15) dark mode: the record search box stays dark when it has the cursor (it was plain white) */
 body[data-theme=dark] .mb.ab .rw-find input:focus{background:var(--card2);color:var(--ink);border-color:var(--blue)}
+/* (v19.18.16) the contract's Office Ref (a builder's project name) at the front of the heading line */
+.mb.ab .rw-hc .rw-oref{display:inline-flex;align-items:center;gap:.4rem;max-width:22rem;padding:.15rem .55rem;border:1px solid var(--field-line);border-radius:7px;background:var(--card);color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb.ab .rw-hc .rw-oref small{font:700 .64rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* On Site: four columns, each tick box with its date or note underneath */
+.mb.ab .abg[data-g="On Site"].open>.abg-b{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.mb.ab .abg[data-g="On Site"].open>.abg-b{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the heading keeps its figures on the right however long the Office Ref is: the name side shrinks and wraps */
+.mb.ab .rw-h{flex-wrap:nowrap}
+.mb.ab .rw-h>div:first-child{min-width:0;flex:1 1 auto}
+.mb.ab .rw-h>.rw-hk{flex:0 0 auto}

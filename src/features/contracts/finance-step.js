@@ -24,24 +24,13 @@ export function fitSync(c) {
       .slice(0, 6)
       .forEach((x, i) => (c['fitter' + (i + 1)] = x));
 }
-/* fitters 2 to 6 only appear once the one before is filled in */
+/* (v19.18.16) all six fitter boxes always show (they used to appear one at a time) */
 export function fitReveal() {
   if (!recordWin || recordWin.kind != 'contract') return;
   for (let i = 2; i <= 6; i++) {
     const e = $('#f_fitter' + i),
-      pv = $('#f_fitter' + (i - 1));
-    if (!e) continue;
-    const w = e.closest('.rf') || e,
-      pw = pv && (pv.closest('.rf') || pv);
-    const show = !!e.value || !!(pv && pv.value && !(pw && pw.hidden));
-    if (w.hidden == show) {
-      w.hidden = !show;
-      if (show) {
-        w.classList.remove('fin-in');
-        void w.offsetWidth;
-        w.classList.add('fin-in');
-      }
-    }
+      w = e && (e.closest('.rf') || e);
+    if (w) w.hidden = false;
   }
 }
 export function finNums() {

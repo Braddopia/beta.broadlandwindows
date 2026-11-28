@@ -60,20 +60,20 @@ test('finance: make a payment, then remove it', async ({ app }) => {
   expect(r).toEqual([0, 2826]);
 });
 
-test('fitters 2 to 6 appear in turn and save as one fitter list', async ({ app }) => {
+test('all six fitter boxes show (v19.18.16) and save as one fitter list', async ({ app }) => {
   await app.openContract('1023421');
   await app.step('fitting');
   const vis = () =>
     app.run(() =>
       [1, 2, 3, 4, 5, 6].map((i) => (document.querySelector('#f_fitter' + i).closest('.rf').hidden ? 0 : 1)).join('')
     );
-  expect(await vis()).toBe('110000');
+  expect(await vis()).toBe('111111');
   await app.run(() => {
     const e = document.querySelector('#f_fitter2');
     e.value = FITL()[1];
     e.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  expect(await vis()).toBe('111000');
+  expect(await vis()).toBe('111111');
   await app.fillRequired();
   expect(await app.call('recSave', true)).toBe(true);
   expect(await app.run(() => state.contracts.find((c) => c.id === '1023421').fitter)).toBe('Team A, Fitter B');

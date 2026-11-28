@@ -86,7 +86,7 @@ export function vSuppliers() {
       return `<button class="panel supw" style="--sc:${supCol(x.name)}" ${onClick('supOpen', x.name)}>
       <span class="supw-av">${esc(initials(x.name))}</span>
       <span class="supw-id"><b>${esc(x.name)}</b>${x.hm ? ' <span class="tag">Live Feed</span>' : ''}<small>${x.account ? 'Account ' + esc(x.account) : 'No account number'}${x.terms ? ' · ' + esc(x.terms) : ''}${x.lead ? ' · ' + esc(x.lead) + ' day lead time' : ''}</small></span>
-      <span class="supw-ct"><small>Contact</small><b>${esc(x.contact || 'Not set')}</b><span>${x.phone || em ? `${esc(x.phone || '')}${x.phone && em ? ' · ' : ''}<span class="nocap">${esc(em)}</span>` : 'No phone or email yet'}</span></span>
+      <span class="supw-ct"><small>Contact</small><b>${esc(x.contact || 'Not set')}</b>${x.phone || em ? `${x.phone ? `<span>${esc(x.phone)}</span>` : ''}${em ? `<span class="nocap supw-em" title="${esc(em)}">${esc(em)}</span>` : ''}` : '<span>No phone or email yet</span>'}</span>
       ${
         Ad
           ? (() => {
