@@ -25,6 +25,8 @@ import {
   areaLines,
   areaList,
   planImport,
+  sheetArea,
+  sheetDesc,
   sheetLines,
   variance,
   varianceTotals,
@@ -108,6 +110,8 @@ export function vTake(tog) {
     }
   });
   if (U.area && !byArea[U.area]) U.area = '';
+  /* only a manager has the Differences filter (it would show a blind counter which counts are off) */
+  if (U.f == 'diff' && !Own) U.f = 'all';
   const show = U.show && Own;
   const qq = (U.q || '').trim().toLowerCase();
   const order = areaLines(P, U.area),
@@ -124,8 +128,13 @@ export function vTake(tog) {
     ['Lines', tot.lines],
     ['Counted', tot.counted, tot.left ? '' : 'good'],
     ['Still To Count', tot.left, tot.left ? 'warn' : ''],
-    ['Over', tot.over],
-    ['Under', tot.under, tot.under ? 'bad' : ''],
+    /* over and under would tell a blind counter how their count compares with the system */
+    ...(Own
+      ? [
+          ['Over', tot.over],
+          ['Under', tot.under, tot.under ? 'bad' : ''],
+        ]
+      : []),
     ...(Ad ? [['Difference', money(tot.diffValue), tot.diffValue < 0 ? 'bad' : '']] : []),
   ];
   const pct = tot.lines ? Math.round((tot.counted / tot.lines) * 100) : 0;
@@ -135,7 +144,7 @@ export function vTake(tog) {
   const rows = pg.rows
     .map((v) => {
       const r = v.r;
-      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td><code>${esc(r.nocode ? '' : r.item)}</code></td><td><b>${esc(r.desc || r.item)}</b>${colTxt(r) != '-' || (r.length && r.length != '-') ? `<small class="idesc">${esc([r.length, colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td><td class="c-sm">${esc(r.location && r.location != '-' ? r.location : '')}${U.area ? '' : `<small class="idesc">${esc(areaOf(r))}</small>`}</td>${show ? `<td class="n">${v.sys}</td>` : ''}<td class="n tk-in"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')}></td>${show ? `<td class="n ${v.diff > 0 ? 'up' : v.diff < 0 ? 'dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="c-sm muted">${esc(v.by || '')}</td></tr>`;
+      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td>${r.nocode ? '' : `<code>${esc(r.item)}</code>`}</td><td><b>${esc(r.desc || r.item)}</b>${colTxt(r) != '-' || (r.length && r.length != '-') ? `<small class="idesc">${esc([r.length, colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td><td class="c-sm">${esc(r.location && r.location != '-' ? r.location : '')}${U.area ? '' : `<small class="idesc">${esc(areaOf(r))}</small>`}</td>${show ? `<td class="n">${v.sys}</td>` : ''}<td class="n tk-in"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')}></td>${show ? `<td class="n ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="c-sm muted">${esc(v.by || '')}</td></tr>`;
     })
     .join('');
   return `${head}
@@ -145,7 +154,7 @@ export function vTake(tog) {
   <div class="invbar"><label class="invq">${svg(ICONS.search)}<input type="search" autocomplete="off" maxlength="80" placeholder="Find a line: code, description, location" aria-label="Find a line" value="${esc(U.q || '')}" ${onEvent('oninput', 'takeSearch', 'this.value')}></label>${fch('all', 'All')}${fch('todo', 'To Count')}${fch('done', 'Counted')}${Own ? fch('diff', 'Differences') : ''}</div>
   <div class="tw"><table class="ptb tk-t"><thead><tr><th>Stock Code</th><th>Description</th><th class="c-sm">Location</th>${show ? '<th class="n">System</th>' : ''}<th class="n">Counted</th>${show ? '<th class="n">Diff</th>' : ''}<th class="c-sm">Counted By</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="empty">No lines here.</td></tr>'}</tbody></table></div>
   ${pagerH('take', pg, 'lines')}
-  <div class="acts tk-foot">${Own ? `<button class="btn ghost" data-act="takeShow">${show ? 'Hide' : 'Show'} System Quantities</button>` : ''}<button class="btn ghost" ${onClick('takeReport', T.id)}>Difference Report</button>${Own ? `<button class="btn ghost" style="color:var(--red)" data-act="takeCancel">Cancel Stock Take</button><button class="btn green" data-act="takeApply">Finish And Apply Counts</button>` : ''}</div>
+  <div class="acts tk-foot">${Own ? `<button class="btn ghost" data-act="takeShow">${show ? 'Hide' : 'Show'} System Quantities</button>` : ''}${Own ? `<button class="btn ghost" ${onClick('takeReport', T.id)}>Difference Report</button>` : ''}${Own ? `<button class="btn ghost" style="color:var(--red)" data-act="takeCancel">Cancel Stock Take</button><button class="btn green" data-act="takeApply">Finish And Apply Counts</button>` : ''}</div>
   ${pastH}`;
 }
 export function takeArea(a) {
@@ -182,14 +191,14 @@ export function takeStart() {
       takes().push({
         id: 'ST-' + uuid().slice(0, 8),
         name: SAFE.text(o.name, 60),
-        date: o.date,
+        date: SAFE.date(o.date) || today(),
         by: USER,
         status: 'open',
         counts: {},
         snap,
       });
       uiState.take = { ...uiState.take, area: '', f: 'all', page: 1, q: '' };
-      audit('Stock take started', o.name, products().length + ' lines');
+      audit('Stock take started', SAFE.text(o.name, 60), products().length + ' lines');
       celebrate('Stock Take Started', SAFE.text(o.name, 60) + ' · ' + products().length + ' lines to count');
     }
   );
@@ -202,7 +211,12 @@ export function takeSet(pid, v) {
   if (s === '') delete T.counts[pid];
   else {
     const q = SAFE.num(s, { min: 0, max: 1e7, dp: 3 });
-    if (q == null) return toast('Type a number');
+    /* a typo such as -3 is refused, not stored as 0; the box goes back to what was counted before */
+    if (q == null || parseFloat(s) < 0) {
+      const box = $$('#main input.cnt').find((i) => i.dataset.pid == pid);
+      if (box) box.value = T.counts[pid] ? T.counts[pid].q : '';
+      return toast(q == null ? 'Type a number' : 'A count cannot be less than 0');
+    }
     T.counts[pid] = { q, by: USER, at: Date.now() };
   }
   store();
@@ -332,7 +346,22 @@ export async function takeFile(inp) {
     const sheets = /\.csv$/i.test(f.name)
       ? [{ name: f.name.replace(/\.[^.]+$/, ''), rows: parseCsv((await f.text()).replace(/^\uFEFF/, '')) }]
       : await readXlsx(f);
+    /* a sheet we exported is named after its area, cut to Excel's sheet-name rules: read it as that area again */
+    const known = [...new Set([...(state.stockAreas || []), ...products().map(areaOf)])];
+    sheets.forEach((s) => (s.name = sheetArea(s.name, known)));
     const { lines, dups } = sheetLines(sheets);
+    /* cleaned before matching, the same way as when they are stored, so importing the file again finds the same
+       products instead of adding them twice */
+    lines.forEach((l) => {
+      const code = SAFE.code(l.code);
+      Object.assign(l, {
+        code,
+        desc: SAFE.text(l.desc, 160) || (l.code && !code ? SAFE.text(l.code, 160) : ''),
+        area: SAFE.text(l.area, 40),
+        cOut: SAFE.text(l.cOut, 30),
+        cIn: SAFE.text(l.cIn, 30),
+      });
+    });
     if (!lines.length) {
       if (msg) msg.textContent = 'No stock lines found. Check the sheets have a Stock Code or Description heading.';
       return;
@@ -564,13 +593,11 @@ export function takeExportRun(kind, id) {
         ? +r.stock || 0
         : null;
   const code = (r) => (r.nocode ? '' : r.item),
-    desc = (r) =>
-      r.desc ||
-      (r.nocode ? r.item : [r.cOutName, r.cInName].every((c) => c && c != '-') ? r.cOutName + ' / ' + r.cInName : ''),
     loc = (r) => (r.location && r.location != '-' ? r.location : '');
   const sheets = A.map((a) => {
     const name = sheetName(a, used),
-      L = areaLines(P, a);
+      L = areaLines(P, a),
+      desc = (r) => sheetDesc(r, L);
     if (!val)
       return {
         name,
@@ -657,6 +684,8 @@ const VALUE_COLS = [
 export function takeReport(id) {
   const T = takes().find((t) => t.id == id);
   if (!T) return;
+  /* while the count is running the system figures stay hidden from standard users (blind count) */
+  if (T.status == 'open' && !need('manage', 'A difference report during the count')) return;
   const Ad = can('money'),
     P = products(),
     V = variance(T, P).filter((v) => T.status == 'open' || v.counted != null || T.snap[v.r.pid]),

@@ -10,7 +10,12 @@ import { showUpdate } from './update-card.js';
 /* start-up step (run once by main.js, before the data is loaded) */
 export function connectDataToScreen() {
   on('notice', (text) => toast(text));
-  on('data-replaced', () => render());
+  /* someone typing in a box on the page (a stock-take count) keeps the box and what they have typed so far: the page
+     is updated around it instead of being drawn again */
+  on('data-replaced', () => {
+    const a = document.activeElement;
+    render(!!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.nodeName) && a.closest('#main')));
+  });
   /* the desktop app (or a tab) is on an older version than the one just published: offer to reload */
   on('update-ready', (u) => {
     showUpdate(u);

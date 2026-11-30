@@ -349,7 +349,7 @@ body[data-theme=dark] .pda-b b{color:#fff}
 .tk-t td{vertical-align:middle}
 .tk-in input{width:6.5rem;height:2.1rem;text-align:right;font-weight:700;font-size:.95rem}
 .tk-done td{background:rgba(31,157,85,.06)}
-.tk-t td.up{color:var(--green);font-weight:700}.tk-t td.dn{color:var(--red);font-weight:700}
+.tk-t td.tk-up{color:var(--green);font-weight:700}.tk-t td.tk-dn{color:var(--red);font-weight:700}
 .tk-foot{margin-top:1rem;justify-content:flex-end;flex-wrap:wrap}
 .rl.rl2{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.5rem}
 .rl.rl2 .rb span{display:block;font-size:.74rem;color:var(--muted);font-weight:400;margin-top:.15rem}
