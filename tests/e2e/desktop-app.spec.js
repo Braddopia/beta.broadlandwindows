@@ -24,6 +24,7 @@ async function serve(app, version) {
           version: version.now,
           notes: version.notes || [],
           ...(version.sections ? { sections: version.sections, date: version.date } : {}),
+          ...(version.releases ? { releases: version.releases } : {}),
         }),
       });
     const f = path.join(ROOT, p);
@@ -178,5 +179,31 @@ test("v19.18.10: the New Version window reads like a What's New: date, sections 
   await win.locator('.updw-x').click();
   await expect(win).toHaveCount(0);
   await expect(app.page.locator('#updChip')).toContainText('Version 99.2.0 is ready');
+  expect(app.errors).toEqual([]);
+});
+
+test('v19.18.20: two versions behind, the window lists everything missed, newest first, under each version', async ({
+  app,
+}) => {
+  const version = {};
+  await serve(app, version);
+  const mine = await app.page.evaluate(() => APP_BUILD);
+  Object.assign(version, {
+    now: '99.3.0',
+    date: '2026-12-02',
+    sections: [{ t: 'Newest', d: 'In the newest version.' }],
+    releases: [
+      { version: '99.3.0', date: '2026-12-02', sections: [{ t: 'Newest', d: 'In the newest version.' }] },
+      { version: '99.2.0', date: '2026-12-01', sections: [{ t: 'Missed', d: 'In the version before.' }] },
+      { version: mine, date: '2026-11-30', sections: [{ t: 'Already Have', d: 'The version running now.' }] },
+      { version: '1.0.0', date: '2020-01-01', sections: [{ t: 'Old', d: 'Long ago.' }] },
+    ],
+  });
+  await app.page.waitForTimeout(3100);
+  await app.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  const win = app.page.locator('#updWin');
+  await expect(win.locator('.updw-m')).toHaveText('2 updates since your version, newest first.');
+  await expect(win.locator('.updw-rel h4')).toHaveText(['Version 99.3.0 · 2 December 2026', 'Version 99.2.0 · 1 December 2026']);
+  await expect(win.locator('.updw-s h3')).toHaveText(['Newest', 'Missed']);
   expect(app.errors).toEqual([]);
 });

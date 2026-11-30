@@ -42,6 +42,27 @@ export const updWaiting = () => waiting;
 export const updChecked = () => checked || !!waiting;
 /** the version running now (the build writes it into the page) */
 export const appVersion = () => (typeof APP_BUILD == 'string' ? APP_BUILD : '');
+/* '19.18.9' < '19.18.10' */
+const vnum = (v) => String(v).split('.').map((x) => parseInt(x, 10) || 0);
+const newer = (a, b) => {
+  const x = vnum(a),
+    y = vnum(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) != (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+const sec = (n) =>
+  n && typeof n == 'object' ? { t: String(n.t || '').slice(0, 60), d: String(n.d || '').slice(0, 400) } : String(n).slice(0, 400);
+/** the releases in version.json newer than version `have`, newest first (at most 12) */
+function missed(R, have) {
+  if (!Array.isArray(R)) return [];
+  return R.filter((r) => r && r.version && (!have || newer(r.version, have)))
+    .slice(0, 12)
+    .map((r) => ({
+      version: String(r.version).slice(0, 20),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+      notes: (Array.isArray(r.sections) ? r.sections : []).slice(0, 6).map(sec),
+    }));
+}
 /** look for a newer version in version.json: 'new' (the window is shown), 'latest', or 'error' */
 export async function checkVersion(force, asked) {
   if (!force && performance.now() - lastCheck < 3e3) return 'latest';
@@ -64,6 +85,8 @@ export async function checkVersion(force, asked) {
               ? { t: String(n.t || '').slice(0, 60), d: String(n.d || '').slice(0, 400) }
               : String(n).slice(0, 400)
           ),
+        /* (v19.18.20) every version newer than the one running, newest first, so missing two updates shows both */
+        releases: missed(j.releases, seen),
         app: appState() == 'installed',
         force: !!asked,
       });

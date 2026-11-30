@@ -18,6 +18,7 @@ import {
   qcIssue,
   ro,
   stt,
+  unitLabel,
   unitOf,
 } from '../../domain/stock.js';
 import { areaList } from '../../domain/stock-take.js';
@@ -276,7 +277,7 @@ export function invRun(sc) {
       'Area',
       'Item',
       'Description',
-      'Length',
+      'Unit',
       'Colours',
       'Qty',
       ...(det ? ['Reorder', 'Supplier', ...(Ad ? ['Cost', 'Value'] : [])] : []),
@@ -286,7 +287,7 @@ export function invRun(sc) {
       areaOf(r) != 'No Area' ? areaOf(r) : '-',
       r.item,
       r.desc || '',
-      r.length && r.length != '-' ? r.length : '',
+      unitLabel(r),
       colTxt(r),
       r.stock + ' ' + unitOf(r),
       ...(det ? [ro(r), r.supplier || '-', ...(Ad ? [money(r.cost), money(r.stock * r.cost)] : [])] : []),
@@ -301,12 +302,12 @@ export function invRun(sc) {
       tables: [
         {
           t: 'Items',
-          h: ['Item', 'Description', 'Length', 'Colours', 'Where', 'Qty'],
+          h: ['Item', 'Description', 'Unit', 'Colours', 'Where', 'Qty'],
           em: [4],
           r: F.map((r) => [
             r.item,
             r.desc || '',
-            r.length && r.length != '-' ? r.length : '',
+            unitLabel(r),
             colTxt(r),
             where(r).join(' · ') || 'Not set',
             r.stock + ' ' + unitOf(r),

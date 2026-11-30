@@ -160,24 +160,37 @@ for (const f of readdirSync(join(SRC, 'app'))) {
   if (f == 'sw.js') writeFileSync(join(ROOT, f), read(from).replace('@@VERSION@@', pkg.version));
   else writeFileSync(join(ROOT, f), readFileSync(from));
 }
-/* what is new in this version, shown in the New Version window (src/whats-new.json). v19.18.10: like Discord's What's
-   New, each note is a section { "t": heading, "d": a short paragraph } (a plain string is a paragraph on its own), up to
-   five; "date" is the release date shown under the title (today's date when it is not given). */
-let notes = [],
-  date = new Date().toISOString().slice(0, 10);
+/* what is new, shown in the New Version window (src/whats-new.json). v19.18.10: like Discord's What's New, each note is
+   a section { "t": heading, "d": a short paragraph } (a plain string is a paragraph on its own), up to six.
+   v19.18.20: the file keeps a history, { "releases": [ { "version", "date", "notes" }, ... ] } newest first, so a copy
+   two or more versions behind shows everything it missed. Each round adds its release at the top. The older form
+   { "date", "notes" } is still read, as this version's notes. */
+const sect = (L) =>
+  (L || []).slice(0, 6).map((n) => (n && typeof n == 'object' ? { t: String(n.t || ''), d: String(n.d || '') } : String(n)));
+let releases = [];
 try {
   const W = JSON.parse(read(join(SRC, 'whats-new.json')));
-  notes = (W.notes || [])
-    .slice(0, 5)
-    .map((n) => (n && typeof n == 'object' ? { t: String(n.t || ''), d: String(n.d || '') } : String(n)));
-  if (/^\d{4}-\d{2}-\d{2}$/.test(W.date || '')) date = W.date;
+  const R = Array.isArray(W.releases) ? W.releases : [{ version: pkg.version, date: W.date, notes: W.notes }];
+  releases = R.filter((r) => r && r.version)
+    .slice(0, 30)
+    .map((r) => ({
+      version: String(r.version),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+      sections: sect(r.notes),
+    }));
 } catch {
   /* no notes this time */
 }
-/* `notes` stays plain lines for copies older than v19.18.10 (they show each as a line); newer ones read `sections` */
+if (releases.length && releases[0].version != pkg.version)
+  console.warn(`src/whats-new.json: the newest release is ${releases[0].version}, package.json is ${pkg.version}`);
+const cur = releases.find((r) => r.version == pkg.version) || { sections: [], date: '' };
+const notes = cur.sections,
+  date = cur.date || new Date().toISOString().slice(0, 10);
+/* `notes` stays plain lines for copies older than v19.18.10 (they show each as a line); v19.18.10 and later read
+   `sections`; v19.18.20 and later read `releases` and show every version newer than their own */
 const lines = notes.map((n) => (typeof n == 'object' ? [n.t, n.d].filter(Boolean).join(': ') : n)).slice(0, 3);
 writeFileSync(
   join(ROOT, 'version.json'),
-  JSON.stringify({ version: pkg.version, date, notes: lines, sections: notes }) + '\n'
+  JSON.stringify({ version: pkg.version, date, notes: lines, sections: notes, releases }) + '\n'
 );
 console.log(`Built ${relative(ROOT, out)} and index.html (${Math.round(statSync(out).size / 1024)} KB)`);

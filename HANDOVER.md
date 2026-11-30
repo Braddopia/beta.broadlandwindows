@@ -918,3 +918,10 @@ page, page build times and a CPU profile). Findings and fixes:
 - `src/print/print.js` `colAlign` sets each column's alignment, header and cells alike (and the total row): money / percentages right (`n`); plain numbers, or a quantity column (`QTY` header list) whose cells start with a number ("22 Each", "180 Meters (M)"), centred (`c`); IDs / refs / order numbers and short single-word values or dates stay on one line (`k`, nowrap); everything else left. `x.align` still overrides.
 - `src/css/05g-screen-saver.css`: `#saver` cursor is `default` (was `none`); moving the mouse still does not close it.
 - Tests: `tests/e2e/round-191819.spec.js`.
+
+## v19.18.20: What's New keeps a history; Unit column on stock reports
+- **New format for `src/whats-new.json`:** `{"releases":[{"version","date","notes":[{"t","d"}]}, ...]}`, newest first. Each round ADDS its release at the top (do not replace the file). The build warns if the top version is not `package.json`'s. Rebuilt from git back to v19.18.10.
+- `scripts/build.mjs` writes `releases` (up to 30, each `{version,date,sections}`) into `version.json` beside the old `notes` / `sections` fields, so older copies still work.
+- `features/app/desktop-app.js` `missed()` passes every release newer than the running version (`APP_BUILD`), at most 12. `ui/shell/update-card.js` shows "N updates since your version, newest first", each under "Version X · date"; one release looks as before. Copies older than v19.18.20 still show only the newest notes, because their own code draws the window.
+- Stock reports (full list, by-area lists, Find It): the Length column is now **Unit**, using `unitLabel()` (6.5M, PCS, Pairs, M), the same as the Inventory list.
+- Tests: `tests/e2e/round-191820.spec.js`, and a new test in `desktop-app.spec.js`.

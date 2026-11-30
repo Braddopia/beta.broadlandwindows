@@ -33,7 +33,17 @@ export function showUpdate(u) {
     return;
   }
   const where = u.app ? 'app' : 'page',
-    notes = (u.notes || []).filter((n) => n && (typeof n != 'object' || n.t || n.d));
+    keep = (L) => (L || []).filter((n) => n && (typeof n != 'object' || n.t || n.d)),
+    notes = keep(u.notes),
+    /* (v19.18.20) two or more versions behind: every version missed, newest first, each under its own heading */
+    rel = (u.releases || []).filter((r) => keep(r.notes).length),
+    many = rel.length > 1;
+  const secs = (L) =>
+    L.map((n, k) =>
+      typeof n == 'object'
+        ? html`<section class="updw-s c${k % 4}">${n.t ? html`<h3>${n.t}</h3>` : ''}<p>${n.d}</p></section>`
+        : html`<section class="updw-s"><p>${n}</p></section>`
+    );
   $('#updChip')?.remove();
   const e = document.createElement('div');
   e.id = 'updWin';
@@ -43,13 +53,14 @@ export function showUpdate(u) {
       <button type="button" class="updw-x" data-act="updLater" aria-label="Remind me in 10 minutes">&times;</button>
       <div class="updw-h"><div class="updw-ic"><img src="${LOGO_SRC.icon}" alt=""></div><div><h2 id="updT">What's New</h2><span class="updw-v">Version ${u.version}${u.date ? ' · ' + longDate(u.date) : ''}</span></div></div>
       <div class="updw-b">${
-        notes.length
-          ? notes.map((n, k) =>
-              typeof n == 'object'
-                ? html`<section class="updw-s c${k % 4}">${n.t ? html`<h3>${n.t}</h3>` : ''}<p>${n.d}</p></section>`
-                : html`<section class="updw-s"><p>${n}</p></section>`
-            )
-          : html`<section class="updw-s"><p>Small fixes and improvements.</p></section>`
+        many
+          ? html`<p class="updw-m">${rel.length} updates since your version, newest first.</p>${rel.map(
+              (r) =>
+                html`<div class="updw-rel"><h4>Version ${r.version}${r.date ? ' · ' + longDate(r.date) : ''}</h4>${secs(keep(r.notes))}</div>`
+            )}`
+          : notes.length
+            ? secs(notes)
+            : html`<section class="updw-s"><p>Small fixes and improvements.</p></section>`
       }</div>
       <div class="updw-f"><b class="updw-r">A New Version Is Ready</b><p id="updS">Restart the ${where} to start using it. Everything you have done is saved.</p>
       <button type="button" class="btn updw-go" data-act="updRestart">Restart Now</button>
