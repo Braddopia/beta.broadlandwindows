@@ -935,3 +935,11 @@ page, page build times and a CPU profile). Findings and fixes:
 - Suppliers "Lines To Reorder" tile → `invOpen('reorder')`. Staff Overview default adds `out`, and is added once to saved layouts (`d.out19`). Movements tab: `movCsv()` exports the filtered movements.
 - `src/whats-new.json` now keeps the history: each round inserts at the top of `releases`.
 - Tests: `tests/e2e/round-191821.spec.js` (7).
+
+## v19.18.22: Contracts window, from the owner's AdminBase screenshots
+- The owner sent AdminBase's Finance, Deliveries, Fitting, Documents and customer Address screens. Real names, addresses and emails in them were NOT copied.
+- Our tabs already follow AdminBase's order. Added what was missing and clear-cut:
+  - `CFITF` (fields.js): `directions` (Team card); a new **Quality And Guarantee** card: `rightFirst`, `reviewOk`, `guarValid` (ticks, saved as "Yes"), `frames`, `guarNo`, `guarDate`, `ibgRef`.
+  - `CUSTF`: `flashNote` (max 120) and `movedAway` (tick). `recContactLine` shows the flash note as a yellow `.rw-flash` chip, and a red "Moved Away" tag, at the top of leads and contracts.
+- Not done yet, waiting on the owner: Deliveries per line (qty ordered / received / balance, QC complete, Mark Received), a finance ledger like AdminBase's (charged / paid / VAT per line, invoice numbers), and several contacts per customer with a default.
+- Tests: `tests/e2e/round-191822.spec.js`.

@@ -390,6 +390,8 @@ body[data-theme=dark] .mb.ab .rw-find input:focus{background:var(--card2);color:
 /* (v19.18.16) the contract's Office Ref (a builder's project name) at the front of the heading line */
 .mb.ab .rw-hc .rw-oref{display:inline-flex;align-items:center;gap:.4rem;max-width:22rem;padding:.15rem .55rem;border:1px solid var(--field-line);border-radius:7px;background:var(--card);color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mb.ab .rw-hc .rw-oref small{font:700 .64rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mb.ab .rw-hc .rw-flash{display:inline-flex;align-items:center;max-width:28rem;padding:.15rem .6rem;border-radius:7px;background:#fff4cc;border:1px solid #e0b100;color:#5c4300;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mb.ab .rw-hc .rw-flash::before{content:"!";display:inline-grid;place-items:center;width:1.05rem;height:1.05rem;margin-right:.4rem;border-radius:50%;background:#b07d00;color:#fff;font-size:.7rem}
+body[data-theme=dark] .mb.ab .rw-hc .rw-flash{background:#3a2f0a;border-color:#8a6d12;color:#ffe08a}
 /* On Site: four columns, each tick box with its date or note underneath */
 .mb.ab .abg[data-g="On Site"].open>.abg-b{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:900px){.mb.ab .abg[data-g="On Site"].open>.abg-b{grid-template-columns:repeat(2,minmax(0,1fr))}}

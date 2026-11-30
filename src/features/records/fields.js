@@ -47,6 +47,10 @@ export const CUSTF = [
     o: ['', 'Mobile', 'Home phone', 'Work phone', 'Email', 'Post'],
     g: 'Customer',
   },
+  /* (v19.18.22, from AdminBase) a short warning shown at the top of their leads and contracts, and a tick for a
+     customer who has moved away */
+  { k: 'flashNote', l: 'Flash note (shows at the top)', max: 120, g: 'Customer' },
+  { k: 'movedAway', l: 'Customer moved away', t: 'tick', g: 'Customer' },
   { k: 'mob1', l: 'Mobile', t: 'tel', max: 30, g: 'Phone Numbers', any: 1 },
   { k: 'mob2', nx: 'mob1', l: 'Mobile 2', t: 'tel', max: 30, g: 'Phone Numbers' },
   { k: 'mob3', nx: 'mob2', l: 'Mobile 3', t: 'tel', max: 30, g: 'Phone Numbers' },
@@ -269,6 +273,8 @@ export const CFITF = () => [
     g: 'Team',
   })),
   { k: 'fitNotes', l: 'Fitting notes', t: 'area', max: 600, g: 'Team' },
+  /* (v19.18.22, from AdminBase's Fitting tab) how to find the job, for the fitters */
+  { k: 'directions', l: 'Directions', t: 'area', max: 600, g: 'Team' },
   /* (v19.18.16) on site: the signboard, the skip and the customer's sign-off */
   { k: 'signUp', l: 'Signboard up', t: 'tick', g: 'On Site' },
   { k: 'signDown', l: 'Signboard taken down', t: 'tick', g: 'On Site' },
@@ -278,6 +284,14 @@ export const CFITF = () => [
   { k: 'signDownDate', l: 'Signboard taken down on', t: 'date', g: 'On Site' },
   { k: 'skipNote', l: 'Skip / waste notes', max: 120, g: 'On Site' },
   { k: 'signedOffDate', l: 'Signed off on', t: 'date', g: 'On Site' },
+  /* (v19.18.22, from AdminBase's Fitting tab) how the job went and its guarantee */
+  { k: 'rightFirst', l: 'Right first time', t: 'tick', g: 'Quality And Guarantee' },
+  { k: 'reviewOk', l: 'Review approved', t: 'tick', g: 'Quality And Guarantee' },
+  { k: 'guarValid', l: 'Guarantee valid', t: 'tick', g: 'Quality And Guarantee' },
+  { k: 'frames', l: 'Number of frames', t: 'number', dp: 0, g: 'Quality And Guarantee' },
+  { k: 'guarNo', l: 'Guarantee number', max: 40, g: 'Quality And Guarantee' },
+  { k: 'guarDate', l: 'Guarantee date', t: 'date', g: 'Quality And Guarantee' },
+  { k: 'ibgRef', l: 'Insurance backed guarantee ref', max: 40, g: 'Quality And Guarantee' },
   { k: 'fensaCert', l: 'FENSA certificate number', max: 40, g: 'Info For FENSA' },
   { k: 'fensaDate', l: 'Notified to FENSA on', t: 'date', g: 'Info For FENSA' },
 ];
