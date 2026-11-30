@@ -201,6 +201,15 @@ export function variance(st, P) {
     return { r, sys, cost, counted, diff, value: diff == null ? 0 : diff * cost, by: c && c.by, note: c && c.note };
   });
 }
+/** (v19.18.21, the owner's choice) the stock a counted line is set to when the counts are applied: what is in stock
+    now, plus the difference found when it was counted. Anything booked in or out after the line was counted is kept.
+    `c.sys` is the system figure when the line was counted; older counts fall back to the start snapshot, then the
+    count itself. Never below 0. */
+export function appliedStock(c, now, snapQ) {
+  const base = c.sys != null ? +c.sys : snapQ != null ? +snapQ : null;
+  if (base == null) return c.q;
+  return Math.max(0, +((+now || 0) + (c.q - base)).toFixed(3));
+}
 /** totals for a set of variance lines */
 export function varianceTotals(V) {
   const counted = V.filter((v) => v.counted != null);

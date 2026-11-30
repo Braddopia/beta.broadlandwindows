@@ -11,7 +11,7 @@ import { DWIN, delWin } from '../../domain/deliveries.js';
 import { allowTot, hu } from '../../domain/holidays.js';
 import { allLeads } from '../../domain/leads.js';
 import { callsOf, holOn, jobsOf, staffName } from '../../domain/people.js';
-import { colTxt, hasLoc, isLow, products, stt, unitOf } from '../../domain/stock.js';
+import { colTxt, hasLoc, isLow, products, stt, unitOf, qtyText } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { DH, delRows } from '../deliveries/deliveries.js';
 import { DOCS } from '../documents/documents.js';
@@ -41,12 +41,7 @@ export const R = {
       .filter((d) => d.status != 'Received' && d.due <= td)
       .forEach((d) => att.push(['Delivery', d.supplier, d.items, d.due < td ? 'Overdue ' + fd(d.due) : 'Due today']));
     P.filter(isLow).forEach((r) =>
-      att.push([
-        'Stock',
-        r.item + ' ' + r.length + ' ' + colTxt(r),
-        r.stock + ' ' + unitOf(r) + ' left',
-        hasLoc(r) ? r.location : '',
-      ])
+      att.push(['Stock', r.item + ' ' + r.length + ' ' + colTxt(r), qtyText(r) + ' left', hasLoc(r) ? r.location : ''])
     );
     state.items
       .filter((r) => r.type == 'request' && r.reqStatus == 'Pending')

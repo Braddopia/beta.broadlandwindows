@@ -598,9 +598,9 @@ export function invCsv(onlySel) {
   toast('Exported ' + P.length + ' products');
 }
 /* ---------------- movements ---------------- */
-export function vMoves(tog) {
-  const M = uiState.mov,
-    Ad = can('money');
+/** the movements the Movements tab shows: its filter chip and search */
+function movFiltered() {
+  const M = uiState.mov;
   const ok = (r) =>
     M.f == 'all' ||
     (M.f == 'alert'
@@ -608,11 +608,58 @@ export function vMoves(tog) {
       : M.f == 'pending'
         ? r.type == 'request' && r.reqStatus == 'Pending'
         : r.type == M.f);
-  const L = state.items.filter((r) => r.type != 'import' && ok(r) && hit(r)),
+  return state.items.filter((r) => r.type != 'import' && ok(r) && hit(r));
+}
+/** (v19.18.21) Export CSV on the Movements tab: the movements shown, with the filter and search applied */
+export function movCsv() {
+  const L = movFiltered(),
+    v = (x) => (x == null || x == '-' ? '' : x);
+  csvDownload('broadland-movements-' + today() + '.csv', [
+    [
+      'Order No.',
+      'Time',
+      'Type',
+      'Status',
+      'Stock ID',
+      'Item',
+      'Description',
+      'Length',
+      'Colours',
+      'Qty',
+      'Unit',
+      'Stock After',
+      'By',
+      'Note',
+      'Alert',
+    ],
+    ...L.map((r) => [
+      r.ord || '',
+      r.time,
+      { add: 'In', remove: 'Out', request: 'Request' }[r.type] || r.type,
+      r.type == 'request' ? r.reqStatus || 'Pending' : '',
+      r.pid,
+      r.item,
+      v(r.desc),
+      v(r.length),
+      colTxt(r) == '-' ? '' : colTxt(r),
+      r.qty,
+      unitOf(r),
+      r.type == 'request' ? '' : r.stock,
+      r.user || '',
+      r.note || '',
+      r.flag && !r.cleared ? r.why || 'Alert' : '',
+    ]),
+  ]);
+  toast('Exported ' + L.length + ' movements');
+}
+export function vMoves(tog) {
+  const M = uiState.mov,
+    Ad = can('money');
+  const L = movFiltered(),
     pg = paginate(M, L),
     cnt = (f) => state.items.filter(f).length;
   const ch = (v, t) => `<button class="chip ${M.f == v ? 'on' : ''}" ${onClick('setUI', 'mov.f', v)}>${t}</button>`;
-  return `<div class="head"><div><h1>Inventory</h1><span class="muted">Stock movements and requests</span></div><div class="tools">${invMain()}</div></div>${invNav(tog)}
+  return `<div class="head"><div><h1>Inventory</h1><span class="muted">Stock movements and requests</span></div><div class="tools">${invMain()}</div></div>${invNav(tog, '<button class="mini" data-act="movCsv">Export CSV</button>')}
   <div class="invbar"><div class="inv-chips">${ch('all', 'All')}${ch('request', 'Requests <i>' + cnt((r) => r.type == 'request') + '</i>')}${ch('pending', 'Pending <i>' + cnt((r) => r.type == 'request' && r.reqStatus == 'Pending') + '</i>')}${ch('add', 'Added')}${ch('remove', 'Removed')}${ch('alert', 'Alerts <i>' + cnt((r) => r.flag && !r.cleared) + '</i>')}</div></div>
   <div class="tw"><table class="ptb"><thead><tr><th>Order No.</th><th>Time</th><th>Type</th><th class="c-sm">User</th><th class="n">Qty</th><th>Item</th><th class="c-sm">Length</th><th class="c-md">Colours</th><th class="n c-md">Stock After</th><th class="ac"></th></tr></thead><tbody>
   ${
@@ -620,7 +667,7 @@ export function vMoves(tog) {
       .map((r) => {
         const req = r.type == 'request',
           pend = req && r.reqStatus == 'Pending';
-        return `<tr class="clk-r" ${rowClick('viewItem', r.pid)} style="${(req && ['Cleared', 'Rejected', 'Cancelled'].includes(r.reqStatus)) || r.undone ? 'opacity:.6' : ''}" ${r.undone ? 'data-undone="1"' : ''}><td>${ordTag(r) || '<span class="muted">-</span>'}</td><td>${esc(r.time)}</td><td><span class="tag ${r.type == 'add' ? 'g' : r.type == 'remove' ? 'r' : 'y'}">${esc(r.type)}</span>${req && !r.undone ? ' ' + reqTag(r) : ''}${r.undone ? ` <span class="tag n" title="${esc(new Date(r.undone.at).toLocaleString('en-GB'))}">Undone by ${esc(r.undone.by)}</span>` : ''}${r.undoOf ? ' <span class="tag n">Undo</span>' : ''}${r.flag && !r.cleared ? ' <span class="tag r">Alert</span>' : ''}</td><td class="c-sm">${esc(r.user)}</td><td class="n">${esc(stockText({ ...r, stock: r.qty }))}</td><td><b>${esc(r.item)}</b></td><td class="c-sm">${esc(sizeNote(r) || '-')}</td><td class="c-md">${esc(colTxt(r))}</td><td class="n c-md">${req ? '<span class="muted">-</span>' : r.stock}</td><td class="ac"><div class="acts r">${pend && Ad ? `<button class="mini pri" ${onClick('reqApprove', r.uid)}>Approve</button><button class="mini del" ${onClick('reqReject', r.uid)}>Reject</button>` : ''}${req && r.reqStatus == 'Approved' ? `<button class="mini ok" ${onClick('reqReceive', r.uid)}>Receive</button>` : ''}${(req && !['Cleared', 'Rejected'].includes(r.reqStatus) && !pend) || (r.flag && !r.cleared) ? `<button class="mini" ${onClick('moveClear', r.uid)}>Clear</button>` : ''}${canUndo(r) ? `<button class="mini" ${onClick('moveUndo', r.uid)} title="Undo for ${UNDO_MIN} minutes after">Undo</button>` : ''}<button class="mini" ${onClick('viewItem', r.pid)}>View</button>${can('manage') ? `<button class="mini del" ${onClick('moveDel', r.uid)} aria-label="Delete entry">&times;</button>` : ''}</div></td></tr>`;
+        return `<tr class="clk-r" ${rowClick('viewItem', r.pid)} style="${(req && ['Cleared', 'Rejected', 'Cancelled'].includes(r.reqStatus)) || r.undone ? 'opacity:.6' : ''}" ${r.undone ? 'data-undone="1"' : ''}><td>${ordTag(r) || '<span class="muted">-</span>'}</td><td>${esc(r.time)}</td><td><span class="tag ${r.type == 'add' ? 'g' : r.type == 'remove' ? 'r' : 'y'}">${esc(r.type)}</span>${req && !r.undone ? ' ' + reqTag(r) : ''}${r.undone ? ` <span class="tag n" title="${esc(new Date(r.undone.at).toLocaleString('en-GB'))}">Undone by ${esc(r.undone.by)}</span>` : ''}${r.undoOf ? ' <span class="tag n">Undo</span>' : ''}${r.flag && !r.cleared ? ' <span class="tag r">Alert</span>' : ''}</td><td class="c-sm">${esc(r.user)}</td><td class="n">${esc(stockText({ ...r, stock: r.qty }))}</td><td><b>${esc(r.item)}</b></td><td class="c-sm">${esc(sizeNote(r) || '-')}</td><td class="c-md">${esc(colTxt(r))}</td><td class="n c-md">${req ? '<span class="muted">-</span>' : r.stock}</td><td class="ac"><div class="acts r">${pend && Ad ? `<button class="mini pri" ${onClick('reqApprove', r.uid)}>Approve</button><button class="mini del" ${onClick('reqReject', r.uid)}>Reject</button>` : ''}${req && r.reqStatus == 'Approved' ? `<button class="mini ok" ${onClick('reqReceive', r.uid)}>Receive</button>` : ''}${(req && !['Cleared', 'Rejected'].includes(r.reqStatus) && !pend) || (r.flag && !r.cleared && can('manage')) ? `<button class="mini" ${onClick('moveClear', r.uid)}>Clear</button>` : ''}${canUndo(r) ? `<button class="mini" ${onClick('moveUndo', r.uid)} title="Undo for ${UNDO_MIN} minutes after">Undo</button>` : ''}<button class="mini" ${onClick('viewItem', r.pid)}>View</button>${can('manage') ? `<button class="mini del" ${onClick('moveDel', r.uid)} aria-label="Delete entry">&times;</button>` : ''}</div></td></tr>`;
       })
       .join('') || '<tr><td colspan="10" class="empty">No entries match.</td></tr>'
   }
@@ -666,11 +713,14 @@ export function reqReject(u) {
 export function reqReceive(u) {
   const r = byUid(u);
   if (!r) return;
-  stockForm('add', r.pid, { qty: r.qty, fromReq: u });
+  /* what is still to come in, when part of the order has already been received */
+  stockForm('add', r.pid, { qty: Math.max(0, +r.qty - (+r.received || 0)) || r.qty, fromReq: u });
 }
 export function moveClear(u) {
   const r = byUid(u);
   if (!r) return;
+  /* (v19.18.21) an alert is cleared for everyone, so only a manager can; anyone can clear an approved order */
+  if (r.flag && !r.cleared && !(r.type == 'request') && !need('manage', 'Clearing alerts')) return;
   const was = { cleared: r.cleared, flag: r.flag, reqStatus: r.reqStatus };
   r.cleared = true;
   r.flag = false;

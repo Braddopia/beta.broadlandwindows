@@ -7,6 +7,7 @@ import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
 import { byUid, colTxt, hasLoc, isLow, isMove, products, stockText } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
+import { need } from '../auth/session.js';
 import { fensaDue } from '../contracts/contracts.js';
 import { moveClear, reqApprove, reqReceive, reqReject } from '../stock/stock.js';
 import { viewItem } from '../stock/item-window.js';
@@ -44,7 +45,13 @@ export function ncData() {
     } else if (Ad && isMove(r)) {
       mov.push({ r, n: !state.seen[r.uid] });
       if (r.flag && !r.cleared)
-        alr.push({ k: 'Alert', t: r.item + ': ' + r.type + ' ' + r.qty, s: r.user + ', ' + r.time, uid: r.uid });
+        alr.push({
+          k: 'Alert',
+          t: r.item + ': ' + r.type + ' ' + r.qty,
+          s: (r.why ? r.why + '. ' : '') + r.user + ', ' + r.time,
+          uid: r.uid,
+          pid: r.pid,
+        });
     }
   });
   products().forEach((r) => {
@@ -114,7 +121,7 @@ export function ncDraw() {
   const al = d.alr
     .map((x, j) =>
       String(
-        html`<div class="nrow ${nread()[alrKey(x)] ? 'seen' : ''}"><span><span class="tag ${x.k == 'Alert' || x.k == 'Out Of Stock' ? 'r' : 'y'}">${x.k}</span> <b>${x.t}</b><small>${x.s}</small></span><span class="acts">${x.go ? html`<button class="mini" ${raw(onClick('ncAct', 'go', x.go))}>Open</button>` : ''}${x.pid ? html`<button class="mini" ${raw(onClick('ncAct', 'item', x.pid))}>Open</button>` : ''}<button class="mini pri" ${raw(onClick('ncAct', 'alr', j))}>Clear</button></span></div>`
+        html`<div class="nrow ${nread()[alrKey(x)] ? 'seen' : ''}"><span><span class="tag ${x.k == 'Alert' || x.k == 'Out Of Stock' ? 'r' : 'y'}">${x.k}</span> <b>${x.t}</b><small>${x.s}</small></span><span class="acts">${x.go ? html`<button class="mini" ${raw(onClick('ncAct', 'go', x.go))}>Open</button>` : ''}${x.pid ? html`<button class="mini" ${raw(onClick('ncAct', 'item', x.pid))}>Open</button>` : ''}${can('manage') ? html`<button class="mini pri" ${raw(onClick('ncAct', 'alr', j))}>Clear</button>` : ''}</span></div>`
       )
     )
     .join('');
@@ -168,6 +175,8 @@ export function ncAct(a, x) {
   }
   if (a == 'clr') moveClear(x);
   else if (a == 'alr') {
+    /* (v19.18.21, the owner's choice) clearing an alert hides it for everyone, so only a manager can */
+    if (!need('manage', 'Clearing alerts')) return;
     const q = ncAlerts[x];
     if (!q) return;
     if (q.uid) {
@@ -204,7 +213,7 @@ export function ncAct(a, x) {
           r.cleared = true;
           r.reqStatus = 'Cleared';
         });
-    if (all || T == 'Alerts')
+    if ((all || T == 'Alerts') && can('manage'))
       d.alr.forEach((q) => {
         if (q.uid) {
           const r = byUid(q.uid);

@@ -20,6 +20,7 @@ import {
   stt,
   unitLabel,
   unitOf,
+  qtyText,
 } from '../../domain/stock.js';
 import { areaList } from '../../domain/stock-take.js';
 import { can } from '../../domain/permissions.js';
@@ -289,7 +290,7 @@ export function invRun(sc) {
       r.desc || '',
       unitLabel(r),
       colTxt(r),
-      r.stock + ' ' + unitOf(r),
+      qtyText(r),
       ...(det ? [ro(r), r.supplier || '-', ...(Ad ? [money(r.cost), money(r.stock * r.cost)] : [])] : []),
     ];
   if (sc == 'find') {
@@ -310,7 +311,7 @@ export function invRun(sc) {
             unitLabel(r),
             colTxt(r),
             where(r).join(' · ') || 'Not set',
-            r.stock + ' ' + unitOf(r),
+            qtyText(r),
           ]),
         },
       ],
@@ -437,12 +438,12 @@ const EXTRA = {
           r: P.slice()
             .sort((a, b) => val(b) - val(a))
             .slice(0, 25)
-            .map((r) => [name(r), areaOf(r), r.stock + ' ' + unitOf(r), money(r.cost), money(val(r))]),
+            .map((r) => [name(r), areaOf(r), qtyText(r), money(r.cost), money(val(r))]),
         },
         {
           t: 'In Stock With No Cost (value counted as £0)',
           h: ['Item', 'Area', 'Qty'],
-          r: P.filter((r) => r.stock > 0 && !(+r.cost > 0)).map((r) => [name(r), areaOf(r), r.stock + ' ' + unitOf(r)]),
+          r: P.filter((r) => r.stock > 0 && !(+r.cost > 0)).map((r) => [name(r), areaOf(r), qtyText(r)]),
         },
       ],
     });
@@ -477,14 +478,7 @@ const EXTRA = {
           h: ['Item', 'Area', 'Location', 'Qty', 'Cost', 'Value'],
           r: L.slice()
             .sort((a, b) => val(b) - val(a))
-            .map((r) => [
-              name(r),
-              areaOf(r),
-              hasLoc(r) ? r.location : '-',
-              r.stock + ' ' + unitOf(r),
-              money(r.cost),
-              money(val(r)),
-            ]),
+            .map((r) => [name(r), areaOf(r), hasLoc(r) ? r.location : '-', qtyText(r), money(r.cost), money(val(r))]),
         })),
       ],
     });
@@ -510,7 +504,7 @@ const EXTRA = {
           r: L.map((r) => [
             name(r),
             areaOf(r),
-            r.stock + ' ' + unitOf(r),
+            qtyText(r),
             money(val(r)),
             lm[r.pid] ? new Date(lm[r.pid]).toLocaleDateString('en-GB') : 'Never',
             r.supplier || '-',
@@ -555,7 +549,7 @@ const EXTRA = {
             name(r),
             areaOf(r),
             hasLoc(r) ? r.location : '-',
-            r.stock + ' ' + unitOf(r),
+            qtyText(r),
           ]),
         },
       ],
@@ -577,7 +571,7 @@ const EXTRA = {
         {
           t: 'Lines',
           h: ['Item', 'Area', 'Qty', 'Batch', 'Expiry'],
-          r: L.map((r) => [name(r), areaOf(r), r.stock + ' ' + unitOf(r), r.batch || '-', r.expiry]),
+          r: L.map((r) => [name(r), areaOf(r), qtyText(r), r.batch || '-', r.expiry]),
         },
       ],
     });
@@ -599,7 +593,7 @@ const EXTRA = {
         r: L.filter((r) => areaOf(r) == a).map((r) => [
           name(r),
           hasLoc(r) ? r.location : '-',
-          r.stock + ' ' + unitOf(r),
+          qtyText(r),
           r.countedAt || 'Never',
         ]),
       })),

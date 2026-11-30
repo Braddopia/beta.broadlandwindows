@@ -28,6 +28,7 @@ import {
   sheetArea,
   sheetDesc,
   sheetLines,
+  appliedStock,
   variance,
   varianceTotals,
 } from '../../domain/stock-take.js';
@@ -144,7 +145,7 @@ export function vTake(tog) {
   const rows = pg.rows
     .map((v) => {
       const r = v.r;
-      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td>${r.nocode ? '' : `<code>${esc(r.item)}</code>`}</td><td><b>${esc(r.desc || r.item)}</b>${colTxt(r) != '-' || (r.length && r.length != '-') ? `<small class="idesc">${esc([r.length, colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td><td class="c-sm">${esc(r.location && r.location != '-' ? r.location : '')}${U.area ? '' : `<small class="idesc">${esc(areaOf(r))}</small>`}</td>${show ? `<td class="n">${v.sys}</td>` : ''}<td class="n tk-in"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')}></td>${show ? `<td class="n ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="c-sm muted">${esc(v.by || '')}</td></tr>`;
+      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td>${r.nocode ? '' : `<code>${esc(r.item)}</code>`}</td><td><b>${esc(r.desc || r.item)}</b>${colTxt(r) != '-' || (r.length && r.length != '-') ? `<small class="idesc">${esc([r.length, colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}${r.location && r.location != '-' ? `<small class="tk-loc">${esc(r.location)}</small>` : ''}</td><td class="c-sm">${esc(r.location && r.location != '-' ? r.location : '')}${U.area ? '' : `<small class="idesc">${esc(areaOf(r))}</small>`}</td>${show ? `<td class="n">${v.sys}</td>` : ''}<td class="n tk-in"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')}></td>${show ? `<td class="n ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="c-sm muted">${esc(v.by || '')}</td></tr>`;
     })
     .join('');
   return `${head}
@@ -217,7 +218,9 @@ export function takeSet(pid, v) {
       if (box) box.value = T.counts[pid] ? T.counts[pid].q : '';
       return toast(q == null ? 'Type a number' : 'A count cannot be less than 0');
     }
-    T.counts[pid] = { q, by: USER, at: Date.now() };
+    const r = products().find((x) => x.pid == pid);
+    /* the system figure at the moment it was counted: applying adds only the difference found */
+    T.counts[pid] = { q, by: USER, at: Date.now(), sys: r ? +r.stock || 0 : undefined };
   }
   store();
   render(true);
@@ -260,7 +263,8 @@ export function takeApply() {
   if (!T) return;
   const P = products(),
     tot = varianceTotals(variance(T, P)),
-    change = P.filter((r) => T.counts[r.pid] && T.counts[r.pid].q != r.stock).length;
+    to = (r) => appliedStock(T.counts[r.pid], r.stock, T.snap && T.snap[r.pid] ? T.snap[r.pid].q : null),
+    change = P.filter((r) => T.counts[r.pid] && to(r) != r.stock).length;
   askYes(
     'Apply ' + tot.counted + ' counts?',
     `${change} product${change == 1 ? '' : 's'} change stock level. ${tot.left ? tot.left + ' lines were not counted and stay as they are. ' : ''}This finishes ${T.name}.`,
@@ -271,12 +275,17 @@ export function takeApply() {
       P.forEach((r) => {
         const c = T.counts[r.pid];
         if (!c) return;
-        const was = +r.stock || 0;
+        const was = +r.stock || 0,
+          q = to(r);
         prodRows(r.pid).forEach((x) => Object.assign(x, { lastCount: c.q, countedAt: td, countedBy: c.by }));
-        if (c.q != was)
+        if (q != was)
           state.items.unshift(
-            moveRow(prodRows(r.pid)[0], c.q > was ? 'add' : 'remove', Math.abs(c.q - was), c.q, {
-              note: T.name + ' (counted ' + c.q + ', was ' + was + ')',
+            moveRow(prodRows(r.pid)[0], q > was ? 'add' : 'remove', +Math.abs(q - was).toFixed(3), q, {
+              note:
+                T.name +
+                (q == c.q
+                  ? ' (counted ' + c.q + ', was ' + was + ')'
+                  : ' (counted ' + c.q + ', ' + (q > c.q ? 'plus ' : 'less ') + Math.abs(q - c.q) + ' moved since)'),
               stake: T.id,
             })
           );
@@ -414,7 +423,7 @@ export function takeImportRun() {
   const count = (r, q) => {
     if (q == null) return;
     if (T && useQty) {
-      T.counts[r.pid] = { q, by: USER, at: now, from: file };
+      T.counts[r.pid] = { q, by: USER, at: now, from: file, sys: +r.stock || 0 };
       if (!T.snap[r.pid]) T.snap[r.pid] = { q: +r.stock || 0, c: +r.cost || 0 };
       counts++;
     } else if (setNow && q != r.stock) {

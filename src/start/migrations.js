@@ -484,3 +484,18 @@ export function sampleRoll() {
   state.sampleDay = td;
   store();
 }
+
+/* v19.18.21 (the owner's choice): profile bars linked to the Cutting Optimiser are counted in Meters (M), the rule for
+   cutting, instead of Each with a length of 6.5M. Once, for every product with a Cutting link and a bar length whose
+   unit is not Meters (M) yet. The stock figure is unchanged: a bar product counted in Meters (M) still counts whole
+   bars ("31 × 6.5M"). */
+export function barsToMetres() {
+  if (state.bars19 || !state.items.length) return;
+  state.bars19 = 1;
+  const linked = state.cutProf || {};
+  state.items.forEach((r) => {
+    if (linked[r.pid] && r.unit != 'Meters (M)' && /^\s*[\d.]+\s*m?m?\s*$/i.test(String(r.length || '')))
+      r.unit = 'Meters (M)';
+  });
+  store();
+}

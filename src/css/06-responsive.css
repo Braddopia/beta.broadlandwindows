@@ -41,6 +41,8 @@
   /* stock take on a phone: the count box fits on screen without scrolling the table sideways */
   .tk-in input{width:4.5rem;padding:0 .5rem}
   .tk-t th,.tk-t td{padding-left:.45rem;padding-right:.45rem}
+  /* the Location column is hidden on a phone, so where it is kept shows under the description (the owner's choice) */
+  .tk-t .tk-loc{display:block}
   .top{flex-wrap:wrap;gap:.45rem}
   .top .sb{order:10;flex:1 1 100%}
   .top .btn.scan span,.top #nwb span{display:none}

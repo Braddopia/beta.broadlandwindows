@@ -925,3 +925,13 @@ page, page build times and a CPU profile). Findings and fixes:
 - `features/app/desktop-app.js` `missed()` passes every release newer than the running version (`APP_BUILD`), at most 12. `ui/shell/update-card.js` shows "N updates since your version, newest first", each under "Version X · date"; one release looks as before. Copies older than v19.18.20 still show only the newest notes, because their own code draws the window.
 - Stock reports (full list, by-area lists, Find It): the Length column is now **Unit**, using `unitLabel()` (6.5M, PCS, Pairs, M), the same as the Inventory list.
 - Tests: `tests/e2e/round-191820.spec.js`, and a new test in `desktop-app.spec.js`.
+
+## v19.18.21: the owner's Inventory answers
+- Answers: 1 No (stock levels stay visible during a stock take), 2 Yes, 3 Yes, 5 Yes, 6 No (Standard Users may set cost in Add Stock), 8 Yes, 9 Yes (Standard Users may clear approved orders, as before), 10 Yes, 11 No, 12–14 Yes. 4, 7 and 16 to be explained again more simply.
+- Stock take: each count stores `sys` (the system figure when counted). `domain/stock-take.js` `appliedStock(c, now, snapQ)` = now + (counted − sys), falling back to the start snapshot, never below 0. The movement note says "plus/less N moved since". On a phone, `.tk-loc` under the description shows the location.
+- Profile bars: the sample profiles are `Meters (M)`; the migration `barsToMetres` (state.bars19) moves every product with a Cutting link and a bar length. `domain/stock.js` `qtyText(r)` writes stock in words ("31 × 6.5M" for bars, "22 Each" otherwise) and replaces `r.stock + ' ' + unitOf(r)` in reports, the bell, search, suppliers and live boards.
+- Requests: Receive adds to `received`; the request stays Approved (tag "Part received: x of y") until all have come in, and Receive pre-fills what is left.
+- Alerts: a removal that takes a line below its reorder level (or to 0) sets `flag` and `why`; the toast says the office is alerted; the bell shows `why`. Clearing an alert (`moveClear` on a flagged movement, bell Clear / Clear All on alerts) needs `can('manage')`.
+- Suppliers "Lines To Reorder" tile → `invOpen('reorder')`. Staff Overview default adds `out`, and is added once to saved layouts (`d.out19`). Movements tab: `movCsv()` exports the filtered movements.
+- `src/whats-new.json` now keeps the history: each round inserts at the top of `releases`.
+- Tests: `tests/e2e/round-191821.spec.js` (7).

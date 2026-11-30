@@ -5,7 +5,7 @@ import { m0 } from '../../core/format.js';
 import { state } from '../../data/state.js';
 import { dAuto } from '../../domain/deliveries.js';
 import { FITL, OWNERS } from '../../domain/people.js';
-import { hasLoc, isLow, key, products, unitOf } from '../../domain/stock.js';
+import { hasLoc, isLow, key, products, qtyText } from '../../domain/stock.js';
 import { canSee } from '../../domain/permissions.js';
 import { openContract } from '../contracts/contracts.js';
 import { editDel } from '../deliveries/deliveries.js';
@@ -84,10 +84,7 @@ export const NLE = () => [
     n: 'Stock',
     L: () => products(),
     d: () => '',
-    sh: (r) => [
-      r.item,
-      [r.stock + ' ' + unitOf(r), hasLoc(r) ? r.location : '', r.supplier].filter(Boolean).join(' · '),
-    ],
+    sh: (r) => [r.item, [qtyText(r), hasLoc(r) ? r.location : '', r.supplier].filter(Boolean).join(' · ')],
     o: (r) => viewItem(key(r)),
   },
 ];

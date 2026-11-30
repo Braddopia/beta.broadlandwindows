@@ -49,5 +49,7 @@ export const ordTag = (r) => {
 
 export const reqTag = (r) => {
   const s = r.reqStatus || 'Pending';
+  /* (v19.18.21) part of an approved order has come in: the rest stays open */
+  if (s == 'Approved' && +r.received > 0) return tag('tag y', 'Part received: ' + r.received + ' of ' + r.qty);
   return tag('tag ' + (s == 'Approved' ? 'g' : s == 'Rejected' ? 'r' : s == 'Cleared' ? 'n' : 'y'), s);
 };

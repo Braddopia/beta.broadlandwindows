@@ -246,7 +246,8 @@ export function printDoc(t, sub, rows, ph, o) {
      number, or a quantity column whose cells start with a number: "22 Each", "180 Meters (M)"); money and percentages on the right.
      x.align ['l' | 'c' | 'r'] overrides a column. */
   const isM = (v) => /^-?£|^£-?|%$/.test(v);
-  const QTY = /^(qty|quantity|how many|in stock|stock|stock after|units|units in|units out|lines|moves|in|out|count|counted|system|diff|difference|reorder|reorder at|reorder qty)$/i;
+  const QTY =
+    /^(qty|quantity|how many|in stock|stock|stock after|units|units in|units out|lines|moves|in|out|count|counted|system|diff|difference|reorder|reorder at|reorder qty)$/i;
   /* codes, IDs, order numbers and dates stay on one line: a short value with no spaces, or a date */
   const isK = (v) => (v.length <= 18 && !/\s/.test(v)) || /^\d{1,2}[/ ][\w]{2,3}[/ ]\d{2,4}( \d{1,2}:\d{2})?$/.test(v);
   const colAlign = (x) =>

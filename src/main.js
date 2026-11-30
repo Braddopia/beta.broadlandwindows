@@ -338,6 +338,7 @@ startMigrations.stockListsInit();
 startMigrations.sampleRefresh();
 startMigrations.sampleStockRefresh();
 startMigrations.sampleRoll();
+startMigrations.barsToMetres();
 featuresLeadsLeadRecord.defineLeadRecord();
 featuresContractsContractRecord.defineContractRecord();
 featuresTourTour.listenForTourKeys();

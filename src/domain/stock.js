@@ -109,6 +109,9 @@ export function stockParts(r) {
   return [r.stock, '× ' + (mm ? mLabel(mm) : lengthUnit(r) || unitShort(r))];
 }
 export const stockText = (r) => stockParts(r).join(' ');
+/** stock in words for reports and messages: whole bars as "31 × 6.5M" (a bar product counted in Meters (M) still
+    counts bars), everything else with its unit, "22 Each", "180 Meters (M)" */
+export const qtyText = (r) => (barMm(r) ? stockText(r) : r.stock + ' ' + unitOf(r));
 /** the size to show under the item when it is not already the Unit (e.g. 4MM packers) */
 export const sizeNote = (r) => (r.length && r.length != '-' && !barMm(r) && !lengthUnit(r) ? String(r.length) : '');
 export const colTxt = (r) => [r.cInName, r.cOutName].filter((x) => x && x != '-').join(' / ') || '-';

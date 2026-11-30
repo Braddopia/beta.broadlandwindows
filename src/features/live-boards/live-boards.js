@@ -9,7 +9,7 @@ import { state } from '../../data/state.js';
 import { ORDDONE, dAuto, dDueToday, dLate } from '../../domain/deliveries.js';
 import { HC, absCode } from '../../domain/holidays.js';
 import { allLeads } from '../../domain/leads.js';
-import { hasLoc, isLow, isMove, products, unitOf } from '../../domain/stock.js';
+import { hasLoc, isLow, isMove, products, unitOf, qtyText } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
 import { LAY, flGet, layEdit } from '../home/home.js';
@@ -127,7 +127,7 @@ export function vLive() {
         .slice(0, 10)
         .map(
           (r) =>
-            `<div class="nrow"><span><b>${esc(r.item)}</b><small>${esc(hasLoc(r) ? r.location : 'No location')}</small></span><span class="tag ${r.stock <= 0 ? 'r' : 'y'}">${r.stock} ${esc(unitOf(r))}</span></div>`
+            `<div class="nrow"><span><b>${esc(r.item)}</b><small>${esc(hasLoc(r) ? r.location : 'No location')}</small></span><span class="tag ${r.stock <= 0 ? 'r' : 'y'}">${esc(qtyText(r))}</span></div>`
         )
         .join('') || emptyArt('stock', 'Nothing low on stock.')
     }</div>`,
@@ -231,7 +231,7 @@ export function boardData(b) {
                 row(
                   esc(r.item),
                   esc(hasLoc(r) ? r.location : 'No location'),
-                  `<span class="tag ${r.stock <= 0 ? 'r' : isLow(r) ? 'y' : 'g'}">${r.stock} ${esc(unitOf(r))}</span>`
+                  `<span class="tag ${r.stock <= 0 ? 'r' : isLow(r) ? 'y' : 'g'}">${esc(qtyText(r))}</span>`
                 )
               )
               .join('') ||
@@ -470,7 +470,7 @@ export function priorities() {
     );
   products()
     .filter((r) => r.stock > 0 && isLow(r))
-    .forEach((r) => o.push({ p: 2, k: 'Low Stock', t: r.item, s: r.stock + ' ' + unitOf(r) + ' left', o: '6' }));
+    .forEach((r) => o.push({ p: 2, k: 'Low Stock', t: r.item, s: qtyText(r) + ' left', o: '6' }));
   return o.sort((a, b) => a.p - b.p || String(a.o).localeCompare(String(b.o)));
 }
 /* hide rows that don't fit in each panel (big-screen mode) and say how many more */

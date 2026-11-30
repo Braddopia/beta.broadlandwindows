@@ -305,11 +305,17 @@ export let DASH_AV = { k: [], p: [] };
 export const DASH_DEF = {
   admin: { k: ['pipe', 'live', 'bal', 'calls'], p: ['hol', 'fits', 'del', 'res'] },
   beta: { k: ['pipe', 'live', 'bal', 'calls'], p: ['hol', 'fits', 'del', 'res'] },
-  staff: { k: ['calls', 'nfit', 'dtoday', 'low'], p: ['hol', 'fits', 'del', 'calls'] },
+  staff: { k: ['calls', 'nfit', 'dtoday', 'low', 'out'], p: ['hol', 'fits', 'del', 'calls'] },
 };
 export function dashGet() {
   state.dash = state.dash || {};
   const d = state.dash[USER];
+  /* (v19.18.21, the owner's choice) a Standard User's Overview has Out Of Stock beside Low Stock Lines: added once to
+     a layout they saved before, and they can still take it off with Customise */
+  if (d && ROLE == 'staff' && Array.isArray(d.k) && !d.out19) {
+    d.out19 = 1;
+    if (!d.k.includes('out')) d.k.splice(d.k.includes('low') ? d.k.indexOf('low') + 1 : d.k.length, 0, 'out');
+  }
   return d && Array.isArray(d.k) && Array.isArray(d.p) ? d : DASH_DEF[ROLE] || DASH_DEF.staff;
 }
 export let DZ = null;

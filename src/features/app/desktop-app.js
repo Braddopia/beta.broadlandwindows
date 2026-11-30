@@ -43,15 +43,21 @@ export const updChecked = () => checked || !!waiting;
 /** the version running now (the build writes it into the page) */
 export const appVersion = () => (typeof APP_BUILD == 'string' ? APP_BUILD : '');
 /* '19.18.9' < '19.18.10' */
-const vnum = (v) => String(v).split('.').map((x) => parseInt(x, 10) || 0);
+const vnum = (v) =>
+  String(v)
+    .split('.')
+    .map((x) => parseInt(x, 10) || 0);
 const newer = (a, b) => {
   const x = vnum(a),
     y = vnum(b);
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) != (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++)
+    if ((x[i] || 0) != (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 };
 const sec = (n) =>
-  n && typeof n == 'object' ? { t: String(n.t || '').slice(0, 60), d: String(n.d || '').slice(0, 400) } : String(n).slice(0, 400);
+  n && typeof n == 'object'
+    ? { t: String(n.t || '').slice(0, 60), d: String(n.d || '').slice(0, 400) }
+    : String(n).slice(0, 400);
 /** the releases in version.json newer than version `have`, newest first (at most 12) */
 function missed(R, have) {
   if (!Array.isArray(R)) return [];

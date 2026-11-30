@@ -30,6 +30,7 @@ import {
   stockText,
   stt,
   unitOf,
+  qtyText,
 } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
@@ -568,15 +569,24 @@ export function ieSave() {
     st,
     kind == 'request' ? { reqStatus: 'Pending', ord: nextOrd('P'), note: o.note } : {}
   );
+  /* (v19.18.21, the owner's choice) taking stock below its reorder level raises an alert */
+  if (kind == 'remove' && ex && cur >= ro(ex) && st < ro(ex)) {
+    row.flag = true;
+    row.why = st <= 0 ? 'Now out of stock' : 'Now below its reorder level of ' + ro(ex);
+  }
   state.items.unshift(row);
   if (kind == 'add') linkBar(pid, o);
   iePhotos(pid);
   if (iePre.fromReq) {
     const q = byUid(iePre.fromReq);
     if (q) {
-      q.reqStatus = 'Cleared';
-      q.cleared = true;
+      /* (v19.18.21, the owner's choice) part of the order received: the rest stays open to receive later */
+      q.received = +((+q.received || 0) + o.qty).toFixed(3);
       q.receivedAt = Date.now();
+      if (q.received >= +q.qty) {
+        q.reqStatus = 'Cleared';
+        q.cleared = true;
+      }
     }
   }
   audit(
@@ -590,7 +600,11 @@ export function ieSave() {
   toast(
     kind == 'request'
       ? 'Request ' + row.ord + ' sent for approval'
-      : (kind == 'add' ? 'Added ' : 'Removed ') + stockText({ ...row, stock: o.qty }) + ', now ' + st
+      : (kind == 'add' ? 'Added ' : 'Removed ') +
+          stockText({ ...row, stock: o.qty }) +
+          ', now ' +
+          st +
+          (row.flag ? '. ' + row.why + ': the office is alerted' : '')
   );
 }
 /* Cutting section (v19.18.4): the product's material, and for an aluminium profile whether it is cut from full bars
@@ -745,7 +759,7 @@ export function found(code, pv) {
   }
   const k = r.pid;
   openModal(
-    `<h2>${esc(r.item)}</h2><p class="muted">${r.stock} ${esc(unitOf(r))} in stock at ${esc(hasLoc(r) ? r.location : 'no location')}.${can('money') ? ' ' + money(r.cost) + ' each.' : ''}</p>${gallery(pphotos(k).slice(0, 3))}<div class="mact col"><button class="btn green" ${onClick('stockForm', 'add', k)}>Add stock</button><button class="btn red" ${onClick('stockForm', 'remove', k)}>Remove stock</button><button class="btn" ${onClick('stockForm', 'request', k)}>Request item</button><button class="btn ghost" ${onClick('editItem', k)}>Edit item and photos</button></div>`
+    `<h2>${esc(r.item)}</h2><p class="muted">${esc(qtyText(r))} in stock at ${esc(hasLoc(r) ? r.location : 'no location')}.${can('money') ? ' ' + money(r.cost) + ' each.' : ''}</p>${gallery(pphotos(k).slice(0, 3))}<div class="mact col"><button class="btn green" ${onClick('stockForm', 'add', k)}>Add stock</button><button class="btn red" ${onClick('stockForm', 'remove', k)}>Remove stock</button><button class="btn" ${onClick('stockForm', 'request', k)}>Request item</button><button class="btn ghost" ${onClick('editItem', k)}>Edit item and photos</button></div>`
   );
 }
 export function newFromCode(c) {
