@@ -18,7 +18,7 @@ import { state } from '../../data/state.js';
 import { DEFAULT_KERF, MIN_OFFCUT, barLenOf, groupBars, offcutsOf, optimiseBars } from '../../domain/barcut.js';
 import { jobTitle } from '../../domain/job-title.js';
 import { canSee } from '../../domain/permissions.js';
-import { ikey, moveRow, prod, products, stkId, unitOf } from '../../domain/stock.js';
+import { ikey, moveRow, prod, products, stkId, stockText } from '../../domain/stock.js';
 import { SIDE } from '../../config/colours.js';
 import { printDoc } from '../../print/print.js';
 import { form } from '../../ui/forms/form.js';
@@ -153,7 +153,7 @@ export function barPlan(D, p, pi) {
     G = groupBars(R.bars.map((b) => ({ ...b, kerf: D.kerf })));
   const lp = findProd(p.code);
   return String(html`<div class="bar-sum"><b>${S.bars} bar${S.bars == 1 ? '' : 's'}</b><span>Wastage, including what is left of each bar: ${mm(S.waste)}mm = ${pct(S.wastePct)}</span>${
-    lp ? html`<span class="${lp.r.stock < S.bars ? 'bad' : 'ok'}">${lp.r.stock} ${unitOf(lp.r)} in stock</span>` : ''
+    lp ? html`<span class="${lp.r.stock < S.bars ? 'bad' : 'ok'}">${stockText(lp.r)} in stock</span>` : ''
   }</div>
     ${R.unplaced.length ? html`<div class="note bad"><b>${R.unplaced.length} cut${R.unplaced.length == 1 ? '' : 's'} longer than the bar:</b> ${[...new Set(R.unplaced.map((u) => mm(u.len) + 'mm'))].join(', ')}.</div>` : ''}
     ${G.map((g, i) => html`<div class="bar-row"><span class="bar-no">${i + 1})</span><span class="bar-x">${g.n}×</span><div class="bar-svg">${barSvg(g.bar, p.bar, D.trim)}</div></div>`)}
@@ -427,7 +427,7 @@ export function barBookGo() {
   const note = 'Cutting list' + (jobTitle(D.jobNo, D.jobName) ? ' ' + jobTitle(D.jobNo, D.jobName) : '');
   let out = 0,
     back = 0;
-  P.forEach(({ lp, bars, offs }) => {
+  P.forEach(({ p, lp, bars, offs }) => {
     const r = prod(lp.r.pid);
     if (!r) return;
     /* the full bars used come out */
@@ -450,6 +450,9 @@ export function barBookGo() {
               reorder: 0,
               reorderQty: undefined,
               barcode: '',
+              /* an offcut is worth its share of the full bar, not a whole bar (the stock value would grow with
+                 every booking) */
+              cost: p.bar > 0 ? Math.round(((+r.cost || 0) * len * 100) / p.bar) / 100 : +r.cost || 0,
               desc: r.desc || '',
               notes: 'Offcut of ' + r.item,
             };
@@ -653,7 +656,7 @@ export function plugProfilePicker() {
     barProducts().map((x) => ({
       v: x.r.item,
       t: x.r.item + (x.r.desc ? ' · ' + x.r.desc : ''),
-      s: mm(x.bar) + 'mm bar · ' + x.r.stock + ' ' + unitOf(x.r) + ' in stock',
+      s: mm(x.bar) + 'mm bar · ' + stockText(x.r) + ' in stock',
     }))
   );
 }

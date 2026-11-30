@@ -6,13 +6,14 @@
 import { onClick, rowClick } from '../../core/actions.js';
 import { fd, today } from '../../core/dates.js';
 import { $, $$ } from '../../core/dom.js';
+import { on } from '../../core/events.js';
 import { html, raw } from '../../core/html.js';
 import { lines, m0, money } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { state } from '../../data/state.js';
 import { can } from '../../domain/permissions.js';
-import { colTxt, stt, unitOf } from '../../domain/stock.js';
+import { colTxt, stockText, stt } from '../../domain/stock.js';
 import { conPhones } from '../contacts/contacts.js';
 import { abList } from '../records/ab-list.js';
 import { abPlace } from '../records/record-page.js';
@@ -54,6 +55,20 @@ const phonesOf = (x) => {
 };
 const emailsOf = (x) => [x.email, ...lines(x.emails)].filter(Boolean);
 
+/** start-up step (run once by main.js): a supplier window brought back after a window on top of it closed (a stock
+    request, a delivery, Edit Supplier) is drawn again, so its counts, tabs and Request Low Items are up to date */
+export function plugSupplierWindowIn() {
+  on('window-back', (k) => k == 'supplier' && supRedraw());
+}
+/** draw the open supplier window again where it was (same tab and scroll); nothing happens when it is not open */
+export function supRedraw() {
+  if (!S.name || !$('#mbox > .rw[data-kind="supplier"]') || !state.suppliers.some((s) => s.name == S.name)) return;
+  const rb = $('#mbox .rw-b'),
+    y = rb ? rb.scrollTop : 0;
+  supWin(S.name, S.tab);
+  const nb = $('#mbox .rw-b');
+  if (nb) nb.scrollTop = y;
+}
 /** open a supplier by name */
 export function supWin(n, tab) {
   const x = state.suppliers.find((s) => s.name == n);
@@ -66,7 +81,7 @@ export function supWin(n, tab) {
     L = order(),
     pos = L.indexOf(x.name),
     last = L.length - 1,
-    need = [...s.out, ...s.low],
+    need = s.need,
     ph = phonesOf(x),
     em = emailsOf(x),
     next = s.D.slice().sort((a, b) => String(a.due).localeCompare(String(b.due)))[0];
@@ -174,8 +189,10 @@ function supPanel(k, x, s) {
           ? s.L.slice()
               .sort((a, b) => a.stock - b.stock)
               .map((r) => {
-                const t = stt(r);
-                return html`<tr><td><code>${r.pid}</code></td><td><b>${r.item}</b></td><td>${[r.length != '-' ? r.length : '', colTxt(r) != '-' ? colTxt(r) : ''].filter(Boolean).join(', ') || '-'}</td><td class="n">${r.stock} ${unitOf(r)}</td>${Ad ? html`<td class="n">${money(r.cost)}</td>` : ''}<td><span class="tag fw ${t[1]}">${t[0] == 'OK' ? 'In Stock' : t[0]}</span></td><td>${t[0] != 'OK' ? html`<button class="mini pri" ${raw(onClick('stockForm', 'request', r.pid))}>Request</button>` : ''}</td></tr>`;
+                const t = stt(r),
+                  /* already asked for: its request shows instead of a second Request button */
+                  q = s.req.find((x) => x.pid == r.pid);
+                return html`<tr><td><code>${r.pid}</code></td><td><b>${r.item}</b></td><td>${[r.length != '-' ? r.length : '', colTxt(r) != '-' ? colTxt(r) : ''].filter(Boolean).join(', ') || '-'}</td><td class="n">${stockText(r)}</td>${Ad ? html`<td class="n">${money(r.cost)}</td>` : ''}<td><span class="tag fw ${t[1]}">${t[0] == 'OK' ? 'In Stock' : t[0]}</span></td><td>${q ? raw(ordTag(q) + ' ' + reqTag(q)) : t[0] != 'OK' ? html`<button class="mini pri" ${raw(onClick('stockForm', 'request', r.pid))}>Request</button>` : ''}</td></tr>`;
               })
           : raw(
               `<tr><td colspan="${Ad ? 7 : 6}" class="empty">No stock linked yet. Set the supplier on a product in Inventory.</td></tr>`
@@ -207,7 +224,7 @@ function supPanel(k, x, s) {
         s.req.length
           ? s.req.map(
               (r) =>
-                html`<tr><td>${raw(ordTag(r))}</td><td>${r.item}</td><td class="n">${r.qty} ${unitOf(r)}</td><td>${raw(reqTag(r))}</td></tr>`
+                html`<tr><td>${raw(ordTag(r))}</td><td>${r.item}</td><td class="n">${stockText({ ...r, stock: r.qty })}</td><td>${raw(reqTag(r))}</td></tr>`
             )
           : raw('<tr><td colspan="4" class="empty">No open requests.</td></tr>')
       }</tbody></table></div>`

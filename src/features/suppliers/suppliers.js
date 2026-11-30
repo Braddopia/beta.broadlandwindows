@@ -22,7 +22,7 @@ import { uiState } from '../../ui/ui-state.js';
 import * as repos from '../../data/repository.js';
 import { plugInForms } from '../../ui/forms/form.js';
 import { celebrate } from '../../ui/success.js';
-import { supWin } from './supplier-window.js';
+import { supRedraw, supWin } from './supplier-window.js';
 
 export const sups = () => state.suppliers;
 export const SUPN = (cur) => ['', ...new Set([...sups().map((x) => x.name), cur || ''].filter(Boolean))];
@@ -37,20 +37,25 @@ export function supStats(x) {
   const P = products(),
     L = P.filter((r) => r.supplier == x.name),
     td = today(),
-    D = state.deliveries.filter((d) => d.supplier == x.name && d.status != 'Received');
-  return {
-    L,
-    units: sum(L, (r) => r.stock),
-    value: sum(L, (r) => r.stock * r.cost),
-    low: L.filter((r) => r.stock > 0 && isLow(r)),
-    out: L.filter((r) => r.stock <= 0),
-    req: state.items.filter(
+    D = state.deliveries.filter((d) => d.supplier == x.name && d.status != 'Received'),
+    low = L.filter((r) => r.stock > 0 && isLow(r)),
+    out = L.filter((r) => r.stock <= 0),
+    req = state.items.filter(
       (r) =>
         r.type == 'request' &&
         ['Pending', 'Approved'].includes(r.reqStatus) &&
         !r.cleared &&
         L.some((p) => p.pid == r.pid)
-    ),
+    );
+  return {
+    L,
+    units: sum(L, (r) => r.stock),
+    value: sum(L, (r) => r.stock * r.cost),
+    low,
+    out,
+    req,
+    /* out or low and not already asked for: what Request Low Items would request */
+    need: [...out, ...low].filter((r) => !req.some((q) => q.pid == r.pid)),
     D,
     od: D.filter((d) => d.due < td && d.status != 'In transit'),
   };
@@ -117,8 +122,7 @@ export function supOpen(n) {
 export function supReorder(i) {
   const x = state.suppliers[i];
   if (!x) return;
-  const s = supStats(x),
-    need = [...s.out, ...s.low].filter((r) => !s.req.some((q) => q.pid == r.pid));
+  const need = supStats(x).need;
   if (!need.length) {
     toast('Everything low already has a request');
     return;
@@ -140,7 +144,8 @@ export function supReorderGo(x, need) {
   audit('Reorder requested', x.name, need.length + ' lines');
   store();
   render();
-  toast(need.length + ' requests sent for approval');
+  supRedraw();
+  toast(need.length + (need.length == 1 ? ' request' : ' requests') + ' sent for approval');
 }
 export function supDetail(i) {
   const x = state.suppliers[i];

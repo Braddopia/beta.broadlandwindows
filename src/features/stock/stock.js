@@ -50,7 +50,7 @@ import { ordTag, reqTag } from '../../ui/components/tags.js';
 import { hex } from '../../config/colours.js';
 import { form } from '../../ui/forms/form.js';
 import { askYes, closeModal, openModal } from '../../ui/modal.js';
-import { hit, q, render } from '../../ui/shell/router.js';
+import { goAsk, hit, q, render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import { stockLists } from '../../domain/stock-lists.js';
@@ -72,6 +72,8 @@ export function invFiltered() {
     I.f == 'all' ||
     (I.f == 'low' && isLow(r) && r.stock > 0) ||
     (I.f == 'out' && r.stock <= 0) ||
+    /* under the reorder level, out of stock or not: Overview's Low Stock Lines */
+    (I.f == 'reorder' && isLow(r)) ||
     (I.f == 'noloc' && !hasLoc(r)) ||
     (I.f == 'nosup' && !r.supplier) ||
     (I.f == 'qc' && qcIssue(r, today()));
@@ -170,7 +172,7 @@ export function vProducts(tog) {
       ['inv.f', 'low'],
     ],
     ['Out Of Stock', cnt((r) => r.stock <= 0), cnt((r) => r.stock <= 0) ? 'bad' : '', ['inv.f', 'out']],
-    ['Pending Requests', pend, pend ? 'warn' : '', ['moves', 'request']],
+    ['Pending Requests', pend, pend ? 'warn' : '', ['moves', 'pending']],
     ['Alerts', alerts, alerts ? 'bad' : '', ['moves', 'alert']],
   ];
   const kpi = (k) =>
@@ -178,7 +180,9 @@ export function vProducts(tog) {
       ? `<button class="kpi ${k[2]} ${(k[3][0] == 'inv.f' && I.f == k[3][1]) || (k[3][0] == 'tile' && k[3][1] != 'all' && I.sort == k[3][1] && I.dir == -1) ? 'on' : ''}" title="${{ all: 'Show every product (clears the filters)', stock: 'Most stock first', value: 'Highest value first' }[k[3][1]] || ''}" ${k[3][0] == 'moves' ? onClick('invMoves', k[3][1]) : k[3][0] == 'tile' ? onClick('invTile', k[3][1]) : onClick('setUI', k[3][0], k[3][1])}><small>${k[0]}</small><b>${k[1]}</b></button>`
       : `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b></div>`;
   const ch = (v, t) => `<button class="chip ${I.f == v ? 'on' : ''}" ${onClick('setUI', 'inv.f', v)}>${t}</button>`;
-  const filtersOn = I.sup != 'all' || I.loc != 'all' || I.area != 'all' || I.unit != 'all' || I.grp != 'all';
+  /* the Low or out filter has no chip of its own: it shows as a filter that is on, with Clear filters */
+  const filtersOn =
+    I.sup != 'all' || I.loc != 'all' || I.area != 'all' || I.unit != 'all' || I.grp != 'all' || I.f == 'reorder';
   invShowExact();
   const rows = pg.rows
     .map((r) => {
@@ -203,6 +207,25 @@ export function vProducts(tog) {
   <div class="tw"><table class="ptb fx t-inv"><thead><tr><th class="i-sel" data-col="sel"><input type="checkbox" aria-label="Select all on this page" ${pg.rows.length && pg.rows.every((r) => SEL.has(key(r))) ? 'checked' : ''} ${onEvent('onchange', 'invAll', 'this.checked')}></th>${thS('inv', 'pid', 'ID', 'i-id')}${thS('inv', 'item', 'Item', 'i-item')}${thS('inv', 'stock', 'Stock', 'i-stock')}${thS('inv', 'location', 'Location', 'i-loc')}${thS('inv', 'colours', 'Colours', 'c-md i-col')}${thS('inv', 'desc', 'Description', 'i-desc')}<th class="i-gap" aria-hidden="true"></th>${thS('inv', 'cost', 'Cost', 'c-sm i-cost')}${Ad ? thS('inv', 'value', 'Value', 'c-md i-val') : ''}${thS('inv', 'status', 'Status', 'i-st')}<th class="ac" data-col="act"><span class="sr">Actions</span></th></tr></thead><tbody>${rows || `<tr><td colspan="14" class="empty">${emptyArt('stock', 'No products match.')}</td></tr>`}</tbody></table></div>
   ${pagerH('inv', pg, 'products')}
   <div style="margin-top:1.1rem">${suppliersPanel()}</div>`;
+}
+/** open Inventory from a tile on another page (Overview): 'reorder' (under the reorder level, out or not), 'low',
+    'out', 'pending' (requests waiting for approval) or 'all', with the other filters and the search cleared so the
+    list matches the tile's number */
+export function invOpen(k) {
+  goAsk('stock', () => {
+    Object.assign(uiState.inv, {
+      sup: 'all',
+      loc: 'all',
+      area: 'all',
+      unit: 'all',
+      grp: 'all',
+      q: '',
+      page: 1,
+      f: ['low', 'out', 'reorder'].includes(k) ? k : 'all',
+      v: k == 'pending' ? 'moves' : 'products',
+    });
+    if (k == 'pending') Object.assign(uiState.mov, { f: 'pending', page: 1 });
+  });
 }
 export function invMoves(f) {
   uiState.inv.v = 'moves';
@@ -284,6 +307,7 @@ export function invFilter(btn) {
      ['all', 'All statuses'],
      ['low', 'Low stock'],
      ['out', 'Out of stock'],
+     ['reorder', 'Low or out (to reorder)'],
      ['noloc', 'No location'],
      ['nosup', 'No supplier'],
      ['qc', 'QC issues'],
@@ -498,16 +522,21 @@ export function invNewRun() {
 }
 export function invCsv(onlySel) {
   const Ad = can('money'),
-    P = onlySel ? products().filter((r) => SEL.has(key(r))) : invFiltered();
+    P = onlySel ? products().filter((r) => SEL.has(key(r))) : invFiltered(),
+    /* "-" means not set: an empty cell (a cell starting "-" would be written as '- to keep spreadsheets safe) */
+    v = (x) => (x == null || x == '-' ? '' : x);
   csvDownload('broadland-stock-' + today() + '.csv', [
     [
       'Stock ID',
       'Item',
+      'Description',
       'Length',
       'Colour In',
       'Colour Out',
       'Unit',
       'Location',
+      'Stock-Take Area',
+      'Product Group',
       'Stock',
       'Reorder Level',
       'Supplier',
@@ -517,11 +546,14 @@ export function invCsv(onlySel) {
     ...P.map((r) => [
       r.pid,
       r.item,
-      r.length,
-      r.cInName,
-      r.cOutName,
+      v(r.desc),
+      v(r.length),
+      v(r.cInName),
+      v(r.cOutName),
       unitOf(r),
-      r.location,
+      v(r.location),
+      v(r.area),
+      v(r.group),
       r.stock,
       ro(r),
       r.supplier || '',
