@@ -966,3 +966,12 @@ page, page build times and a CPU profile). Findings and fixes:
 - Reports: every product table starts with Stock ID (stock lists, Find It, money, checks, activity, stock-take differences). Report buttons use `repBtn(pid)` and open an `openFpop` menu at the button (`reportProd(k, btn)`, `invRep('', btn)`; `prodRepGo`, `invRunGo`, `takeRepGo`).
 - Updates: the build puts the release notes into the app as `APP_NOTES`; Settings → Version has a Change Log button (`changeLog`). `update-card.js` remembers the version put away with Remind Me (`laterVer`); a newer version shows the window again at once, and an open window / chip is redrawn for a newer one.
 - Tests: `tests/e2e/round-191824.spec.js`; old tests updated for the new layout.
+
+## v19.18.25: item window steady, Request picks an existing product, stock take for managers, updates straight away
+- The Add Stock window scrolled as a whole: the hidden "(required)" note (`.sr`) was positioned against `#mbox` far down the form. `.sr` now has `top:0;left:0` (fixes it in every window), and on computers `.mb:has(>.ie)` does not scroll (only `.ie-f`).
+- Reorder level has no placeholder (the owner's choice). The barcode tick is centred (`.ie-f .ff .bc-w label.cbl{margin:0}`).
+- Request (`item-window.js` `pickOnly()`): like Remove, no new Stock ID, product boxes read-only, picks an existing product by Stock ID or code; saving with no match is refused ("Only a product already in Inventory can be requested").
+- Stock take (`stock-take.js`): managers see System and Diff unless they hide them (`uiState.take.hideSys`); rows use the Inventory table (`ptb fx t-inv tk-t`: ID, Item with description, Location with area, Colours, System, Counted, Diff, Counted By). The count box has up/down buttons (`takeStep`), arrow keys step too, and only digits and a point can be typed (`takeKey`, `takeNum`). On a phone ID and Colours step aside and the location shows under the item.
+- Updates: `desktop-app.js` checks every 30 s (was 2 min); `update-card.js` retries every second while a pop-up, tour or the screen saver is in the way (was 15 s).
+- Asked the owner: what "from stock take it doesn't update products count" means (applying counts does update stock; counting alone does not, by design).
+- Tests: `tests/e2e/round-191825.spec.js`; older tests updated.

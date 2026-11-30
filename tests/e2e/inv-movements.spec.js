@@ -25,7 +25,8 @@ test('a request typed by item code is for the product in stock, and goes request
   await page.locator('#f_item').dispatchEvent('input');
   /* the product is picked: its Stock ID, not a new one */
   await expect(page.locator('#f_pid')).toHaveValue(p.pid);
-  await expect(page.locator('#iePick')).toContainText('found');
+  // (v19.18.25) a request picks a product already in Inventory, as Remove does
+  await expect(page.locator('#iePick')).toContainText('picked');
   await page.fill('#f_qty', '4');
   await page.click('#mbox [data-act=ieSave]');
   await expect(page.locator('#toast')).toContainText('sent for approval');

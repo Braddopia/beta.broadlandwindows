@@ -131,7 +131,8 @@ body.rm *:not(#saver,#saver *,#splash,#splash *),body.rm :not(#saver *,#splash *
 /* ==== required marks,scan button,fewer animations ==== */
 /* required star and admin lock: one look everywhere */
 .rq{color:var(--red);font-weight:700;margin-left:.2rem}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* (v19.18.25) pinned to the top left, so a hidden note far down a form never makes its window scroll */
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 label .lockd,.rf>span .lockd{margin-left:.35rem;vertical-align:middle}
 .rf>span{display:flex;align-items:center;flex-wrap:wrap}
 .rf input[readonly]{background:var(--card2);color:var(--muted);cursor:not-allowed}

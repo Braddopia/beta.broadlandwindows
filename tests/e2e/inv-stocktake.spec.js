@@ -63,7 +63,8 @@ test('a standard user counts blind: no over and under figures, no difference rep
 
 test('a manager sees the difference as a plain table cell, red when under', async ({ app }) => {
   await startTake(app);
-  await app.page.click('text=Show System Quantities');
+  // (v19.18.25) a manager sees the system quantities without asking
+  await expect(app.page.locator('#main .tk-t th:has-text("System")')).toHaveCount(1);
   const box = app.page.locator('input.cnt').first();
   await box.fill('0');
   await box.press('Enter');
@@ -78,8 +79,14 @@ test('a count below 0 is refused and the box goes back to the last count', async
   const pid = await box.getAttribute('data-pid');
   await box.fill('4');
   await box.press('Enter');
-  await box.fill('-3');
+  // (v19.18.25) the box takes numbers only: a minus sign cannot be typed
+  await box.fill('');
+  await box.pressSequentially('-3');
+  await expect(box).toHaveValue('3');
+  await box.fill('4');
   await box.press('Enter');
+  // and a count below 0 sent another way is still refused
+  await app.call('takeSet', pid, '-3');
   await expect(app.page.locator('#toast')).toContainText('cannot be less than 0');
   await expect(app.page.locator('input.cnt').first()).toHaveValue('4');
   expect(await app.run((p) => openTake().counts[p].q, pid)).toBe(4);
@@ -211,5 +218,5 @@ test('on a phone the count box is on screen and a line with no code shows no emp
   expect(tw[2]).toBeLessThanOrEqual(390);
   const box = await app.page.locator('input.cnt').first().boundingBox();
   expect(box.x + box.width).toBeLessThanOrEqual(390);
-  await expect(app.page.locator('#main .tk-t tbody tr').first().locator('td').first().locator('code')).toHaveCount(0);
+  await expect(app.page.locator('#main .tk-t tbody tr').first().locator('td.i-item code')).toHaveCount(0);
 });

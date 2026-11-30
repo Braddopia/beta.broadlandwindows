@@ -82,3 +82,30 @@
 .rep-m .pm-i b{display:block;font-weight:700}.rep-m .pm-i small{display:block;color:var(--muted);font-size:.76rem;margin-top:.1rem}
 .rep-m .pm-h{margin:.55rem .7rem .25rem}.rep-m .pm-h:first-child{margin-top:.2rem}
 .rep-m .rep-opt{display:flex;flex-direction:column;gap:.3rem;padding:.4rem .6rem .5rem;margin-bottom:.2rem;border-bottom:1px solid var(--line)}
+/* (v19.18.25) on a computer only the form column scrolls: the window's title and buttons stay put */
+@media(min-width:901px){.mb:has(>.ie){overflow:hidden}}
+.bc-w .cbl{display:flex;align-items:center;gap:.4rem;line-height:1.2;height:auto}.bc-w .cbl input{margin:0;flex:none}
+.ie-f .ff .bc-w label.cbl{margin:0}
+/* (v19.18.25) stock take, laid out like the Inventory list: the count box with its own up and down buttons */
+.tk-t .tk-in,.tk-t .i-diff{text-align:center}
+.tk-t .cnt-w{display:inline-flex;align-items:stretch;border:1px solid var(--field-line);border-radius:9px;background:var(--card);overflow:hidden}
+.tk-t .cnt-w:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.tk-t .cnt-w input.cnt{width:5.5rem;height:2.3rem;border:0;border-radius:0;background:none;text-align:center;font-weight:700;-moz-appearance:textfield;appearance:textfield;box-shadow:none}
+.tk-t .cnt-w input.cnt::-webkit-inner-spin-button,.tk-t .cnt-w input.cnt::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tk-t .cnt-st{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.tk-t .cnt-st button{flex:1;width:1.7rem;border:0;background:var(--card2);color:var(--muted);font-size:.55rem;line-height:1;cursor:pointer;padding:0}
+.tk-t .cnt-st button+button{border-top:1px solid var(--line)}
+.tk-t .cnt-st button:hover{background:var(--blue-bg);color:var(--blue)}
+.tk-t tr.tk-done td.i-id code{background:color-mix(in srgb,var(--green) 14%,transparent)}
+.tk-t td small.tk-loc{display:none}
+@media(max-width:600px){.tk-t td small.tk-loc{display:block}}
+.ptb.fx.t-inv.tk-t td.i-item>small.tk-loc{display:none}
+/* stock take on a phone: the item, its count and the difference; ID and colours step aside (the Stock ID is in the
+   product window), where it is kept shows under the item */
+@media(max-width:600px){
+  .tk-t .i-id,.tk-t .i-col,.tk-t .i-gap{display:none}
+  .ptb.fx.t-inv.tk-t td.i-item>small.tk-loc,.tk-t td small.tk-loc{display:block}
+  .tk-t .cnt-w input.cnt{width:3.6rem}
+  .tk-t td.i-item,.tk-t td.i-item>*,.tk-t td.i-loc>*{white-space:normal;overflow-wrap:anywhere}
+  .tk-t th,.tk-t td{padding-left:.4rem;padding-right:.4rem}
+}

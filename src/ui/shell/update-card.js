@@ -35,7 +35,8 @@ export function showUpdate(u) {
      before, its hidden scene stopped the window from ever showing again. */
   if ($('.ov.open') || $('#saver.on') || $('#tour.open')) {
     clearTimeout(retryT);
-    retryT = setTimeout(() => showUpdate(last), 15e3);
+    /* (v19.18.25) looked at again every second, so it shows the moment the screen saver or pop-up closes */
+    retryT = setTimeout(() => showUpdate(last), 1000);
     return;
   }
   const where = u.app ? 'app' : 'page',

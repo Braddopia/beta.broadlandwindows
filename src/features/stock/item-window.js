@@ -58,6 +58,8 @@ export function stockForm(kind, k, pre) {
 export function editItem(k) {
   itemWindow('edit', k);
 }
+/** (v19.18.25, the owner's rule) Remove and Request only pick a product that is already in Inventory */
+const pickOnly = () => ieMode == 'remove' || ieMode == 'request';
 export function ieFields() {
   const Ad = can('money'),
     Own = can('manage'),
@@ -68,13 +70,13 @@ export function ieFields() {
     {
       k: 'pid',
       l: ed && Own && !ieView ? 'Stock ID (admin override, must be unique)' : 'Stock ID',
-      ro: !(ed && Own) && ieMode != 'remove',
+      ro: !(ed && Own) && !pickOnly(),
       /* (v19.18.24) admin-only boxes show the lock, as in My Details */
       lock: ed && !Own,
-      req: ieMode != 'remove',
+      req: !pickOnly(),
       max: 24,
       sec: 'p',
-      ...(ieMode == 'remove' ? { ph: 'Type or scan', scan: 1 } : {}),
+      ...(pickOnly() ? { ph: 'Type or scan', scan: 1 } : {}),
     },
     {
       k: 'item',
@@ -94,13 +96,13 @@ export function ieFields() {
       w: 'full',
       sec: 'p',
       ph: 'What it is, as on the count sheet',
-      ro: ieMode == 'remove',
+      ro: pickOnly(),
       /* (v19.18.24, the owner's rule) every product has a description: required when a product is made or edited
          (checked in ieSave), not when adding to, requesting or receiving one that is already in stock */
       star: ieMode == 'edit' || ieMode == 'add',
     },
     /* (v19.18.24, the owner's layout) Unit, then its number (numbers only), then Product Group */
-    { k: 'unit', l: 'Unit', t: 'select', o: UNITS, sec: 's', ro: ieMode == 'remove' },
+    { k: 'unit', l: 'Unit', t: 'select', o: UNITS, sec: 's', ro: pickOnly() },
     { k: 'length', l: lenBox(unitOf(r)).l, max: 12, sec: 's', ph: lenBox(unitOf(r)).ph },
     { k: 'group', l: 'Product group', t: 'select', o: listChoices(stockLists().groups, r.group), sec: 's' },
     ed
@@ -110,7 +112,7 @@ export function ieFields() {
     /* (v19.18.24) the side each colour is on, faint inside the box instead of under it */
     { k: 'cInName', l: 'Colour in (B)', t: 'colour', w: 'full', sec: 'c', ph: SIDE.B + ': name, code or RAL' },
     { k: 'cOutName', l: 'Colour out (A)', t: 'colour', w: 'full', sec: 'c', ph: SIDE.A + ': name, code or RAL' },
-    ...(ieMode != 'remove'
+    ...(!pickOnly()
       ? [
           {
             k: 'reorder',
@@ -119,8 +121,7 @@ export function ieFields() {
             max: 1e6,
             dp: 0,
             sec: 'o',
-            /* (v19.18.24) empty means 0; the note sits faint inside the box */
-            ph: '0 = no low-stock warning',
+            /* (v19.18.25, the owner's choice) empty means 0, with no note */
           },
           { k: 'reorderQty', l: 'Reorder quantity', t: 'number', max: 1e6, dp: 0, sec: 'o' },
           { k: 'lead', l: 'Lead time (days)', t: 'number', max: 365, dp: 0, sec: 'o' },
@@ -145,7 +146,7 @@ export function ieFields() {
       o: listChoices(stockLists().locs, r.location),
       sec: 'l',
       create: 'stockLoc',
-      ro: ieMode == 'remove',
+      ro: pickOnly(),
     },
     {
       k: 'area',
@@ -161,7 +162,7 @@ export function ieFields() {
       sec: 'l',
       create: 'stockArea',
     },
-    ...(ieMode == 'remove'
+    ...(pickOnly()
       ? [{ k: 'supplier', l: 'Supplier', ro: 1, sec: 'l' }]
       : [
           {
@@ -248,7 +249,7 @@ export function itemWindow(mode, k, pre) {
         material: matOf(r.pid),
       }
     : {
-        pid: mode == 'remove' ? '' : stkId(),
+        pid: mode == 'remove' || mode == 'request' ? '' : stkId(),
         item: '',
         unit: 'Each',
         qty: 1,
@@ -281,7 +282,7 @@ export function itemWindow(mode, k, pre) {
     B = { edit: 'Save changes', add: 'Add stock', remove: 'Remove stock', request: 'Send request' }[mode];
   const s = r ? stt(r) : null;
   openModal(
-    `<div class="ie-h"><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? ieSub(r, s) : mode == 'remove' ? 'Type or scan the Stock ID or item code, then pick the product' : 'Type or scan the item code: pick it if it is already in Inventory, or a new product gets a Stock ID automatically'}</span>${!r && mode != 'edit' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
+    `<div class="ie-h"><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? ieSub(r, s) : mode == 'remove' || mode == 'request' ? 'Type or scan the Stock ID or item code, then pick the product' : 'Type or scan the item code: pick it if it is already in Inventory, or a new product gets a Stock ID automatically'}</span>${!r && mode != 'edit' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
   <div class="ie"><div class="ie-ph"><div class="ie-main" id="ieMain"></div><div class="ie-strip" id="ieStrip"></div>
      <div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>
      <div class="ie-stats" id="ieStats"></div></div>
@@ -313,7 +314,7 @@ export function itemWindow(mode, k, pre) {
   }
   /* Remove Stock: a Stock ID typed or scanned picks that product */
   const pidBox = $('#f_pid');
-  if (mode == 'remove' && !r && pidBox)
+  if ((mode == 'remove' || mode == 'request') && !r && pidBox)
     pidBox.addEventListener('input', () => {
       const v = normCode(pidBox.value),
         x = v && products().find((p) => normCode(p.pid) == v);
@@ -350,7 +351,7 @@ export function itemWindow(mode, k, pre) {
               area: g('area'),
             })
         );
-      $('#f_pid').value = ex ? ex.pid : ieMode == 'remove' ? '' : stkId();
+      $('#f_pid').value = ex ? ex.pid : pickOnly() ? '' : stkId();
       /* one product has this code: it was picked, and that pick has already updated the window */
       if (!r && removePick(ex, g('item')) === true) return;
       if (ex && ex.pid != ieKey) {
@@ -386,8 +387,8 @@ export function ieStats() {
   const r = ieKey && prod(ieKey);
   el.innerHTML = r
     ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
-    : ieMode == 'remove'
-      ? `<div style="grid-column:1/-1"><small>Remove Stock</small><b>Pick a product first</b></div>`
+    : pickOnly()
+      ? `<div style="grid-column:1/-1"><small>${ieMode == 'request' ? 'Request Stock' : 'Remove Stock'}</small><b>Pick a product first</b></div>`
       : `<div style="grid-column:1/-1"><small>New Product</small><b>Not in stock yet</b></div>`;
 }
 export function ieDraw() {
@@ -527,8 +528,12 @@ export function ieSave() {
     ex = state.items.find((x) => lkey(x) == lkey(o)),
     pid = ex ? ex.pid : stkId(),
     cur = ex ? ex.stock : 0;
-  if (kind == 'remove' && !ex) {
-    toast('Pick the product to take stock from: nothing matches this code, length, colours and area');
+  if ((kind == 'remove' || kind == 'request') && !ex) {
+    toast(
+      kind == 'request'
+        ? 'Only a product already in Inventory can be requested: pick it by its Stock ID or code'
+        : 'Pick the product to take stock from: nothing matches this code, length, colours and area'
+    );
     return;
   }
   /* the code is in stock but nothing matches this length, colours and area: a second line is made only when meant */
@@ -842,12 +847,12 @@ function fillFrom(ex) {
 }
 
 /* Started without a product (Remove Stock, Add Stock or Request from the top of the page): the products with this
-   code are offered to pick from, and picking one fills in its length, colours and area. Removing never makes a new
-   product; adding or requesting makes a new one only when the code, length, colours or area are new. */
+   code are offered to pick from, and picking one fills in its length, colours and area. Removing and requesting never
+   make a new product (v19.18.25); adding makes a new one only when the code, length, colours or area are new. */
 function removePick(ex, code, msg) {
   const el = $('#iePick');
   if (!el) return;
-  const rm = ieMode == 'remove',
+  const rm = pickOnly(),
     c = normCode(code),
     L = c ? products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c) : [];
   if (!ex && L.length == 1 && !el.dataset.auto) {

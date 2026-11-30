@@ -53,11 +53,10 @@ test('item window: locks, required description, number box with its unit, notes 
   expect(await app.run(() => [prod('0002').length, prod('0002').unit])).toEqual(['6.5M', 'Meters (M)']);
 });
 
-test('Add Stock: reorder level starts empty with its note inside, and saves as 0', async ({ app }) => {
+test('Add Stock: reorder level starts empty and saves as 0', async ({ app }) => {
   const p = app.page;
   await app.call('stockForm', 'add');
   await expect(p.locator('#f_reorder')).toHaveValue('');
-  await expect(p.locator('#f_reorder')).toHaveAttribute('placeholder', '0 = no low-stock warning');
   await p.fill('#f_item', 'SAMPLE-NEW-24');
   await p.fill('#f_desc', 'Sample new product');
   await p.selectOption('#f_supplier', { index: 1 });

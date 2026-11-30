@@ -18,7 +18,17 @@ import { store } from '../../data/persistence.js';
 import { SAFE } from '../../data/sanitize.js';
 import { state } from '../../data/state.js';
 import { can } from '../../domain/permissions.js';
-import { areaOf, colTxt, moveRow, prodRows, products, stkId, unitOf } from '../../domain/stock.js';
+import {
+  areaOf,
+  colTxt,
+  moveRow,
+  prodRows,
+  products,
+  sizeNote,
+  stkId,
+  stockParts,
+  unitOf,
+} from '../../domain/stock.js';
 import {
   SHEET_COLS,
   SHEET_WIDTHS,
@@ -114,7 +124,8 @@ export function vTake(tog) {
   if (U.area && !byArea[U.area]) U.area = '';
   /* only a manager has the Differences filter (it would show a blind counter which counts are off) */
   if (U.f == 'diff' && !Own) U.f = 'all';
-  const show = U.show && Own;
+  /* (v19.18.25, the owner's choice) a manager sees the system quantities unless they hide them */
+  const show = !U.hideSys && Own;
   const qq = (U.q || '').trim().toLowerCase();
   const order = areaLines(P, U.area),
     vm = new Map(V.map((v) => [v.r.pid, v])),
@@ -143,10 +154,16 @@ export function vTake(tog) {
   const chip = (a, t, b) =>
     `<button class="tk-card ${U.area == a ? 'on' : ''} ${b && b.n && b.c == b.n ? 'done' : ''}" ${onClick('takeArea', a)}><b>${esc(t)}</b><small>${b ? b.c + ' of ' + b.n + (b.n && b.c == b.n ? ' · done' : '') : ''}</small><i style="width:${b && b.n ? Math.round((b.c / b.n) * 100) : 0}%"></i></button>`;
   const fch = (v, t) => `<button class="chip ${U.f == v ? 'on' : ''}" ${onClick('setUI', 'take.f', v)}>${t}</button>`;
+  /* (v19.18.25, the owner's choice) laid out like the Inventory list: Stock ID, the item with its description, where it
+     is kept, its colours, then the system figure (managers), the count with up and down buttons, and the difference */
   const rows = pg.rows
     .map((v) => {
-      const r = v.r;
-      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td>${r.nocode ? '' : `<code>${esc(r.item)}</code>`}</td><td><b>${esc(r.desc || r.item)}</b>${colTxt(r) != '-' || (r.length && r.length != '-') ? `<small class="idesc">${esc([r.length, colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}${r.location && r.location != '-' ? `<small class="tk-loc">${esc(r.location)}</small>` : ''}</td><td class="c-sm">${esc(r.location && r.location != '-' ? r.location : '')}${U.area ? '' : `<small class="idesc">${esc(areaOf(r))}</small>`}</td>${show ? `<td class="n">${v.sys}</td>` : ''}<td class="n tk-in"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')}></td>${show ? `<td class="n ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="c-sm muted">${esc(v.by || '')}</td></tr>`;
+      const r = v.r,
+        loc = r.location && r.location != '-' ? r.location : '',
+        cols = colTxt(r),
+        unit = stockParts(r)[1],
+        sz = sizeNote(r);
+      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td class="i-id"><code>${esc(r.pid)}</code></td><td class="i-item" title="${esc([r.item, r.desc].filter(Boolean).join(' · '))}"><b>${esc(r.nocode ? r.desc || r.item : r.item)}</b>${!r.nocode && r.desc ? `<small>${esc(r.desc)}${sz ? ' · ' + esc(sz) : ''}</small>` : ''}${loc ? `<small class="tk-loc">${esc(loc)}</small>` : ''}</td><td class="i-loc c-sm"><span>${loc ? esc(loc) : '<span class="muted">Not set</span>'}</span>${U.area ? '' : `<small>${esc(areaOf(r))}</small>`}</td><td class="i-col c-md"><span>${esc(cols)}</span></td>${show ? `<td class="i-stock"><span class="i-qty"><b>${esc(String(v.sys))}</b><span class="i-unit">${esc(unit)}</span></span></td>` : ''}<td class="tk-in"><span class="cnt-w"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')} ${onEvent('oninput', 'takeNum', 'this')}><span class="cnt-st"><button type="button" tabindex="-1" aria-label="One more" ${onClick('takeStep', r.pid, 1)}>&#9650;</button><button type="button" tabindex="-1" aria-label="One less" ${onClick('takeStep', r.pid, -1)}>&#9660;</button></span></span></td>${show ? `<td class="i-diff ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="i-gap"></td><td class="c-sm muted tk-by">${esc(v.by || '')}</td></tr>`;
     })
     .join('');
   return `${head}
@@ -154,7 +171,7 @@ export function vTake(tog) {
   <div class="tk-prog"><i style="width:${pct}%"></i><span>${pct}% counted</span></div>
   <div class="tk-areas tk-cards">${chip('', 'All Areas', { n: tot.lines, c: tot.counted })}${A.map((a) => chip(a, a, byArea[a])).join('')}</div>
   <div class="invbar"><label class="invq">${svg(ICONS.search)}<input type="search" autocomplete="off" maxlength="80" placeholder="Find a line: code, description, location" aria-label="Find a line" value="${esc(U.q || '')}" ${onEvent('oninput', 'takeSearch', 'this.value')}></label>${fch('all', 'All')}${fch('todo', 'To Count')}${fch('done', 'Counted')}${Own ? fch('diff', 'Differences') : ''}</div>
-  <div class="tw"><table class="ptb tk-t"><thead><tr><th>Stock Code</th><th>Description</th><th class="c-sm">Location</th>${show ? '<th class="n">System</th>' : ''}<th class="n">Counted</th>${show ? '<th class="n">Diff</th>' : ''}<th class="c-sm">Counted By</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="empty">No lines here.</td></tr>'}</tbody></table></div>
+  <div class="tw"><table class="ptb fx t-inv tk-t"><thead><tr><th class="i-id">ID</th><th class="i-item">Item</th><th class="i-loc c-sm">Location</th><th class="i-col c-md">Colours</th>${show ? '<th class="i-stock">System</th>' : ''}<th class="tk-in">Counted</th>${show ? '<th class="i-diff">Diff</th>' : ''}<th class="i-gap"></th><th class="c-sm tk-by">Counted By</th></tr></thead><tbody>${rows || '<tr><td colspan="9" class="empty">No lines here.</td></tr>'}</tbody></table></div>
   ${pagerH('take', pg, 'lines')}
   <div class="acts tk-foot">${Own ? `<button class="btn ghost" data-act="takeShow">${show ? 'Hide' : 'Show'} System Quantities</button>` : ''}${Own ? `<button class="btn ghost" ${onClick('takeReport', T.id)}>Difference Report</button>` : ''}${Own ? `<button class="btn ghost" style="color:var(--red)" data-act="takeCancel">Cancel Stock Take</button><button class="btn green" data-act="takeApply">Finish And Apply Counts</button>` : ''}</div>
   ${pastH}`;
@@ -171,7 +188,7 @@ export function takeSearch(v) {
 }
 export function takeShow() {
   if (!need('manage', 'Showing system quantities')) return;
-  uiState.take.show = !uiState.take.show;
+  uiState.take.hideSys = !uiState.take.hideSys;
   render();
 }
 
@@ -228,6 +245,12 @@ export function takeSet(pid, v) {
 }
 /** Enter moves to the next count box */
 export function takeKey(e) {
+  /* numbers only: no e, +, - or letters */
+  if (e.key && e.key.length == 1 && !/[\d.]/.test(e.key) && !e.ctrlKey && !e.metaKey) return e.preventDefault();
+  if (e.key == 'ArrowUp' || e.key == 'ArrowDown') {
+    e.preventDefault();
+    return takeStep(e.target.dataset.pid, e.key == 'ArrowUp' ? 1 : -1);
+  }
   if (e.key != 'Enter') return;
   e.preventDefault();
   const all = $$('#main input.cnt'),
@@ -767,4 +790,19 @@ export function takeReport(id) {
         : [{ t: 'No Differences', h: ['Result'], r: [['Every counted line matches the system.']] }],
     }
   );
+}
+
+/** (v19.18.25) a count box takes numbers only: anything else typed or pasted is dropped */
+export function takeNum(el) {
+  const v = String(el.value || '');
+  if (/[^\d.]/.test(v)) el.value = v.replace(/[^\d.]/g, '');
+}
+/** the up and down buttons beside a count: one more or one less (never below 0), saved straight away */
+export function takeStep(pid, d) {
+  const T = openTake();
+  if (!T) return;
+  const was = T.counts[pid] ? +T.counts[pid].q || 0 : 0;
+  takeSet(pid, String(Math.max(0, +(was + d).toFixed(3))));
+  const box = $$('#main input.cnt').find((i) => i.dataset.pid == pid);
+  if (box) box.focus({ preventScroll: true });
 }

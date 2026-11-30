@@ -141,7 +141,8 @@ export function startDesktopApp() {
   if ('serviceWorker' in navigator && location.protocol == 'https:')
     navigator.serviceWorker.register('sw.js').catch(() => {});
   checkVersion(true);
-  setInterval(() => checkVersion(), 2 * 60 * 1000);
+  /* (v19.18.25, the owner's choice) a new version shows within half a minute, without clicking anything */
+  setInterval(() => checkVersion(), 30 * 1000);
   document.addEventListener('visibilitychange', () => document.visibilityState == 'visible' && checkVersion());
   addEventListener('focus', () => checkVersion());
   addEventListener('online', () => checkVersion(true));
