@@ -6,6 +6,8 @@ import { replaceState } from '../../src/data/state.js';
 import {
   findColumns,
   sheetLines,
+  sheetDesc,
+  sheetArea,
   planImport,
   areaLines,
   areaList,
@@ -184,4 +186,34 @@ test('Inventory Unit column: the length for stock kept in lengths, otherwise PCS
   /* a size that is not a length shows under the item instead */
   assert.equal(sizeNote({ length: '4MM' }), '4MM');
   assert.equal(sizeNote({ length: '6.5M' }), '');
+});
+
+test('colour variants with the same code and description keep their colours on an exported sheet, and read back', () => {
+  const a = { item: 'KL005', desc: 'Outer frame 70mm', cOutName: 'White', cInName: 'White' },
+    b = { item: 'KL005', desc: 'Outer frame 70mm', cOutName: 'Anthracite', cInName: '-' },
+    c = { item: 'KL010', desc: 'Sash 70mm', cOutName: 'White', cInName: 'White' },
+    L = [a, b, c];
+  assert.deepEqual(
+    L.map((r) => sheetDesc(r, L)),
+    ['Outer frame 70mm (Colours: White / White)', 'Outer frame 70mm (Colours: Anthracite / -)', 'Sash 70mm']
+  );
+  assert.equal(sheetDesc({ item: 'X', desc: '', cOutName: 'WP', cInName: '7016' }, []), 'WP / 7016');
+  const { lines, dups } = sheetLines([{ name: 'Stores', rows: [H, ...L.map((r) => [r.item, sheetDesc(r, L), 1])] }]);
+  assert.equal(dups, 0);
+  assert.deepEqual(
+    lines.map((l) => [l.code, l.desc, l.cOut, l.cIn]),
+    [
+      ['KL005', 'Outer frame 70mm', 'White', 'White'],
+      ['KL005', 'Outer frame 70mm', 'Anthracite', ''],
+      ['KL010', 'Sash 70mm', '', ''],
+    ]
+  );
+});
+
+test('a sheet named the way Excel had to shorten an area is read as that area', () => {
+  const known = ['Racks / Bay 1', 'A very long area name that Excel cuts short', 'Stores'];
+  assert.equal(sheetArea('Racks - Bay 1', known), 'Racks / Bay 1');
+  assert.equal(sheetArea('A very long area name that Exce', known), known[1]);
+  assert.equal(sheetArea('Stores', known), 'Stores');
+  assert.equal(sheetArea('New Area', known), 'New Area');
 });

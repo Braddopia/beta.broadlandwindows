@@ -3,6 +3,7 @@
    Count sheets follow the office spreadsheet: one sheet per area, with the columns
    Stock Code | Description | Quantity In Stock | Location | Notes.
    A stock line is code + area: the same code kept in two areas has a line (and a count) in each. */
+import { sheetName } from '../core/xlsx.js';
 import { areaOf, normCode } from './stock.js';
 
 export const SHEET_COLS = ['Stock Code', 'Description', 'Quantity In Stock', 'Location', 'Notes'];
@@ -42,6 +43,30 @@ export function findColumns(rows) {
 
 /* "WP / 7016", "KL15ST / KL15ST": a colour pair (outside / inside), as on the Metal sheet */
 const PAIR = /^([A-Z0-9][A-Z0-9 .-]{0,14}) \/ ([A-Z0-9][A-Z0-9 .-]{0,14})$/i;
+/* "Outer frame 70mm (Colours: White / Anthracite)": the colours our own export adds (see sheetDesc) */
+const COLOURS = /\s*\(Colours: ([^()]{1,30}?) \/ ([^()]{1,30}?)\)$/i;
+const colName = (v) => (v && v != '-' ? v : '');
+
+/** the Description cell for a product on an exported sheet (L: the lines of its area).
+    Colour variants with the same code and description (KL005 white, KL005 white and anthracite) could not be told
+    apart on the sheet, and the import would merge them into one line, so their colours go on the end */
+export function sheetDesc(r, L = []) {
+  const out = colName(r.cOutName),
+    inn = colName(r.cInName),
+    base = r.desc || (r.nocode ? r.item : out && inn ? out + ' / ' + inn : '');
+  if (!r.desc || !(out || inn)) return base;
+  const code = (x) => normCode(x.nocode ? '' : x.item),
+    twin = L.some((x) => x !== r && code(x) == code(r) && normCode(x.desc) == normCode(r.desc));
+  return twin ? `${base} (Colours: ${out || '-'} / ${inn || '-'})` : base;
+}
+
+/** the area a sheet belongs to: an exported sheet name is cut to 31 characters and loses / \ : * ? [ ], so a sheet
+    whose name matches a known area once it has been through that is that area */
+export function sheetArea(name, known = []) {
+  const n = String(name || '').trim();
+  if (known.includes(n)) return n;
+  return known.find((a) => sheetName(a, new Set()).toLowerCase() == n.toLowerCase()) || n;
+}
 /** lines from sheets [{ name, rows }]: sheet name is the area unless there is an Area column.
     The same code and description twice in one area is merged into one line.
     A row with no code whose description is a colour pair belongs to the code above it (a colour variant). */
@@ -58,8 +83,10 @@ export function sheetLines(sheets) {
     let lastCode = '';
     s.rows.slice(c.head + 1).forEach((r) => {
       if (!r) return;
-      let code = cellText(get(r, 'code'));
-      const desc = cellText(get(r, 'desc'));
+      let code = cellText(get(r, 'code')),
+        desc = cellText(get(r, 'desc'));
+      const tag = COLOURS.exec(desc);
+      if (tag) desc = desc.slice(0, tag.index);
       if (!code && !desc) return;
       const pair = PAIR.exec(desc);
       if (code) lastCode = code;
@@ -68,7 +95,9 @@ export function sheetLines(sheets) {
       const area = cellText(get(r, 'area')) || cellText(s.name),
         /* repeated only when code, description and area all match: one code can name several
            products (e.g. a cylinder size sold as singles and as keyed-alike sets) */
-        k = 'c:' + normCode(code) + '#' + normCode(desc) + '@' + normCode(area),
+        cOut = pair ? pair[1] : tag ? colName(tag[1].trim()) : '',
+        cIn = pair ? pair[2] : tag ? colName(tag[2].trim()) : '',
+        k = 'c:' + normCode(code) + '#' + normCode(desc) + '@' + normCode(area) + '|' + normCode(cOut + '/' + cIn),
         loc = cellText(get(r, 'loc')),
         qty = num(get(r, 'qty'));
       const was = seen.get(k);
@@ -88,8 +117,8 @@ export function sheetLines(sheets) {
         supplier: cellText(get(r, 'supplier')),
         cost: num(get(r, 'cost')),
         unit: cellText(get(r, 'unit')),
-        cOut: pair ? pair[1] : '',
-        cIn: pair ? pair[2] : '',
+        cOut,
+        cIn,
         seq: seq++,
       };
       seen.set(k, line);
