@@ -331,8 +331,8 @@ test('supplier window: same frame, tabs with counts, supplier arrows, Search and
   await expect(app.page.locator('#mbox .rw-h h2')).toHaveText(names[0]);
   await app.page.click('#swClipB');
   await expect(app.page.locator('#fpop.open')).toContainText('Copy Our Account Number');
-  // folding groups work here too
+  // (v19.18.27) the details are square cards in pairs, always open
   await app.page.click('#mbox .ab-tabs button[data-t=details]');
-  await expect(app.page.locator('#mbox .abg[data-g="Account"]')).toHaveClass(/open/);
+  await expect(app.page.locator('#mbox .sw-d .abg.open', { hasText: 'Account' })).toHaveCount(1);
   expect(app.errors).toEqual([]);
 });

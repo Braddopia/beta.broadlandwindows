@@ -40,7 +40,7 @@ import {
 import { can } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
 import { SEL, pphotos } from './stock.js';
-import { SUPN } from '../suppliers/suppliers.js';
+import { SUPN, supDiscOf } from '../suppliers/suppliers.js';
 import { pickC } from '../../ui/forms/colour-picker.js';
 import { fieldErr, fieldH, readFields } from '../../ui/forms/form.js';
 import { gallery, setPhotoList, tmp } from '../../ui/forms/photos.js';
@@ -1008,14 +1008,13 @@ const lkey = (x) => ikey({ ...x, length: lenShow(x.length) });
 /** what we pay: the regular cost less the discount, to the penny */
 const netOf = (lc, d) => Math.round(lc * (1 - d / 100) * 100) / 100;
 /** a supplier's discount (%), kept on the supplier */
-const supDisc = (name) => {
-  const x = name && state.suppliers.find((s) => s.name == name);
-  return x && +x.discount ? +x.discount : 0;
-};
+const supDisc = (name) => supDiscOf(name && state.suppliers.find((s) => s.name == name));
 function supDiscSet(name, d) {
   const x = state.suppliers.find((s) => s.name == name);
-  if (!x || +x.discount === d) return;
-  x.discount = d;
+  if (!x || (supDiscOf(x) === d && x.discount == null)) return;
+  /* (v19.18.27) kept in the supplier's own "Our Discount" box (v19.18.26 kept a second copy) */
+  x.disc = d;
+  delete x.discount;
   repos.suppliers.changed(x);
   audit('Supplier discount', name, d + '%');
 }

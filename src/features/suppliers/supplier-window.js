@@ -3,7 +3,7 @@
    Website, Clipboard, first / previous / next / last supplier, Search, Full Page, Close), the title line, and tabs:
    Details (two halves of label / value rows with folding groups), Stock, Deliveries, Requests and Notes.
    Details are changed with Edit Supplier (the supplier form), so the rows here are read-only. */
-import { onClick, rowClick } from '../../core/actions.js';
+import { onClick, onEvent, rowClick } from '../../core/actions.js';
 import { fd, today } from '../../core/dates.js';
 import { $, $$ } from '../../core/dom.js';
 import { on } from '../../core/events.js';
@@ -11,13 +11,16 @@ import { html, raw } from '../../core/html.js';
 import { lines, m0, money } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
+import { audit } from '../../data/audit.js';
+import { store } from '../../data/persistence.js';
+import * as repos from '../../data/repository.js';
 import { state } from '../../data/state.js';
 import { can } from '../../domain/permissions.js';
-import { colTxt, stockText, stt } from '../../domain/stock.js';
+import { colTxt, stockParts, stt } from '../../domain/stock.js';
 import { conPhones } from '../contacts/contacts.js';
 import { abList } from '../records/ab-list.js';
 import { abPlace } from '../records/record-page.js';
-import { conOf, supOrders, supStats } from './suppliers.js';
+import { conOf, supDiscOf, supOrders, supStats } from './suppliers.js';
 import { closeFpop, openFpop } from '../../ui/components/popover.js';
 import { copyText } from '../../ui/download.js';
 import { dTag, ordTag, reqTag } from '../../ui/components/tags.js';
@@ -43,7 +46,7 @@ const row = (l, v, g, href) => ({
   k: 'x' + l.replace(/\W+/g, ''),
   l,
   t: 'calc',
-  g,
+  ...(g ? { g } : {}),
   calc: () => v || '',
   ...(href && v ? { href: href } : {}),
 });
@@ -124,78 +127,102 @@ function supPanel(k, x, s) {
     url = SAFE.url(x.url),
     portal = SAFE.url(x.portal);
   if (k == 'details') {
+    /* (v19.18.27, the owner's request) square like the rest of the CRM: cards side by side in pairs, the same height
+       across each pair, two boxes a row in every card, labels in Title Case, the orders email the full width */
     const ph = phonesOf(x),
-      em = emailsOf(x);
-    const left = [
-      row('Supplier', x.name),
-      row('What they supply', x.cat),
-      row('Brands or ranges', x.brands),
-      row('Main contact', [x.contact, x.role].filter(Boolean).join(', ')),
-      ...ph.map((p) => row(p.t, p.n, 'Phone Numbers', 'tel:' + p.n.replace(/[^\d+]/g, ''))),
-      ...em.map((e, j) => row(j ? 'Email ' + (j + 1) : 'Email', e, 'Email', SAFE.email(e) ? 'mailto:' + e : '')),
-      row('Orders email', x.orderEmail, 'Email', SAFE.email(x.orderEmail || '') ? 'mailto:' + x.orderEmail : ''),
-      row('Area sales rep', [x.rep, x.repTel].filter(Boolean).join(', '), 'Other Contacts'),
-      row('Alternative contact', x.altContact, 'Other Contacts'),
+      em = emailsOf(x),
+      full = (r) => ({ ...r, w: 'full' });
+    const cards = [
+      [
+        'Company',
+        [
+          row('Supplier', x.name),
+          row('What They Supply', x.cat),
+          row('Brands Or Ranges', x.brands),
+          row('Main Contact', [x.contact, x.role].filter(Boolean).join(', ')),
+        ],
+      ],
+      [
+        'Account',
+        [
+          row('Account Number', x.account),
+          row('Payment Terms', x.terms),
+          row('How We Pay', x.payBy),
+          row('Our Discount', supDiscOf(x) ? supDiscOf(x) + '%' : ''),
+          row('Credit Limit', x.credit ? money(x.credit) : ''),
+          row('Minimum Order', x.minOrder ? money(x.minOrder) : ''),
+        ],
+      ],
+      [
+        'Phone And Email',
+        [
+          ...ph.map((p) => row(p.t, p.n, '', 'tel:' + p.n.replace(/[^\d+]/g, ''))),
+          ...em.map((e, j) => row(j ? 'Email ' + (j + 1) : 'Email', e, '', SAFE.email(e) ? 'mailto:' + e : '')),
+          full(row('Orders Email', x.orderEmail, '', SAFE.email(x.orderEmail || '') ? 'mailto:' + x.orderEmail : '')),
+        ],
+      ],
+      [
+        'Ordering And Delivery',
+        [
+          row('How We Order', x.orderBy),
+          row('Order Cut-Off', x.cutoff),
+          row('Lead Time', x.lead ? x.lead + ' days' : ''),
+          row('Delivery Days', x.days),
+          row('Free Delivery Over', x.carFree ? money(x.carFree) : ''),
+          row('Delivery Charge', x.carCost ? money(x.carCost) : ''),
+          full(row('Ordering Portal', portal ? portal.replace(/^https?:\/\//, '') : '', '', portal)),
+        ],
+      ],
+      [
+        'Other Contacts And Address',
+        [
+          row('Area Sales Rep', [x.rep, x.repTel].filter(Boolean).join(', ')),
+          row('Alternative Contact', x.altContact),
+          full(row('Address', x.address)),
+          full(row('Website', url ? url.replace(/^https?:\/\//, '') : '', '', url)),
+        ],
+      ],
+      [
+        'Company And Quality',
+        [
+          row('VAT Number', x.vat),
+          row('Company Number', x.coNo),
+          row('Insurance Expires', x.insExp ? fd(x.insExp) + (x.insExp < today() ? ' (expired)' : '') : ''),
+          row('Our Rating', x.rating),
+          full(row('Certificates', x.certs)),
+        ],
+      ],
+      [
+        'Stock And Deliveries',
+        [
+          row('Units In Stock', String(s.units)),
+          ...(Ad ? [row('Stock Value', m0(s.value))] : []),
+          row('Low Or Out Of Stock', s.low.length + ' low, ' + s.out.length + ' out'),
+          row('Open Requests', String(s.req.length)),
+          row('Deliveries Due', s.D.length + (s.od.length ? ' (' + s.od.length + ' late)' : '')),
+        ],
+      ],
     ];
-    const right = [
-      row('Account number', x.account, 'Account'),
-      row('Payment terms', x.terms, 'Account'),
-      row('Minimum order', x.minOrder ? money(x.minOrder) : '', 'Account'),
-      row('Lead time', x.lead ? x.lead + ' days' : '', 'Account'),
-      row('Delivery days', x.days, 'Account'),
-      row('How we pay', x.payBy, 'Account'),
-      row('Credit limit', x.credit ? money(x.credit) : '', 'Account'),
-      row('Our discount', x.disc ? x.disc + '%' : '', 'Account'),
-      row('Free delivery over', x.carFree ? money(x.carFree) : '', 'Account'),
-      row('Delivery charge', x.carCost ? money(x.carCost) : '', 'Account'),
-      row('How we order', x.orderBy, 'Account'),
-      row('Order cut-off', x.cutoff, 'Account'),
-      row('Ordering portal', portal ? portal.replace(/^https?:\/\//, '') : '', 'Account', portal),
-      row('VAT number', x.vat, 'Company And Quality'),
-      row('Company number', x.coNo, 'Company And Quality'),
-      row('Certificates', x.certs, 'Company And Quality'),
-      row(
-        'Insurance expires',
-        x.insExp ? fd(x.insExp) + (x.insExp < today() ? ' (expired)' : '') : '',
-        'Company And Quality'
-      ),
-      row('Our rating', x.rating, 'Company And Quality'),
-      row('Address', x.address, 'Address And Web'),
-      row('Website', url ? url.replace(/^https?:\/\//, '') : '', 'Address And Web', url),
-    ];
-    return String(
-      html`<div class="abd"><div class="abd-l abd-st">${raw(abList(left, x))}${raw(
-        abList(
-          [
-            row('Units in stock', String(s.units), 'Stock And Deliveries'),
-            ...(Ad ? [row('Stock value', m0(s.value), 'Stock And Deliveries')] : []),
-            row('Low or out of stock', s.low.length + ' low, ' + s.out.length + ' out', 'Stock And Deliveries'),
-            row('Open requests', String(s.req.length), 'Stock And Deliveries'),
-            row(
-              'Deliveries due',
-              s.D.length + (s.od.length ? ' (' + s.od.length + ' late)' : ''),
-              'Stock And Deliveries'
-            ),
-          ],
-          x
-        )
-      )}</div><div class="abd-r">${raw(abList(right, x))}</div></div>`
-    );
+    return String(html`<div class="sw-d">${cards.map(([t, rs]) => raw(abList(rs, x, t)))}</div>`);
   }
   if (k == 'stock')
+    /* (v19.18.27) laid out like Inventory's Products: Stock ID, the item with its description, stock with its unit,
+       colours, cost, status, then the request or Request button at the right */
     return String(
-      html`<div class="abgrid sw-t"><table class="plt"><thead><tr><th>ID</th><th>Item</th><th>Length / Colours</th><th class="n">Stock</th>${Ad ? raw('<th class="n">Cost</th>') : ''}<th>Status</th><th></th></tr></thead><tbody>${
+      html`<div class="tw sw-tw"><table class="ptb fx t-inv sw-t"><thead><tr><th class="i-id">ID</th><th class="i-item">Item</th><th class="i-stock">Stock</th><th class="c-md i-col">Length / Colours</th><th class="i-gap"></th>${Ad ? raw('<th class="c-sm i-cost">Cost</th>') : ''}<th class="i-st">Status</th><th class="ac"><span class="sr">Actions</span></th></tr></thead><tbody>${
         s.L.length
           ? s.L.slice()
               .sort((a, b) => a.stock - b.stock)
               .map((r) => {
                 const t = stt(r),
+                  [num, unit] = stockParts(r),
+                  lc = [r.length != '-' ? r.length : '', colTxt(r) != '-' ? colTxt(r) : ''].filter(Boolean).join(', '),
                   /* already asked for: its request shows instead of a second Request button */
                   q = s.req.find((x) => x.pid == r.pid);
-                return html`<tr><td><code>${r.pid}</code></td><td><b>${r.item}</b></td><td>${[r.length != '-' ? r.length : '', colTxt(r) != '-' ? colTxt(r) : ''].filter(Boolean).join(', ') || '-'}</td><td class="n">${stockText(r)}</td>${Ad ? html`<td class="n">${money(r.cost)}</td>` : ''}<td><span class="tag fw ${t[1]}">${t[0] == 'OK' ? 'In Stock' : t[0]}</span></td><td>${q ? raw(ordTag(q) + ' ' + reqTag(q)) : t[0] != 'OK' ? html`<button class="mini pri" ${raw(onClick('stockForm', 'request', r.pid))}>Request</button>` : ''}</td></tr>`;
+                return html`<tr><td class="i-id"><code>${r.pid}</code></td><td class="i-item" title="${[r.item, r.desc].filter(Boolean).join(' · ')}"><b>${r.item}</b>${r.desc ? html`<small>${r.desc}</small>` : ''}</td><td class="i-stock"><span class="i-qty"><b>${num}</b><span class="i-unit">${unit}</span></span></td><td class="c-md i-col" title="${lc}"><span>${lc || '-'}</span></td><td class="i-gap"></td>${Ad ? html`<td class="c-sm i-cost">${money(r.cost)}</td>` : ''}<td class="i-st"><span class="tag fw ${t[1]}">${t[0] == 'OK' ? 'In Stock' : t[0]}</span></td><td class="ac"><div class="acts r">${q ? raw(ordTag(q) + ' ' + reqTag(q)) : t[0] != 'OK' ? html`<button class="mini pri" ${raw(onClick('stockForm', 'request', r.pid))}>Request</button>` : ''}</div></td></tr>`;
               })
           : raw(
-              `<tr><td colspan="${Ad ? 7 : 6}" class="empty">No stock linked yet. Set the supplier on a product in Inventory.</td></tr>`
+              `<tr><td colspan="${Ad ? 8 : 7}" class="empty">No stock linked yet. Set the supplier on a product in Inventory.</td></tr>`
             )
       }</tbody></table></div>`
     );
@@ -220,18 +247,44 @@ function supPanel(k, x, s) {
   }
   if (k == 'requests')
     return String(
-      html`<div class="abgrid"><table class="plt"><thead><tr><th>Order</th><th>Item</th><th class="n">Qty</th><th>Status</th></tr></thead><tbody>${
+      html`<div class="tw sw-tw"><table class="ptb fx t-inv sw-r"><thead><tr><th class="i-id">Order No.</th><th class="i-item">Item</th><th class="i-stock">Quantity</th><th class="m-when">Asked</th><th class="m-by c-sm">By</th><th class="i-gap"></th><th class="m-st">Status</th></tr></thead><tbody>${
         s.req.length
-          ? s.req.map(
-              (r) =>
-                html`<tr><td>${raw(ordTag(r))}</td><td>${r.item}</td><td class="n">${stockText({ ...r, stock: r.qty })}</td><td>${raw(reqTag(r))}</td></tr>`
-            )
-          : raw('<tr><td colspan="4" class="empty">No open requests.</td></tr>')
+          ? s.req.map((r) => {
+              const [num, unit] = stockParts({ ...r, stock: r.qty });
+              return html`<tr><td class="i-id">${raw(ordTag(r))}</td><td class="i-item"><b>${r.item}</b>${r.desc ? html`<small>${r.desc}</small>` : ''}</td><td class="i-stock"><span class="i-qty"><b>${num}</b><span class="i-unit">${unit}</span></span></td><td class="m-when">${r.time || ''}</td><td class="m-by c-sm">${r.user || ''}</td><td class="i-gap"></td><td class="m-st">${raw(reqTag(r))}${r.paint == 'Yes' ? raw(' <span class="tag y">Paint Charge</span>') : ''}</td></tr>`;
+            })
+          : raw('<tr><td colspan="7" class="empty">No open requests.</td></tr>')
       }</tbody></table></div>`
     );
+  /* (v19.18.27, the owner's request) notes typed straight in and saved as you type, with "Saved" beside the heading,
+     as My Notes on the calendar */
   return String(
-    html`<div class="abl sw-notes">${x.notes ? html`<p class="snote">${x.notes}</p>` : raw('<p class="empty">No notes yet. Add them with Edit Supplier.</p>')}</div>`
+    html`<div class="sw-notes"><div class="sw-nh"><b>Notes</b><span class="cn-st nocap ${x.notesAt ? 'ok' : ''}" id="swNoteSt">${x.notesAt ? 'Saved ' + new Date(x.notesAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></div><textarea id="swNotes" maxlength="1000" placeholder="Anything to remember about this supplier: who to ask for, how they like orders, problems to watch for" aria-label="Notes about ${x.name}" ${raw(onEvent('oninput', 'supNoteType', 'this'))}>${x.notes || ''}</textarea></div>`
   );
+}
+let noteT = 0;
+/** the notes box: saved half a second after typing stops */
+export function supNoteType(e) {
+  const x = sup(),
+    st = $('#swNoteSt');
+  if (!x || !e) return;
+  if (st) {
+    st.textContent = 'Saving...';
+    st.classList.remove('ok');
+  }
+  clearTimeout(noteT);
+  noteT = setTimeout(() => {
+    x.notes = SAFE.text(e.value, 1000);
+    x.notesAt = Date.now();
+    repos.suppliers.changed(x);
+    store();
+    audit('Supplier notes', x.name, '');
+    const s2 = $('#swNoteSt');
+    if (s2) {
+      s2.textContent = 'Saved';
+      s2.classList.add('ok');
+    }
+  }, 500);
 }
 export function supTab(k) {
   S.tab = k;

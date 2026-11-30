@@ -66,10 +66,10 @@ export function abgSum(fs, v) {
 export function abRow(f, v) {
   if (f.t == 'calc' && f.href)
     return String(
-      html`<div class="rf calc"><span>${f.l}</span><output><a class="nocap" href="${f.href}" title="${f.calc(v) || ''}" ${raw(/^https:/.test(f.href) ? 'target="_blank" rel="noopener noreferrer"' : '')}>${f.calc(v) || ''}</a></output></div>`
+      html`<div class="rf calc ${f.w || ''}"><span>${f.l}</span><output><a class="nocap" href="${f.href}" title="${f.calc(v) || ''}" ${raw(/^https:/.test(f.href) ? 'target="_blank" rel="noopener noreferrer"' : '')}>${f.calc(v) || ''}</a></output></div>`
     );
   if (f.t == 'calc')
-    return String(html`<div class="rf calc"><span>${f.l}</span><output>${f.calc(v) || ''}</output></div>`);
+    return String(html`<div class="rf calc ${f.w || ''}"><span>${f.l}</span><output>${f.calc(v) || ''}</output></div>`);
   if (f.t == 'tick')
     return String(
       html`<label class="rf tk"><span>${f.l}${raw(MARK(f.req, f.adm || f.lock))}</span>${raw(fieldControl(f, v[f.k] ?? ''))}</label>`

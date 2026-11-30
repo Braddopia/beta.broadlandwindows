@@ -1,13 +1,13 @@
 /* features/deliveries/deliveries: The Deliveries page, delivery form and delivery reports. */
 import { onClick, rowClick } from '../../core/actions.js';
 import { addDays, fd, today } from '../../core/dates.js';
-import { $, esc } from '../../core/dom.js';
+import { $, $$, esc } from '../../core/dom.js';
 import { csvDownload } from '../../ui/download.js';
 import { shortId } from '../../core/ids.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
-import { DWIN, dAuto, delWin } from '../../domain/deliveries.js';
+import { DWIN, dAuto, dProblem, dToSort, delWin } from '../../domain/deliveries.js';
 import { staffNames } from '../../domain/people.js';
 import { msDots } from '../live-boards/live-boards.js';
 import { SUPN, supCol } from '../suppliers/suppliers.js';
@@ -113,7 +113,7 @@ export function delCal(list) {
   /* only as many weeks as the month needs */
   const weeks = days.slice(35).some((d) => d.getMonth() == month) ? 6 : 5;
   const chip = (x) =>
-    `<button type="button" class="dcal-c ${DCOL[dAuto(x)] || 'du'}" title="${esc(x.supplier + ': ' + x.items + ' · ' + dAuto(x))}" ${onClick('editDel', x.id)}><i style="background:${supCol(x.supplier)}"></i><b>${esc(x.supplier)}</b><span>${esc(x.items)}</span></button>`;
+    `<button type="button" class="dcal-c ${DCOL[dAuto(x)] || 'du'} ${dToSort(x) ? 'sort' : ''}" title="${esc(x.supplier + ': ' + x.items + ' · ' + dAuto(x) + (dToSort(x) ? ' · To Sort Out' : ''))}" ${onClick('editDel', x.id)}><i style="background:${supCol(x.supplier)}"></i><b>${esc(x.supplier)}</b><span>${esc(x.items)}</span></button>`;
   const cell = (d) => {
     const k = iso(d),
       L = byDay[k] || [],
@@ -236,6 +236,7 @@ export function recvD(id) {
       r = $('#f_recvDate');
     if (s) s.value = 'Received';
     if (r && !r.value) r.value = today();
+    delShow();
   };
   fill();
   setTimeout(() => {
@@ -247,55 +248,94 @@ export function recvD(id) {
     }
   }, 40);
 }
+/* (v19.18.27, the owner's request) the delivery window asks for what it needs, in order: the order first; then, once
+   it is marked Received, who checked it, the quality check, whether everything is there and anything damaged; then,
+   if something is missing, damaged or failed, what it is. That flags the delivery To Sort Out (a red tag here and on
+   the calendar, and on the notifications list) until it is marked sorted, with how it was sorted. */
+const ARRIVE = ['recvDate', 'checkedBy', 'qc', 'complete', 'damaged'];
 export function editDel(id, supName, con, due) {
   const x = state.deliveries.find((d) => d.id == id);
   const ST = staffNames().filter(Boolean);
+  const F = [
+    { t: 'h', l: 'The Order' },
+    { k: 'supplier', l: 'Supplier', t: 'select', o: SUPN(x && x.supplier), w: 'full', req: 1 },
+    {
+      k: 'items',
+      l: 'What Is Coming',
+      w: 'full',
+      req: 1,
+      max: 160,
+      ph: 'e.g. 6 x KL005 outer frame 6.5M white, 2 composite doors',
+    },
+    {
+      k: 'due',
+      l: 'Due Date',
+      t: 'date',
+      req: 1,
+      hint: 'The status follows this date: Due a week before, In transit 4 days before, Overdue after',
+    },
+    { k: 'contract', l: 'Job / Contract No.', max: 30, combo: 'contracts', ph: 'If it is for a job' },
+    { k: 'ref', l: 'Order Or Delivery Note No.', max: 40, w: 'full', ph: 'Their order or delivery note number' },
+    { t: 'h', l: 'When It Arrives' },
+    { k: 'status', l: 'Received?', t: 'select', o: ['Not yet', 'Received'] },
+    { k: 'recvDate', l: 'Date Received', t: 'date', star: 1 },
+    { k: 'checkedBy', l: 'Checked By', t: 'select', o: ['', ...ST], star: 1 },
+    { k: 'qc', l: 'Quality Check', t: 'select', o: ['', 'Passed', 'Failed', 'Not checked yet'], star: 1 },
+    { k: 'complete', l: 'Everything There?', t: 'select', o: ['', 'Yes, all there', 'Some missing'], star: 1 },
+    { k: 'damaged', l: 'Anything Damaged?', t: 'select', o: ['', 'No', 'Yes'], star: 1 },
+    {
+      k: 'damage',
+      l: 'What Is Missing Or Damaged',
+      t: 'area',
+      w: 'full',
+      max: 600,
+      star: 1,
+      ph: 'What, how many and how bad, e.g. 2 x KL005 short, 1 frame scratched',
+      hint: 'This flags the delivery To Sort Out until it is marked sorted',
+    },
+    { t: 'h', l: 'To Sort Out' },
+    { k: 'sorted', l: 'Sorted Out?', t: 'select', o: ['Not yet', 'Yes'] },
+    {
+      k: 'sortNote',
+      l: 'How It Was Sorted',
+      max: 300,
+      w: 'full',
+      star: 1,
+      ph: 'e.g. Replacements came 14 Nov, credit note CN-1234',
+    },
+    { t: 'h', l: 'Notes' },
+    { k: 'notes', l: 'Notes', t: 'area', w: 'full', max: 600, ph: 'Anything else about this delivery' },
+  ];
+  const was = x ? { ...x } : null;
   form(
     x ? 'Delivery: ' + x.supplier : 'New Delivery',
-    [
-      { t: 'h', l: 'The Order' },
-      { k: 'supplier', l: 'Supplier', t: 'select', o: SUPN(x && x.supplier), w: 'full', req: 1 },
-      { k: 'items', l: 'What is coming', w: 'full', req: 1 },
-      {
-        k: 'due',
-        l: 'Due date',
-        t: 'date',
-        req: 1,
-        hint: 'The status follows this date: Due a week before, In transit 4 days before, Overdue after',
-      },
-      { k: 'contract', l: 'Job / contract no.', max: 30, combo: 'contracts' },
-      { k: 'ref', l: 'Order or delivery note number', max: 40 },
-      { t: 'h', l: 'When It Arrives' },
-      { k: 'status', l: 'Received?', t: 'select', o: ['Not yet', 'Received'] },
-      { k: 'recvDate', l: 'Date received', t: 'date' },
-      { k: 'checkedBy', l: 'Checked by', t: 'select', o: ['', ...ST] },
-      { k: 'qc', l: 'Quality check', t: 'select', o: ['', 'Passed', 'Failed', 'Not checked yet'] },
-      { k: 'complete', l: 'Everything there?', t: 'select', o: ['', 'Yes, all there', 'Some missing'] },
-      { k: 'damaged', l: 'Anything damaged?', t: 'select', o: ['', 'No', 'Yes'] },
-      { k: 'damage', l: 'What is damaged or missing', t: 'area', w: 'full', max: 600 },
-      { k: 'notes', l: 'Notes', t: 'area', w: 'full', max: 600 },
-    ],
+    F,
     x
-      ? { ...x, status: x.status == 'Received' ? 'Received' : 'Not yet' }
-      : { due: due || addDays(7), status: 'Not yet', supplier: supName || '', contract: con || '' },
+      ? { ...x, status: x.status == 'Received' ? 'Received' : 'Not yet', sorted: x.sorted == 'Yes' ? 'Yes' : 'Not yet' }
+      : { due: due || addDays(7), status: 'Not yet', sorted: 'Not yet', supplier: supName || '', contract: con || '' },
     (o) => {
+      const err = (k, m) => {
+        const e = $('#f_' + k);
+        if (e) fieldErr(e, m);
+        return false;
+      };
       if (o.status == 'Received') {
-        if (!o.recvDate) o.recvDate = today();
-        if (!o.checkedBy) {
-          const e = $('#f_checkedBy');
-          if (e) {
-            fieldErr(e, 'Who checked it in?');
-            return false;
-          }
-        }
-      } else o.status = 'Due';
-      if (o.damaged == 'Yes' && !o.damage && !(o.photos || []).length) {
-        const e = $('#f_damage');
-        if (e) {
-          fieldErr(e, 'Say what is damaged, or add a photo');
-          return false;
-        }
+        if (!o.recvDate) return err('recvDate', 'When did it arrive?');
+        if (!o.checkedBy) return err('checkedBy', 'Who checked it in?');
+        if (!o.qc) return err('qc', 'Did it pass the quality check?');
+        if (!o.complete) return err('complete', 'Was everything there?');
+        if (!o.damaged) return err('damaged', 'Was anything damaged?');
+      } else {
+        o.status = 'Due';
       }
+      const prob = dProblem(o);
+      if (prob && !o.damage && !(o.photos || []).length)
+        return err('damage', 'Say what is missing or damaged, or add a photo');
+      if (!prob) Object.assign(o, { sorted: '', sortNote: '' });
+      else if (o.sorted == 'Yes' && !o.sortNote) return err('sortNote', 'Say how it was sorted');
+      if (prob && o.sorted == 'Yes' && !(was && was.sorted == 'Yes'))
+        Object.assign(o, { sortedBy: typeof USER == 'string' ? USER : '', sortedAt: today() });
+      if (prob && o.sorted != 'Yes') Object.assign(o, { sorted: 'Not yet', sortedBy: '', sortedAt: '' });
       if (x) repos.deliveries.changed(Object.assign(x, o));
       else {
         repos.deliveries.add({ id: shortId('D'), ...o });
@@ -304,7 +344,10 @@ export function editDel(id, supName, con, due) {
       audit(
         x ? 'Delivery edited' : 'Delivery added',
         o.supplier,
-        o.items + (o.status == 'Received' ? ' · received' + (o.damaged == 'Yes' ? ' damaged' : '') : '')
+        o.items +
+          (o.status == 'Received'
+            ? ' · received' + (prob ? (o.sorted == 'Yes' ? ' · sorted: ' + o.sortNote : ' · to sort out') : '')
+            : '')
       );
     },
     'Photograph any damage when it arrives. Photos print with the delivery report.'
@@ -314,6 +357,36 @@ export function editDel(id, supName, con, due) {
       'afterbegin',
       `<button class="btn ghost l" style="color:var(--red)" ${onClick('delDel', x.id)}>Delete</button>`
     );
+  delShow();
+  ['status', 'qc', 'complete', 'damaged', 'sorted'].forEach((k) => {
+    const e = $('#f_' + k);
+    if (e) e.addEventListener('change', delShow);
+  });
+  const dm = $('#f_damage');
+  if (dm) dm.addEventListener('input', delShow);
+}
+/** show only what is needed: the arrival checks once it is Received, what is missing or damaged once something is,
+    and the To Sort Out part while there is something to sort */
+export function delShow() {
+  const v = (k) => ($('#f_' + k) || {}).value || '',
+    rec = v('status') == 'Received',
+    prob = rec && (v('complete') == 'Some missing' || v('damaged') == 'Yes' || v('qc') == 'Failed' || !!v('damage').trim());
+  if (rec && $('#f_recvDate') && !v('recvDate')) $('#f_recvDate').value = today();
+  const box = (k, on) => {
+    const e = $('#f_' + k),
+      w = e && e.closest('.ff');
+    if (w) w.hidden = !on;
+  };
+  ARRIVE.forEach((k) => box(k, rec));
+  box('damage', prob);
+  box('sorted', prob);
+  box('sortNote', prob && v('sorted') == 'Yes');
+  $$('#mbox h3.fsec').forEach((h) => {
+    if (h.textContent == 'To Sort Out') h.hidden = !prob;
+  });
+  const sh = $$('#mbox h3.fsec').find((h) => h.textContent == 'To Sort Out');
+  if (sh) sh.classList.toggle('fsec-bad', prob && v('sorted') != 'Yes');
+  document.dispatchEvent(new Event('fields-changed'));
 }
 export function delDel(id) {
   const x = state.deliveries.find((d) => d.id == id);

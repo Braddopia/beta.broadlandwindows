@@ -5,6 +5,7 @@ import { $ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
+import { dToSort } from '../../domain/deliveries.js';
 import { byUid, colTxt, hasLoc, isLow, isMove, products, stockText } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
@@ -91,6 +92,20 @@ export function ncData() {
         stock: 1,
       })
     );
+  /* (v19.18.27) a delivery with something missing or damaged stays on the list until it is sorted out */
+  state.deliveries.filter(dToSort).forEach((d) =>
+    alr.push({
+      k: 'Delivery',
+      t: d.supplier + ': ' + d.items,
+      s:
+        'To sort out: ' +
+        [d.complete == 'Some missing' ? 'some missing' : '', d.damaged == 'Yes' ? 'damaged' : '', d.qc == 'Failed' ? 'failed QC' : '']
+          .filter(Boolean)
+          .join(', ') || 'To sort out',
+      go: 'deliveries',
+      key: 'delsort:' + d.id,
+    })
+  );
   return {
     req,
     mov: Ad ? mov.slice(0, 20) : [],

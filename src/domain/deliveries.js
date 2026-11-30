@@ -49,3 +49,9 @@ export function delWin(x) {
       z.getFullYear() + '-' + String(z.getMonth() + 1).padStart(2, '0') + '-' + String(z.getDate()).padStart(2, '0');
   return x.due <= iso(we) ? 'wk' : x.due <= iso(me) ? 'mo' : 'lt';
 }
+/* (v19.18.27, the owner's request) a delivery that came in with something missing, damaged or failing its quality
+   check is flagged To Sort Out until someone marks it sorted */
+export const dProblem = (x) =>
+  x.status == 'Received' &&
+  (x.complete == 'Some missing' || x.damaged == 'Yes' || x.qc == 'Failed' || !!String(x.damage || '').trim());
+export const dToSort = (x) => dProblem(x) && x.sorted != 'Yes';

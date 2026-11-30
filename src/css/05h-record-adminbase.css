@@ -426,3 +426,23 @@ body[data-theme=dark] .mb.ab .rw-hc .rw-flash{background:#3a2f0a;border-color:#8
 .mb.ab .abgrid.ctg .ct-a{white-space:nowrap;text-align:right}.mb.ab .abgrid.ctg .ct-a a.mini{margin-right:.3rem;text-decoration:none}
 .mb.ab .abgrid.ctg .plt{table-layout:fixed}.mb.ab .abgrid.ctg .plt input:not([type=radio]){width:100%;min-width:0;box-sizing:border-box}
 .mb.ab .abgrid.ctg th:nth-child(1){width:24%}.mb.ab .abgrid.ctg th:nth-child(2){width:19%}.mb.ab .abgrid.ctg th:nth-child(3){width:27%}.mb.ab .abgrid.ctg th:nth-child(4){width:15%}.mb.ab .abgrid.ctg th:nth-child(5){width:4.5rem}.mb.ab .abgrid.ctg th:nth-child(6){width:7.5rem}
+/* (v19.18.27) the supplier window, square like the rest of the CRM: the Details cards in pairs (each pair the same
+   height), two boxes a row in every card, a box marked full taking the whole row; Stock and Requests use the
+   Products table; Notes is a box typed straight into */
+.mb.ab .rw[data-kind=supplier] .sw-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;align-items:stretch;counter-reset:abs}
+.mb.ab .rw[data-kind=supplier] .sw-d>.abl{margin:0!important;height:100%}
+.mb.ab .rw[data-kind=supplier] .sw-d>.abl>.abg{height:100%;box-sizing:border-box}
+.mb.ab .rw[data-kind=supplier] .sw-d .abg.open>.abg-b{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mb.ab .rw[data-kind=supplier] .sw-d .abg-b>.rf.full{grid-column:1/-1}
+@media(max-width:900px){.mb.ab .rw[data-kind=supplier] .sw-d{grid-template-columns:1fr}}
+@media(max-width:560px){.mb.ab .rw[data-kind=supplier] .sw-d .abg.open>.abg-b{grid-template-columns:1fr}}
+.mb.ab .rw[data-kind=supplier] .sw-tw{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:auto}
+.mb.ab .rw[data-kind=supplier] .sw-tw .ptb{margin:0}
+.mb.ab .rw[data-kind=supplier] .t-inv td.ac .acts{align-items:center}
+.mb.ab .rw[data-kind=supplier] .sw-notes{display:flex;flex-direction:column;gap:.6rem;border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:.9rem 1rem 1rem}
+.mb.ab .rw[data-kind=supplier] .sw-nh{display:flex;align-items:baseline;gap:.8rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.mb.ab .rw[data-kind=supplier] .sw-nh b{font:600 1rem var(--head);color:var(--navy)}
+.mb.ab .rw[data-kind=supplier] #swNotes{width:100%;min-height:16rem;resize:vertical;font-size:.93rem;line-height:1.5;padding:.6rem .7rem;box-sizing:border-box}
+/* the last card (Stock And Deliveries) runs the full width, its figures in one row */
+.mb.ab .rw[data-kind=supplier] .sw-d>.abl:last-child:nth-child(odd){grid-column:1/-1}
+.mb.ab .rw[data-kind=supplier] .sw-d>.abl:last-child:nth-child(odd) .abg.open>.abg-b{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}

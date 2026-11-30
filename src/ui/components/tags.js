@@ -2,7 +2,7 @@
    Each tag is a <span class="tag ..."> whose colour letter comes from a small lookup: g green, y amber, r red, n neutral.
    All return plain HTML strings; every value is escaped by html``. */
 import { html } from '../../core/html.js';
-import { dAuto } from '../../domain/deliveries.js';
+import { dAuto, dToSort } from '../../domain/deliveries.js';
 
 const tag = (cls, text) => String(html`<span class="${cls}">${text}</span>`);
 
@@ -24,7 +24,10 @@ export const prTag = (p) => tag('tag ' + (p == 'Urgent' ? 'r' : p == 'Normal' ? 
 const DELIVERY_COLOUR = { Received: 'g', Overdue: 'r', 'Due today': 'y', 'In transit': 'y', Ordered: 'n' };
 export const dTag = (x) => {
   const s = dAuto(x);
-  return tag('tag fw ' + (DELIVERY_COLOUR[s] || ''), s + (x.damaged == 'Yes' ? ' · Damaged' : ''));
+  return (
+    tag('tag fw ' + (DELIVERY_COLOUR[s] || ''), s + (x.damaged == 'Yes' ? ' · Damaged' : '')) +
+    (dToSort(x) ? ' ' + tag('tag r fw', 'To Sort Out') : '')
+  );
 };
 
 export const stTag = (s) => tag('tag ' + (s == 'Complete' || s == 'Fitted' ? 'g' : s == 'Deposit due' ? 'y' : ''), s);

@@ -157,6 +157,8 @@ export function supDetail(i) {
     'lg'
   );
 }
+/** the discount a supplier gives us (%): their "Our Discount" box (v19.18.26 briefly kept it as "discount") */
+export const supDiscOf = (x) => (x ? +(x.disc ?? x.discount) || 0 : 0);
 /* a supplier is a Supplier contact in the contact book; details are kept in step both ways */
 export const conOf = (name) =>
   state.contacts.find(
@@ -264,22 +266,22 @@ export function editSup(i, pre) {
           i == null
             ? {
                 k: 'name',
-                l: 'Supplier (from the contact book)',
+                l: 'Supplier (From The Contact Book)',
                 t: 'select',
                 o: ['', ...AV, NEWCO],
                 req: 1,
                 w: 'full',
                 hint: 'Not listed? Pick ' + NEWCO + ' to add them to the contact book and here in one go',
               }
-            : { k: 'name', l: 'Supplier name', ro: 1, max: 60, w: 'full', hint: 'Rename in the Contact Book' },
-          { k: 'cat', l: 'What they supply', t: 'select', o: ['', ...SUPCAT], req: 1 },
-          { k: 'brands', l: 'Brands or ranges', max: 120, hint: 'e.g. Rehau, Residence 9' },
-          { k: 'vat', l: 'VAT number', max: 20 },
-          { k: 'coNo', l: 'Company number', max: 20 },
-          { k: 'url', l: 'Website or status page', max: 300, w: 'full', hint: 'Optional. Must start with https://' },
+            : { k: 'name', l: 'Supplier Name', ro: 1, max: 60, w: 'full', hint: 'Rename in the Contact Book' },
+          { k: 'cat', l: 'What They Supply', t: 'select', o: ['', ...SUPCAT], req: 1 },
+          { k: 'brands', l: 'Brands Or Ranges', max: 120, hint: 'e.g. Rehau, Residence 9' },
+          { k: 'vat', l: 'VAT Number', max: 20 },
+          { k: 'coNo', l: 'Company Number', max: 20 },
+          { k: 'url', l: 'Website Or Status Page', max: 300, w: 'full', hint: 'Optional. Must start with https://' },
           {
             k: 'address',
-            l: 'Address (from the contact book)',
+            l: 'Address (From The Contact Book)',
             ro: 1,
             w: 'full',
             hint: 'Change it in the Contact Book',
@@ -290,10 +292,10 @@ export function editSup(i, pre) {
         t: 'Account',
         d: 'Your account with them',
         f: [
-          { k: 'account', l: 'Our account number', max: 40 },
+          { k: 'account', l: 'Our Account Number', max: 40 },
           {
             k: 'terms',
-            l: 'Payment terms',
+            l: 'Payment Terms',
             t: 'select',
             o: [
               '',
@@ -307,14 +309,13 @@ export function editSup(i, pre) {
               'Monthly account',
             ],
           },
-          { k: 'payBy', l: 'How we pay', t: 'select', o: ['', 'BACS', 'Card', 'Direct debit', 'Pro forma', 'Cheque'] },
-          /* (v19.18.26, the owner's choice) the discount they give us; Inventory works out our cost from it */
-          { k: 'discount', l: 'Our discount (%)', t: 'number', max: 100 },
-          { k: 'credit', l: 'Credit limit (£)', t: 'number', max: 1e7 },
-          { k: 'disc', l: 'Our discount (%)', t: 'number', max: 100, dp: 1 },
-          { k: 'minOrder', l: 'Minimum order (£)', t: 'number', max: 1e6 },
-          { k: 'carFree', l: 'Free delivery over (£)', t: 'number', max: 1e6 },
-          { k: 'carCost', l: 'Delivery charge (£)', t: 'number', max: 1e5 },
+          { k: 'payBy', l: 'How We Pay', t: 'select', o: ['', 'BACS', 'Card', 'Direct debit', 'Pro forma', 'Cheque'] },
+          /* the discount they give us; Inventory works out our cost from it (v19.18.27: one box, it was twice) */
+          { k: 'disc', l: 'Our Discount (%)', t: 'number', max: 100, dp: 1 },
+          { k: 'credit', l: 'Credit Limit (£)', t: 'number', max: 1e7 },
+          { k: 'minOrder', l: 'Minimum Order (£)', t: 'number', max: 1e6 },
+          { k: 'carFree', l: 'Free Delivery Over (£)', t: 'number', max: 1e6 },
+          { k: 'carCost', l: 'Delivery Charge (£)', t: 'number', max: 1e5 },
         ],
       },
       {
@@ -323,16 +324,16 @@ export function editSup(i, pre) {
         f: [
           {
             k: 'orderBy',
-            l: 'How we order',
+            l: 'How We Order',
             t: 'select',
             o: ['', 'Email', 'Online portal', 'Phone', 'Rep visit', 'EDI'],
           },
-          { k: 'portal', l: 'Ordering portal link', max: 300, hint: 'Optional. Must start with https://' },
-          { k: 'cutoff', l: 'Order cut-off time', t: 'time' },
-          { k: 'lead', l: 'Lead time (days)', t: 'number', max: 365, dp: 0 },
+          { k: 'portal', l: 'Ordering Portal Link', max: 300, hint: 'Optional. Must start with https://' },
+          { k: 'cutoff', l: 'Order Cut-Off Time', t: 'time' },
+          { k: 'lead', l: 'Lead Time (Days)', t: 'number', max: 365, dp: 0 },
           {
             k: 'days',
-            l: 'Delivery days',
+            l: 'Delivery Days',
             t: 'select',
             o: [
               '',
@@ -348,20 +349,20 @@ export function editSup(i, pre) {
               'On request',
             ],
           },
-          { k: 'orderEmail', l: 'Orders / accounts email', t: 'email' },
+          { k: 'orderEmail', l: 'Orders / Accounts Email', t: 'email', w: 'full' },
         ],
       },
       {
         t: 'People',
         d: 'Who you speak to. Phone numbers live in the Contact Book.',
         f: [
-          { k: 'contact', l: 'Main contact name', max: 60 },
-          { k: 'role', l: 'Their role', max: 60 },
-          { k: 'email', l: 'Main email', t: 'email' },
-          { k: 'rep', l: 'Area sales rep', max: 60 },
-          { k: 'repTel', l: 'Rep mobile', t: 'tel', max: 30 },
-          { k: 'altContact', l: 'Alternative contact (name and number)', max: 120 },
-          { k: 'emails', l: 'Other emails (one per line)', t: 'area', max: 600, w: 'full' },
+          { k: 'contact', l: 'Main Contact Name', max: 60 },
+          { k: 'role', l: 'Their Role', max: 60 },
+          { k: 'email', l: 'Main Email', t: 'email' },
+          { k: 'rep', l: 'Area Sales Rep', max: 60 },
+          { k: 'repTel', l: 'Rep Mobile', t: 'tel', max: 30 },
+          { k: 'altContact', l: 'Alternative Contact (Name And Number)', max: 120 },
+          { k: 'emails', l: 'Other Emails (One Per Line)', t: 'area', max: 600, w: 'full' },
         ],
       },
       {
@@ -375,10 +376,10 @@ export function editSup(i, pre) {
             w: 'full',
             hint: 'e.g. BSI Kitemark, PAS 24, Secured by Design, FSC',
           },
-          { k: 'insExp', l: 'Insurance expires', t: 'date' },
-          { k: 'rating', l: 'Our rating', t: 'select', o: ['', 'Excellent', 'Good', 'OK', 'Poor'] },
+          { k: 'insExp', l: 'Insurance Expires', t: 'date' },
+          { k: 'rating', l: 'Our Rating', t: 'select', o: ['', 'Excellent', 'Good', 'OK', 'Poor'] },
           { k: 'notes', l: 'Notes', t: 'area', max: 1000, w: 'full' },
-          { k: 'feed', l: 'Feed relay URL (optional, for live order feeds)', max: 300, w: 'full' },
+          { k: 'feed', l: 'Feed Relay URL (Optional, For Live Order Feeds)', max: 300, w: 'full' },
         ],
       },
       { t: 'Review', d: 'Check and save', review: 1 },
@@ -424,7 +425,6 @@ export function editSup(i, pre) {
           'payBy',
           'credit',
           'disc',
-          'discount',
           'minOrder',
           'carFree',
           'carCost',

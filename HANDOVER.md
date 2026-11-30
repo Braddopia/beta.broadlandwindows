@@ -951,6 +951,27 @@ page, page build times and a CPU profile). Findings and fixes:
 - **Contacts** (`features/records/contacts-list.js`): `contacts` [{name, role, email, tel, def}] in the Address window of leads and contracts, one default (radio), Email link, remove with Undo.
 - Tests: `tests/e2e/round-191823.spec.js`, `tests/unit/ledger.test.mjs`; updated older tests for the new layouts.
 
+## Added in v19.18.27
+
+- **Deliveries** (`features/deliveries/deliveries.js` `editDel`, `delShow`): Title Case labels and example text in the
+  boxes. The arrival checks (Date Received, Checked By, Quality Check, Everything There?, Anything Damaged?) show only
+  once Received is picked and are asked for one at a time on Save. Something missing, damaged or a failed QC asks for
+  "What Is Missing Or Damaged" (or a photo) and makes `dToSort` true (`domain/deliveries.js` `dProblem`, `dToSort`):
+  a red "To Sort Out" tag (`dTag`), a red edge on the calendar chip (`.dcal-c.sort`), and an entry on the notifications
+  list (`ncData`, key `delsort:<id>`). "Sorted Out? Yes" needs "How It Was Sorted" and stores `sortedBy` / `sortedAt`.
+- **Next box glows** (`ui/forms/form.js` `guideNext`, CSS `.nx-glow` in `04-components.css`): in any popup the first
+  visible, empty box with the required star gets the moving rainbow outline; it moves on as boxes are filled. Runs on
+  input, change, clicks in the popup, the popup being replaced, and the `fields-changed` event.
+- **Supplier window** (`features/suppliers/supplier-window.js`): Details is a grid of cards in pairs (`.sw-d`), two
+  boxes a row, Title Case labels, Orders Email / Ordering Portal / Address / Website / Certificates full width (calc
+  rows take `w: 'full'` in `ab-list.js`). Stock and Requests use the Products table (`ptb fx t-inv`). Notes are typed
+  straight in and saved as you type (`supNoteType`, `notesAt`).
+- **Supplier discount**: v19.18.26 added a second "Our discount" box (`discount`) beside the existing `disc`. Now one
+  box, `disc` ("Our Discount (%)"); `supDiscOf(x)` reads `disc`, falling back to the old `discount`, and the item window
+  writes `disc`.
+- Supplier form labels are Title Case; the orders email is full width.
+- Tests: `tests/e2e/round-191827.spec.js`.
+
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?

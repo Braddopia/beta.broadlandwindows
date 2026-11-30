@@ -154,8 +154,31 @@ export function fieldH(f, v) {
     inp = `<div class="fscan">${inp}<button type="button" class="fscan-b" title="Scan a barcode" aria-label="Scan a barcode into ${esc(f.l)}" ${onClick('scanInto', 'f_' + f.k)}>${svg(ICONS.scan)}</button></div>`;
   return `<div class="ff ${f.w || ''}" ${f.nx ? `data-nx="${f.nx}"` : ''} ${nxHid(f, v) ? 'hidden' : ''}><label for="f_${f.k}">${esc(f.l)}${MARK(f.req || f.star, f.adm || f.lock)}</label>${inp}${f.hint ? `<span class="hint ${/https?:|@/.test(f.hint) ? 'nocap' : ''}">${esc(f.hint)}</span>` : ''}</div>`;
 }
+/** (v19.18.27, the owner's request) one box at a time: the first required box still empty, in the order the window
+    shows them, glows with the moving rainbow edge; when it is filled in, the glow moves on to the next. Works in every
+    popup (plain forms, step-by-step forms, the product window, the lead, contract and supplier windows). */
+let guideF = 0;
+export function guideNext() {
+  cancelAnimationFrame(guideF);
+  guideF = requestAnimationFrame(() => {
+    $$('#mbox .nx-glow').forEach((w) => w.classList.remove('nx-glow'));
+    if (!$('#modal') || !$('#modal').classList.contains('open')) return;
+    for (const w of $$('#mbox .ff, #mbox .rf')) {
+      if (!w.querySelector('.rq')) continue;
+      const e = w.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea');
+      if (!e || e.disabled || e.readOnly || !e.offsetParent || w.closest('[hidden]')) continue;
+      if (String(e.value || '').trim()) continue;
+      w.classList.add('nx-glow');
+      break;
+    }
+  });
+}
 /* start-up step (run once by main.js) */
 export function listenForFormChanges() {
+  ['input', 'change', 'fields-changed'].forEach((t) => document.addEventListener(t, guideNext));
+  document.addEventListener('click', (e) => e.target.closest && e.target.closest('#mbox') && guideNext());
+  const mb = $('#mbox');
+  if (mb && window.MutationObserver) new MutationObserver(guideNext).observe(mb, { childList: true });
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.tagName == 'SELECT' && HOOKS.newCompany && el.value === HOOKS.newCompany.value) {

@@ -60,7 +60,7 @@ test('item window: own list of codes, our cost from the supplier discount (kept 
   expect(await app.run(() => prod('0002').notes)).toBe('Keep off the floor');
   await p.click('#mbox [data-act=ieSave]');
   expect(await app.run(() => [prod('0002').cost, prod('0002').listCost])).toEqual([18, 20]);
-  expect(await app.run(() => state.suppliers.find((s) => s.name == prod('0002').supplier).discount)).toBe(10);
+  expect(await app.run(() => state.suppliers.find((s) => s.name == prod('0002').supplier).disc)).toBe(10);
 });
 
 test('Remove starts empty with its unit; a request keeps the colours and can ask for a paint charge', async ({
@@ -111,7 +111,7 @@ test('an administrator saving a product without touching its cost keeps the cost
 }) => {
   await app.role('beta');
   await app.run(() => {
-    state.suppliers.find((s) => s.name == prod('0005').supplier).discount = 25;
+    state.suppliers.find((s) => s.name == prod('0005').supplier).disc = 25;
   });
   const was = await app.run(() => prod('0005').cost);
   await app.go('stock');
