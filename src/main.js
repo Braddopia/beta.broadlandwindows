@@ -77,6 +77,9 @@ import * as featuresRecordsRecordPage from './features/records/record-page.js';
 import * as featuresSuppliersSupplierWindow from './features/suppliers/supplier-window.js';
 import * as featuresContractsContractReports from './features/contracts/contract-reports.js';
 import * as featuresContractsContractTabs from './features/contracts/contract-tabs.js';
+import * as featuresContractsDeliveryLines from './features/contracts/delivery-lines.js';
+import * as featuresContractsFinanceLedger from './features/contracts/finance-ledger.js';
+import * as featuresRecordsContactsList from './features/records/contacts-list.js';
 import * as featuresRecordsCards from './features/records/cards.js';
 import * as featuresRecordsRecordParts from './features/records/record-parts.js';
 import * as featuresRecordsRecordTools from './features/records/record-tools.js';
@@ -222,6 +225,9 @@ const modules = {
   featuresSuppliersSupplierWindow,
   featuresContractsContractReports,
   featuresContractsContractTabs,
+  featuresContractsDeliveryLines,
+  featuresContractsFinanceLedger,
+  featuresRecordsContactsList,
   featuresRecordsCards,
   featuresRecordsRecordParts,
   featuresRecordsRecordTools,

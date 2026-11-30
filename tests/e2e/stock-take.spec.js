@@ -93,8 +93,16 @@ test('count by area, print count sheets, export to Excel, then apply', async ({ 
       .readFileSync(await dl.path())
       .toString('base64')
   );
-  expect(back[0]).toEqual(['Stock Code', 'Description', 'Quantity In Stock', 'Location', 'Notes']);
-  expect(back[1][2]).toBe(12);
+  expect(back[0]).toEqual([
+    'Stock Code',
+    'Description',
+    'Colour Outside (A)',
+    'Colour Inside (B)',
+    'Quantity In Stock',
+    'Location',
+    'Notes',
+  ]);
+  expect(back[1][4]).toBe(12);
 
   await app.page.click('text=Finish And Apply Counts');
   await app.page.click('#modal >> text=Apply counts');

@@ -292,7 +292,7 @@ test('Fitting shows the Contract Schedule; Deliveries is a table; Advanced dupli
   await expect(app.page.locator('#mbox .sched-t tbody tr')).toHaveCount(1);
   await expect(app.page.locator('#mbox .sched-t')).toContainText('Confirmed');
   await app.page.click('#mbox .ab-tabs button[data-t=deliveries]');
-  await expect(app.page.locator('#mbox .rw-p[data-t=deliveries] tbody tr')).toHaveCount(1);
+  await expect(app.page.locator('#mbox .rw-p[data-t=deliveries] .abgrid:not(.dlg) tbody tr')).toHaveCount(1);
   const n = await app.run(() => state.contracts.length);
   await app.page.click('#rwAdvB');
   await app.page.click('#fpop.open .pm-i:has-text("Duplicate This Contract")');

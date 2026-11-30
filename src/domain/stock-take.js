@@ -1,13 +1,23 @@
 /* domain/stock-take: the rules for a stock take. Plain functions, no screen code (tested in tests/unit).
 
    Count sheets follow the office spreadsheet: one sheet per area, with the columns
-   Stock Code | Description | Quantity In Stock | Location | Notes.
+   Stock Code | Description | Colour Outside (A) | Colour Inside (B) | Quantity In Stock | Location | Notes.
+   (v19.18.23, the owner's choice) the colours picked on the product have their own columns, so the description is
+   left as it is.
    A stock line is code + area: the same code kept in two areas has a line (and a count) in each. */
 import { sheetName } from '../core/xlsx.js';
 import { areaOf, normCode } from './stock.js';
 
-export const SHEET_COLS = ['Stock Code', 'Description', 'Quantity In Stock', 'Location', 'Notes'];
-export const SHEET_WIDTHS = [17, 60, 17, 12, 17];
+export const SHEET_COLS = [
+  'Stock Code',
+  'Description',
+  'Colour Outside (A)',
+  'Colour Inside (B)',
+  'Quantity In Stock',
+  'Location',
+  'Notes',
+];
+export const SHEET_WIDTHS = [17, 50, 18, 18, 17, 12, 17];
 
 const HEAD = {
   code: /^(stock\s*code|code|item\s*code|part\s*(no|number)|sku)$/i,
@@ -19,6 +29,8 @@ const HEAD = {
   supplier: /^supplier$/i,
   cost: /^(cost|cost each|unit cost|price)$/i,
   unit: /^(unit|uom)$/i,
+  cOut: /^colou?r\s*(out|outside)\b/i,
+  cIn: /^colou?r\s*(in|inside)\b/i,
 };
 const cellText = (v) => (v == null ? '' : String(v).replace(/\s+/g, ' ').trim());
 const num = (v) => {
@@ -43,22 +55,19 @@ export function findColumns(rows) {
 
 /* "WP / 7016", "KL15ST / KL15ST": a colour pair (outside / inside), as on the Metal sheet */
 const PAIR = /^([A-Z0-9][A-Z0-9 .-]{0,14}) \/ ([A-Z0-9][A-Z0-9 .-]{0,14})$/i;
-/* "Outer frame 70mm (Colours: White / Anthracite)": the colours our own export adds (see sheetDesc) */
+/* "Outer frame 70mm (Colours: White / Anthracite)": the colours exports before v19.18.23 added to the description */
 const COLOURS = /\s*\(Colours: ([^()]{1,30}?) \/ ([^()]{1,30}?)\)$/i;
 const colName = (v) => (v && v != '-' ? v : '');
 
-/** the Description cell for a product on an exported sheet (L: the lines of its area).
-    Colour variants with the same code and description (KL005 white, KL005 white and anthracite) could not be told
-    apart on the sheet, and the import would merge them into one line, so their colours go on the end */
-export function sheetDesc(r, L = []) {
+/** the Description cell for a product on an exported sheet: its description as typed (the colours have their own
+    columns). A product with no description shows its colour pair, as on the office's Metal sheet. */
+export function sheetDesc(r) {
   const out = colName(r.cOutName),
-    inn = colName(r.cInName),
-    base = r.desc || (r.nocode ? r.item : out && inn ? out + ' / ' + inn : '');
-  if (!r.desc || !(out || inn)) return base;
-  const code = (x) => normCode(x.nocode ? '' : x.item),
-    twin = L.some((x) => x !== r && code(x) == code(r) && normCode(x.desc) == normCode(r.desc));
-  return twin ? `${base} (Colours: ${out || '-'} / ${inn || '-'})` : base;
+    inn = colName(r.cInName);
+  return r.desc || (r.nocode ? r.item : out && inn ? out + ' / ' + inn : '');
 }
+/** the colour cells for a product on an exported sheet: [outside (A), inside (B)] */
+export const sheetColours = (r) => [colName(r.cOutName), colName(r.cInName)];
 
 /** the area a sheet belongs to: an exported sheet name is cut to 31 characters and loses / \ : * ? [ ], so a sheet
     whose name matches a known area once it has been through that is that area */
@@ -95,8 +104,10 @@ export function sheetLines(sheets) {
       const area = cellText(get(r, 'area')) || cellText(s.name),
         /* repeated only when code, description and area all match: one code can name several
            products (e.g. a cylinder size sold as singles and as keyed-alike sets) */
-        cOut = pair ? pair[1] : tag ? colName(tag[1].trim()) : '',
-        cIn = pair ? pair[2] : tag ? colName(tag[2].trim()) : '',
+        /* the colour columns first; then a colour pair as the description, or the colours an older export put on
+           the end of the description */
+        cOut = cellText(get(r, 'cOut')) || (pair ? pair[1] : tag ? colName(tag[1].trim()) : ''),
+        cIn = cellText(get(r, 'cIn')) || (pair ? pair[2] : tag ? colName(tag[2].trim()) : ''),
         k = 'c:' + normCode(code) + '#' + normCode(desc) + '@' + normCode(area) + '|' + normCode(cOut + '/' + cIn),
         loc = cellText(get(r, 'loc')),
         qty = num(get(r, 'qty'));

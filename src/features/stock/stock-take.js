@@ -26,6 +26,7 @@ import {
   areaList,
   planImport,
   sheetArea,
+  sheetColours,
   sheetDesc,
   sheetLines,
   appliedStock,
@@ -606,14 +607,14 @@ export function takeExportRun(kind, id) {
   const sheets = A.map((a) => {
     const name = sheetName(a, used),
       L = areaLines(P, a),
-      desc = (r) => sheetDesc(r, L);
+      desc = (r) => sheetDesc(r);
     if (!val)
       return {
         name,
         title: a + ' · ' + (T ? T.name : 'Stock Take'),
         header: true,
         widths: SHEET_WIDTHS,
-        rows: [SHEET_COLS, ...L.map((r) => [code(r), desc(r), qty(r), loc(r), r.notes || ''])],
+        rows: [SHEET_COLS, ...L.map((r) => [code(r), desc(r), ...sheetColours(r), qty(r), loc(r), r.notes || ''])],
       };
     /* the office valuation layout: Value = Cost x Quantity on every line, sheet total in I1 */
     const total = Math.round(sum(L, (r) => (+r.stock || 0) * (+r.cost || 0)) * 100) / 100;

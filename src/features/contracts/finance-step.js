@@ -1,5 +1,6 @@
 /* features/contracts/finance-step: The contract Finance step: balance, VAT and taking payments. */
 import { company } from '../../data/company.js';
+import { ledgerTab } from './finance-ledger.js';
 import { PAYK, PAYM } from '../../config/constants.js';
 import { onClick } from '../../core/actions.js';
 import { fd, today } from '../../core/dates.js';
@@ -56,14 +57,11 @@ export function finNums() {
   };
 }
 export function finTab(W) {
-  const P = W.v.pay || [],
-    adm = can('money');
+  /* (v19.18.23) payments show in the Finance Lines list with the charges, as in AdminBase */
   return `<div class="fin"><div class="fin-sum" id="finSum"></div>
-   <div class="fin-pay" id="finPay" hidden></div>
-   <section class="rg fin-list"><h4><span>Payments Received</span><small class="muted">${P.length} payment${P.length == 1 ? '' : 's'}</small></h4>
-    ${P.map((p, i) => `<div class="row fin-row"><span><b>${money(p.amt)}</b> <span class="tag">${esc(p.kind || p.method)}</span><br><small class="muted">${fd(p.date)} · ${esc(p.method)}${p.ref ? ' · ' + esc(p.ref) : ''}${p.by ? ' · ' + esc(p.by) : ''}</small></span>${adm ? `<button type="button" class="mini del" ${onClick('recPayDel', i)} aria-label="Remove this payment">Remove</button>` : ''}</div>`).join('') || '<p class="empty">No payments yet. Press Make A Payment when money comes in.</p>'}
-   </section>
-   <div class="abh2">${abList(CFINF(), W.v)}</div></div>`;
+   <div class="fin-pay" id="finPay" hidden></div></div>
+   ${ledgerTab(W)}
+   <div class="fin"><div class="abh2">${abList(CFINF(), W.v)}</div></div>`;
 }
 export function finSum() {
   const el = $('#finSum');

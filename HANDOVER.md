@@ -943,3 +943,17 @@ page, page build times and a CPU profile). Findings and fixes:
   - `CUSTF`: `flashNote` (max 120) and `movedAway` (tick). `recContactLine` shows the flash note as a yellow `.rw-flash` chip, and a red "Moved Away" tag, at the top of leads and contracts.
 - Not done yet, waiting on the owner: Deliveries per line (qty ordered / received / balance, QC complete, Mark Received), a finance ledger like AdminBase's (charged / paid / VAT per line, invoice numbers), and several contacts per customer with a default.
 - Tests: `tests/e2e/round-191822.spec.js`.
+
+## v19.18.23: Deliveries, Finance and Contacts like AdminBase; colour columns on stock-take sheets
+- Owner's answers: 4 — no colours in the description: the sheet has `Colour Outside (A)` / `Colour Inside (B)` columns (`SHEET_COLS`, `sheetColours`); older files with "(Colours: …)" still import. 7 — No: deliveries are not always for stock, so receiving one never touches Inventory. A, B, C — make them like AdminBase.
+- **Deliveries** (`features/contracts/delivery-lines.js`): contract `dlines` [{type, desc, sup, ord, qty, due, rq, rd, qc, resp, ini, loc}], Balance OS = qty − rq (`dlBalance`). Toolbar: New Line, Create From Products (one per Details product), Select All, Mark Received (ticked lines: rq = qty, rd = today), Delete Selected (with Undo). Booked deliveries (Deliveries calendar) show beneath.
+- **Finance** (`domain/ledger.js`, `features/contracts/finance-ledger.js`): charge lines `fin` [{date, ini, det, chg, vc, inv, nom, dept, xr, xc}] plus payments from `pay` in one list, oldest first. VAT codes T1 (standard = the contract's VAT rate), T5, T0, T2, T9. Totals as AdminBase. With charge lines, the contract value = their gross (live in the Value box, and on saving). Paid uses Paid So Far. Default adds the contract value (before VAT) as one charge.
+- **Contacts** (`features/records/contacts-list.js`): `contacts` [{name, role, email, tel, def}] in the Address window of leads and contracts, one default (radio), Email link, remove with Undo.
+- Tests: `tests/e2e/round-191823.spec.js`, `tests/unit/ledger.test.mjs`; updated older tests for the new layouts.
+
+## Questions to ask the owner later (they asked: "remember and ask me at a later date")
+- Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
+- Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?
+- Should a customer's contacts also go into the Contact Book?
+- Still open from earlier rounds: side-menu highlight while a record is open; admin pages; go-live items (TOURS_AUTO, review secrets, PINs, welcome tour); Units On Shelf card and "Other length" option.
+- Known small issues to raise: search with a shared code (or once offcuts exist) opens the first / newest match; money below zero shows "£-67.26"; Movements on a phone hides the Item column; Book Into Stock with too few bars records more than it takes; the Alerts tile only counts sample data.

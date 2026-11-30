@@ -6,6 +6,7 @@ import { html, raw } from '../../core/html.js';
 import { state } from '../../data/state.js';
 import { abList } from './ab-list.js';
 import { CUSTF, GDPRF } from './fields.js';
+import { ctCard } from './contacts-list.js';
 
 const LEFT = new Set(['Customer', 'Phone Numbers', 'Email']);
 /** the Address window: customer and phones on the left; home, invoice and site addresses and consent on the right */
@@ -19,7 +20,7 @@ export function addrTab(W) {
         W.v,
         'Customer'
       )
-    )}</div><div>${raw(abList([...C.filter((f) => f.g && !LEFT.has(f.g)), ...G], W.v))}</div></div>`
+    )}</div><div>${raw(abList([...C.filter((f) => f.g && !LEFT.has(f.g)), ...G], W.v))}</div></div>${raw(ctCard(W))}`
   );
 }
 /** a short fact on Other Info */

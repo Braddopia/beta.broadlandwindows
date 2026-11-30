@@ -6,6 +6,7 @@ import { replaceState } from '../../src/data/state.js';
 import {
   findColumns,
   sheetLines,
+  sheetColours,
   sheetDesc,
   sheetArea,
   planImport,
@@ -188,25 +189,35 @@ test('Inventory Unit column: the length for stock kept in lengths, otherwise PCS
   assert.equal(sizeNote({ length: '6.5M' }), '');
 });
 
-test('colour variants with the same code and description keep their colours on an exported sheet, and read back', () => {
+test('colour variants are told apart by their own colour columns; the description is left as typed', () => {
   const a = { item: 'KL005', desc: 'Outer frame 70mm', cOutName: 'White', cInName: 'White' },
     b = { item: 'KL005', desc: 'Outer frame 70mm', cOutName: 'Anthracite', cInName: '-' },
     c = { item: 'KL010', desc: 'Sash 70mm', cOutName: 'White', cInName: 'White' },
     L = [a, b, c];
   assert.deepEqual(
-    L.map((r) => sheetDesc(r, L)),
-    ['Outer frame 70mm (Colours: White / White)', 'Outer frame 70mm (Colours: Anthracite / -)', 'Sash 70mm']
+    L.map((r) => sheetDesc(r)),
+    ['Outer frame 70mm', 'Outer frame 70mm', 'Sash 70mm']
   );
-  assert.equal(sheetDesc({ item: 'X', desc: '', cOutName: 'WP', cInName: '7016' }, []), 'WP / 7016');
-  const { lines, dups } = sheetLines([{ name: 'Stores', rows: [H, ...L.map((r) => [r.item, sheetDesc(r, L), 1])] }]);
+  assert.deepEqual(sheetColours(b), ['Anthracite', '']);
+  assert.equal(sheetDesc({ item: 'X', desc: '', cOutName: 'WP', cInName: '7016' }), 'WP / 7016');
+  const H2 = ['Stock Code', 'Description', 'Colour Outside (A)', 'Colour Inside (B)', 'Quantity In Stock'];
+  const { lines, dups } = sheetLines([
+    { name: 'Stores', rows: [H2, ...L.map((r) => [r.item, sheetDesc(r), ...sheetColours(r), 1])] },
+  ]);
   assert.equal(dups, 0);
   assert.deepEqual(
     lines.map((l) => [l.code, l.desc, l.cOut, l.cIn]),
     [
       ['KL005', 'Outer frame 70mm', 'White', 'White'],
       ['KL005', 'Outer frame 70mm', 'Anthracite', ''],
-      ['KL010', 'Sash 70mm', '', ''],
+      ['KL010', 'Sash 70mm', 'White', 'White'],
     ]
+  );
+  /* a file exported before v19.18.23 (colours on the end of the description) still reads back */
+  const old = sheetLines([{ name: 'Stores', rows: [H, ['KL005', 'Outer frame 70mm (Colours: Anthracite / -)', 1]] }]);
+  assert.deepEqual(
+    old.lines.map((l) => [l.desc, l.cOut, l.cIn]),
+    [['Outer frame 70mm', 'Anthracite', '']]
   );
 });
 

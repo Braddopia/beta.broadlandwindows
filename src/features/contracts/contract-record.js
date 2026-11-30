@@ -22,6 +22,8 @@ import { addrTab, detailsTab } from '../records/record-parts.js';
 import { del } from '../records/delete.js';
 import { crOpen } from './contract-reports.js';
 import { commTab, costTab, costTotal, delTab, schedTable } from './contract-tabs.js';
+import { dlTab } from './delivery-lines.js';
+import { finValue } from './finance-ledger.js';
 import { ckTab } from '../records/checklist.js';
 import { CDETF, CFINF, CFITF, CUSTF, FENSAF, GDPRF } from '../records/fields.js';
 import { logTab } from '../records/notes.js';
@@ -97,7 +99,7 @@ export function defineContractRecord() {
         { k: 'survey', t: 'Survey', h: opsTab },
         { k: 'check', t: 'Checklist', h: (W) => ckTab(W, CK) },
         { k: 'finance', t: 'Finance', h: finTab },
-        { k: 'deliveries', t: 'Deliveries', h: delTab },
+        { k: 'deliveries', t: 'Deliveries', h: (W) => dlTab(W, delTab(W)) },
         {
           k: 'fitting',
           t: 'Fitting',
@@ -180,6 +182,9 @@ export function defineContractRecord() {
         const t = costTotal(o.lines, o.costs);
         if (t != null) o.cost = t;
       }
+      /* (v19.18.23) with charge lines on Finance, the contract value is their gross total */
+      const fromLines = finValue(o.fin || c.fin, o.vatRate ?? c.vatRate);
+      if (fromLines != null) o.value = fromLines;
       Object.assign(c, o, { pay: W.v.pay || [], log: W.v.log || [], createdBy: c.createdBy || W.v.createdBy || USER });
       c.fitter = [1, 2, 3, 4, 5, 6]
         .map((i) => c['fitter' + i])

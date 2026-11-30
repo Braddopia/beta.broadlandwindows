@@ -199,7 +199,7 @@ export function delTab(W) {
     .filter((d) => d.contract == W.v.id)
     .sort((a, b) => String(a.due || '').localeCompare(String(b.due || '')));
   return String(
-    html`<div class="abt" role="toolbar" aria-label="Deliveries">${tb('recDelivery', '+ New Delivery')}<span class="abt-n">${D.length} deliver${D.length == 1 ? 'y' : 'ies'} for this job</span></div><div class="abgrid"><table class="plt"><thead><tr><th>Ref</th><th>Supplier</th><th>Items</th><th>Due</th><th>Stage</th><th>Status</th></tr></thead><tbody>${
+    html`<h4 class="jc-h">Booked Deliveries <span class="muted">On The Deliveries Calendar</span></h4><div class="abt" role="toolbar" aria-label="Booked deliveries">${tb('recDelivery', '+ Book A Delivery')}<span class="abt-n">${D.length} deliver${D.length == 1 ? 'y' : 'ies'} booked for this job</span></div><div class="abgrid"><table class="plt"><thead><tr><th>Ref</th><th>Supplier</th><th>Items</th><th>Due</th><th>Stage</th><th>Status</th></tr></thead><tbody>${
       D.length
         ? D.map(
             (d) =>

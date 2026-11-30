@@ -105,6 +105,12 @@
 .mb.ab .abgrid .plt input:hover{border-color:var(--line)}
 .mb.ab .abgrid .plt input:focus{outline:none;border-color:var(--blue);background:var(--card)}
 .mb.ab .abgrid input[data-f=name]{min-width:12rem}
+/* (v19.18.23) Deliveries lines, like AdminBase: wide, so the grid scrolls sideways inside its box */
+.mb.ab .abgrid.dlg .plt{min-width:1450px}
+.mb.ab .abgrid.dlg .plt select{border-color:transparent;background-color:transparent;padding:.3rem 1.6rem .3rem .4rem;min-width:9rem}
+.mb.ab .abgrid.dlg input[data-f=desc]{min-width:14rem}.mb.ab .abgrid.dlg input[type=date]{min-width:8.6rem}.mb.ab .abgrid.dlg input.n{width:5rem;text-align:right}.mb.ab .abgrid.dlg input[data-f=ini]{width:4rem;min-width:0}
+.mb.ab .abgrid.dlg .c{text-align:center}.mb.ab .abgrid.dlg input[type=checkbox]{min-width:0;width:1.05rem;height:1.05rem}
+.mb.ab .abgrid.dlg tr.dl-done td{background:color-mix(in srgb,var(--green) 7%,transparent)}
 .mb.ab .abgrid input[data-f=qty]{width:4rem;text-align:right}
 .mb.ab .abgrid input[data-f=rate]{width:6rem;text-align:right}
 .mb.ab .abgrid tr.sel td{background:color-mix(in srgb,var(--blue) 8%,transparent)}
@@ -399,3 +405,24 @@ body[data-theme=dark] .mb.ab .rw-hc .rw-flash{background:#3a2f0a;border-color:#8
 .mb.ab .rw-h{flex-wrap:nowrap}
 .mb.ab .rw-h>div:first-child{min-width:0;flex:1 1 auto}
 .mb.ab .rw-h>.rw-hk{flex:0 0 auto}
+/* (v19.18.23) Finance Lines, like AdminBase: totals above, then every charge and payment */
+.mb.ab .fin-led{margin:1rem 0}
+.mb.ab .fl-tot{display:grid;grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:.45rem;margin:.2rem 0 .8rem}
+.mb.ab .fl-tot>div{padding:.45rem .65rem;border:1px solid var(--line);border-radius:9px;background:var(--card2)}
+.mb.ab .fl-tot dt{font:600 .7rem var(--body);color:var(--muted)}
+.mb.ab .fl-tot dd{margin:.1rem 0 0;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.mb.ab .fl-tot .b dd{font-size:1.02rem}.mb.ab .fl-tot .r dd{color:var(--red)}
+.mb.ab .abgrid.flg .plt{min-width:1500px}
+.mb.ab .abgrid.flg input[data-f=det]{min-width:14rem}.mb.ab .abgrid.flg input[type=date]{min-width:8.6rem}
+.mb.ab .abgrid.flg input.n{width:6.5rem;text-align:right}.mb.ab .abgrid.flg input[data-f=ini]{width:4rem;min-width:0}
+.mb.ab .abgrid.flg .plt select{border-color:transparent;background-color:transparent;padding:.3rem 1.6rem .3rem .4rem;min-width:9rem}
+.mb.ab .abgrid.flg .c{text-align:center}.mb.ab .abgrid.flg input[type=checkbox]{min-width:0;width:1.05rem;height:1.05rem}
+.mb.ab .abgrid.flg tr.fl-pay td{background:color-mix(in srgb,var(--green) 6%,transparent)}
+/* (v19.18.23) Contacts in the Customer And Addresses window, like AdminBase */
+.mb.ab .ct-card{margin-top:1rem}
+.mb.ab .abgrid.ctg .plt{min-width:620px}
+.mb.ab .abgrid.ctg .c{text-align:center}.mb.ab .abgrid.ctg input[type=radio]{min-width:0;width:1.05rem;height:1.05rem}
+.mb.ab .abgrid.ctg tr.ct-def td{background:color-mix(in srgb,var(--blue) 6%,transparent)}.mb.ab .abgrid.ctg tr.ct-def input[data-f=name]{font-weight:700}
+.mb.ab .abgrid.ctg .ct-a{white-space:nowrap;text-align:right}.mb.ab .abgrid.ctg .ct-a a.mini{margin-right:.3rem;text-decoration:none}
+.mb.ab .abgrid.ctg .plt{table-layout:fixed}.mb.ab .abgrid.ctg .plt input:not([type=radio]){width:100%;min-width:0;box-sizing:border-box}
+.mb.ab .abgrid.ctg th:nth-child(1){width:24%}.mb.ab .abgrid.ctg th:nth-child(2){width:19%}.mb.ab .abgrid.ctg th:nth-child(3){width:27%}.mb.ab .abgrid.ctg th:nth-child(4){width:15%}.mb.ab .abgrid.ctg th:nth-child(5){width:4.5rem}.mb.ab .abgrid.ctg th:nth-child(6){width:7.5rem}

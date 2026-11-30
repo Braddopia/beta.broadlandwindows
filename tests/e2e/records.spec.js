@@ -54,7 +54,8 @@ test('finance: make a payment, then remove it', async ({ app }) => {
   await app.page.click('#finPay .btn.green');
   let r = await app.run(() => [recordWin.v.pay.length, recordWin.v.paid]);
   expect(r).toEqual([1, 3826]);
-  await app.page.click('.fin-row .mini.del');
+  /* (v19.18.23) the payment is a line in the Finance list */
+  await app.page.click('#abFin tr.fl-pay .mini.del');
   await app.page.click('.aski [data-a="1"]');
   r = await app.run(() => [recordWin.v.pay.length, recordWin.v.paid]);
   expect(r).toEqual([0, 2826]);

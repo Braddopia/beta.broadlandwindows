@@ -19,6 +19,9 @@ import { stgDraw } from './stages.js';
 import { readOps } from './survey.js';
 import { editCall } from '../service/service.js';
 import { commChange, costRedraw, readComm, readCosts } from '../contracts/contract-tabs.js';
+import { dlChange, readDl } from '../contracts/delivery-lines.js';
+import { finChange, readFin } from '../contracts/finance-ledger.js';
+import { ctChange, readCts } from './contacts-list.js';
 import { fieldErr, plugInForms, readFields } from '../../ui/forms/form.js';
 import { drawThumbs, setPhotoList, tmp } from '../../ui/forms/photos.js';
 import { closeModal, openModal, plugInRecordWindow } from '../../ui/modal.js';
@@ -146,6 +149,9 @@ export function recOpen(kind, id) {
     }
     recRail();
     commChange(e);
+    dlChange(e);
+    finChange(e);
+    ctChange(e);
     if (c.matches && c.matches('#abCost input[type=number]')) costRedraw();
   });
   box.addEventListener('focusin', lineFocus);
@@ -272,6 +278,9 @@ export function recRead() {
   if ($('#mbox .pl')) o.lines = readLines();
   if ($('#abComm')) o.comm = readComm();
   if ($('#abCost')) o.costs = readCosts();
+  if ($('#abDel')) o.dlines = readDl();
+  if ($('#abFin')) o.fin = readFin();
+  if ($('#abCts')) o.contacts = readCts();
   if ($('#mbox .op') || recordWin.v.openings) o.openings = $('#mbox .op') ? readOps() : recordWin.v.openings;
   o.photos = tmp.slice(0, MAX_PHOTOS);
   return o;
