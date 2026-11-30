@@ -29,15 +29,29 @@ import { toast } from '../../ui/toast.js';
 import { stockLists } from '../../domain/stock-lists.js';
 
 /* ---------------- stock reports ---------------- */
+/** (v19.18.17) a product's report: Basic (where it is kept, how many, what it is) or Detailed (adds the supplier,
+    reorder figures, cost for administrators, the movement history and requests). The owner asked for the basic one
+    to leave the supplier and history out and make WHERE it is stored stand out. */
 export function reportProd(k) {
+  const r = prodRows(k)[0];
+  if (!r) return;
+  openModal(
+    `<h2>Report: ${esc(r.item)}</h2><div class="rl"><button class="rb" ${onClick('docPick', 'prodReport', k, 0)}><b>Basic Report</b><span>Where it is kept, how many there are, and what it is.</span></button><button class="rb" ${onClick('docPick', 'prodReport', k, 1)}><b>Detailed Report</b><span>Adds the supplier, reorder levels, the movement history and requests.</span></button></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button></div>`,
+    'sm'
+  );
+}
+export function prodReport(k, detailed) {
   const rows = prodRows(k);
   if (!rows.length) return;
   const r = rows[0],
+    det = !!+detailed,
     Ad = can('money'),
     sp = state.suppliers.find((s) => s.name == r.supplier) || {},
     bc = r.barcode || r.item,
     [sl] = stt(r),
-    u = unitOf(r);
+    u = unitOf(r),
+    loc = hasLoc(r) ? r.location : '',
+    area = areaOf(r) != 'No Area' ? areaOf(r) : '';
   const ins = sum(
       rows.filter((x) => x.type == 'add'),
       (x) => x.qty
@@ -47,68 +61,79 @@ export function reportProd(k) {
       (x) => x.qty
     ),
     reqs = rows.filter((x) => x.type == 'request');
+  /* where it is kept, big, before anything else */
+  const where = `<div class="where"><small>Where It Is Kept</small><b>${esc(loc || area || 'Not set yet')}</b>${loc && area ? `<span>Stock-take area ${esc(area)}</span>` : ''}<em>${esc(r.stock + ' ' + u)} in stock</em></div>`;
   printDoc(
     r.item,
-    [r.length, colTxt(r)].filter((x) => x && x != '-').join(', '),
+    [r.desc, r.length, colTxt(r)].filter((x) => x && x != '-').join(', '),
     [
       ['Item Code', r.item],
       ['Stock ID', r.pid],
+      ['Description', r.desc],
       ['Unit', u],
       ['Length', r.length],
       ['Colour In (B)', r.cInName],
       ['Colour Out (A)', r.cOutName],
-      ['Location', hasLoc(r) ? r.location : 'Not set'],
-      ['Supplier', r.supplier || 'Not set'],
-      ['Supplier Contact', [sp.contact, sp.phone, sp.email].filter(Boolean).join(', ') || '-'],
-      ['Reorder Level', ro(r)],
-      ['Reorder Quantity', r.reorderQty || '-'],
-      ['Lead Time', r.lead ? r.lead + ' days' : '-'],
-      ['Total Added', ins + ' ' + u],
-      ['Total Removed', outs + ' ' + u],
-      ...(Ad ? [['Cost Each', money(r.cost)]] : []),
+      ['Location', loc || 'Not set'],
+      ['Stock-Take Area', area],
+      ...(det
+        ? [
+            ['Supplier', r.supplier || 'Not set'],
+            ['Supplier Contact', [sp.contact, sp.phone, sp.email].filter(Boolean).join(', ') || '-'],
+            ['Reorder Level', ro(r)],
+            ['Reorder Quantity', r.reorderQty || '-'],
+            ['Lead Time', r.lead ? r.lead + ' days' : '-'],
+            ['Total Added', ins + ' ' + u],
+            ['Total Removed', outs + ' ' + u],
+            ...(Ad ? [['Cost Each', money(r.cost)]] : []),
+          ]
+        : []),
       ['Notes', r.notes || '-'],
     ],
     pphotos(k),
     {
-      kind: 'Stock Report',
+      kind: det ? 'Stock Report · Detailed' : 'Stock Report',
+      doc: 'Stock Report',
       ref: 'STK-' + r.pid,
-      sign: true,
+      sign: det,
       barcode: bc,
+      top: where,
       kpis: [
         ['In Stock', r.stock + ' ' + u],
         ['Status', sl == 'OK' ? 'In Stock' : sl == 'Low' ? 'Reorder Now' : 'Out Of Stock'],
-        ...(Ad ? [['Stock Value', money(r.stock * r.cost)]] : []),
-        ['Movements', rows.length],
+        ...(det && Ad ? [['Stock Value', money(r.stock * r.cost)]] : []),
+        ...(det ? [['Movements', rows.length]] : []),
       ],
-      tables: [
-        {
-          t: 'Movement History',
-          h: ['Time', 'Type', 'Order No.', 'User', 'Qty', 'Stock After'],
-          r: rows
-            .filter((x) => x.type != 'request')
-            .slice(0, 25)
-            .map((x) => [x.time, x.type, '-', x.user, x.qty, x.stock])
-            .concat([]),
-        },
-        ...(reqs.length
-          ? [
-              {
-                t: 'Requests',
-                h: ['Time', 'Order No.', 'Status', 'User', 'Qty', 'Note'],
-                r: reqs
-                  .slice(0, 15)
-                  .map((x) => [
-                    x.time,
-                    x.ord || '-',
-                    x.reqStatus || '-',
-                    x.user,
-                    x.qty + ' ' + unitOf(x),
-                    x.note || '',
-                  ]),
-              },
-            ]
-          : []),
-      ],
+      tables: det
+        ? [
+            {
+              t: 'Movement History',
+              h: ['Time', 'Type', 'Order No.', 'User', 'Qty', 'Stock After'],
+              r: rows
+                .filter((x) => x.type != 'request')
+                .slice(0, 25)
+                .map((x) => [x.time, x.type, '-', x.user, x.qty, x.stock]),
+            },
+            ...(reqs.length
+              ? [
+                  {
+                    t: 'Requests',
+                    h: ['Time', 'Order No.', 'Status', 'User', 'Qty', 'Note'],
+                    r: reqs
+                      .slice(0, 15)
+                      .map((x) => [
+                        x.time,
+                        x.ord || '-',
+                        x.reqStatus || '-',
+                        x.user,
+                        x.qty + ' ' + unitOf(x),
+                        x.note || '',
+                      ]),
+                  },
+                ]
+              : []),
+          ]
+        : [],
     }
   );
 }
@@ -168,14 +193,21 @@ export function invRep(k) {
         ).join('')}</div>`
     ).join(
       ''
-    )}<div class="rep-opt"><label class="cbl"><input type="checkbox" id="rdet"> Detailed (supplier, reorder level${Ad ? ' and costs' : ''})</label><label class="cbl"><input type="checkbox" id="rhist"> Include movement history</label><label class="cbl"><input type="checkbox" id="rphoto"> Include photos</label></div><div class="mact"><button class="btn ghost" data-act="closeModal">Close</button></div>`
+    )}<div class="rep-opt"><label class="cbl"><input type="checkbox" id="rdet" data-onchange="repDet" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"> Detailed (supplier, reorder level${Ad ? ' and costs' : ''})</label><label class="cbl"><input type="checkbox" id="rhist" disabled> Include movement history (Detailed only)</label><label class="cbl"><input type="checkbox" id="rphoto"> Include photos</label></div><div class="mact"><button class="btn ghost" data-act="closeModal">Close</button></div>`
   );
+}
+/** movement history goes only on a Detailed report */
+export function repDet(el) {
+  const h = $('#rhist');
+  if (!h) return;
+  h.disabled = !el.checked;
+  if (!el.checked) h.checked = false;
 }
 export function invRun(sc) {
   const Ad = can('money'),
     P = products().sort((a, b) => a.item.localeCompare(b.item)),
-    hist = $('#rhist').checked,
     det = !!($('#rdet') && $('#rdet').checked),
+    hist = det && $('#rhist').checked,
     ph = $('#rphoto').checked,
     ref = 'INV-' + today().replace(/-/g, '') + '-' + sc.toUpperCase();
   let L = P,
@@ -270,6 +302,7 @@ export function invRun(sc) {
         {
           t: 'Items',
           h: ['Item', 'Description', 'Length', 'Colours', 'Where', 'Qty'],
+          em: [4],
           r: F.map((r) => [
             r.item,
             r.desc || '',
@@ -297,6 +330,7 @@ export function invRun(sc) {
           (Ad && det ? ', ' + money(sum(v, (r) => r.stock * r.cost)) : '') +
           ')',
         h: hd,
+        em: [0, 1],
         r: v.map(row),
       }));
   const tables =
@@ -306,7 +340,7 @@ export function invRun(sc) {
           ? grpT((r) => (hasLoc(r) ? r.location : ''))
           : sc == 'area'
             ? areaList(L, state.stockAreas).map((a) => grpT(areaOf).find((t) => t.t.startsWith(a + ' (')))
-            : [{ t: 'Items', h: hd, r: L.map(row) }],
+            : [{ t: 'Items', h: hd, em: [0, 1], r: L.map(row) }],
     keys = new Set(L.map(key));
   if (hist)
     tables.push({

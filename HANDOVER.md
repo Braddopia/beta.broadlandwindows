@@ -887,3 +887,20 @@ page, page build times and a CPU profile). Findings and fixes:
 - Panel Optimiser: the board is light in day mode (it was dark navy in both).
 - Removed `owner/5-settings.png`, a sample screenshot committed by mistake in v19.18.13.
 - Tests: round-191816.spec.js.
+
+## v19.18.17: inventory reports: Basic / Detailed product report, where it is kept stands out, barcode bottom right
+
+- Product report (features/stock/reports.js): `reportProd(k)` now asks Basic or Detailed (`prodReport(k, detailed)`).
+  Basic: a big "Where It Is Kept" box first (location, stock-take area, how many; `o.top` in printDoc), the stock
+  figures and the product's details; no supplier, reorder figures, cost, movement history or requests (the owner's
+  choice). Detailed: as before.
+- Stock lists (`invRun`): Location and Area columns are bold navy (`em` on a table: column indexes to emphasise; the
+  Find It report's Where column too). "Include movement history" is enabled only with Detailed (`repDet`), and
+  `invRun` ignores it otherwise.
+- Every internal printed document with a barcode (print/print.js): the barcode appears once, in the bottom right
+  corner of the LAST page (the owner: "only on last pages, not every page"). Room is kept for it at the foot of the
+  document (`.pg.hasbc` padding, the barcode absolutely placed), and `fitPage` stretches the page to a whole number of
+  A4 pages (283mm each, allowing for its own shrink-to-fit zoom) so that corner is the last page's.
+- Inventory testing: three helpers (products and the product window; the stock take; movements, requests and links)
+  were set to test, debug and fix Inventory for February; their fixes follow in the next version.
+- Tests: round-191817.spec.js.

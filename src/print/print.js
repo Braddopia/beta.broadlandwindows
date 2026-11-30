@@ -152,7 +152,16 @@ export const PRINT_INT = `.ih{background:radial-gradient(80mm 50mm at 100% 0%,rg
 .ih .mt div+div{border-left:.3mm solid rgba(255,255,255,.2);padding-left:7mm}
 .lift{margin:-9mm 15mm 0;position:relative}
 h3::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-size:8pt;font-weight:700;color:#9aabc2}
-.bcode{display:flex;justify-content:flex-end;align-items:center;gap:4mm;margin-top:12mm;break-inside:avoid}.bcode div{text-align:right;font-size:6.8pt;color:#6b7a90}.bcode div b{display:block;font:600 8.5pt ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#13233a}`;
+.bcode{display:flex;justify-content:flex-end;align-items:center;gap:4mm;margin-top:12mm;break-inside:avoid}.bcode div{text-align:right;font-size:6.8pt;color:#6b7a90}.bcode div b{display:block;font:600 8.5pt ui-monospace,Menlo,monospace;letter-spacing:.15em;color:#13233a}
+/* (v19.18.17) the barcode sits once, in the bottom right corner of the last page: room is kept for it at the foot of
+   the document, and when it is opened the page is stretched to a whole number of A4 pages (fitPage) so the corner it
+   sits in is the last page's */
+.pg.hasbc{padding-bottom:26mm}.pg.hasbc .bcode{position:absolute;right:15mm;bottom:8mm;margin:0}
+/* where a thing is kept stands out: a big box on a product report, bold columns on stock lists */
+.where{display:grid;gap:1mm;margin:2mm 0 6mm;padding:5mm 6mm;border:.6mm solid #034ea2;border-radius:3mm;background:#eef4fc;break-inside:avoid}
+.where small{font-size:7pt;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#034ea2}
+.where b{font:700 20pt/1.15 var(--head,Arial),sans-serif;color:#012b59}.where span{font-size:9.5pt;color:#34465f}.where em{font-style:normal;font-size:10pt;font-weight:600;color:#13233a}
+.dt td.em{font-weight:700;color:#012b59}`;
 /* CUSTOMER: letterhead, title and who-it's-for, glass money panel, timeline, plain friendly close */
 export const PRINT_CUS = `.lh{display:flex;justify-content:space-between;align-items:center;padding:11mm 15mm 6mm;border-bottom:.3mm solid #e4eaf2}
 .lh img{height:15mm;display:block}.lh .co{text-align:right;font-size:7.8pt;line-height:1.6;color:#5a6a82}
@@ -243,7 +252,7 @@ export function printDoc(t, sub, rows, ph, o) {
     });
   const tb = (x) => tbA(x, colAlign(x));
   const tbA = (x, A) =>
-    `<h3>${esc(x.t)}</h3><table class="dt"><thead><tr>${x.h.map((h, i) => `<th class="${A[i]}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${x.r.map((r) => `<tr>${r.map((c, i) => `<td class="${A[i]} ${/^Needs safety glass/.test(c) ? 'warn' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${x.h.length}" class="e">Nothing to show</td></tr>`}</tbody>${x.foot ? `<tfoot><tr>${x.foot.map((c) => `<td class="${isN(c) ? 'n' : ''}">${esc(c)}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
+    `<h3>${esc(x.t)}</h3><table class="dt"><thead><tr>${x.h.map((h, i) => `<th class="${A[i]}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${x.r.map((r) => `<tr>${r.map((c, i) => `<td class="${A[i]} ${/^Needs safety glass/.test(c) ? 'warn' : ''} ${x.em && x.em.includes(i) ? 'em' : ''}">${esc(c)}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${x.h.length}" class="e">Nothing to show</td></tr>`}</tbody>${x.foot ? `<tfoot><tr>${x.foot.map((c) => `<td class="${isN(c) ? 'n' : ''}">${esc(c)}</td>`).join('')}</tr></tfoot>` : ''}</table>`;
   const figs = (k) =>
     k && k.length
       ? `<div class="figs" style="grid-template-columns:repeat(${k.length <= 5 ? k.length : Math.ceil(k.length / 2)},1fr)">${k.map((x) => `<div><small>${esc(x[0])}</small><b>${esc(x[1])}</b>${x[2] ? `<i>${esc(x[2])}</i>` : ''}</div>`).join('')}</div>`
@@ -281,7 +290,7 @@ export function printDoc(t, sub, rows, ph, o) {
   const gps = grp.length
     ? `<div class="gp">${grp.map((g) => `<section><h3>${esc(g.t)}</h3><div class="dg one">${g.r.map((r) => `<div><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')}</div></section>`).join('')}</div>`
     : '';
-  const body = `${steps(o.steps)}${gps}${det}${o.pre || ''}${(o.tables || []).map(tb).join('')}${secs}${o.post || ''}${ph.length ? `<h3>Photos</h3><div class="ph">${ph.map((p, i) => `<figure><img src="${p}"><figcaption>Photo ${i + 1}</figcaption></figure>`).join('')}</div>` : ''}`;
+  const body = `${o.top || ''}${steps(o.steps)}${gps}${det}${o.pre || ''}${(o.tables || []).map(tb).join('')}${secs}${o.post || ''}${ph.length ? `<h3>Photos</h3><div class="ph">${ph.map((p, i) => `<figure><img src="${p}"><figcaption>Photo ${i + 1}</figcaption></figure>`).join('')}</div>` : ''}`;
   const tp = state.brand.tp,
     g = state.brand.g;
   /* the customer layout's closing line and review scores, each only if switched on */
@@ -313,7 +322,7 @@ export function printDoc(t, sub, rows, ph, o) {
     ? `<span>${esc(company.name)} · ${esc(company.addr)}${company.vatNo ? ' · VAT ' + esc(company.vatNo) : ''}${company.fensa ? ' · FENSA ' + esc(company.fensa) : ''}</span><span>${esc(ref)}</span>`
     : `<span>Broadland Windows · Internal use only</span><span>Printed ${now.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>`;
   const doc = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(t)}</title><style>${PRINT_BASE}${cus ? PRINT_CUS : PRINT_INT}${PRINT_BAR_CSS}</style></head><body>
-  ${o.asHtml ? '' : printBar(t)}<div class="pg">${page}</div>${on('footer') ? `<footer class="ft">${foot}</footer>` : ''}</body></html>`;
+  ${o.asHtml ? '' : printBar(t)}<div class="pg ${o.barcode && !cus ? 'hasbc' : ''}">${page}</div>${on('footer') ? `<footer class="ft">${foot}</footer>` : ''}</body></html>`;
   if (CAPTURE) CAPTURE.html = doc;
   if (o.asHtml) return doc;
   w.document.write(doc);
@@ -340,12 +349,22 @@ export function fitPage(w) {
       d.body.appendChild(mm);
       const px = mm.offsetHeight / 100;
       mm.remove();
-      const max = (297 - 14) * px,
+      const per = 297 - 14,
+        max = per * px,
         h = pg.scrollHeight;
+      let z = 1;
       if (h > max && h < max / 0.72) {
-        const z = Math.floor((max / h) * 100) / 100;
+        z = Math.floor((max / h) * 100) / 100;
         const s = d.createElement('style');
         s.textContent = '@media print{.pg{zoom:' + z + '}}';
+        d.head.appendChild(s);
+      }
+      /* (v19.18.17) a document with a barcode fills a whole number of pages, so the barcode is in the bottom right
+         corner of the last page */
+      if (pg.classList.contains('hasbc')) {
+        const n = z < 1 ? 1 : Math.max(1, Math.ceil(h / max)),
+          s = d.createElement('style');
+        s.textContent = '@media print{.pg.hasbc{min-height:' + ((n * per - 1) / z).toFixed(2) + 'mm}}';
         d.head.appendChild(s);
       }
     } catch (e) {}
