@@ -913,3 +913,8 @@ page, page build times and a CPU profile). Findings and fixes:
 - After merging: an automatic pick inside `sync` no longer gets cleared by the rest of `sync` (the panel beside the photo said "New Product"); the request test waits for the save to reach IndexedDB before reloading.
 - Known, not fixed: `money()` shows "£-67.26"; stock code changes `state.items` directly, not `repository.js`; search with a shared code (or once offcuts exist) opens the first/newest match; deliveries do not touch stock; Alerts tile only counts sample data; Movements table on a phone hides Item; Book Into Stock with too few bars records more than it takes.
 - Owner questions are listed in the chat for this round (blind-count visibility on Products, apply by difference, location on phone, profiles in metres, cost on Add Stock, deliveries receiving requests, alerts on low removal, who may clear, part receipts, more tiles/exports).
+
+## v19.18.19: one standard for report tables; mouse pointer on the screen saver
+- `src/print/print.js` `colAlign` sets each column's alignment, header and cells alike (and the total row): money / percentages right (`n`); plain numbers, or a quantity column (`QTY` header list) whose cells start with a number ("22 Each", "180 Meters (M)"), centred (`c`); IDs / refs / order numbers and short single-word values or dates stay on one line (`k`, nowrap); everything else left. `x.align` still overrides.
+- `src/css/05g-screen-saver.css`: `#saver` cursor is `default` (was `none`); moving the mouse still does not close it.
+- Tests: `tests/e2e/round-191819.spec.js`.

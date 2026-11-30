@@ -4,7 +4,7 @@
    --fog, --sx/--sy/--halo for the glow round the sun, --glintc), so the sky, water, land, buildings and clouds all take
    the same light. The sun and moon travel on arcs; clouds and boats are placed and moved by the script, so nothing
    here animates them. Only the mill sails, the reeds, the ripples and the mist move by CSS. */
-#saver{position:fixed;inset:0;z-index:6000;overflow:hidden;background:#0a3a7a;color:#fff;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;cursor:none;
+#saver{position:fixed;inset:0;z-index:6000;overflow:hidden;background:#0a3a7a;color:#fff;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;cursor:default;
   --sky1:#0a4dac;--sky2:#3a89df;--sky3:#acd5f8;--land:#0b2d57;--far:#3f6fab;--w1:#9cc7ef;--w2:#0f3a74;--cloud:#fff;--cshade:#8ea8cc;--stars:0;--lights:0;--fog:.1;--sx:50%;--sy:20%;--halo:.3;--glintc:#ffd98a}
 #saver.on{opacity:1;visibility:visible;transition:opacity .9s ease}
 #saver *{pointer-events:none}
