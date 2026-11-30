@@ -27,6 +27,7 @@ import {
   sizeNote,
   stkId,
   stockParts,
+  unitLabel,
   unitOf,
 } from '../../domain/stock.js';
 import {
@@ -76,12 +77,12 @@ export function vTake(tog) {
   const head = `<div class="head"><div><h1>Inventory</h1><span class="muted">${T ? esc(T.name) + ' · started ' + fd(T.date) + ' by ' + esc(T.by) : 'Stock take'}</span></div><div class="tools">${tools}</div></div>${tog}`;
   const past = takes().filter((t) => t.status == 'done');
   const pastH = past.length
-    ? `<div class="panel" style="margin-top:1rem"><h2>Previous Stock Takes</h2><div class="tw"><table><thead><tr><th>Stock Take</th><th>Date</th><th class="n">Lines Counted</th>${Ad ? '<th class="n">Difference</th>' : ''}<th>Applied By</th><th class="ac"></th></tr></thead><tbody>${past
+    ? `<div class="panel" style="margin-top:1rem"><h2>Previous Stock Takes</h2><div class="tw"><table class="ptb fx t-inv tk-past"><thead><tr><th class="i-item">Stock Take</th><th class="m-when">Date</th><th class="tk-sys">Lines Counted</th>${Ad ? '<th class="tk-m">Value Before</th><th class="tk-m">Value After</th><th class="tk-m">Difference</th>' : ''}<th class="m-by">Applied By</th><th class="i-gap"></th><th class="ac"><span class="sr">Actions</span></th></tr></thead><tbody>${past
         .slice()
         .reverse()
         .map(
           (t) =>
-            `<tr><td><b>${esc(t.name)}</b></td><td>${fd(t.date)}</td><td class="n">${t.result ? t.result.counted : Object.keys(t.counts).length}</td>${Ad ? `<td class="n">${t.result ? money(t.result.diffValue) : '-'}</td>` : ''}<td>${esc(t.appliedBy || '-')}${t.appliedAt ? ' · ' + fd(new Date(t.appliedAt).toISOString().slice(0, 10)) : ''}</td><td class="ac"><div class="acts r"><button class="mini" ${onClick('takeReport', t.id)}>Report</button><button class="mini" ${onClick('takeExportRun', 'counts', t.id)}>Excel</button></div></td></tr>`
+            `<tr><td class="i-item"><b>${esc(t.name)}</b></td><td class="m-when">${fd(t.date)}</td><td class="tk-sys">${t.result ? t.result.counted : Object.keys(t.counts).length}</td>${Ad ? `<td class="tk-m">${t.result ? money(t.result.sysValue) : '-'}</td><td class="tk-m">${t.result ? money(t.result.sysValue + t.result.diffValue) : '-'}</td><td class="tk-m ${t.result && t.result.diffValue > 0 ? 'tk-up' : t.result && t.result.diffValue < 0 ? 'tk-dn' : ''}">${t.result ? (t.result.diffValue > 0 ? '+' : t.result.diffValue < 0 ? '−' : '') + money(Math.abs(t.result.diffValue)) : '-'}</td>` : ''}<td class="m-by">${esc(t.appliedBy || '-')}${t.appliedAt ? ' · ' + fd(new Date(t.appliedAt).toISOString().slice(0, 10)) : ''}</td><td class="i-gap"></td><td class="ac"><div class="acts r"><button class="mini" ${onClick('takeReport', t.id)}>Report</button><button class="mini" ${onClick('takeExportRun', 'counts', t.id)}>Excel</button></div></td></tr>`
         )
         .join('')}</tbody></table></div></div>`
     : '';
@@ -154,16 +155,21 @@ export function vTake(tog) {
   const chip = (a, t, b) =>
     `<button class="tk-card ${U.area == a ? 'on' : ''} ${b && b.n && b.c == b.n ? 'done' : ''}" ${onClick('takeArea', a)}><b>${esc(t)}</b><small>${b ? b.c + ' of ' + b.n + (b.n && b.c == b.n ? ' · done' : '') : ''}</small><i style="width:${b && b.n ? Math.round((b.c / b.n) * 100) : 0}%"></i></button>`;
   const fch = (v, t) => `<button class="chip ${U.f == v ? 'on' : ''}" ${onClick('setUI', 'take.f', v)}>${t}</button>`;
-  /* (v19.18.25, the owner's choice) laid out like the Inventory list: Stock ID, the item with its description, where it
-     is kept, its colours, then the system figure (managers), the count with up and down buttons, and the difference */
+  /* (v19.18.26, the owner's choice) laid out like the Inventory list. Each line: Stock ID, the item, where it is kept,
+     colours and the unit it is counted in; managers also see what the system has In Stock and the difference, and
+     administrators the cost and value before and after the count (the difference green or red). Who counted it sits
+     just before the count, and the count box is at the far right, like a button. */
+  const vd = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + money(Math.abs(n));
   const rows = pg.rows
     .map((v) => {
       const r = v.r,
         loc = r.location && r.location != '-' ? r.location : '',
         cols = colTxt(r),
-        unit = stockParts(r)[1],
-        sz = sizeNote(r);
-      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td class="i-id"><code>${esc(r.pid)}</code></td><td class="i-item" title="${esc([r.item, r.desc].filter(Boolean).join(' · '))}"><b>${esc(r.nocode ? r.desc || r.item : r.item)}</b>${!r.nocode && r.desc ? `<small>${esc(r.desc)}${sz ? ' · ' + esc(sz) : ''}</small>` : ''}${loc ? `<small class="tk-loc">${esc(loc)}</small>` : ''}</td><td class="i-loc c-sm"><span>${loc ? esc(loc) : '<span class="muted">Not set</span>'}</span>${U.area ? '' : `<small>${esc(areaOf(r))}</small>`}</td><td class="i-col c-md"><span>${esc(cols)}</span></td>${show ? `<td class="i-stock"><span class="i-qty"><b>${esc(String(v.sys))}</b><span class="i-unit">${esc(unit)}</span></span></td>` : ''}<td class="tk-in"><span class="cnt-w"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')} ${onEvent('oninput', 'takeNum', 'this')}><span class="cnt-st"><button type="button" tabindex="-1" aria-label="One more" ${onClick('takeStep', r.pid, 1)}>&#9650;</button><button type="button" tabindex="-1" aria-label="One less" ${onClick('takeStep', r.pid, -1)}>&#9660;</button></span></span></td>${show ? `<td class="i-diff ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}<td class="i-gap"></td><td class="c-sm muted tk-by">${esc(v.by || '')}</td></tr>`;
+        unit = stockParts(r)[1].replace(/^× /, ''),
+        sz = sizeNote(r),
+        before = v.sys * v.cost,
+        after = v.counted == null ? null : v.counted * v.cost;
+      return `<tr class="${v.counted != null ? 'tk-done' : ''}"><td class="i-id"><code>${esc(r.pid)}</code></td><td class="i-item" title="${esc([r.item, r.desc].filter(Boolean).join(' · '))}"><b>${esc(r.nocode ? r.desc || r.item : r.item)}</b>${!r.nocode && r.desc ? `<small>${esc(r.desc)}${sz ? ' · ' + esc(sz) : ''}</small>` : ''}${loc ? `<small class="tk-loc">${esc(loc)}</small>` : ''}</td><td class="i-loc c-sm"><span>${loc ? esc(loc) : '<span class="muted">Not set</span>'}</span>${U.area ? '' : `<small>${esc(areaOf(r))}</small>`}</td><td class="i-col c-md"><span>${esc(cols)}</span></td><td class="tk-unit">${esc(unit)}</td>${show ? `<td class="tk-sys"><b>${esc(String(v.sys))}</b></td><td class="i-diff ${v.diff > 0 ? 'tk-up' : v.diff < 0 ? 'tk-dn' : ''}">${v.diff == null ? '' : (v.diff > 0 ? '+' : '') + v.diff}</td>` : ''}${show && Ad ? `<td class="tk-m c-md">${money(v.cost)}</td><td class="tk-m c-md">${money(before)}</td><td class="tk-m c-md">${after == null ? '<span class="muted">-</span>' : money(after)}</td><td class="tk-m ${after == null || after == before ? '' : after > before ? 'tk-up' : 'tk-dn'}">${after == null ? '' : vd(after - before)}</td>` : ''}<td class="i-gap"></td><td class="c-sm muted tk-by">${esc(v.by || '')}</td><td class="tk-in"><span class="cnt-w"><input class="cnt" type="number" inputmode="decimal" min="0" step="any" aria-label="Count for ${esc(r.item)}" value="${v.counted ?? ''}" data-pid="${esc(r.pid)}" ${onEvent('onchange', 'takeSet', r.pid, 'this.value')} ${onEvent('onkeydown', 'takeKey', 'event')} ${onEvent('oninput', 'takeNum', 'this')}><span class="cnt-st"><button type="button" tabindex="-1" aria-label="One more" ${onClick('takeStep', r.pid, 1)}>&#9650;</button><button type="button" tabindex="-1" aria-label="One less" ${onClick('takeStep', r.pid, -1)}>&#9660;</button></span></span></td></tr>`;
     })
     .join('');
   return `${head}
@@ -171,7 +177,7 @@ export function vTake(tog) {
   <div class="tk-prog"><i style="width:${pct}%"></i><span>${pct}% counted</span></div>
   <div class="tk-areas tk-cards">${chip('', 'All Areas', { n: tot.lines, c: tot.counted })}${A.map((a) => chip(a, a, byArea[a])).join('')}</div>
   <div class="invbar"><label class="invq">${svg(ICONS.search)}<input type="search" autocomplete="off" maxlength="80" placeholder="Find a line: code, description, location" aria-label="Find a line" value="${esc(U.q || '')}" ${onEvent('oninput', 'takeSearch', 'this.value')}></label>${fch('all', 'All')}${fch('todo', 'To Count')}${fch('done', 'Counted')}${Own ? fch('diff', 'Differences') : ''}</div>
-  <div class="tw"><table class="ptb fx t-inv tk-t"><thead><tr><th class="i-id">ID</th><th class="i-item">Item</th><th class="i-loc c-sm">Location</th><th class="i-col c-md">Colours</th>${show ? '<th class="i-stock">System</th>' : ''}<th class="tk-in">Counted</th>${show ? '<th class="i-diff">Diff</th>' : ''}<th class="i-gap"></th><th class="c-sm tk-by">Counted By</th></tr></thead><tbody>${rows || '<tr><td colspan="9" class="empty">No lines here.</td></tr>'}</tbody></table></div>
+  <div class="tw"><table class="ptb fx t-inv tk-t"><thead><tr><th class="i-id">ID</th><th class="i-item">Item</th><th class="i-loc c-sm">Location</th><th class="i-col c-md">Colours</th><th class="tk-unit">Unit</th>${show ? '<th class="tk-sys" title="What the system says is there">In Stock</th><th class="i-diff">Diff</th>' : ''}${show && Ad ? '<th class="tk-m c-md">Cost Each</th><th class="tk-m c-md">Value Before</th><th class="tk-m c-md">Value After</th><th class="tk-m">Value Diff</th>' : ''}<th class="i-gap"></th><th class="c-sm tk-by">Counted By</th><th class="tk-in">Counted</th></tr></thead><tbody>${rows || '<tr><td colspan="14" class="empty">No lines here.</td></tr>'}</tbody></table></div>
   ${pagerH('take', pg, 'lines')}
   <div class="acts tk-foot">${Own ? `<button class="btn ghost" data-act="takeShow">${show ? 'Hide' : 'Show'} System Quantities</button>` : ''}${Own ? `<button class="btn ghost" ${onClick('takeReport', T.id)}>Difference Report</button>` : ''}${Own ? `<button class="btn ghost" style="color:var(--red)" data-act="takeCancel">Cancel Stock Take</button><button class="btn green" data-act="takeApply">Finish And Apply Counts</button>` : ''}</div>
   ${pastH}`;
@@ -289,6 +295,8 @@ export function takeApply() {
     tot = varianceTotals(variance(T, P)),
     to = (r) => appliedStock(T.counts[r.pid], r.stock, T.snap && T.snap[r.pid] ? T.snap[r.pid].q : null),
     change = P.filter((r) => T.counts[r.pid] && to(r) != r.stock).length;
+  /* (v19.18.26) nothing to apply yet: say so rather than asking to apply 0 counts */
+  if (!tot.counted) return toast('Nothing has been counted yet: type a count on at least one line first');
   askYes(
     'Apply ' + tot.counted + ' counts?',
     `${change} product${change == 1 ? '' : 's'} change stock level. ${tot.left ? tot.left + ' lines were not counted and stay as they are. ' : ''}This finishes ${T.name}.`,
@@ -330,8 +338,14 @@ export function takeApply() {
 /* ---------------- import ---------------- */
 let pending = null;
 export function takeImport() {
+  /* (v19.18.26, the owner's question) what to do, step by step: the office's own Excel file is read as it is */
+  const st = (n, t, d) => `<li class="imp-s"><span class="tk-n">${n}</span><div><b>${t}</b><p>${d}</p></div></li>`;
   openModal(
-    `<h2>Import Stock Sheet</h2><p class="muted">Use the stock-take Excel file: one sheet per area, with the columns <b>Stock Code, Description, Quantity In Stock, Location, Notes</b>. A CSV with the same headings works too (add an <b>Area</b> column). Supplier, Cost and Unit columns are read if they are there.</p><div class="ff"><label class="btn ghost">${svg(UPLOAD)}Choose File<input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden ${onEvent('onchange', 'takeFile', 'this')}></label></div><p class="muted" id="tkMsg"></p><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button></div>`,
+    `<h2>Import Your Stock Sheet</h2><p class="muted">Bring your own Excel stock sheet into Inventory. Nothing is changed until you check it and press Import.</p>
+    <ol class="imp-steps">${st(1, 'Choose your Excel file', 'Use the stock sheet you already have: one sheet (tab) per area, such as Warehouse or Van Stock. A CSV works too, with an Area column.')}${st(2, 'Check what was found', 'You will see how many lines are new products and how many update ones already here, before anything is saved.')}${st(3, 'Press Import', 'New products are added with a Stock ID each; existing ones get their location, notes and quantities updated.')}</ol>
+    <details class="imp-cols"><summary>Which columns are read?</summary><p class="muted">Stock Code, Description, Quantity In Stock, Location and Notes, plus Colour Outside (A), Colour Inside (B), Supplier, Cost and Unit when they are there. Headings can be in any order.</p></details>
+    <div class="ff"><label class="btn">${svg(UPLOAD)}Choose Excel File<input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden ${onEvent('onchange', 'takeFile', 'this')}></label></div><p class="muted" id="tkMsg"></p>
+    <p class="muted imp-next">After importing: <b>Count Sheets</b> prints a sheet per area with the Stock ID, code, description, colours, unit and location for the team to fill in.</p><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button></div>`,
     'md'
   );
 }
@@ -532,8 +546,8 @@ export function takePrint() {
     <p class="muted">One sheet per area in the stock-take layout, ready for the team to fill in.</p>
     <div class="grid">
       <div class="ff full"><label for="tkA">Area</label><select id="tkA"><option value="">All areas (${A.length})</option>${A.map((a) => html`<option value="${a}"${raw(uiState.take.area == a ? ' selected' : '')}>${a}</option>`)}</select></div>
-      <div class="ff"><label for="tkB">Blank lines after each area</label><input id="tkB" type="number" min="0" max="40" value="5"></div>
-      <div class="ff"><label for="tkN">Extra blank sheets</label><input id="tkN" type="number" min="0" max="10" value="0"></div>
+      <div class="ff"><label for="tkB">Blank lines after each area</label><input id="tkB" type="number" min="0" max="40" value="0"></div>
+      <div class="ff"><label for="tkN">Extra blank sheets</label><input id="tkN" type="number" min="0" max="10" value="1"></div>
       <fieldset class="ff full paidq"><legend>On The Sheet</legend><div class="chq">${Own ? opt('tkS', 'System quantity', 'For checking, not for a blind count') : ''}${opt('tkC', 'Counts already typed', T ? 'From ' + T.name : 'No stock take running', !!T)}</div></fieldset>
     </div>
     <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="takePrintRun">Print</button></div>`),
@@ -555,7 +569,7 @@ th{background:#012b59;color:#fff;font-size:8pt;font-weight:600;text-align:left;p
 th:first-child{border-radius:1.5mm 0 0 0}th:last-child{border-radius:0 1.5mm 0 0}
 td{border-bottom:.25mm solid #d5dde8;padding:1.4mm 2mm;height:8mm;vertical-align:middle;overflow:hidden}
 tbody tr:nth-child(even) td{background:#f5f8fc}
-td.c{font-family:Consolas,"Courier New",monospace;font-size:8.8pt;font-weight:600;color:#012b59}td.n{text-align:right;color:#5a6a82}
+td.c{font-family:Consolas,"Courier New",monospace;font-size:8.8pt;font-weight:600;color:#012b59}td.c.id{font-size:8pt;color:#5a6a82}td.u{font-size:8.4pt;color:#5a6a82}td.n{text-align:right;color:#5a6a82}
 td.q{text-align:center;font-weight:700;font-size:11pt;background:#fffbe6!important;border-left:.4mm solid #ffd002;border-right:.4mm solid #ffd002}
 td small{display:block;color:#6b7a90;font-size:7.6pt}
 .ft{display:flex;justify-content:space-between;margin:2.5mm 0 0;font-size:7.6pt;color:#6b7a90}
@@ -574,21 +588,22 @@ export function takePrintRun() {
   closeModal();
   const w = window.open('', '_blank');
   if (!w) return toast('Allow pop-ups to print count sheets');
-  const head = `<tr><th>Stock Code</th><th>Description</th>${sys ? '<th>System</th>' : ''}<th>Quantity In Stock</th><th>Location</th><th>Notes</th></tr>`,
-    blankRow = `<tr class="b"><td></td><td></td>${sys ? '<td></td>' : ''}<td class="q"></td><td></td><td></td></tr>`;
+  /* (v19.18.26, the owner's choice) more on each line: the Stock ID and the unit it is counted in */
+  const head = `<tr><th>Stock ID</th><th>Stock Code</th><th>Description</th><th>Unit</th>${sys ? '<th>In Stock</th>' : ''}<th>Counted</th><th>Location</th><th>Notes</th></tr>`,
+    blankRow = `<tr class="b"><td></td><td></td><td></td><td></td>${sys ? '<td></td>' : ''}<td class="q"></td><td></td><td></td></tr>`;
   const sheet = (a, L) =>
     `<section><div class="band"><img src="${LOGO_SRC.white}" alt="Broadland"><span class="tg">Stock Take · Count Sheet</span></div>
     <div class="sh"><div><h1>${esc(a)}</h1><div class="sub">${esc(title)} · printed ${esc(printed)}</div></div><div class="who"><div><span>Counted by</span></div><div><span>Checked by</span></div><div><span>Date</span></div></div></div>
-    <table><colgroup><col style="width:17%"><col>${sys ? '<col style="width:9%">' : ''}<col style="width:15%"><col style="width:13%"><col style="width:15%"></colgroup><thead>${head}</thead><tbody>${L.map(
+    <table><colgroup><col style="width:9%"><col style="width:13%"><col><col style="width:8%">${sys ? '<col style="width:9%">' : ''}<col style="width:12%"><col style="width:13%"><col style="width:12%"></colgroup><thead>${head}</thead><tbody>${L.map(
       (r) =>
-        `<tr><td class="c">${esc(r.nocode ? '' : r.item)}</td><td>${esc(r.desc || r.item)}${(r.length && r.length != '-') || colTxt(r) != '-' ? `<small>${esc([r.length, colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td>${sys ? `<td class="n">${r.stock}</td>` : ''}<td class="q">${withCounts && T && T.counts[r.pid] ? T.counts[r.pid].q : ''}</td><td>${esc(r.location && r.location != '-' ? r.location : '')}</td><td>${esc(r.notes && r.notes.length < 40 ? r.notes : '')}</td></tr>`
+        `<tr><td class="c id">${esc(r.pid)}</td><td class="c">${esc(r.nocode ? '' : r.item)}</td><td>${esc(r.desc || r.item)}${sizeNote(r) || colTxt(r) != '-' ? `<small>${esc([sizeNote(r), colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td><td class="u">${esc(unitLabel(r))}</td>${sys ? `<td class="n">${r.stock}</td>` : ''}<td class="q">${withCounts && T && T.counts[r.pid] ? T.counts[r.pid].q : ''}</td><td>${esc(r.location && r.location != '-' ? r.location : '')}</td><td>${esc(r.notes && r.notes.length < 40 ? r.notes : '')}</td></tr>`
     ).join(
       ''
-    )}${blankRow.repeat(blanks)}</tbody></table><p class="ft"><span>${L.length} lines · ${esc(unitNote(L))}</span><span>Broadland Windows · ${esc(company.tel)}</span></p></section>`;
+    )}${L.length ? blankRow.repeat(blanks) : ''}</tbody></table><p class="ft"><span>${L.length ? L.length + ' lines · ' + esc(unitNote(L)) : 'Write in anything not on the area sheets'}</span><span>Broadland Windows · ${esc(company.tel)}</span></p></section>`;
   const body =
     A.map((a) => sheet(a, areaLines(P, a))).join('') +
     Array.from({ length: extra }, () =>
-      sheet('Blank Sheet', []).replace('<tbody>', '<tbody>' + blankRow.repeat(26))
+      sheet('Blank Sheet', []).replace('<tbody>', '<tbody>' + blankRow.repeat(BLANK_ROWS))
     ).join('');
   w.document.write(
     `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)} Count Sheets</title><style>${SHEET_CSS}
@@ -597,6 +612,9 @@ ${PRINT_BAR_CSS}</style></head><body>${printBar('Count Sheets')}${body}</body></
   w.document.close();
   fitPage(w);
 }
+/** the lines on a blank sheet: as many as fill one A4 page (measured: the band, title and heading take 50mm of the
+    276mm, each line 8mm) */
+const BLANK_ROWS = 27;
 const unitNote = (L) => {
   const u = [...new Set(L.map(unitOf))];
   return u.length == 1 ? 'counted in ' + u[0] : 'count in each line’s own unit';

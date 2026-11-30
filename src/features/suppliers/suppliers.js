@@ -308,6 +308,8 @@ export function editSup(i, pre) {
             ],
           },
           { k: 'payBy', l: 'How we pay', t: 'select', o: ['', 'BACS', 'Card', 'Direct debit', 'Pro forma', 'Cheque'] },
+          /* (v19.18.26, the owner's choice) the discount they give us; Inventory works out our cost from it */
+          { k: 'discount', l: 'Our discount (%)', t: 'number', max: 100 },
           { k: 'credit', l: 'Credit limit (£)', t: 'number', max: 1e7 },
           { k: 'disc', l: 'Our discount (%)', t: 'number', max: 100, dp: 1 },
           { k: 'minOrder', l: 'Minimum order (£)', t: 'number', max: 1e6 },
@@ -422,6 +424,7 @@ export function editSup(i, pre) {
           'payBy',
           'credit',
           'disc',
+          'discount',
           'minOrder',
           'carFree',
           'carCost',

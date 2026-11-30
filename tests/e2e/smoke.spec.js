@@ -106,12 +106,14 @@ test('Inventory columns (v19.13): ID, Item, Stock with its unit, Location, Colou
       t.innerText.replace(/[▲▼]/g, '').trim()
     )
   );
-  // v19.17: Description has its own column beside Colours (the screen is 1440 wide here)
-  expect(th.slice(1, 10)).toEqual([
+  // v19.18.26: Location and Area each have a column; Description shows on screens wider than 1500
+  // v19.18.26: Area has its own column beside Location
+  expect(th.slice(1, 11)).toEqual([
     'ID',
     'Item',
     'Stock',
     'Location',
+    'Area',
     'Colours',
     'Description',
     'Cost',

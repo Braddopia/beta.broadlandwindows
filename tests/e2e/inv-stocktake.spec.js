@@ -64,11 +64,11 @@ test('a standard user counts blind: no over and under figures, no difference rep
 test('a manager sees the difference as a plain table cell, red when under', async ({ app }) => {
   await startTake(app);
   // (v19.18.25) a manager sees the system quantities without asking
-  await expect(app.page.locator('#main .tk-t th:has-text("System")')).toHaveCount(1);
+  await expect(app.page.locator('#main .tk-t th:has-text("In Stock")')).toHaveCount(1);
   const box = app.page.locator('input.cnt').first();
   await box.fill('0');
   await box.press('Enter');
-  const cell = app.page.locator('#main .tk-t tbody tr').first().locator('td.tk-dn');
+  const cell = app.page.locator('#main .tk-t tbody tr').first().locator('td.i-diff.tk-dn');
   await expect(cell).toHaveText(/^-\d+$/);
   expect(await cell.evaluate((e) => getComputedStyle(e).display)).toBe('table-cell');
 });

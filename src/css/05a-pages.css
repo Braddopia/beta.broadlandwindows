@@ -193,6 +193,7 @@ body.lv .lvg{flex:1;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr))}
 .main.enter tbody tr:nth-child(1){animation-delay:.04s}.main.enter tbody tr:nth-child(2){animation-delay:.07s}.main.enter tbody tr:nth-child(3){animation-delay:.1s}
 .main.enter tbody tr:nth-child(4){animation-delay:.13s}.main.enter tbody tr:nth-child(5){animation-delay:.16s}.main.enter tbody tr:nth-child(6){animation-delay:.19s}
 .main.enter tbody tr:nth-child(7){animation-delay:.22s}.main.enter tbody tr:nth-child(8){animation-delay:.25s}.main.enter tbody tr:nth-child(n+9){animation-delay:.28s}
+.main.enter.again tbody tr{animation:none}
 @keyframes rowIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 .main.enter .supc,.main.enter .frow,.main.enter .nrow,.main.enter .row{animation:up .4s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*35ms + 80ms)}
 .main.enter .tag{animation:tagPop .35s .2s backwards}

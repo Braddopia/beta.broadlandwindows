@@ -11,7 +11,7 @@ import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { repBtn } from './reports.js';
 import * as repos from '../../data/repository.js';
-import { plugInCreate } from '../../ui/components/pickers.js';
+import { plugInCombo, plugInCreate } from '../../ui/components/pickers.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -31,6 +31,8 @@ import {
   ro,
   stkId,
   stockText,
+  mLabel,
+  unitShort,
   stt,
   unitOf,
   qtyText,
@@ -85,7 +87,8 @@ export function ieFields() {
       ro: ed && !Ad,
       req: 1,
       max: 64,
-      list: 'itemCodes',
+      /* (v19.18.26) the site's own pick list of codes in stock, not the browser's grey drop-down */
+      combo: 'stockCodes',
       sec: 'p',
       lock: ed && !Ad,
     },
@@ -95,7 +98,7 @@ export function ieFields() {
       max: 160,
       w: 'full',
       sec: 'p',
-      ph: 'What it is, as on the count sheet',
+      ph: 'What it is, e.g. Outer frame 70mm or Window handle, chrome',
       ro: pickOnly(),
       /* (v19.18.24, the owner's rule) every product has a description: required when a product is made or edited
          (checked in ieSave), not when adding to, requesting or receiving one that is already in stock */
@@ -107,11 +110,35 @@ export function ieFields() {
     { k: 'group', l: 'Product group', t: 'select', o: listChoices(stockLists().groups, r.group), sec: 's' },
     ed
       ? { k: 'stock', l: 'Current stock', t: 'number', max: 1e7, sec: 's', ph: 'Changing it logs an adjustment' }
-      : { k: 'qty', l: 'Quantity', t: 'number', req: 1, pos: 1, max: 1e6, sec: 's' },
+      : {
+          k: 'qty',
+          l: ieMode == 'remove' ? 'Quantity to remove' : 'Quantity',
+          t: 'number',
+          req: 1,
+          pos: 1,
+          max: 1e6,
+          sec: 's',
+        },
     { k: 'barcode', l: 'Barcode', max: 64, sec: 'b' },
     /* (v19.18.24) the side each colour is on, faint inside the box instead of under it */
-    { k: 'cInName', l: 'Colour in (B)', t: 'colour', w: 'full', sec: 'c', ph: SIDE.B + ': name, code or RAL' },
-    { k: 'cOutName', l: 'Colour out (A)', t: 'colour', w: 'full', sec: 'c', ph: SIDE.A + ': name, code or RAL' },
+    {
+      k: 'cInName',
+      l: 'Colour in (B)',
+      t: 'colour',
+      w: 'full',
+      sec: 'c',
+      ph: SIDE.B + ': name, code or RAL',
+      ro: ieMode == 'request',
+    },
+    {
+      k: 'cOutName',
+      l: 'Colour out (A)',
+      t: 'colour',
+      w: 'full',
+      sec: 'c',
+      ph: SIDE.A + ': name, code or RAL',
+      ro: ieMode == 'request',
+    },
     ...(!pickOnly()
       ? [
           {
@@ -129,14 +156,18 @@ export function ieFields() {
       : []),
     ...(ieMode == 'add' || (ed && Ad)
       ? [
+          /* (v19.18.26, the owner's choice) the regular price, the supplier's discount (kept on the supplier), and what we
+             pay worked out from them: that is the cost each used for stock value */
           {
-            k: 'cost',
-            l: 'Cost each (£)',
+            k: 'listCost',
+            l: 'Regular cost each (£)',
             t: 'number',
             max: 1e6,
             sec: 'o',
             ph: ieMode == 'add' && r.pid ? 'Empty keeps the current cost' : '',
           },
+          { k: 'disc', l: 'Supplier discount (%)', t: 'number', max: 100, sec: 'o', ph: 'From the supplier' },
+          { k: 'netCost', l: 'Our cost each (£)', ro: 1, sec: 'o' },
         ]
       : []),
     {
@@ -212,7 +243,11 @@ export function ieFields() {
         ]
       : []),
     ...(ieMode == 'request'
-      ? [{ k: 'note', l: 'Needed for (job, reason)', w: 'full', max: 160, sec: 'n' }]
+      ? [
+          { k: 'note', l: 'Needed for (job, reason)', w: 'full', max: 160, sec: 'n' },
+          /* (v19.18.26, the owner's choice) a profile wanted in another colour is sprayed, at a charge */
+          { k: 'paint', l: 'Needs spraying to another colour (paint charge)', t: 'tick', w: 'full', sec: 'n' },
+        ]
       : [{ k: 'notes', l: ed ? 'Notes' : 'Product notes', t: 'area', w: 'full', sec: 'n' }]),
   ];
 }
@@ -241,8 +276,11 @@ export function itemWindow(mode, k, pre) {
         location: hasLoc(r) ? r.location : '',
         unit: unitOf(r),
         reorder: ro(r) || '',
-        qty: iePre.qty || 1,
+        qty: iePre.qty || (mode == 'remove' ? '' : 1),
         cost: ed ? r.cost : '',
+        listCost: ed ? (r.listCost ?? r.cost) : '',
+        disc: supDisc(r.supplier) || '',
+        netCost: ed ? money(+r.cost || 0) : '',
         barcode: r.barcode || r.item,
         notes: r.notes || '',
         isBar: (state.cutProf || {})[r.pid] ? 'Yes' : 'No',
@@ -252,7 +290,7 @@ export function itemWindow(mode, k, pre) {
         pid: mode == 'remove' || mode == 'request' ? '' : stkId(),
         item: '',
         unit: 'Each',
-        qty: 1,
+        qty: mode == 'remove' ? '' : 1,
         length: '',
         cInName: '',
         cOutName: '',
@@ -260,6 +298,9 @@ export function itemWindow(mode, k, pre) {
         cOut: '',
         reorder: '',
         cost: '',
+        listCost: '',
+        disc: '',
+        netCost: '',
         location: '',
         supplier: '',
         barcode: '',
@@ -292,6 +333,9 @@ export function itemWindow(mode, k, pre) {
   );
   ieDraw();
   ieStats();
+  costWire();
+  notesWire(r);
+  qtySuffix();
   bcDeco({ diff: !!(r && r.barcode && r.barcode != r.item), val: r ? r.barcode || '' : '' });
   /* Cutting: the bar length shows only for a profile, and the "other" box only when Other is picked */
   barBoxes();
@@ -429,6 +473,21 @@ export function ieSave() {
     fieldErr($('#f_desc'), 'Description must be filled in');
     return;
   }
+  /* (v19.18.26) cost each = the regular cost less the supplier's discount, worked out only when the regular cost or
+     the discount was typed (an older product with no regular cost keeps its cost as it is) */
+  const costTyped =
+    $('#f_listCost') && ($('#f_listCost').dataset.t || $('#f_disc').dataset.t || (was0 && was0.listCost != null));
+  delete o.cost;
+  if (costTyped) {
+    const lc = +o.listCost || 0,
+      d = Math.min(100, Math.max(0, +o.disc || 0));
+    if (lc > 0) o.cost = netOf(lc, d);
+  }
+  /* the regular cost is kept only once someone has used it, so a discount never changes an older cost unasked */
+  if (!costTyped || o.listCost === '' || o.listCost == null) delete o.listCost;
+  if (o.supplier && $('#f_disc') && $('#f_disc').dataset.t && can('money')) supDiscSet(o.supplier, +o.disc || 0);
+  delete o.disc;
+  delete o.netCost;
   /* (v19.18.24) the number box holds a number; it is kept as before ("6.5M" for metres) */
   if (o.length !== undefined) o.length = lenStore(o.unit, o.length);
   if ($('#f_reorder') && $('#f_reorder').value.trim() === '') o.reorder = 0;
@@ -496,7 +555,8 @@ export function ieSave() {
       barcode: bc,
       notes: o.notes,
       ...qcFields(o, r),
-      ...(Ad ? { cost: o.cost } : {}),
+      ...(Ad && o.cost != null ? { cost: o.cost } : {}),
+      ...(Ad && o.listCost != null ? { listCost: +o.listCost || 0 } : {}),
     };
     prodRows(k).forEach((x) => Object.assign(x, upd));
     linkBar(np, o, k);
@@ -597,6 +657,7 @@ export function ieSave() {
       if (kind == 'add') {
         x.reorder = base.reorder;
         if (o.cost) x.cost = o.cost;
+        if (o.listCost != null) x.listCost = +o.listCost || 0;
       }
       if (bc) x.barcode = bc;
     });
@@ -605,7 +666,9 @@ export function ieSave() {
     kind,
     o.qty,
     st,
-    kind == 'request' ? { reqStatus: 'Pending', ord: nextOrd('P'), note: o.note } : {}
+    kind == 'request'
+      ? { reqStatus: 'Pending', ord: nextOrd('P'), note: o.note, ...(o.paint == 'Yes' ? { paint: 'Yes' } : {}) }
+      : {}
   );
   /* (v19.18.21, the owner's choice) taking stock below its reorder level raises an alert */
   if (kind == 'remove' && ex && cur >= ro(ex) && st < ro(ex)) {
@@ -942,6 +1005,99 @@ export function lenStore(unit, s) {
 }
 /** a product's key with its length as a plain number, so "6.5M" and "6.5" (or "EA" and nothing) are the same */
 const lkey = (x) => ikey({ ...x, length: lenShow(x.length) });
+/** what we pay: the regular cost less the discount, to the penny */
+const netOf = (lc, d) => Math.round(lc * (1 - d / 100) * 100) / 100;
+/** a supplier's discount (%), kept on the supplier */
+const supDisc = (name) => {
+  const x = name && state.suppliers.find((s) => s.name == name);
+  return x && +x.discount ? +x.discount : 0;
+};
+function supDiscSet(name, d) {
+  const x = state.suppliers.find((s) => s.name == name);
+  if (!x || +x.discount === d) return;
+  x.discount = d;
+  repos.suppliers.changed(x);
+  audit('Supplier discount', name, d + '%');
+}
+/** the cost boxes: "Our cost each" follows the regular cost and the discount; picking a supplier fills in theirs */
+function costWire() {
+  const lc = $('#f_listCost'),
+    dc = $('#f_disc'),
+    nc = $('#f_netCost'),
+    sp = $('#f_supplier');
+  if (!lc || !dc || !nc) return;
+  const upd = () => {
+    const v = +lc.value || 0;
+    nc.value = v ? money(netOf(v, Math.min(100, Math.max(0, +dc.value || 0)))) : '';
+  };
+  [lc, dc].forEach((e) =>
+    e.addEventListener('input', () => {
+      e.dataset.t = '1';
+      upd();
+    })
+  );
+  if (sp)
+    sp.addEventListener('change', () => {
+      if (dc.dataset.t) return;
+      dc.value = supDisc(sp.value) || '';
+      upd();
+    });
+  upd();
+}
+/** (v19.18.26, the owner's choice) a product's notes save as you type, with "Saved" beside the heading, as My Notes
+    on the calendar do. A product not saved yet keeps them for when it is. */
+let noteT = 0;
+function notesWire(r) {
+  const e = $('#f_notes');
+  if (!e || ieMode != 'edit' || ieView || !r) return;
+  const lg = e.closest('fieldset') && e.closest('fieldset').querySelector('legend');
+  if (!lg) return;
+  const at = r.notesAt
+    ? 'Saved ' +
+      new Date(r.notesAt).toLocaleString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+  lg.insertAdjacentHTML('beforeend', `<span class="cn-st nocap ${at ? 'ok' : ''}" id="ieNoteSt">${esc(at)}</span>`);
+  e.addEventListener('input', () => {
+    const st = $('#ieNoteSt');
+    if (st) {
+      st.textContent = 'Saving...';
+      st.classList.remove('ok');
+    }
+    clearTimeout(noteT);
+    noteT = setTimeout(() => {
+      const t = SAFE.text(e.value, 2000),
+        now = Date.now();
+      prodRows(r.pid).forEach((x) => Object.assign(x, { notes: t, notesAt: now }));
+      store();
+      const s2 = $('#ieNoteSt');
+      if (s2) {
+        s2.textContent = 'Saved';
+        s2.classList.add('ok');
+      }
+    }, 500);
+  });
+}
+/** (v19.18.26) the quantity box shows the unit it is in (PCS, Pairs, M, or 6.5M bars), like the size box */
+function qtySuffix() {
+  const q = $('#f_qty'),
+    u = $('#f_unit');
+  if (!q || !u) return;
+  if (!q.parentNode.classList.contains('ie-sfx')) {
+    const w = document.createElement('div');
+    w.className = 'ie-sfx';
+    q.parentNode.insertBefore(w, q);
+    w.appendChild(q);
+    w.insertAdjacentHTML('beforeend', '<span aria-hidden="true"></span>');
+  }
+  const sx = q.parentNode.querySelector('span'),
+    mm = barLenOf(lenStore(u.value, ($('#f_length') || {}).value));
+  if (sx) sx.textContent = mm ? '× ' + mLabel(mm) : unitShort({ unit: u.value });
+}
 /** the unit shown inside the number box */
 const lenSuffix = (unit) => (unit == 'Meters (M)' ? 'M' : unit == 'PCS' ? 'pcs' : '');
 export function lenSync() {
@@ -953,6 +1109,7 @@ export function lenSync() {
   if (lab) lab.textContent = b.l;
   e.placeholder = b.ph || '';
   e.inputMode = b.mode;
+  qtySuffix();
   /* numbers only, with the unit inside the box */
   if (!e.dataset.num) {
     e.dataset.num = '1';
@@ -975,6 +1132,14 @@ export function lenSync() {
 /* start-up step (run once by main.js): (v19.18.24, the owner's choice) Location, Stock-take Area and Supplier in the
    item window can add a new one, once a search has found nothing. No permission is needed. */
 export function plugInStockCreators() {
+  /* (v19.18.26) the item code box lists the codes in stock in the site's own style */
+  plugInCombo('stockCodes', () =>
+    products().map((p) => ({
+      v: p.item,
+      t: p.item + (p.desc ? ' · ' + p.desc : ''),
+      s: [colTxt(p) != '-' ? colTxt(p) : '', p.area, stockText(p) + ' in stock'].filter(Boolean).join(' · '),
+    }))
+  );
   plugInCreate('stockLoc', {
     label: 'location',
     make(t) {

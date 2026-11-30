@@ -54,15 +54,7 @@ test('stock take, manager: system figures shown, rows like Inventory, up and dow
   await app.run(() => setUI('inv.v', 'take'));
   await p.click('text=Start Stock Take');
   await p.click('#mbox >> text=Save');
-  await expect(p.locator('#main .tk-t thead th')).toContainText([
-    'ID',
-    'Item',
-    'Location',
-    'Colours',
-    'System',
-    'Counted',
-    'Diff',
-  ]);
+  await expect(p.locator('#main .tk-t thead th')).toContainText(['ID', 'Item', 'Location', 'Colours', 'Unit', 'In Stock', 'Diff', 'Cost Each', 'Value Before', 'Value After', 'Value Diff', '', 'Counted By', 'Counted']);
   const row = p.locator('#main .tk-t tbody tr').first(),
     pid = await row.locator('input.cnt').getAttribute('data-pid');
   await expect(row.locator('td.i-id code')).toHaveText(pid);
@@ -78,7 +70,7 @@ test('stock take, manager: system figures shown, rows like Inventory, up and dow
   /* a Standard User still counts blind */
   await app.role('staff');
   await app.go('stock');
-  await expect(p.locator('#main .tk-t thead th:has-text("System")')).toHaveCount(0);
+  await expect(p.locator('#main .tk-t thead th:has-text("In Stock")')).toHaveCount(0);
 });
 
 test('the update window shows within a second of the screen saver closing', async ({ app }) => {

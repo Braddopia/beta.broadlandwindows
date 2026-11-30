@@ -70,11 +70,14 @@ test('count by area, print count sheets, export to Excel, then apply', async ({ 
   await app.page.selectOption('#tkA', 'Stores');
   const [sheet] = await Promise.all([app.nextPopup(), app.page.click('#mbox >> text=/^Print$/')]);
   await sheet.waitForLoadState();
-  await expect(sheet.locator('h1')).toHaveText('Stores');
-  await expect(sheet.locator('thead th')).toHaveText([
+  await expect(sheet.locator('h1').first()).toHaveText('Stores');
+  // (v19.18.26) more on each line: the Stock ID and the unit
+  await expect(sheet.locator('section').first().locator('thead th')).toHaveText([
+    'Stock ID',
     'Stock Code',
     'Description',
-    'Quantity In Stock',
+    'Unit',
+    'Counted',
     'Location',
     'Notes',
   ]);
@@ -215,6 +218,9 @@ test('Remove Stock: typing a Stock ID picks that product', async ({ app }) => {
   await app.page.fill('#f_pid', p.pid);
   await expect(app.page.locator('#f_item')).toHaveValue(p.item);
   await expect(app.page.locator('#iePick')).toContainText('picked');
+  // (v19.18.26) the quantity to remove starts empty
+  await expect(app.page.locator('#f_qty')).toHaveValue('');
+  await app.page.fill('#f_qty', '1');
   await app.page.click('#mbox .mact >> text=Remove stock');
   expect(await app.run((k) => prod(k).stock, p.pid)).toBe(p.stock - 1);
   await app.call('stockForm', 'remove');
@@ -238,7 +244,7 @@ test('the Length box follows the unit: metres and pieces must be numbers', async
   await app.page.fill('#f_length', '');
   await app.page.locator('#f_length').pressSequentially('6.5.1m');
   await expect(app.page.locator('#f_length')).toHaveValue('6.51');
-  await expect(app.page.locator('.ie-sfx > span')).toHaveText('M');
+  await expect(app.page.locator('.ie-sfx:has(#f_length) > span')).toHaveText('M');
 });
 
 test('a product is marked as a profile bar in its own window (Cutting), and the stages are numbered cards', async ({

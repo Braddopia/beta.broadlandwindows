@@ -303,10 +303,15 @@ function draw(soft) {
     lastView = view;
     m.classList.remove('enter');
     void m.offsetWidth;
+    m.classList.remove('again');
     if (view != 'live') m.classList.add('enter');
     clearTimeout(render.t);
-    render.t = setTimeout(() => m.classList.remove('enter'), 1200);
+    render.t = setTimeout(() => m.classList.remove('enter', 'again'), 1200);
     m.scrollTop = 0;
+  } else if (m.classList.contains('enter')) {
+    /* (v19.18.26) a redraw on the same page (a tab, a filter) must not play the table rows' entrance again: that was
+       the flash on Inventory, Movements */
+    m.classList.add('again');
   }
   try {
     V.after && V.after();
