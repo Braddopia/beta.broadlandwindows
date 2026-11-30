@@ -817,7 +817,7 @@ function removePick(ex, code, msg) {
     html`<button type="button" class="mini" ${raw(onClick('iePickProd', p.pid))}>${p.item}${p.desc ? ' · ' + p.desc : ''}${p.length && p.length != '-' ? ' · ' + p.length : ''}${colTxt(p) != '-' ? ' · ' + colTxt(p) : ''}${p.area ? ' · ' + p.area : ''} (${p.stock})</button>`;
   const h = String(
     ex
-      ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${ex.stock} ${unitOf(ex)} in stock</span>`
+      ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${stockText(ex)} in stock</span>`
       : L.length
         ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one, or give a new length, colour or area'}</b>${L.slice(0, 12).map(btn)}`
         : rm && (msg || c)
