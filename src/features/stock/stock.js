@@ -23,6 +23,7 @@ import {
   key,
   moveRow,
   nextOrd,
+  normCode,
   prod,
   products,
   qcIssue,
@@ -170,7 +171,7 @@ export function vProducts(tog) {
       ['inv.f', 'low'],
     ],
     ['Out Of Stock', cnt((r) => r.stock <= 0), cnt((r) => r.stock <= 0) ? 'bad' : '', ['inv.f', 'out']],
-    ['Pending Requests', pend, pend ? 'warn' : '', ['moves', 'request']],
+    ['Pending Requests', pend, pend ? 'warn' : '', ['moves', 'pending']],
     ['Alerts', alerts, alerts ? 'bad' : '', ['moves', 'alert']],
   ];
   const kpi = (k) =>
@@ -398,6 +399,17 @@ export function invNew() {
     'lg'
   );
 }
+/* the products with this item code (any size, colour or area) */
+const sameCode = (code) => products().filter((x) => normCode(x.item) == normCode(code));
+/** the product a Batch Add line adds to: the same code, size and colours; a pasted line has no area (warehouse,
+    van...), so it adds to the one product with them in any area, and makes a new line when that is not just one.
+    A line giving only the code adds to the one product with that code (checked by invNewRun). */
+function lineFor(o) {
+  const noArea = (x) => ikey({ ...x, area: '' }),
+    P = products(),
+    anyArea = P.filter((x) => noArea(x) == noArea(o));
+  return P.find((x) => ikey(x) == ikey(o)) || (anyArea.length == 1 ? anyArea[0] : null);
+}
 export function invNewRun() {
   const lines = $('#bn')
       .value.split(/\r?\n/)
@@ -405,7 +417,8 @@ export function invNewRun() {
       .filter(Boolean)
       .slice(0, 2000),
     ok = [],
-    bad = [];
+    bad = [],
+    several = [];
   lines.forEach((l, i) => {
     /* pasted from Excel the columns are split by tabs (a location like "Bay 2, Shelf A" keeps its comma); typed
        by hand they are split by commas */
@@ -418,7 +431,13 @@ export function invNewRun() {
       bad.push(i + 1);
       return;
     }
-    const unit = UNITS.find((u) => u.toLowerCase() == String(un || '').toLowerCase()) || 'Each';
+    const uFound = UNITS.find((u) => u.toLowerCase() == String(un || '').toLowerCase()),
+      unit = uFound || 'Each';
+    /* only the code given, and that code is several products (sizes or colours): which one is meant is not known */
+    if (!len && !ci && !co && !lineFor({ item: SAFE.code(item) }) && sameCode(SAFE.code(item)).length > 1) {
+      several.push(i + 1 + ' (' + SAFE.code(item) + ')');
+      return;
+    }
     ok.push({
       item: SAFE.code(item),
       qty,
@@ -429,8 +448,20 @@ export function invNewRun() {
       cInName: ci || '-',
       cOutName: co || '-',
       unit,
+      codeOnly: !len && !ci && !co,
+      /* a line with no unit keeps the unit of the product it adds to */
+      unitGiven: !!uFound,
     });
   });
+  if (several.length) {
+    toast(
+      'Check line' +
+        (several.length > 1 ? 's ' : ' ') +
+        several.slice(0, 8).join(', ') +
+        ': that code is more than one product, so give its length and colours too'
+    );
+    return;
+  }
   if (bad.length) {
     toast(
       'Check line' +
@@ -456,16 +487,19 @@ export function invNewRun() {
         added.push(o.location);
       }
     }
-    /* the same product line; a pasted line with no area (warehouse, van...) adds to the one product with the same
-       code, size and colours in any area, and only makes a new line when that is not just one product */
-    const noArea = (x) => ikey({ ...x, area: '' }),
-      anyArea = products().filter((x) => noArea(x) == noArea(o)),
-      ex = products().find((x) => ikey(x) == ikey(o)) || (anyArea.length == 1 ? anyArea[0] : null),
+    const one = o.codeOnly ? sameCode(o.item) : [],
+      ex = lineFor(o) || (one.length == 1 ? one[0] : null),
       pid = ex ? ex.pid : stkId(),
       st = (ex ? +ex.stock || 0 : 0) + o.qty;
     if (!state.suppliers.some((s) => s.name == o.supplier)) state.suppliers.push({ name: o.supplier });
     const base = ex
-      ? { ...ex, cost: o.cost, supplier: o.supplier, unit: o.unit, location: o.location || ex.location }
+      ? {
+          ...ex,
+          cost: o.cost,
+          supplier: o.supplier,
+          unit: o.unitGiven ? o.unit : ex.unit,
+          location: o.location || ex.location,
+        }
       : {
           pid,
           item: o.item,

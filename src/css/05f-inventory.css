@@ -64,3 +64,6 @@
 .inv-nav{position:static;padding:.45rem .55rem}
 .inv-nav .inv-nav-gap{flex:1}
 .inv-nav-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem}
+/* on a phone the buttons column is not sticky, so its hidden "Actions" label was placed against the page and made the
+   whole page scroll sideways; the column holds it instead (inside the table's own sideways scroll) */
+@media(max-width:600px){.t-inv th.ac{position:relative}}
