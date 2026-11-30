@@ -1,5 +1,6 @@
 /* ui/modal: Popups: opening and closing, our own confirm box, the "saved" tick, and returning to an open record. */
 import { $, esc } from '../core/dom.js';
+import { emit } from '../core/events.js';
 import { syncIfPending } from '../data/sync.js';
 import { setPhotoList, tmp, tmpDraw } from './forms/photos.js';
 import { toast } from './toast.js';
@@ -19,11 +20,15 @@ const STACK = [];
 export let REC_STASH = null; /* kept for older callers: true while a window is set aside */
 function setAside(b) {
   const rw = b.querySelector(':scope>.rw'),
-    rb = rw && rw.querySelector('.rw-b');
+    rb = rw && rw.querySelector('.rw-b'),
+    cur = REC.get();
   STACK.push({
     nodes: [...b.childNodes],
     cls: b.className,
-    rw: rw ? REC.get() : null,
+    /* only the lead or contract window being looked at: a supplier window is not one, and must not be handed the last
+       lead or contract opened (its Deliveries tab was redrawn with that contract's deliveries) */
+    rw: rw && cur && cur.kind == rw.dataset.kind ? cur : null,
+    kind: rw ? rw.dataset.kind : '',
     sy: rb ? rb.scrollTop : b.scrollTop,
     photos: tmp,
     draw: tmpDraw,
@@ -188,7 +193,7 @@ export function closeModal() {
     if (s.rw) {
       REC.set(s.rw);
       REC.back();
-    }
+    } else if (s.kind) emit('window-back', s.kind);
     return;
   }
   $('#modal').classList.remove('open');

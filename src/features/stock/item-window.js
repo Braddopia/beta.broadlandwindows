@@ -191,12 +191,15 @@ export function ieFields() {
   ];
 }
 export let ieView = false;
+/* Add or Request for a code already in stock, with a length, colours or area no product has: asked once */
+let ieNewOk = false;
 export function itemWindow(mode, k, pre) {
   const view = (ieView = mode == 'view');
   if (view) mode = 'edit';
   const r = (k && prod(k)) || null;
   if (mode == 'edit' && !r) return;
   ieMode = mode;
+  ieNewOk = false;
   ieKey = r ? r.pid : null;
   iePre = pre || {};
   ieIdx = 0;
@@ -493,6 +496,23 @@ export function ieSave() {
     toast('Pick the product to take stock from: nothing matches this code, length, colours and area');
     return;
   }
+  /* the code is in stock but nothing matches this length, colours and area: a second line is made only when meant */
+  const same = ex ? [] : products().filter((p) => normCode(p.item) == normCode(o.item));
+  if (!ex && same.length && !ieNewOk) {
+    askIn(
+      'Make a new product line?',
+      o.item +
+        ' is already in stock as ' +
+        (same.length == 1 ? 'one product' : same.length + ' products') +
+        ' with a different length, colours or area. Pick it at the top of the window, or make a new line.',
+      'Make New Line',
+      () => {
+        ieNewOk = true;
+        ieSave();
+      }
+    );
+    return;
+  }
   if (kind == 'add' && !ex && !o.supplier) {
     toast('Pick a supplier for a new product');
     return;
@@ -569,9 +589,7 @@ export function ieSave() {
   toast(
     kind == 'request'
       ? 'Request ' + row.ord + ' sent for approval'
-      : kind == 'add'
-        ? 'Added ' + o.qty + ' ' + o.unit + ', now ' + st
-        : 'Removed ' + o.qty + ' ' + o.unit + ', now ' + st
+      : (kind == 'add' ? 'Added ' : 'Removed ') + stockText({ ...row, stock: o.qty }) + ', now ' + st
   );
 }
 /* Cutting section (v19.18.4): the product's material, and for an aluminium profile whether it is cut from full bars
@@ -781,7 +799,7 @@ function removePick(ex, code, msg) {
   const rm = ieMode == 'remove',
     c = normCode(code),
     L = c ? products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c) : [];
-  if (rm && !ex && L.length == 1 && !el.dataset.auto) {
+  if (!ex && L.length == 1 && !el.dataset.auto) {
     el.dataset.auto = '1';
     return iePickProd(L[0].pid);
   }

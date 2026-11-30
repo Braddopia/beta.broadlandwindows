@@ -217,15 +217,20 @@ export function navHtml(b) {
 }
 /** go to another page, asking first ("Go to Deliveries?"): used wherever a click would otherwise take the person
     off the page they are on without warning (the Overview's tiles and panels, calendar events) */
-export function goAsk(v) {
-  if (!VIEWS[v] || v == view) return go(v);
+export function goAsk(v, prep) {
+  /* prep: set up what the page shows first (a filter), only once the person goes */
+  const to = () => {
+    if (typeof prep == 'function') prep();
+    go(v);
+  };
+  if (!VIEWS[v] || v == view) return to();
   const t = VIEWS[v].t;
   /* the page's own icon, a plain question, and a 5 second countdown on the Go button: Stay Here or Esc stops it */
   askIn(
     'Go to ' + t + '?',
     'You are leaving ' + ((VIEWS[view] || {}).t || 'this page') + '.',
     'Go To ' + t,
-    () => go(v),
+    to,
     false,
     { count: 5, no: 'Stay Here', icon: svg(ICONS[v] || ICONS.chevron) }
   );

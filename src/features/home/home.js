@@ -201,7 +201,7 @@ export function vHome() {
         ['Live Contracts', m0(sum(live, (c) => c.value)), '', 'contracts'],
         ['Balance To Collect', m0(bal), 'warn', 'contracts'],
         ['Open Service Calls', oc.length, urgent ? 'bad' : '', 'service'],
-        ['Stock Requests', reqP, reqP ? 'warn' : '', 'stock'],
+        ['Stock Requests', reqP, reqP ? 'warn' : '', 'stock', 'pending'],
       ],
       p: [fitsP, callsP, lowP, resP],
       s: `${fits.length} fittings coming up, ${urgent} urgent service calls and ${m0(bal)} still to collect.`,
@@ -211,7 +211,7 @@ export function vHome() {
         ['Next Fitting', fits[0] ? fd(fits[0].fit) : 'None', '', 'fitting'],
         ['Open Service Calls', oc.length, urgent ? 'bad' : '', 'service'],
         ['Deliveries Due Today', dToday, dToday ? 'warn' : '', 'deliveries'],
-        ['Low Stock Lines', low.length, low.length ? 'warn' : '', 'stock'],
+        ['Low Stock Lines', low.length, low.length ? 'warn' : '', 'stock', 'reorder'],
       ],
       p: [fitsP, callsP, delP],
       s: `${dToday} deliveries due today and ${oc.length} open service calls.`,
@@ -232,13 +232,13 @@ export function vHome() {
     fitwk: ['Fittings This Week', fitWk, '', 'fitting'],
     dtoday: ['Deliveries Due Today', dToday, dToday ? 'warn' : '', 'deliveries'],
     dover: ['Overdue Deliveries', dOver, dOver ? 'bad' : '', 'deliveries'],
-    req: ['Stock Requests', reqP, reqP ? 'warn' : '', 'stock'],
-    low: ['Low Stock Lines', low.length, low.length ? 'warn' : '', 'stock'],
-    out: ['Out Of Stock', out, out ? 'bad' : '', 'stock'],
+    req: ['Stock Requests', reqP, reqP ? 'warn' : '', 'stock', 'pending'],
+    low: ['Low Stock Lines', low.length, low.length ? 'warn' : '', 'stock', 'reorder'],
+    out: ['Out Of Stock', out, out ? 'bad' : '', 'stock', 'out'],
     quoted: ['Quotes Out', quoted, '', 'leads'],
     ...(can('money')
       ? {
-          sval: ['Stock Value', m0(sv), '', 'stock'],
+          sval: ['Stock Value', m0(sv), '', 'stock', 'all'],
           bills: ['Bills Unpaid', m0(sum(bills, (b) => b.amount)), billsOver.length ? 'bad' : '', 'finance'],
         }
       : {}),
@@ -287,7 +287,8 @@ export function vHome() {
           .filter(okK)
           .map((x) => {
             const k = KP[x];
-            return `<button class="kpi ${k[2]}" ${onClick('goAsk', k[3])}><small>${k[0]}</small><b class="${String(k[1]).length > 5 ? 'lg' : ''}">${k[1]}</b></button>`;
+            /* stock tiles open Inventory showing what they count (Low, Out, Pending Requests) */
+            return `<button class="kpi ${k[2]}" ${k[4] ? onClick('invOpen', k[4]) : onClick('goAsk', k[3])}><small>${k[0]}</small><b class="${String(k[1]).length > 5 ? 'lg' : ''}">${k[1]}</b></button>`;
           })
           .join('')}</div>`
       : ''

@@ -1,13 +1,15 @@
 /* features/notifications/notifications: The notification centre (bell). */
 import { onClick } from '../../core/actions.js';
 import { addDays, fd, today } from '../../core/dates.js';
-import { $, esc } from '../../core/dom.js';
+import { $ } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
-import { byUid, colTxt, hasLoc, isLow, isMove, products, unitOf } from '../../domain/stock.js';
+import { byUid, colTxt, hasLoc, isLow, isMove, products, stockText } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { fensaDue } from '../contracts/contracts.js';
 import { moveClear, reqApprove, reqReceive, reqReject } from '../stock/stock.js';
+import { viewItem } from '../stock/item-window.js';
 import { emptyArt } from '../../ui/components/art.js';
 import { ordTag } from '../../ui/components/tags.js';
 import { go, render } from '../../ui/shell/router.js';
@@ -49,9 +51,10 @@ export function ncData() {
     const k = 'low:' + r.pid;
     if (isLow(r) && state.dis[k] !== r.stock)
       alr.push({
-        k: 'Low Stock',
+        k: r.stock <= 0 ? 'Out Of Stock' : 'Low Stock',
         t: r.item,
-        s: r.stock + ' ' + unitOf(r) + ' left at ' + (hasLoc(r) ? r.location : 'no location'),
+        pid: r.pid,
+        s: stockText(r) + ' left at ' + (hasLoc(r) ? r.location : 'no location'),
         key: k,
         stock: r.stock,
       });
@@ -101,21 +104,25 @@ export function ncDraw() {
   ncAlerts = d.alr;
   const sec = (t, h) => `<h3 class="nch">${t}</h3>${h || emptyArt('done', 'Nothing here.')}`;
   const rq = d.req
-    .map(
-      (r) =>
-        `<div class="nrow ${r.flag ? 'hot' : ''} ${nread()[reqKey(r)] ? 'seen' : ''}"><span><span class="tag ${r.reqStatus == 'Pending' ? 'y' : 'g'}">${esc(r.reqStatus)}</span> <b>${ordTag(r)} ${r.qty} ${esc(unitOf(r))} x ${esc(r.item)}</b><small>${esc(colTxt(r))}, ${esc(r.user)}, ${esc(r.time)}${r.note ? ', ' + esc(r.note) : ''}</small></span><span class="acts">${r.reqStatus == 'Pending' && Ad ? `<button class="mini pri" ${onClick('ncAct', 'approve', r.uid)}>Approve</button><button class="mini del" ${onClick('ncAct', 'reject', r.uid)}>Reject</button>` : ''}${r.reqStatus == 'Approved' ? `<button class="mini" ${onClick('ncAct', 'receive', r.uid)}>Receive</button><button class="mini" ${onClick('ncAct', 'clr', r.uid)}>Clear</button>` : ''}</span></div>`
+    .map((r) =>
+      String(
+        html`<div class="nrow ${r.flag ? 'hot' : ''} ${nread()[reqKey(r)] ? 'seen' : ''}"><span><span class="tag ${r.reqStatus == 'Pending' ? 'y' : 'g'}">${r.reqStatus}</span> <b>${raw(ordTag(r))} ${stockText({ ...r, stock: r.qty })} of ${r.item}</b><small>${colTxt(r)}, ${r.user}, ${r.time}${r.note ? ', ' + r.note : ''}</small></span><span class="acts">${r.reqStatus == 'Pending' && Ad ? html`<button class="mini pri" ${raw(onClick('ncAct', 'approve', r.uid))}>Approve</button><button class="mini del" ${raw(onClick('ncAct', 'reject', r.uid))}>Reject</button>` : ''}${r.reqStatus == 'Approved' ? html`<button class="mini" ${raw(onClick('ncAct', 'receive', r.uid))}>Receive</button><button class="mini" ${raw(onClick('ncAct', 'clr', r.uid))}>Clear</button>` : ''}</span></div>`
+      )
     )
     .join('');
+  /* a low or out of stock line opens its product; a delivery or FENSA alert opens its page */
   const al = d.alr
-    .map(
-      (x, j) =>
-        `<div class="nrow ${nread()[alrKey(x)] ? 'seen' : ''}"><span><span class="tag ${x.k == 'Alert' ? 'r' : 'y'}">${esc(x.k)}</span> <b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="acts">${x.go ? `<button class="mini" ${onClick('ncAct', 'go', x.go)}>Open</button>` : ''}<button class="mini pri" ${onClick('ncAct', 'alr', j)}>Clear</button></span></div>`
+    .map((x, j) =>
+      String(
+        html`<div class="nrow ${nread()[alrKey(x)] ? 'seen' : ''}"><span><span class="tag ${x.k == 'Alert' || x.k == 'Out Of Stock' ? 'r' : 'y'}">${x.k}</span> <b>${x.t}</b><small>${x.s}</small></span><span class="acts">${x.go ? html`<button class="mini" ${raw(onClick('ncAct', 'go', x.go))}>Open</button>` : ''}${x.pid ? html`<button class="mini" ${raw(onClick('ncAct', 'item', x.pid))}>Open</button>` : ''}<button class="mini pri" ${raw(onClick('ncAct', 'alr', j))}>Clear</button></span></div>`
+      )
     )
     .join('');
   const mv = d.mov
-    .map(
-      (x) =>
-        `<div class="nrow ${x.n ? '' : 'seen'}"><span><span class="tag ${x.r.type == 'add' ? 'g' : 'r'}">${x.r.type == 'add' ? 'In' : 'Out'}</span> <b>${x.r.qty} ${esc(unitOf(x.r))} x ${esc(x.r.item)}</b><small>${esc(x.r.user)}, ${esc(x.r.time)}, stock now ${x.r.stock}</small></span>${x.n ? '<span class="dotn"></span>' : ''}</div>`
+    .map((x) =>
+      String(
+        html`<div class="nrow ${x.n ? '' : 'seen'}"><span><span class="tag ${x.r.type == 'add' ? 'g' : 'r'}">${x.r.type == 'add' ? 'In' : 'Out'}</span> <b>${stockText({ ...x.r, stock: x.r.qty })} of ${x.r.item}</b><small>${x.r.user}, ${x.r.time}, stock now ${x.r.stock}</small></span>${x.n ? raw('<span class="dotn"></span>') : ''}</div>`
+      )
     )
     .join('');
 
@@ -151,6 +158,12 @@ export function ncAct(a, x) {
   if (a == 'go') {
     ncToggle(false);
     go(x);
+    return;
+  }
+  /* a low or out of stock alert opens its product */
+  if (a == 'item') {
+    ncToggle(false);
+    viewItem(x);
     return;
   }
   if (a == 'clr') moveClear(x);

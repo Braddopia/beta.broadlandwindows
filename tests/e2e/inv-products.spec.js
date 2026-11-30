@@ -10,7 +10,7 @@ test.beforeEach(async ({ app }) => {
 const product = (app, pid) => app.run((k) => JSON.parse(JSON.stringify(prod(k))), pid);
 const count = (app) => app.run(() => products().length);
 
-test('Add Stock from the top: an existing code is offered, and adding to it keeps its reorder level and details', async ({
+test('Add Stock from the top: an existing code is picked, and adding to it keeps its reorder level and details', async ({
   app,
 }) => {
   const p = app.page,
@@ -19,8 +19,7 @@ test('Add Stock from the top: an existing code is offered, and adding to it keep
   expect(before.reorder).toBe(6);
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', before.item);
-  await expect(p.locator('#iePick')).toContainText('Already in Inventory');
-  await p.locator('#iePick button').first().click();
+  // only one product has this code, so it is picked straight away
   await expect(p.locator('#iePick')).toContainText('adding to it');
   await expect(p.locator('#f_pid')).toHaveValue('0004');
   await expect(p.locator('#f_reorder')).toHaveValue('6');
@@ -46,7 +45,7 @@ test('Add Stock from the top to a profile keeps it in the Cutting Optimiser', as
   expect(was[0]).toBeTruthy();
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', 'KL010');
-  await p.locator('#iePick button').first().click();
+  await expect(p.locator('#f_pid')).toHaveValue('0002');
   await expect(p.locator('#f_material')).toHaveValue('Aluminium');
   await p.click('#mbox [data-act=ieSave]');
   await expect(p.locator('#toast')).toContainText('Added 1');
@@ -88,7 +87,6 @@ test('Request from the top: an existing product is picked, not made again, and k
     before = await product(app, '0011');
   await p.click('#main .head button:has-text("Request")');
   await p.fill('#f_item', before.item);
-  await p.locator('#iePick button').first().click();
   await expect(p.locator('#f_pid')).toHaveValue('0011');
   await p.fill('#f_qty', '3');
   await p.click('#mbox [data-act=ieSave]');
