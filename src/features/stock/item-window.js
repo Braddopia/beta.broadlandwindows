@@ -5,6 +5,7 @@ import { MAX_PHOTOS, UNITS } from '../../config/constants.js';
 import { today } from '../../core/dates.js';
 import { onClick } from '../../core/actions.js';
 import { $, $$, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { m0, money } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
@@ -26,6 +27,7 @@ import {
   products,
   ro,
   stkId,
+  stockText,
   stt,
   unitOf,
 } from '../../domain/stock.js';
@@ -251,7 +253,7 @@ export function itemWindow(mode, k, pre) {
     B = { edit: 'Save changes', add: 'Add stock', remove: 'Remove stock', request: 'Send request' }[mode];
   const s = r ? stt(r) : null;
   openModal(
-    `<div class="ie-h"><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? `Stock ID ${esc(r.pid)} · ${prodRows(r.pid).filter((x) => x.type != 'import').length} movements · <span class="tag ${s[1]}">${s[0]}</span>` : mode == 'remove' ? 'Type or scan the Stock ID or item code, then pick the product' : 'New product: a Stock ID is given automatically'}</span>${!r && mode == 'remove' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
+    `<div class="ie-h"><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? ieSub(r, s) : mode == 'remove' ? 'Type or scan the Stock ID or item code, then pick the product' : 'Type or scan the item code: pick it if it is already in Inventory, or a new product gets a Stock ID automatically'}</span>${!r && mode != 'edit' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
   <div class="ie"><div class="ie-ph"><div class="ie-main" id="ieMain"></div><div class="ie-strip" id="ieStrip"></div>
      <div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>
      <div class="ie-stats" id="ieStats"></div></div>
@@ -319,10 +321,13 @@ export function itemWindow(mode, k, pre) {
             })
         );
       $('#f_pid').value = ex ? ex.pid : ieMode == 'remove' ? '' : stkId();
-      if (ieMode == 'remove') removePick(ex, g('item'));
+      if (!r) removePick(ex, g('item'));
       if (ex && ex.pid != ieKey) {
         ieKey = ex.pid;
         $('#f_unit').value = unitOf(ex);
+        fillFrom(ex);
+        lenSync();
+        barBoxes();
         if (!tmp.length) {
           setPhotoList(pphotos(ex.pid).slice(), ieDraw);
           ieDraw();
@@ -337,12 +342,19 @@ export function itemWindow(mode, k, pre) {
     $$('#mbox .sws button').forEach((b) => b.addEventListener('click', () => setTimeout(sync)));
   }
 }
+/* the line under the product window's title: Stock ID, how many movements, and the status as the list says it */
+function ieSub(r, s) {
+  const n = prodRows(r.pid).filter((x) => x.type != 'import').length;
+  return String(
+    html`Stock ID ${r.pid} · ${n} movement${n == 1 ? '' : 's'} · <span class="tag ${s[1]}">${s[0] == 'OK' ? 'In Stock' : s[0]}</span>`
+  );
+}
 export function ieStats() {
   const el = $('#ieStats');
   if (!el) return;
   const r = ieKey && prod(ieKey);
   el.innerHTML = r
-    ? `<div><small>In Stock</small><b>${r.stock} ${esc(unitOf(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
+    ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
     : ieMode == 'remove'
       ? `<div style="grid-column:1/-1"><small>Remove Stock</small><b>Pick a product first</b></div>`
       : `<div style="grid-column:1/-1"><small>New Product</small><b>Not in stock yet</b></div>`;
@@ -727,18 +739,53 @@ export function newFromCode(c) {
   }
 }
 
-/* Remove Stock started without a product: the products with this code are offered to pick from,
-   and picking one fills in its length, colours and area. Removing never makes a new product. */
+/* Add Stock or Request started without a product: once the code, length, colours and area are an existing product,
+   the boxes the person has not filled in yet take that product's details, so adding to it never wipes its reorder
+   level, supplier or location. A box filled in this way follows the next product picked. */
+const FILL = {
+  desc: (x) => x.desc || '',
+  group: (x) => x.group || '',
+  location: (x) => (hasLoc(x) ? x.location : ''),
+  supplier: (x) => x.supplier || '',
+  reorder: (x) => String(ro(x)),
+  reorderQty: (x) => (x.reorderQty ? String(x.reorderQty) : ''),
+  lead: (x) => (x.lead ? String(x.lead) : ''),
+  /* its Cutting settings too, or adding stock to a profile would take it out of the Cutting Optimiser */
+  material: (x) => matOf(x.pid),
+  isBar: (x) => ((state.cutProf || {})[x.pid] ? 'Yes' : 'No'),
+};
+/* what a box holds before anyone types in it */
+const UNTOUCHED = { reorder: '0', isBar: 'No' };
+function fillFrom(ex) {
+  if (ieMode != 'add' && ieMode != 'request') return;
+  Object.entries(FILL).forEach(([k, f]) => {
+    const e = $('#f_' + k);
+    if (!e) return;
+    const was = e.dataset.fill,
+      empty = e.value === '' || (was === undefined && e.value === UNTOUCHED[k]);
+    if (!empty && e.value !== was) return;
+    const v = f(ex);
+    /* a drop-down only takes a choice it has */
+    if (e.tagName == 'SELECT' && ![...e.options].some((o) => o.value == v)) return;
+    e.value = v;
+    e.dataset.fill = v;
+  });
+}
+
+/* Started without a product (Remove Stock, Add Stock or Request from the top of the page): the products with this
+   code are offered to pick from, and picking one fills in its length, colours and area. Removing never makes a new
+   product; adding or requesting makes a new one only when the code, length, colours or area are new. */
 function removePick(ex, code, msg) {
   const el = $('#iePick');
   if (!el) return;
-  const c = normCode(code),
+  const rm = ieMode == 'remove',
+    c = normCode(code),
     L = c ? products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c) : [];
-  if (!ex && L.length == 1 && !el.dataset.auto) {
+  if (rm && !ex && L.length == 1 && !el.dataset.auto) {
     el.dataset.auto = '1';
     return iePickProd(L[0].pid);
   }
-  if (ex) {
+  if (ex && rm) {
     ['desc', 'location', 'barcode'].forEach((k) => {
       const e = $('#f_' + k);
       if (e) e.value = k == 'location' ? (hasLoc(ex) ? ex.location : '') : ex[k] || '';
@@ -746,18 +793,17 @@ function removePick(ex, code, msg) {
     const sp = $('#f_supplier');
     if (sp) sp.value = ex.supplier || '';
   }
-  const h = ex
-    ? `<span class="tag g">${esc(ex.item)} picked: ${esc(String(ex.stock))} ${esc(unitOf(ex))} in stock</span>`
-    : L.length
-      ? `<b>Pick the product</b>${L.slice(0, 12)
-          .map(
-            (p) =>
-              `<button type="button" class="mini" ${onClick('iePickProd', p.pid)}>${esc(p.item)}${p.desc ? ' · ' + esc(p.desc) : ''}${p.length && p.length != '-' ? ' · ' + esc(p.length) : ''}${colTxt(p) != '-' ? ' · ' + esc(colTxt(p)) : ''}${p.area ? ' · ' + esc(p.area) : ''} (${esc(String(p.stock))})</button>`
-          )
-          .join('')}`
-      : msg || c
-        ? `<span class="muted">${esc(msg || 'No product has this code')}</span>`
-        : '';
+  const btn = (p) =>
+    html`<button type="button" class="mini" ${raw(onClick('iePickProd', p.pid))}>${p.item}${p.desc ? ' · ' + p.desc : ''}${p.length && p.length != '-' ? ' · ' + p.length : ''}${colTxt(p) != '-' ? ' · ' + colTxt(p) : ''}${p.area ? ' · ' + p.area : ''} (${p.stock})</button>`;
+  const h = String(
+    ex
+      ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${ex.stock} ${unitOf(ex)} in stock</span>`
+      : L.length
+        ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one, or give a new length, colour or area'}</b>${L.slice(0, 12).map(btn)}`
+        : rm && (msg || c)
+          ? html`<span class="muted">${msg || 'No product has this code'}</span>`
+          : ''
+  );
   /* leaving the code box redraws this; keep the same buttons so a click on one is not lost */
   if (el.dataset.h != h) {
     el.dataset.h = h;
@@ -766,7 +812,7 @@ function removePick(ex, code, msg) {
 }
 export function iePickProd(pid) {
   const r = prod(pid);
-  if (!r || ieMode != 'remove') return;
+  if (!r || ieMode == 'edit') return;
   const clean = (x) => (x && x != '-' ? x : '');
   [
     ['item', r.item],
