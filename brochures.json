@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-27T19:02:29.684Z",
+  "updated": "2026-11-29T14:23:54.044Z",
   "items": [
     {
       "cat": "Hardwood",
@@ -10,14 +10,14 @@
     },
     {
       "cat": "Hardwood",
-      "title": "HW Special Merge",
+      "title": "Hardwood Special",
       "url": "https://www.broadlandwindows.co.uk/wp-content/uploads/2025/06/HW_Special_Merge.pdf",
       "img": "https://www.broadlandwindows.co.uk/wp-content/uploads/2025/06/HW_Special_Front-724x1024.webp",
       "firstSeen": "2025-11-27"
     },
     {
       "cat": "Hardwood",
-      "title": "HW Door Merge",
+      "title": "Hardwood Doors",
       "url": "https://www.broadlandwindows.co.uk/wp-content/uploads/2025/06/HW_Door_Merge.pdf",
       "img": "https://www.broadlandwindows.co.uk/wp-content/uploads/2025/06/HW_Door_Front-724x1024.webp",
       "firstSeen": "2025-11-27"
@@ -69,13 +69,6 @@
       "title": "Hallmark Composite Door Brochure 2026",
       "url": "https://www.broadlandwindows.co.uk/wp-content/uploads/2026/11/Hallmark-Composite-Door-Brochure-2026.pdf",
       "img": "https://www.broadlandwindows.co.uk/wp-content/uploads/2026/11/Hallmark-Front-Page-2026-724x1024.webp",
-      "firstSeen": "2025-11-27"
-    },
-    {
-      "cat": "Composite doors",
-      "title": "Hallmark uPVC Panels 2025",
-      "url": "https://www.broadlandwindows.co.uk/wp-content/uploads/2025/06/COVER-HALLMARK-uPVC-Panels-2025-scaled.jpg",
-      "img": "https://www.broadlandwindows.co.uk/wp-content/uploads/2025/06/COVER-HALLMARK-uPVC-Panels-2025-735x1024.webp",
       "firstSeen": "2025-11-27"
     },
     {
@@ -200,6 +193,8 @@
     "f:hallmark-aluminium-doors-panels-2025.pdf": "2025-11-27",
     "t:hallmark aluminium doors panels 2025": "2025-11-27",
     "f:broadland-titan-lanterns.pdf": "2025-11-27",
-    "t:broadland roof lanterns": "2025-11-27"
+    "t:broadland roof lanterns": "2025-11-27",
+    "t:hardwood special": "2025-11-27",
+    "t:hardwood doors": "2025-11-27"
   }
 }
