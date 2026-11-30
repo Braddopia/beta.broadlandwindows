@@ -110,8 +110,10 @@ export const OPF = [
 export const LEADF = (W) => [
   {
     k: 'id',
-    l: can('manage') ? 'Lead number (admin can change)' : 'Lead number',
+    l: 'Lead number',
     ro: !can('manage'),
+    /* (v19.18.24) admin-only: the lock shows instead of a note in the label */
+    lock: !can('manage'),
     max: 5,
     g: 'Lead',
   },

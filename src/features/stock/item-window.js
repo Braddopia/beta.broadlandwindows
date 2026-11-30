@@ -9,6 +9,9 @@ import { html, raw } from '../../core/html.js';
 import { m0, money } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
+import { repBtn } from './reports.js';
+import * as repos from '../../data/repository.js';
+import { plugInCreate } from '../../ui/components/pickers.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -66,6 +69,8 @@ export function ieFields() {
       k: 'pid',
       l: ed && Own && !ieView ? 'Stock ID (admin override, must be unique)' : 'Stock ID',
       ro: !(ed && Own) && ieMode != 'remove',
+      /* (v19.18.24) admin-only boxes show the lock, as in My Details */
+      lock: ed && !Own,
       req: ieMode != 'remove',
       max: 24,
       sec: 'p',
@@ -80,7 +85,7 @@ export function ieFields() {
       max: 64,
       list: 'itemCodes',
       sec: 'p',
-      hint: ed && !Ad ? 'Only an admin can rename' : '',
+      lock: ed && !Ad,
     },
     {
       k: 'desc',
@@ -90,16 +95,21 @@ export function ieFields() {
       sec: 'p',
       ph: 'What it is, as on the count sheet',
       ro: ieMode == 'remove',
+      /* (v19.18.24, the owner's rule) every product has a description: required when a product is made or edited
+         (checked in ieSave), not when adding to, requesting or receiving one that is already in stock */
+      star: ieMode == 'edit' || ieMode == 'add',
     },
+    /* (v19.18.24, the owner's layout) Unit, then its number (numbers only), then Product Group */
     { k: 'unit', l: 'Unit', t: 'select', o: UNITS, sec: 's', ro: ieMode == 'remove' },
+    { k: 'length', l: lenBox(unitOf(r)).l, max: 12, sec: 's', ph: lenBox(unitOf(r)).ph },
     { k: 'group', l: 'Product group', t: 'select', o: listChoices(stockLists().groups, r.group), sec: 's' },
-    { k: 'length', l: lenBox(unitOf(r)).l, max: 30, sec: 's', ph: lenBox(unitOf(r)).ph },
     ed
-      ? { k: 'stock', l: 'Current stock', t: 'number', max: 1e7, sec: 's', hint: 'Changing this logs an adjustment' }
+      ? { k: 'stock', l: 'Current stock', t: 'number', max: 1e7, sec: 's', ph: 'Changing it logs an adjustment' }
       : { k: 'qty', l: 'Quantity', t: 'number', req: 1, pos: 1, max: 1e6, sec: 's' },
     { k: 'barcode', l: 'Barcode', max: 64, sec: 'b' },
-    { k: 'cInName', l: 'Colour in (B)', t: 'colour', w: 'full', sec: 'c', hint: SIDE.B },
-    { k: 'cOutName', l: 'Colour out (A)', t: 'colour', w: 'full', sec: 'c', hint: SIDE.A },
+    /* (v19.18.24) the side each colour is on, faint inside the box instead of under it */
+    { k: 'cInName', l: 'Colour in (B)', t: 'colour', w: 'full', sec: 'c', ph: SIDE.B + ': name, code or RAL' },
+    { k: 'cOutName', l: 'Colour out (A)', t: 'colour', w: 'full', sec: 'c', ph: SIDE.A + ': name, code or RAL' },
     ...(ieMode != 'remove'
       ? [
           {
@@ -109,7 +119,8 @@ export function ieFields() {
             max: 1e6,
             dp: 0,
             sec: 'o',
-            hint: '0 = no low-stock warning',
+            /* (v19.18.24) empty means 0; the note sits faint inside the box */
+            ph: '0 = no low-stock warning',
           },
           { k: 'reorderQty', l: 'Reorder quantity', t: 'number', max: 1e6, dp: 0, sec: 'o' },
           { k: 'lead', l: 'Lead time (days)', t: 'number', max: 365, dp: 0, sec: 'o' },
@@ -123,7 +134,7 @@ export function ieFields() {
             t: 'number',
             max: 1e6,
             sec: 'o',
-            hint: ieMode == 'add' && r.pid ? 'Leave at 0 to keep the current cost' : '',
+            ph: ieMode == 'add' && r.pid ? 'Empty keeps the current cost' : '',
           },
         ]
       : []),
@@ -133,6 +144,7 @@ export function ieFields() {
       t: 'select',
       o: listChoices(stockLists().locs, r.location),
       sec: 'l',
+      create: 'stockLoc',
       ro: ieMode == 'remove',
     },
     {
@@ -147,11 +159,21 @@ export function ieFields() {
         r.area && r.area != '-' ? r.area : ''
       ),
       sec: 'l',
-      hint: 'The count sheet it is on',
+      create: 'stockArea',
     },
     ...(ieMode == 'remove'
       ? [{ k: 'supplier', l: 'Supplier', ro: 1, sec: 'l' }]
-      : [{ k: 'supplier', l: 'Supplier', t: 'select', o: SUPN(r.supplier), req: ieMode == 'add' && !r.pid, sec: 'l' }]),
+      : [
+          {
+            k: 'supplier',
+            l: 'Supplier',
+            t: 'select',
+            o: SUPN(r.supplier),
+            req: ieMode == 'add' && !r.pid,
+            sec: 'l',
+            create: 'supplier',
+          },
+        ]),
     /* profiles cut from full bars: listed in the Cutting Optimiser with their bar length */
     ...(ieMode == 'edit' || ieMode == 'add'
       ? [
@@ -163,15 +185,17 @@ export function ieFields() {
             t: 'select',
             o: listChoices(MATERIALS, matOf(r.pid || '')).slice(1),
             sec: 'k',
-            hint: ' ',
           },
+          /* (v19.18.24, the owner's choice) the explanation is in the choices, not under the box */
           {
             k: 'isBar',
             l: 'Cut from full bars?',
             t: 'select',
-            o: ['No', 'Yes'],
+            o: [
+              ['No', 'No'],
+              ['Yes', 'Yes, cut from full bars'],
+            ],
             sec: 'k',
-            hint: 'Yes lists it in the Cutting Optimiser by its code',
           },
         ]
       : []),
@@ -210,14 +234,14 @@ export function itemWindow(mode, k, pre) {
   const v = r
     ? {
         ...r,
-        length: clean(r.length),
+        length: lenShow(clean(r.length)),
         cInName: clean(r.cInName),
         cOutName: clean(r.cOutName),
         location: hasLoc(r) ? r.location : '',
         unit: unitOf(r),
-        reorder: ro(r),
+        reorder: ro(r) || '',
         qty: iePre.qty || 1,
-        cost: ed ? r.cost : 0,
+        cost: ed ? r.cost : '',
         barcode: r.barcode || r.item,
         notes: r.notes || '',
         isBar: (state.cutProf || {})[r.pid] ? 'Yes' : 'No',
@@ -233,8 +257,8 @@ export function itemWindow(mode, k, pre) {
         cOutName: '',
         cIn: '',
         cOut: '',
-        reorder: 0,
-        cost: 0,
+        reorder: '',
+        cost: '',
         location: '',
         supplier: '',
         barcode: '',
@@ -262,7 +286,7 @@ export function itemWindow(mode, k, pre) {
      <div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>
      <div class="ie-stats" id="ieStats"></div></div>
    <div class="ie-f">${sec('Product', 'p', 'ie-prod')}${sec('Size And Quantity', 's', 'ie-three')}${sec('Barcode', 'b')}${sec('Colours', 'c')}${sec('Stock And Ordering', 'o')}${sec('Location And Supplier', 'l')}${sec('Cutting', 'k')}${sec('Quality Check', 'q')}${sec(mode == 'request' ? 'Request' : 'Notes', 'n')}</div></div>
-  ${view ? `<div class="mact"><button class="btn ghost" ${onClick('reportProd', r.pid)}>Report</button><button class="btn ghost" ${onClick('stockForm', 'request', r.pid)}>Request stock</button><button class="btn ghost" data-act="closeModal">Close</button><button class="btn" ${onClick('itemWindow', 'edit', r.pid)}>Edit</button>` : `<div class="mact">${ed && can('manage') ? `<button class="btn ghost l" style="color:var(--red)" ${onClick('delProduct', r.pid)}>Delete product</button>` : ''}${r ? `<button class="btn ghost" ${onClick('reportProd', r.pid)}>Report</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn ${mode == 'remove' ? 'red' : mode == 'add' ? 'green' : ''}" data-act="ieSave">${B}</button>`}</div>`,
+  ${view ? `<div class="mact"><button class="btn ghost" ${repBtn(r.pid)}>Report</button><button class="btn ghost" ${onClick('stockForm', 'request', r.pid)}>Request stock</button><button class="btn ghost" data-act="closeModal">Close</button><button class="btn" ${onClick('itemWindow', 'edit', r.pid)}>Edit</button>` : `<div class="mact">${ed && can('manage') ? `<button class="btn ghost l" style="color:var(--red)" ${onClick('delProduct', r.pid)}>Delete product</button>` : ''}${r ? `<button class="btn ghost" ${repBtn(r.pid)}>Report</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn ${mode == 'remove' ? 'red' : mode == 'add' ? 'green' : ''}" data-act="ieSave">${B}</button>`}</div>`,
     'xl'
   );
   ieDraw();
@@ -313,12 +337,14 @@ export function itemWindow(mode, k, pre) {
   if (!ed) {
     const sync = () => {
       const g = (i) => ($('#f_' + i) || {}).value || '',
+        /* (v19.18.24) the number box holds just the number, so lengths are compared as numbers ("6.5M" = "6.5",
+           and a word such as "EA" is no length) */
         ex = state.items.find(
           (x) =>
-            ikey(x) ==
+            lkey(x) ==
             ikey({
               item: g('item'),
-              length: g('length'),
+              length: lenShow(g('length')),
               cInName: g('cInName'),
               cOutName: g('cOutName'),
               area: g('area'),
@@ -398,6 +424,13 @@ export function ieSave() {
   const was0 = ieKey && prod(ieKey);
   if (o.group && !stockLists().groups.includes(o.group) && !(was0 && was0.group == o.group)) o.group = '';
   if (o.location && !stockLists().locs.includes(o.location) && !(was0 && was0.location == o.location)) o.location = '';
+  if ((mode == 'edit' || (mode == 'add' && !was0)) && !String(o.desc || '').trim()) {
+    fieldErr($('#f_desc'), 'Description must be filled in');
+    return;
+  }
+  /* (v19.18.24) the number box holds a number; it is kept as before ("6.5M" for metres) */
+  if (o.length !== undefined) o.length = lenStore(o.unit, o.length);
+  if ($('#f_reorder') && $('#f_reorder').value.trim() === '') o.reorder = 0;
   if (mode != 'remove' && mode != 'request') {
     const lb = lenBox(o.unit);
     const was = ieKey && prod(ieKey) ? String(prod(ieKey).length || '') : '';
@@ -439,7 +472,7 @@ export function ieSave() {
         cOutName: o.cOutName || '-',
         area: o.area,
       };
-    if (state.items.some((x) => x.pid != k && ikey(x) == ikey(probe))) {
+    if (state.items.some((x) => x.pid != k && lkey(x) == lkey(probe))) {
       toast('Another product already has this item code, length and colours');
       return;
     }
@@ -491,7 +524,7 @@ export function ieSave() {
   }
   /* add / remove / request */
   const kind = mode,
-    ex = state.items.find((x) => ikey(x) == ikey(o)),
+    ex = state.items.find((x) => lkey(x) == lkey(o)),
     pid = ex ? ex.pid : stkId(),
     cur = ex ? ex.stock : 0;
   if (kind == 'remove' && !ex) {
@@ -620,26 +653,23 @@ export const matOf = (pid) => (state.prodMat || {})[pid] || ((state.cutProf || {
 function barBoxes() {
   const alu = ($('#f_material') || {}).value == 'Aluminium',
     metres = ($('#f_unit') || {}).value == BAR_UNIT,
-    yes = ($('#f_isBar') || {}).value == 'Yes',
     e = $('#f_isBar'),
     ff = e && e.closest('.ff'),
     mat = $('#f_material'),
-    mh = mat && mat.closest('.ff') && mat.closest('.ff').querySelector('.hint');
+    mf = mat && mat.closest('.ff');
   if (!ff) return;
   ff.hidden = !(alu && metres);
-  if (mh)
-    mh.textContent =
-      alu && !metres
-        ? 'To cut it in the Cutting Optimiser, set its Unit to Meters (M) and its length in Length (m)'
-        : '';
-  const h = ff.querySelector('.hint'),
-    mm = barLenOf(($('#f_length') || {}).value);
-  if (h)
-    h.textContent = !yes
-      ? 'Yes lists it in the Cutting Optimiser by its code'
-      : mm
-        ? 'Full bar length ' + mm.toLocaleString('en-GB') + 'mm, from Length (m)'
-        : 'Type the full bar length in Length (m), for example 6.5';
+  /* (v19.18.24) only a note that needs acting on shows under a box; the rest is in the choices */
+  let mh = mf && mf.querySelector('.hint');
+  if (mf && alu && !metres && !mh) {
+    mh = document.createElement('span');
+    mh.className = 'hint';
+    mf.appendChild(mh);
+  }
+  if (mh) mh.textContent = alu && !metres ? 'To cut it in the Cutting Optimiser, set its Unit to Meters (M)' : '';
+  const mm = barLenOf(lenStore(BAR_UNIT, ($('#f_length') || {}).value)),
+    yes = e.querySelector('option[value=Yes]');
+  if (yes) yes.textContent = mm ? 'Yes, ' + mm.toLocaleString('en-GB') + 'mm bars' : 'Yes, cut from full bars';
 }
 function linkBar(pid, o, old) {
   if (o.isBar === undefined) return;
@@ -695,7 +725,13 @@ export function bcDeco(o) {
     lab = document.createElement('label');
   lab.className = 'cbl';
   lab.innerHTML = '<input type="checkbox" id="bcx"> Use a different barcode';
-  ff.appendChild(lab);
+  /* (v19.18.24, the owner's choice) the tick box sits inside the barcode box, on the right */
+  const w = document.createElement('div');
+  w.className = 'bc-w';
+  bc.parentNode.insertBefore(w, bc);
+  w.appendChild(bc);
+  w.appendChild(lab);
+  void ff;
   const cx = $('#bcx');
   const sync = () => {
     if (cx.checked) {
@@ -848,9 +884,14 @@ export function iePickProd(pid) {
   const r = prod(pid);
   if (!r || ieMode == 'edit') return;
   const clean = (x) => (x && x != '-' ? x : '');
+  const un = $('#f_unit');
+  if (un && un.value != unitOf(r)) {
+    un.value = unitOf(r);
+    un.dispatchEvent(new Event('change'));
+  }
   [
     ['item', r.item],
-    ['length', clean(r.length)],
+    ['length', lenShow(clean(r.length))],
     ['area', r.area || ''],
   ].forEach(([k, v]) => {
     const e = $('#f_' + k);
@@ -883,6 +924,21 @@ export function lenBox(unit) {
     err: 'How many in one, as a whole number',
   };
 }
+/** the number in a product's Length box, for the numbers-only box: "6.5M" -> "6.5", "12" -> "12", "EA" -> "" */
+export function lenShow(s) {
+  const m = /^\s*(\d+(?:\.\d+)?)\s*(m|mm)?\s*$/i.exec(String(s ?? ''));
+  if (!m) return '';
+  return (m[2] || '').toLowerCase() == 'mm' ? String(+m[1] / 1000) : String(+m[1]);
+}
+/** what is kept: metres as "6.5M" (as the rest of the app reads it), any other unit as the plain number */
+export function lenStore(unit, s) {
+  const n = lenShow(s);
+  return !n ? '' : unit == 'Meters (M)' ? n + 'M' : n;
+}
+/** a product's key with its length as a plain number, so "6.5M" and "6.5" (or "EA" and nothing) are the same */
+const lkey = (x) => ikey({ ...x, length: lenShow(x.length) });
+/** the unit shown inside the number box */
+const lenSuffix = (unit) => (unit == 'Meters (M)' ? 'M' : unit == 'PCS' ? 'pcs' : '');
 export function lenSync() {
   const u = $('#f_unit'),
     e = $('#f_length'),
@@ -890,6 +946,70 @@ export function lenSync() {
   if (!u || !e) return;
   const b = lenBox(u.value);
   if (lab) lab.textContent = b.l;
-  e.placeholder = b.ph;
+  e.placeholder = b.ph || '';
   e.inputMode = b.mode;
+  /* numbers only, with the unit inside the box */
+  if (!e.dataset.num) {
+    e.dataset.num = '1';
+    e.addEventListener('input', () => {
+      const dec = ($('#f_unit') || {}).value == 'Meters (M)';
+      let v = e.value.replace(dec ? /[^\d.]/g : /\D/g, '');
+      if (dec) v = v.replace(/(\..*)\./g, '$1');
+      if (v != e.value) e.value = v;
+    });
+    const w = document.createElement('div');
+    w.className = 'ie-sfx';
+    e.parentNode.insertBefore(w, e);
+    w.appendChild(e);
+    w.insertAdjacentHTML('beforeend', '<span aria-hidden="true"></span>');
+  }
+  const sx = e.parentNode.querySelector('.ie-sfx > span');
+  if (sx) sx.textContent = lenSuffix(u.value);
+}
+
+/* start-up step (run once by main.js): (v19.18.24, the owner's choice) Location, Stock-take Area and Supplier in the
+   item window can add a new one, once a search has found nothing. No permission is needed. */
+export function plugInStockCreators() {
+  plugInCreate('stockLoc', {
+    label: 'location',
+    make(t) {
+      const v = SAFE.text(t, 40);
+      if (!v) return '';
+      const L = (state.stockLists = state.stockLists || {});
+      L.locs = Array.isArray(L.locs) ? L.locs : stockLists().locs.slice();
+      if (!L.locs.some((x) => x.toLowerCase() == v.toLowerCase())) L.locs.push(v);
+      audit('Stock location added', v, '');
+      store();
+      toast('Location ' + v + ' added');
+      return L.locs.find((x) => x.toLowerCase() == v.toLowerCase());
+    },
+  });
+  plugInCreate('stockArea', {
+    label: 'area',
+    make(t) {
+      const v = SAFE.text(t, 40);
+      if (!v) return '';
+      const A = (state.stockAreas = Array.isArray(state.stockAreas) ? state.stockAreas : []);
+      const was = A.find((x) => x.toLowerCase() == v.toLowerCase());
+      if (!was) A.push(v);
+      audit('Stock-take area added', v, '');
+      store();
+      toast('Area ' + v + ' added');
+      return was || v;
+    },
+  });
+  plugInCreate('supplier', {
+    label: 'supplier',
+    make(t) {
+      const v = SAFE.text(t, 80);
+      if (!v) return '';
+      const was = state.suppliers.find((x) => x.name.toLowerCase() == v.toLowerCase());
+      if (was) return was.name;
+      repos.suppliers.add({ name: v });
+      audit('Supplier added', v, 'From the item window');
+      store();
+      toast(v + ' added to Suppliers. Fill in their details on the Suppliers page.');
+      return v;
+    },
+  });
 }

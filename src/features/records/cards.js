@@ -17,7 +17,7 @@ export function rfH(f, v) {
       '<select ',
       '<select data-onchange="custFill" data-args-change="[{&quot;$&quot;:&quot;value&quot;}]" '
     );
-  return `<label class="rf ${f.t == 'area' ? 'ta' : ''}" ${f.dep ? `data-dep="${f.dep}"` : ''} ${f.nx ? `data-nx="${f.nx}"` : ''} ${hid ? 'hidden' : ''}><span>${esc(f.l)}${MARK(f.req, f.adm)}</span>${c}</label>`;
+  return `<label class="rf ${f.t == 'area' ? 'ta' : ''}" ${f.dep ? `data-dep="${f.dep}"` : ''} ${f.nx ? `data-nx="${f.nx}"` : ''} ${hid ? 'hidden' : ''}><span>${esc(f.l)}${MARK(f.req, f.adm || f.lock)}</span>${c}</label>`;
 }
 export function recDep(sel) {
   const k = sel.id.slice(2);

@@ -17,6 +17,7 @@ module.exports = [
         ...globals.browser,
         ASSETS: 'readonly',
         APP_BUILD: 'readonly',
+        APP_NOTES: 'readonly',
         USER: 'readonly',
         SSO: 'readonly',
         ZXing: 'readonly',

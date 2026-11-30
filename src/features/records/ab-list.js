@@ -72,7 +72,7 @@ export function abRow(f, v) {
     return String(html`<div class="rf calc"><span>${f.l}</span><output>${f.calc(v) || ''}</output></div>`);
   if (f.t == 'tick')
     return String(
-      html`<label class="rf tk"><span>${f.l}${raw(MARK(f.req, f.adm))}</span>${raw(fieldControl(f, v[f.k] ?? ''))}</label>`
+      html`<label class="rf tk"><span>${f.l}${raw(MARK(f.req, f.adm || f.lock))}</span>${raw(fieldControl(f, v[f.k] ?? ''))}</label>`
     );
   if (f.k == 'ccol') {
     const sw = String(

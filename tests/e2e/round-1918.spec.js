@@ -33,14 +33,14 @@ test('inventory reports: the stock list says where and how many; supplier only o
     return w.evaluate(() => [...document.querySelectorAll('th')].map((t) => t.textContent.trim()));
   };
   const plain = await run('all');
-  expect(plain.slice(0, 7)).toEqual(['Location', 'Area', 'Item', 'Description', 'Unit', 'Colours', 'Qty']);
+  expect(plain.slice(0, 8)).toEqual(['Stock ID', 'Location', 'Area', 'Item', 'Description', 'Unit', 'Colours', 'Qty']);
   expect(plain).not.toContain('Supplier');
   expect(plain).not.toContain('Cost');
   const det = await run('all', true);
   expect(det).toContain('Supplier');
   expect(det).toContain('Cost');
   const find = await run('find');
-  expect(find).toEqual(['Item', 'Description', 'Unit', 'Colours', 'Where', 'Qty']);
+  expect(find).toEqual(['Stock ID', 'Item', 'Description', 'Unit', 'Colours', 'Where', 'Qty']);
   expect(app.errors).toEqual([]);
 });
 
@@ -103,8 +103,9 @@ test('Deliveries: the month fits on one screen; the Hallmark Feed bar is on the 
 test('v19.18.5: colour boxes marked (A) or (B) say which is typically inside and outside', async ({ app }) => {
   await app.go('stock');
   await app.call('stockForm', 'add');
-  await expect(app.page.locator('#mbox .ff:has(#f_cInName) .hint')).toHaveText('B – Typically Inside');
-  await expect(app.page.locator('#mbox .ff:has(#f_cOutName) .hint')).toHaveText('A – Typically Outside');
+  // (v19.18.24) in the item window the note is faint inside the box
+  await expect(app.page.locator('#f_cInName')).toHaveAttribute('placeholder', /^B – Typically Inside/);
+  await expect(app.page.locator('#f_cOutName')).toHaveAttribute('placeholder', /^A – Typically Outside/);
   await app.closeAll();
   await app.go('tags');
   await expect(app.page.locator('.ff:has(#tag_0_cIn) .hint')).toHaveText('B – Typically Inside');
@@ -120,7 +121,7 @@ test('v19.18.5: a long drop-down has a search box that narrows the list as you t
   const q = app.page.locator('#pkpop.open .pk-s input');
   await expect(q).toBeFocused();
   await app.page.keyboard.type('green');
-  await expect(app.page.locator('#pkpop .pk-o')).toHaveText(['Green Container']);
+  await expect(app.page.locator('#pkpop .pk-o:not(.pk-new)')).toHaveText(['Green Container']);
   await app.page.keyboard.press('Enter');
   await expect(app.page.locator('#f_area')).toHaveValue('Green Container');
   // a short list stays as it was, with no search box

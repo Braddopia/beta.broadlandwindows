@@ -99,6 +99,23 @@ for (const f of readdirSync(join(SRC, 'assets'))
 }
 
 // ---- app code ----
+/* (v19.18.24) the release notes go into the app too, for the Change Log in Settings (no network needed) */
+let appNotes = [];
+try {
+  const W = JSON.parse(readFileSync(join(SRC, 'whats-new.json'), 'utf8'));
+  appNotes = (Array.isArray(W.releases) ? W.releases : [])
+    .filter((r) => r && r.version)
+    .slice(0, 60)
+    .map((r) => ({
+      v: String(r.version),
+      d: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+      n: (r.notes || []).map((x) =>
+        x && typeof x == 'object' ? { t: String(x.t || ''), d: String(x.d || '') } : { t: '', d: String(x) }
+      ),
+    }));
+} catch {
+  /* no notes */
+}
 let bundle;
 try {
   bundle = buildSync({
@@ -117,6 +134,8 @@ try {
         JSON.stringify(assets) +
         ';\n/* the version being built: the desktop app compares it with version.json to offer Reload */\nconst APP_BUILD=' +
         JSON.stringify(pkg.version) +
+        ';\n/* every release and what changed in it, newest first (Settings, Change Log) */\nconst APP_NOTES=' +
+        JSON.stringify(appNotes).replace(/</g, '\\u003c') +
         ';',
     },
   });
@@ -166,7 +185,9 @@ for (const f of readdirSync(join(SRC, 'app'))) {
    two or more versions behind shows everything it missed. Each round adds its release at the top. The older form
    { "date", "notes" } is still read, as this version's notes. */
 const sect = (L) =>
-  (L || []).slice(0, 6).map((n) => (n && typeof n == 'object' ? { t: String(n.t || ''), d: String(n.d || '') } : String(n)));
+  (L || [])
+    .slice(0, 6)
+    .map((n) => (n && typeof n == 'object' ? { t: String(n.t || ''), d: String(n.d || '') } : String(n)));
 let releases = [];
 try {
   const W = JSON.parse(read(join(SRC, 'whats-new.json')));

@@ -701,8 +701,18 @@ export function takeReport(id) {
     V = variance(T, P).filter((v) => T.status == 'open' || v.counted != null || T.snap[v.r.pid]),
     tot = T.status == 'done' && T.result ? T.result : varianceTotals(V),
     A = areaList(P, state.stockAreas);
-  const hd = ['Code', 'Description', 'Location', 'System', 'Counted', 'Diff', ...(Ad ? ['Cost', 'Value'] : [])],
+  const hd = [
+      'Stock ID',
+      'Code',
+      'Description',
+      'Location',
+      'System',
+      'Counted',
+      'Diff',
+      ...(Ad ? ['Cost', 'Value'] : []),
+    ],
     row = (v) => [
+      v.r.pid,
       v.r.nocode ? '' : v.r.item,
       v.r.desc || v.r.item,
       v.r.location && v.r.location != '-' ? v.r.location : '',
@@ -726,10 +736,10 @@ export function takeReport(id) {
   if (notCounted.length && T.status == 'open')
     tables.push({
       t: 'Not Counted Yet (' + notCounted.length + ')',
-      h: ['Code', 'Description', 'Area', 'Location'],
+      h: ['Stock ID', 'Code', 'Description', 'Area', 'Location'],
       r: notCounted
         .slice(0, 400)
-        .map((v) => [v.r.nocode ? '' : v.r.item, v.r.desc || v.r.item, areaOf(v.r), v.r.location || '']),
+        .map((v) => [v.r.pid, v.r.nocode ? '' : v.r.item, v.r.desc || v.r.item, areaOf(v.r), v.r.location || '']),
     });
   printDoc(
     T.name + ': Differences',

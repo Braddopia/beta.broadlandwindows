@@ -30,7 +30,9 @@ export function fieldControl(f, value, { id = 'f_' + f.k, rows = 3, lockedAsText
       const [v, label] = Array.isArray(o) ? o : [o, o || '-'];
       return html`<option value="${v}"${when(String(v) == String(val), ' selected')}>${label}</option>`;
     });
-    return String(html`<select id="${id}"${when(f.ro, ' disabled')}>${opts}</select>`);
+    return String(
+      html`<select id="${id}"${when(f.ro, ' disabled')}${when(f.create, html` data-create="${f.create}"`)}>${opts}</select>`
+    );
   }
   if (f.t == 'area')
     return String(html`<textarea id="${id}" rows="${f.rows || rows}" maxlength="${f.max || 2000}">${val}</textarea>`);

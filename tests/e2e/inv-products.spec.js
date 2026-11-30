@@ -68,7 +68,7 @@ test('Add Stock from the top: a code two products share lists both; a new code i
   await p.fill('#f_item', 'KL005');
   await expect(p.locator('#iePick button')).toHaveCount(2);
   // the boxes are not filled in until one is picked
-  await expect(p.locator('#f_reorder')).toHaveValue('0');
+  await expect(p.locator('#f_reorder')).toHaveValue('');
   await p.locator('#iePick button:has-text("Anthracite")').click();
   await expect(p.locator('#f_pid')).toHaveValue('0003');
   await expect(p.locator('#f_reorder')).toHaveValue('8');
@@ -76,6 +76,8 @@ test('Add Stock from the top: a code two products share lists both; a new code i
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', 'SAMPLE-NEW-9');
   await expect(p.locator('#iePick')).toHaveText('');
+  // (v19.18.24) a new product needs a description
+  await p.fill('#f_desc', 'Sample new product');
   await p.selectOption('#f_supplier', { index: 1 });
   await p.click('#mbox [data-act=ieSave]');
   expect(await count(app)).toBe(n + 1);

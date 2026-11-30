@@ -67,3 +67,18 @@
 /* on a phone the buttons column is not sticky, so its hidden "Actions" label was placed against the page and made the
    whole page scroll sideways; the column holds it instead (inside the table's own sideways scroll) */
 @media(max-width:600px){.t-inv th.ac{position:relative}}
+/* (v19.18.24) the item window: the unit inside the number box, and the different-barcode tick inside the barcode box */
+.ie-sfx,.bc-w{position:relative}
+.ie-sfx>span{position:absolute;right:.85rem;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;pointer-events:none}
+.ie-sfx>span:not(:empty)~input,.ie-sfx input{padding-right:2.8rem}
+.bc-w input#f_barcode{padding-right:13.5rem}
+.bc-w .cbl{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);margin:0;padding:.2rem .55rem;border-radius:7px;background:var(--card2);font-size:.8rem;white-space:nowrap;cursor:pointer}
+@media(max-width:600px){.bc-w input#f_barcode{padding-right:.9rem}.bc-w .cbl{position:static;transform:none;display:inline-flex;margin-top:.4rem}}
+/* (v19.18.24) the same space under the last card as above the first */
+.mb .ie-f{padding-bottom:1.1rem}.mb .ie-f>fieldset:last-of-type{margin-bottom:0}
+/* (v19.18.24) Report choices as a menu at the button */
+.fpop:has(.rep-m){width:min(20rem,calc(100vw - 1.5rem));padding:.45rem}
+.fpop:has(.rep-all){width:min(23rem,calc(100vw - 1.5rem));max-height:min(80vh,40rem);overflow:auto}
+.rep-m .pm-i b{display:block;font-weight:700}.rep-m .pm-i small{display:block;color:var(--muted);font-size:.76rem;margin-top:.1rem}
+.rep-m .pm-h{margin:.55rem .7rem .25rem}.rep-m .pm-h:first-child{margin-top:.2rem}
+.rep-m .rep-opt{display:flex;flex-direction:column;gap:.3rem;padding:.4rem .6rem .5rem;margin-bottom:.2rem;border-bottom:1px solid var(--line)}

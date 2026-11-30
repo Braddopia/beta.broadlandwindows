@@ -273,6 +273,8 @@ body.upd-going .updw-card{opacity:.7}
 #pkpop .pk-s input{width:100%;padding:.45rem .65rem;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);font:inherit;font-size:.88rem}
 #pkpop .pk-s input:focus{outline:none;border-color:var(--blue);background:var(--card)}
 #pkpop .pk-none{margin:.4rem .6rem;color:var(--muted);font-size:.85rem}
+#pkpop .pk-new{color:var(--blue);font-weight:700;border-top:1px dashed var(--line);margin-top:.2rem}
+#pkpop .pk-hint{margin:.35rem .6rem .25rem;color:var(--muted);font-size:.78rem}
 /* the faint (A) / (B) note under colour boxes */
 .bar-f .hint,.cut-r .hint{display:block;margin-top:.15rem;font-size:.7rem;color:var(--muted);font-weight:400}
 /* (v19.18.11) the Settings buttons fit their words again (the owner preferred that to one width for all), same height */
@@ -375,3 +377,7 @@ body[data-theme=dark] .ie-f legend::before,body[data-theme=dark] .mb.ab .abg-t b
 body:not([data-theme=dark]) .cut-b{background:#e9eef6}
 body:not([data-theme=dark]) .cut-b .bd{fill:#f4f7fb}
 body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}
+/* (v19.18.24) Settings, Change Log: the release notes, newest first */
+.chlog{max-height:min(65vh,40rem);overflow:auto;padding-right:.3rem}
+.chlog .updw-rel{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--line)}.chlog .updw-rel:first-child{border-top:0;padding-top:0;margin-top:.6rem}
+.chlog .updw-rel h4{margin:0;font:700 .95rem var(--body);color:var(--ink)}

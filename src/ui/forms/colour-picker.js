@@ -1,7 +1,7 @@
 /* ui/forms/colour-picker: The colour picker (RAL colours and finishes). */
 import { onClick } from '../../core/actions.js';
 import { $, esc } from '../../core/dom.js';
-import { PRE } from '../../config/colours.js';
+import { PRE, colBase, preLabel } from '../../config/colours.js';
 import { SAFE } from '../../data/sanitize.js';
 import { codeFind, codeOf, codeText, stockLists } from '../../domain/stock-lists.js';
 
@@ -10,7 +10,7 @@ import { codeFind, codeOf, codeText, stockLists } from '../../domain/stock-lists
 export function nameHex(n) {
   const t = String(n || '').trim();
   if (!t || t == '-') return '';
-  const p = PRE.find(([a]) => a.toLowerCase() == t.toLowerCase());
+  const p = PRE.find(([a]) => a.toLowerCase() == colBase(t).toLowerCase());
   if (p) return p[1];
   const c = codeOf(t);
   if (c && c.ral) return codeHex(c);
@@ -23,10 +23,19 @@ const GREY = '#8a8a8a';
     "cInName" keeps its screen colour in "cIn" (v19.17.3: the button used to show grey when the product was opened
     again, and a colour typed instead of clicked was saved as grey) */
 export function colourField(f, v) {
+  /* (v19.18.24, the owner's choice) a preset colour shows its RAL in the box, as a picked colour does */
+  const pre = PRE.find(
+    ([n]) =>
+      n.toLowerCase() ==
+      String(v[f.k] ?? '')
+        .trim()
+        .toLowerCase()
+  );
+  if (pre) v = { ...v, [f.k]: preLabel(pre) };
   const base = f.k.slice(0, -4),
     saved = v[base] && String(v[base]).toLowerCase() != GREY ? v[base] : '',
     hx = SAFE.hex(saved || nameHex(v[f.k]) || GREY);
-  return `<div class="inl"><input id="f_${f.k}" placeholder="Colour name or code (optional)" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a')}>No Colour</button>${PRE.map(([n, h]) => `<button type="button" class="sw" title="${n}" aria-label="${n}" style="background:${h}" ${onClick('pickC', f.k, n, h)}></button>`).join('')}</div>`;
+  return `<div class="inl"><input id="f_${f.k}" placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a')}>No Colour</button>${PRE.map((p) => `<button type="button" class="sw" title="${esc(preLabel(p))}" aria-label="${esc(preLabel(p))}" style="background:${p[1]}" ${onClick('pickC', f.k, preLabel(p), p[1])}></button>`).join('')}</div>`;
 }
 /* the screen colour of a colour code: its RAL colour, or grey until it is linked */
 const codeHex = (c) => (c && c.ral && (RAL.find((r) => r[0] == c.ral) || [])[2]) || '#8a8a8a';

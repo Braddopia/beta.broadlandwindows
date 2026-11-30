@@ -8,12 +8,15 @@
 import { $ } from '../../core/dom.js';
 import { html } from '../../core/html.js';
 import { LOGO_SRC } from '../../core/assets.js';
+import { openModal } from '../modal.js';
 
 const LATER_MS = 10 * 60 * 1000;
 /** "28 November 2026" */
 const longDate = (d) =>
   new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 let laterUntil = 0,
+  /* the version that was put away with Remind Me: a newer one shows straight away (v19.18.24, the owner's choice) */
+  laterVer = '',
   last = null,
   retryT = 0;
 
@@ -22,8 +25,11 @@ export function showUpdate(u) {
   if (!u || document.body.classList.contains('tv')) return;
   last = u;
   /* put away with Remind Me Later: only the chip, unless someone pressed Check For Updates */
-  if (!u.force && performance.now() < laterUntil) return showChip(u);
-  if ($('#updWin')) return;
+  if (!u.force && performance.now() < laterUntil && u.version == laterVer) return showChip(u);
+  /* a newer version than the one on show (or in the chip): draw it again with everything missed */
+  const open = $('#updWin');
+  if (open && open.dataset.v == u.version) return;
+  if (open) open.remove();
   /* (v19.18.3) wait while a pop-up window, a tour or the screen saver is showing, then try again by itself. The
      screen saver's scene stays on the page once it has been used, so it counts only while it is on ('#saver.on');
      before, its hidden scene stopped the window from ever showing again. */
@@ -48,6 +54,7 @@ export function showUpdate(u) {
   const e = document.createElement('div');
   e.id = 'updWin';
   e.className = 'updw';
+  e.dataset.v = u.version;
   e.innerHTML = String(
     html`<div class="updw-card" role="dialog" aria-modal="true" aria-labelledby="updT" aria-describedby="updS">
       <button type="button" class="updw-x" data-act="updLater" aria-label="Remind me in 10 minutes">&times;</button>
@@ -85,10 +92,13 @@ export function showUpdate(u) {
 }
 /** the small reminder at the bottom while the window is put away */
 function showChip(u) {
-  if ($('#updChip')) return;
+  const had = $('#updChip');
+  if (had && had.dataset.v == u.version) return;
+  if (had) had.remove();
   const c = document.createElement('div');
   c.id = 'updChip';
   c.className = 'updc';
+  c.dataset.v = u.version;
   c.setAttribute('role', 'status');
   c.innerHTML = String(
     html`<span class="updc-dot"></span><span>Version ${u.version} is ready</span><button type="button" data-act="updRestart">Restart</button>`
@@ -103,6 +113,7 @@ export function updRestart() {
 /** Remind Me In 10 Minutes: put the window away, keep the chip */
 export function updLater() {
   laterUntil = performance.now() + LATER_MS;
+  laterVer = last ? last.version : '';
   const e = $('#updWin');
   if (e) {
     e.classList.remove('in');
@@ -110,4 +121,25 @@ export function updLater() {
     setTimeout(() => e.remove(), 220);
   }
   if (last) showChip(last);
+}
+
+/** (v19.18.24, the owner's choice) Settings, Change Log: every version and what changed in it, newest first */
+export function changeLog() {
+  const R = typeof APP_NOTES != 'undefined' && Array.isArray(APP_NOTES) ? APP_NOTES : [];
+  openModal(
+    String(
+      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Change Log</h2><p class="muted">Every update and what changed in it, newest first.</p><div class="chlog">${
+        R.length
+          ? R.map(
+              (r) =>
+                html`<div class="updw-rel"><h4>Version ${r.v}${r.d ? ' · ' + longDate(r.d) : ''}</h4>${r.n.map(
+                  (n, k) =>
+                    html`<section class="updw-s c${k % 4}">${n.t ? html`<h3>${n.t}</h3>` : ''}<p>${n.d}</p></section>`
+                )}</div>`
+            )
+          : html`<p class="empty">No notes yet.</p>`
+      }</div>`
+    ),
+    'md'
+  );
 }

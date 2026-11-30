@@ -103,7 +103,7 @@ test('Inventory: a colour keeps its dot, picked or typed, when the product is op
   const pid = await app.run(() => products()[0].pid);
   // picked from the swatches
   await app.call('editItem', pid);
-  await app.page.click('#mbox .sws .sw[title=Blue] >> nth=0');
+  await app.page.click('#mbox .sws .sw[title^=Blue] >> nth=0');
   await app.page.click('#mbox [data-act=ieSave]');
   expect(await app.run((id) => products().find((r) => r.pid == id).cIn, pid)).toBe('#034ea2');
   await app.page.waitForTimeout(300);

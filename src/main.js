@@ -317,6 +317,7 @@ uiFormsForm.listenForFormChanges();
 featuresRecordsRecordWindow.plugRecordWindowIn();
 featuresScannerScanner.plugScannerIn();
 featuresSuppliersSuppliers.plugSuppliersIn();
+featuresStockItemWindow.plugInStockCreators();
 featuresSuppliersSupplierWindow.plugSupplierWindowIn();
 featuresTagsTags.plugTagsIn();
 featuresRecordsRecordPage.startRecordPage();

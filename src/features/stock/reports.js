@@ -27,6 +27,8 @@ import { can } from '../../domain/permissions.js';
 import { SEL } from './stock.js';
 import { PRINT_BAR_CSS, c39, fitPage, printBar, printDoc } from '../../print/print.js';
 import { closeModal, openModal } from '../../ui/modal.js';
+import { closeFpop, openFpop } from '../../ui/components/popover.js';
+import { takeReport } from './stock-take.js';
 import { toast } from '../../ui/toast.js';
 import { stockLists } from '../../domain/stock-lists.js';
 
@@ -34,9 +36,33 @@ import { stockLists } from '../../domain/stock-lists.js';
 /** (v19.18.17) a product's report: Basic (where it is kept, how many, what it is) or Detailed (adds the supplier,
     reorder figures, cost for administrators, the movement history and requests). The owner asked for the basic one
     to leave the supplier and history out and make WHERE it is stored stand out. */
-export function reportProd(k) {
+/** (v19.18.24, the owner's choice) a Report button's choices open as a small menu at the button itself, not as a
+    window over the page. Put on a button with ${repBtn(pid)} (or repBtn('', 'all') for the Inventory Reports list). */
+export const repBtn = (pid) =>
+  `data-act="${pid ? 'reportProd' : 'invRep'}" data-args="${esc(JSON.stringify([pid || '', { $: 'this' }]))}" aria-haspopup="true"`;
+const btnId = (b) => b.id || (b.id = 'rep' + Math.random().toString(36).slice(2, 8));
+export function prodRepGo(k, d) {
+  closeFpop();
+  prodReport(k, d);
+}
+export function invRunGo(c) {
+  closeFpop();
+  invRun(c);
+}
+export function takeRepGo(id) {
+  closeFpop();
+  takeReport(id);
+}
+export function reportProd(k, btn) {
   const r = prodRows(k)[0];
   if (!r) return;
+  if (btn && btn.getBoundingClientRect) {
+    btnId(btn);
+    return openFpop(
+      btn,
+      `<div class="pm rep-m" role="menu"><p class="pm-h">Report: ${esc(r.item)}</p><button type="button" class="pm-i" role="menuitem" ${onClick('prodRepGo', k, 0)}><b>Basic Report</b><small>Where it is kept, how many, what it is</small></button><button type="button" class="pm-i" role="menuitem" ${onClick('prodRepGo', k, 1)}><b>Detailed Report</b><small>Adds supplier, reorder levels, history and requests</small></button></div>`
+    );
+  }
   openModal(
     `<h2>Report: ${esc(r.item)}</h2><div class="rl"><button class="rb" ${onClick('docPick', 'prodReport', k, 0)}><b>Basic Report</b><span>Where it is kept, how many there are, and what it is.</span></button><button class="rb" ${onClick('docPick', 'prodReport', k, 1)}><b>Detailed Report</b><span>Adds the supplier, reorder levels, the movement history and requests.</span></button></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button></div>`,
     'sm'
@@ -139,9 +165,9 @@ export function prodReport(k, detailed) {
     }
   );
 }
-export function invRep(k) {
+export function invRep(k, btn) {
   if (k) {
-    reportProd(k);
+    reportProd(k, btn);
     return;
   }
   const n = SEL.size,
@@ -186,6 +212,24 @@ export function invRep(k) {
         ],
       ],
     ];
+  const opts = `<div class="rep-opt"><label class="cbl"><input type="checkbox" id="rdet" data-onchange="repDet" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"> Detailed (supplier, reorder level${Ad ? ' and costs' : ''})</label><label class="cbl"><input type="checkbox" id="rhist" disabled> Include movement history (Detailed only)</label><label class="cbl"><input type="checkbox" id="rphoto"> Include photos</label></div>`;
+  if (btn && btn.getBoundingClientRect) {
+    btnId(btn);
+    return openFpop(
+      btn,
+      `<div class="pm rep-m rep-all" role="menu">${opts}${G.filter(([, L]) => L.some(([, , e]) => e))
+        .map(
+          ([g, L]) =>
+            `<p class="pm-h">${g}</p>${L.filter(([, , e]) => e)
+              .map(
+                ([c, t, , d]) =>
+                  `<button type="button" class="pm-i" role="menuitem" ${d ? `title="${esc(d)}"` : ''} ${c == 'take' ? onClick('takeRepGo', last.id) : onClick('invRunGo', c)}>${esc(t)}</button>`
+              )
+              .join('')}`
+        )
+        .join('')}</div>`
+    );
+  }
   openModal(
     `<h2>Inventory Reports</h2>${G.map(
       ([g, L]) =>
@@ -255,8 +299,9 @@ export function invRun(sc) {
       tables: [
         {
           t: 'Requests',
-          h: ['Order No.', 'Status', 'Item', 'Qty', 'Requested by', 'Time', 'Note'],
+          h: ['Stock ID', 'Order No.', 'Status', 'Item', 'Qty', 'Requested by', 'Time', 'Note'],
           r: R.map((r) => [
+            r.pid,
             r.ord || '-',
             r.reqStatus || '-',
             r.item,
@@ -274,6 +319,7 @@ export function invRun(sc) {
      colours and quantity. Supplier, reorder level and money only on a Detailed report. */
   const where = (r) => [hasLoc(r) ? r.location : '', areaOf(r) != 'No Area' ? areaOf(r) : ''].filter(Boolean),
     hd = [
+      'Stock ID',
       'Location',
       'Area',
       'Item',
@@ -284,6 +330,7 @@ export function invRun(sc) {
       ...(det ? ['Reorder', 'Supplier', ...(Ad ? ['Cost', 'Value'] : [])] : []),
     ],
     row = (r) => [
+      r.pid,
       hasLoc(r) ? r.location : '-',
       areaOf(r) != 'No Area' ? areaOf(r) : '-',
       r.item,
@@ -303,9 +350,10 @@ export function invRun(sc) {
       tables: [
         {
           t: 'Items',
-          h: ['Item', 'Description', 'Unit', 'Colours', 'Where', 'Qty'],
-          em: [4],
+          h: ['Stock ID', 'Item', 'Description', 'Unit', 'Colours', 'Where', 'Qty'],
+          em: [5],
           r: F.map((r) => [
+            r.pid,
             r.item,
             r.desc || '',
             unitLabel(r),
@@ -332,7 +380,7 @@ export function invRun(sc) {
           (Ad && det ? ', ' + money(sum(v, (r) => r.stock * r.cost)) : '') +
           ')',
         h: hd,
-        em: [0, 1],
+        em: [1, 2],
         r: v.map(row),
       }));
   const tables =
@@ -342,16 +390,16 @@ export function invRun(sc) {
           ? grpT((r) => (hasLoc(r) ? r.location : ''))
           : sc == 'area'
             ? areaList(L, state.stockAreas).map((a) => grpT(areaOf).find((t) => t.t.startsWith(a + ' (')))
-            : [{ t: 'Items', h: hd, em: [0, 1], r: L.map(row) }],
+            : [{ t: 'Items', h: hd, em: [1, 2], r: L.map(row) }],
     keys = new Set(L.map(key));
   if (hist)
     tables.push({
       t: 'Recent Movements',
-      h: ['Time', 'Type', 'Item', 'Qty', 'User', 'Stock After'],
+      h: ['Stock ID', 'Time', 'Type', 'Item', 'Qty', 'User', 'Stock After'],
       r: state.items
         .filter((x) => keys.has(key(x)) && isMove(x))
         .slice(0, 30)
-        .map((x) => [x.time, x.type, x.item, x.qty + ' ' + unitOf(x), x.user, x.stock]),
+        .map((x) => [x.pid, x.time, x.type, x.item, x.qty + ' ' + unitOf(x), x.user, x.stock]),
     });
   const imgs = ph
     ? L.map((r) => pphotos(r.pid)[0])
@@ -434,16 +482,16 @@ const EXTRA = {
         },
         {
           t: 'Most Valuable Lines',
-          h: ['Item', 'Area', 'Qty', 'Cost', 'Value'],
+          h: ['Stock ID', 'Item', 'Area', 'Qty', 'Cost', 'Value'],
           r: P.slice()
             .sort((a, b) => val(b) - val(a))
             .slice(0, 25)
-            .map((r) => [name(r), areaOf(r), qtyText(r), money(r.cost), money(val(r))]),
+            .map((r) => [r.pid, name(r), areaOf(r), qtyText(r), money(r.cost), money(val(r))]),
         },
         {
           t: 'In Stock With No Cost (value counted as £0)',
-          h: ['Item', 'Area', 'Qty'],
-          r: P.filter((r) => r.stock > 0 && !(+r.cost > 0)).map((r) => [name(r), areaOf(r), qtyText(r)]),
+          h: ['Stock ID', 'Item', 'Area', 'Qty'],
+          r: P.filter((r) => r.stock > 0 && !(+r.cost > 0)).map((r) => [r.pid, name(r), areaOf(r), qtyText(r)]),
         },
       ],
     });
@@ -475,10 +523,18 @@ const EXTRA = {
         },
         ...G.map(([k, L]) => ({
           t: k + ' · ' + money(sum(L, val)),
-          h: ['Item', 'Area', 'Location', 'Qty', 'Cost', 'Value'],
+          h: ['Stock ID', 'Item', 'Area', 'Location', 'Qty', 'Cost', 'Value'],
           r: L.slice()
             .sort((a, b) => val(b) - val(a))
-            .map((r) => [name(r), areaOf(r), hasLoc(r) ? r.location : '-', qtyText(r), money(r.cost), money(val(r))]),
+            .map((r) => [
+              r.pid,
+              name(r),
+              areaOf(r),
+              hasLoc(r) ? r.location : '-',
+              qtyText(r),
+              money(r.cost),
+              money(val(r)),
+            ]),
         })),
       ],
     });
@@ -500,8 +556,9 @@ const EXTRA = {
       tables: [
         {
           t: 'Lines',
-          h: ['Item', 'Area', 'Qty', 'Value', 'Last Moved', 'Supplier'],
+          h: ['Stock ID', 'Item', 'Area', 'Qty', 'Value', 'Last Moved', 'Supplier'],
           r: L.map((r) => [
+            r.pid,
             name(r),
             areaOf(r),
             qtyText(r),
@@ -529,8 +586,9 @@ const EXTRA = {
       tables: [
         {
           t: 'Lines',
-          h: ['Item', 'Area', 'QC', 'Condition', 'Damaged', 'Batch', 'Expiry', 'Checked', 'Notes'],
+          h: ['Stock ID', 'Item', 'Area', 'QC', 'Condition', 'Damaged', 'Batch', 'Expiry', 'Checked', 'Notes'],
           r: L.map((r) => [
+            r.pid,
             name(r),
             areaOf(r),
             r.qc || '-',
@@ -544,8 +602,9 @@ const EXTRA = {
         },
         {
           t: 'Hazardous (COSHH) Items',
-          h: ['Item', 'Area', 'Location', 'Qty'],
+          h: ['Stock ID', 'Item', 'Area', 'Location', 'Qty'],
           r: P.filter((r) => r.coshh == 'Yes').map((r) => [
+            r.pid,
             name(r),
             areaOf(r),
             hasLoc(r) ? r.location : '-',
@@ -570,8 +629,8 @@ const EXTRA = {
       tables: [
         {
           t: 'Lines',
-          h: ['Item', 'Area', 'Qty', 'Batch', 'Expiry'],
-          r: L.map((r) => [name(r), areaOf(r), qtyText(r), r.batch || '-', r.expiry]),
+          h: ['Stock ID', 'Item', 'Area', 'Qty', 'Batch', 'Expiry'],
+          r: L.map((r) => [r.pid, name(r), areaOf(r), qtyText(r), r.batch || '-', r.expiry]),
         },
       ],
     });
@@ -589,8 +648,9 @@ const EXTRA = {
       ],
       tables: areaList(L, state.stockAreas).map((a) => ({
         t: a,
-        h: ['Item', 'Location', 'Qty', 'Last Counted'],
+        h: ['Stock ID', 'Item', 'Location', 'Qty', 'Last Counted'],
         r: L.filter((r) => areaOf(r) == a).map((r) => [
+          r.pid,
           name(r),
           hasLoc(r) ? r.location : '-',
           qtyText(r),
@@ -630,8 +690,9 @@ const EXTRA = {
       tables: [
         {
           t: 'Per Product (most used first)',
-          h: ['Item', 'Area', 'In', 'Out', 'Moves', ...(Ad ? ['Value Out'] : [])],
+          h: ['Stock ID', 'Item', 'Area', 'In', 'Out', 'Moves', ...(Ad ? ['Value Out'] : [])],
           r: G.map((g) => [
+            g.r.pid,
             name(g.r),
             areaOf(g.r),
             r2(g.inQ),

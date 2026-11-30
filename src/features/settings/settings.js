@@ -144,7 +144,7 @@ export function vSettings() {
               esc(updWaiting()) +
               '</span> is ready</b> · you have ' +
               esc(appVersion()),
-            '<button class="btn sm" data-act="updRestart">Update Now</button>'
+            '<button class="btn ghost sm" data-act="changeLog">Change Log</button><button class="btn sm" data-act="updRestart">Update Now</button>'
           )
         : row(
             'Version',
@@ -152,7 +152,7 @@ export function vSettings() {
               esc(appVersion() || 'unknown') +
               '</b>' +
               (updChecked() ? ', the latest' : ''),
-            '<button class="btn ghost sm" data-act="updCheck">Check Again</button>'
+            '<button class="btn ghost sm" data-act="changeLog">Change Log</button><button class="btn ghost sm" data-act="updCheck">Check Again</button>'
           )
     }
    </section>

@@ -12,6 +12,12 @@ import { BH, iso, today } from '../../core/dates.js';
 
 const SOURCES = {};
 export const plugInCombo = (name, fn) => (SOURCES[name] = fn);
+/* (v19.18.24, the owner's choice) a drop-down with data-create="<name>" can add a new choice: after searching and
+   finding nothing, a "+ Create" button adds what was typed. A page registers what creating does with
+   plugInCreate(name, { label, make(text) -> the value to pick, or '' to stop }). Searching first keeps one name for
+   one thing ("Bay 1" is not added again as "bay1"). */
+const CREATORS = {};
+export const plugInCreate = (name, c) => (CREATORS[name] = c);
 
 let pop = null,
   forEl = null,
@@ -35,9 +41,10 @@ function box() {
     pop.addEventListener('mousedown', (e) => {
       if (e.target.closest('.pk-s')) return;
       e.preventDefault();
-      const b = e.target.closest('[data-i],[data-d],[data-dp],[data-o]');
+      const b = e.target.closest('[data-i],[data-d],[data-dp],[data-o],[data-new]');
       if (!b || b.disabled) return;
-      if (b.dataset.o != null) chooseOpt(+b.dataset.o);
+      if (b.dataset.new != null) createOpt();
+      else if (b.dataset.o != null) chooseOpt(+b.dataset.o);
       else if (b.dataset.i != null) choose(+b.dataset.i);
       else if (b.dataset.d) setDate(b.dataset.d);
       else if (b.dataset.dp == 'today') setDate(today());
@@ -156,7 +163,8 @@ const showOpt = (o) => !o.hidden && selMatch(o);
 function drawSelect() {
   const el = forEl,
     opts = [...el.options],
-    long = opts.length > SEARCH_FROM;
+    mk = el.dataset.create && CREATORS[el.dataset.create],
+    long = opts.length > SEARCH_FROM || !!mk;
   let html = '',
     grp = null,
     n = 0;
@@ -170,7 +178,13 @@ function drawSelect() {
     n++;
     html += `<button type="button" class="pk-o ${i == at ? 'on' : ''} ${o.selected ? 'sel' : ''}" data-o="${i}" role="option" aria-selected="${o.selected}" ${o.disabled ? 'disabled' : ''}>${esc(o.textContent || '\u00a0')}</button>`;
   });
+  const typed = selQ.trim(),
+    exact = typed && opts.some((o) => (o.value || '').trim().toLowerCase() == typed.toLowerCase());
   if (!n) html = '<p class="pk-none">Nothing matches</p>';
+  if (mk && typed && !exact)
+    html += `<button type="button" class="pk-o pk-new" data-new="1">+ Create ${esc(mk.label || '')} "${esc(typed)}"</button>`;
+  else if (mk && !typed && long)
+    html = `<p class="pk-hint">Search first; if it is not here you can create it</p>` + html;
   box().className = 'pk-list pk-sel open' + (long ? ' pk-long' : '');
   let s = pop.querySelector(':scope>.pk-s'),
     ol = pop.querySelector(':scope>.pk-ol');
@@ -205,6 +219,20 @@ function openSelect(el) {
   drawSelect();
   const q = pop.querySelector('.pk-s input');
   if (q) setTimeout(() => q.isConnected && q.focus({ preventScroll: true }), 0);
+}
+/** "+ Create": add what was searched for as a new choice and pick it */
+function createOpt() {
+  const el = forEl,
+    mk = el && CREATORS[el.dataset.create],
+    t = selQ.trim();
+  if (!mk || !t) return;
+  const v = mk.make(t);
+  pickClose();
+  if (!v) return;
+  if (![...el.options].some((o) => o.value == v)) el.add(new Option(v, v));
+  el.value = v;
+  el.focus({ preventScroll: true });
+  fire(el);
 }
 function chooseOpt(i) {
   const el = forEl,

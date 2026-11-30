@@ -231,12 +231,14 @@ test('the Length box follows the unit: metres and pieces must be numbers', async
   await app.page.selectOption('#f_unit', 'PCS');
   await expect(lab).toHaveText('Pieces per pack');
   await app.page.fill('#f_item', 'UNITTEST1');
-  await app.page.fill('#f_length', 'lots');
-  await app.page.selectOption('#f_supplier', { index: 1 });
-  const n = await app.run(() => products().length);
-  await app.page.click('#mbox .mact >> text=Add stock');
-  await expect(app.page.locator('#mbox .ferr')).toContainText('whole number');
-  expect(await app.run(() => products().length)).toBe(n);
+  // (v19.18.24) the box takes numbers only: letters never get in, and metres keep one decimal point
+  await app.page.locator('#f_length').pressSequentially('lots12');
+  await expect(app.page.locator('#f_length')).toHaveValue('12');
+  await app.page.selectOption('#f_unit', 'Meters (M)');
+  await app.page.fill('#f_length', '');
+  await app.page.locator('#f_length').pressSequentially('6.5.1m');
+  await expect(app.page.locator('#f_length')).toHaveValue('6.51');
+  await expect(app.page.locator('.ie-sfx > span')).toHaveText('M');
 });
 
 test('a product is marked as a profile bar in its own window (Cutting), and the stages are numbered cards', async ({
@@ -276,7 +278,7 @@ test('a product is marked as a profile bar in its own window (Cutting), and the 
   await app.page.click('#mbox [data-act=ieSave]');
   await expect(app.page.locator('#mbox .ferr')).toContainText('full bar length');
   await app.page.fill('#f_length', '5.5');
-  await expect(app.page.locator('#f_isBar').locator('xpath=..').locator('.hint')).toContainText('5,500mm');
+  await expect(app.page.locator('#f_isBar option[value=Yes]')).toHaveText('Yes, 5,500mm bars');
   await app.page.click('#mbox [data-act=ieSave]');
   expect(await app.run((p) => [state.cutProf[p], state.prodMat[p]], pid)).toEqual([{ bar: 5500 }, 'Aluminium']);
   await app.call('stockForm', 'edit', pid);

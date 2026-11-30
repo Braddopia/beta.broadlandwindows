@@ -19,8 +19,9 @@ test('product report: Basic leaves out the supplier and history and puts where i
 }) => {
   const pid = await app.run(() => products().find((r) => r.supplier && r.location).pid);
   await app.page.locator(`#main tr:has(code:text-is("${pid}")) .i-rep`).click();
-  await expect(app.page.locator('#mbox .rb')).toHaveText([/Basic Report/, /Detailed Report/]);
-  await app.call('closeModal');
+  // (v19.18.24) the choices open as a menu at the button
+  await expect(app.page.locator('#fpop.open .pm-i')).toHaveText([/Basic Report/, /Detailed Report/]);
+  await app.call('closeFpop');
 
   const b = await open(app, 'prodReport', pid, 0);
   const basic = await b.evaluate(() => ({

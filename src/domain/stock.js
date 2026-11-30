@@ -19,7 +19,9 @@ export function stkId() {
    (the same code kept in two areas, e.g. Stores and Fitters Vans, is two lines with their own counts) */
 export const ikey = (r) =>
   [r.item, r.length, r.cInName, r.cOutName, r.area]
-    .map((v) => {
+    .map((v, i) => {
+      /* (v19.18.24) a colour is the same with or without the RAL shown beside it: "White" = "White (RAL 9016)" */
+      if (i == 2 || i == 3) v = String(v ?? '').replace(/\s*\(RAL \d{4}[^)]*\)\s*$/i, '');
       v = String(v || '')
         .trim()
         .toLowerCase();
