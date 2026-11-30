@@ -324,7 +324,8 @@ export function itemWindow(mode, k, pre) {
             })
         );
       $('#f_pid').value = ex ? ex.pid : ieMode == 'remove' ? '' : stkId();
-      if (!r) removePick(ex, g('item'));
+      /* one product has this code: it was picked, and that pick has already updated the window */
+      if (!r && removePick(ex, g('item')) === true) return;
       if (ex && ex.pid != ieKey) {
         ieKey = ex.pid;
         $('#f_unit').value = unitOf(ex);
@@ -801,7 +802,8 @@ function removePick(ex, code, msg) {
     L = c ? products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c) : [];
   if (!ex && L.length == 1 && !el.dataset.auto) {
     el.dataset.auto = '1';
-    return iePickProd(L[0].pid);
+    iePickProd(L[0].pid);
+    return true;
   }
   if (ex && rm) {
     ['desc', 'location', 'barcode'].forEach((k) => {

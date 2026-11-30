@@ -63,6 +63,28 @@ test('a request typed by item code is for the product in stock, and goes request
   await expect(page.locator('#f_qty')).toHaveValue('4');
   await page.click('#mbox [data-act=ieSave]');
   await expect(page.locator('#toast')).toContainText('Added 4');
+  /* the save reaches the browser's database a moment later: reload only once it has */
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (u) =>
+          new Promise((ok) => {
+            const o = indexedDB.open('bb_state', 1);
+            o.onsuccess = () => {
+              const g = o.result.transaction('s', 'readonly').objectStore('s').getAllKeys();
+              g.onsuccess = () => {
+                const all = o.result.transaction('s', 'readonly').objectStore('s').get(g.result[0]);
+                all.onsuccess = () => {
+                  const it = (JSON.parse(all.result).items || []).find((x) => x.uid == u);
+                  ok(it ? it.reqStatus : '');
+                };
+              };
+            };
+          }),
+        uid
+      )
+    )
+    .toBe('Cleared');
   await page.reload();
   await page.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
   expect(await app.run((u) => byUid(u).reqStatus, uid)).toBe('Cleared');

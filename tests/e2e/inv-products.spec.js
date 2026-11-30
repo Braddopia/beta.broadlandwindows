@@ -22,6 +22,8 @@ test('Add Stock from the top: an existing code is picked, and adding to it keeps
   // only one product has this code, so it is picked straight away
   await expect(p.locator('#iePick')).toContainText('adding to it');
   await expect(p.locator('#f_pid')).toHaveValue('0004');
+  // the panel beside the photo shows the product, not "New Product"
+  await expect(p.locator('#ieStats')).toContainText('In Stock');
   await expect(p.locator('#f_reorder')).toHaveValue('6');
   await expect(p.locator('#f_supplier')).toHaveValue(before.supplier);
   await expect(p.locator('#f_location')).toHaveValue(before.location);
