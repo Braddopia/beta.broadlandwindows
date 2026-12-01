@@ -463,7 +463,7 @@ function callCheck(v) {
       : '<div><small>Customer</small><b>New customer</b><span>Not one of our fitted jobs</span></div>'
   }</div><h3 class="fsec">Past Tickets (${past.length})</h3>${past.map((c) => `<div class="row"><span><b>${esc(c.id)}</b> ${esc(c.issue || '')}</span><span>${svcTag(c.status)}</span></div>`).join('') || '<p class="muted">No earlier service calls.</p>'}</div>`;
 }
-export function callWizard(cid, id) {
+export function callWizard(cid, id, pre) {
   const c = id ? state.calls.find((x) => x.id == id) : null;
   if (id && !c) return;
   const k = state.contracts.find((x) => x.id == cid) || {},
@@ -541,6 +541,8 @@ export function callWizard(cid, id) {
           takenTime: new Date().toTimeString().slice(0, 5),
           guarantee: k.id ? 'Yes' : '',
           existing: k.id ? 'Yes, we fitted it' : 'No, new customer',
+          /* (v19.18.33) a call started from a day on the calendar has its visit on that day */
+          ...(pre || {}),
         },
     steps,
     check: (st, v) => {

@@ -119,6 +119,21 @@ export function tagWording() {
     }, 30);
 }
 /* start-up step (run once by main.js): the colour boxes offer the app's own list of colours as you type */
+/** (v19.18.33, iPhone 7) the preview's lettering is sized from the preview's width (1em = 1mm of the A4 sheet) with
+    container units; Safari 15 does not have them, so there the width is measured and the size set by hand */
+let sheetRO = null;
+export function tagFit() {
+  if (window.CSS && CSS.supports && CSS.supports('width', '1cqw')) return;
+  const L = [...document.querySelectorAll('#main .jt-pv')];
+  if (!L.length) return;
+  const fit = (pv) => (pv.style.fontSize = pv.clientWidth / 297 + 'px');
+  L.forEach(fit);
+  if (window.ResizeObserver) {
+    if (sheetRO) sheetRO.disconnect();
+    sheetRO = new ResizeObserver((es) => es.forEach((x) => fit(x.target)));
+    L.forEach((pv) => sheetRO.observe(pv));
+  }
+}
 export function plugTagsIn() {
   plugInCombo('colours', () => PRE.map(([n]) => ({ v: n, t: n })));
   /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet. (v19.18.31) Only close to it,

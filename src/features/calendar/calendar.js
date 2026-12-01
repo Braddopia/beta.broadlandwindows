@@ -12,7 +12,16 @@ import { openContract } from '../contracts/contracts.js';
 import { BH, fd, isWk, iso, isoWeek, today } from '../../core/dates.js';
 import { esc } from '../../core/dom.js';
 import { state } from '../../data/state.js';
-import { forPerson, me, staffName } from '../../domain/people.js';
+import { FITL, forPerson, me, staffName, staffNames } from '../../domain/people.js';
+import { ATYPES } from '../../config/constants.js';
+import { audit } from '../../data/audit.js';
+import * as repos from '../../data/repository.js';
+import { closeFpop, openFpop } from '../../ui/components/popover.js';
+import { form } from '../../ui/forms/form.js';
+import { need } from '../auth/session.js';
+import { editDel } from '../deliveries/deliveries.js';
+import { holBook } from '../holidays/holidays.js';
+import { callWizard } from '../service/service.js';
 import { can, canSee } from '../../domain/permissions.js';
 import { holBody } from '../home/home.js';
 import { emptyArt } from '../../ui/components/art.js';
@@ -217,6 +226,86 @@ export function calToPage(v) {
   closeAllModals();
   go(v);
 }
+/** (v19.18.33, the owner's request) click a day on the calendar: a small menu where you clicked, to make something on
+    that day (each form opens with the date filled in), or to see the day */
+export function calNew(k, el) {
+  if (!k) return;
+  const L = [
+      ['calNewHol', 'Holiday', 'Book time off'],
+      ...(canSee('deliveries') ? [['calNewDel', 'Delivery', 'A delivery due this day']] : []),
+      ...(canSee('service') ? [['calNewSvc', 'Service Visit', 'A new service call, visit booked']] : []),
+      ...(canSee('leads') ? [['calNewAppt', 'Appointment', 'A visit or call for a lead']] : []),
+      ...(can('manage') && canSee('contracts') ? [['calNewFit', 'Fitting', 'Set a contract to fit this day']] : []),
+    ],
+    when = new Date(k + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  openFpop(
+    el || document.querySelector('#main .cm'),
+    String(
+      html`<div class="pm cal-new" role="menu"><p class="pm-h">Add On ${when}</p>${L.map(
+        ([fn, t, d]) =>
+          html`<button type="button" class="pm-i" role="menuitem" ${raw(onClick(fn, k))}><b>${t}</b><small>${d}</small></button>`
+      )}<button type="button" class="pm-i pm-day" role="menuitem" ${raw(onClick('calNewDay', k))}><b>See The Day</b><small>Everything on it</small></button></div>`
+    )
+  );
+}
+export function calNewDay(k) {
+  closeFpop();
+  setUI('cal.sd', k);
+}
+export function calNewHol(k) {
+  closeFpop();
+  holBook('', k);
+}
+export function calNewDel(k) {
+  closeFpop();
+  editDel(null, '', '', k);
+}
+export function calNewSvc(k) {
+  closeFpop();
+  callWizard('', null, { visit: k });
+}
+/** an appointment for an open lead on that day: the lead, what kind, the time and who goes */
+export function calNewAppt(k) {
+  closeFpop();
+  if (!canSee('leads')) return toast('Booking appointments needs access to Leads');
+  const L = state.leads.filter(open);
+  if (!L.length) return toast('There are no open leads to book a visit for');
+  const F = [
+    { k: 'lead', l: 'Lead', t: 'select', o: [['', '-'], ...L.map((l) => [l.id, l.id + ' · ' + l.name])], req: 1, w: 'full' },
+    { k: 'ty', l: 'What', t: 'select', o: ATYPES, req: 1 },
+    { k: 'd', l: 'Date', t: 'date', req: 1 },
+    { k: 'tm', l: 'Time', t: 'time' },
+    { k: 'w', l: 'With', t: 'select', o: ['', ...staffNames().filter(Boolean)] },
+  ];
+  form('New Appointment', F, { d: k, ty: ATYPES[0] }, (o) => {
+    const l = state.leads.find((x) => x.id == o.lead);
+    if (!l) return false;
+    l.appts = Array.isArray(l.appts) ? l.appts : [];
+    l.appts.push({ ty: o.ty, d: o.d, tm: o.tm, w: o.w });
+    repos.leads.changed(l);
+    audit('Appointment booked', l.id + ' ' + l.name, o.ty + ' ' + o.d + (o.tm ? ' ' + o.tm : ''));
+  });
+}
+/** a fitting: pick the contract (and the fitter); its fit date becomes that day */
+export function calNewFit(k) {
+  closeFpop();
+  if (!need('manage', 'Booking fittings')) return;
+  const C = state.contracts.filter((c) => c.stage != 'Complete');
+  if (!C.length) return toast('There are no open contracts to fit');
+  const F = [
+    { k: 'cid', l: 'Contract', t: 'select', o: [['', '-'], ...C.map((c) => [c.id, jobTitle(c.id, c.name)])], req: 1, w: 'full' },
+    { k: 'fit', l: 'Fit date', t: 'date', req: 1 },
+    { k: 'fitter', l: 'Fitter', t: 'select', o: ['', ...FITL()] },
+  ];
+  form('Book A Fitting', F, { fit: k }, (o) => {
+    const c = state.contracts.find((x) => x.id == o.cid);
+    if (!c) return false;
+    c.fit = o.fit;
+    if (o.fitter) c.fitter = o.fitter;
+    repos.contracts.changed(c);
+    audit('Fitting booked', jobTitle(c.id, c.name), o.fit + (o.fitter ? ' · ' + o.fitter : ''));
+  });
+}
 export function calCells(days, full) {
   const td = today();
   return days
@@ -224,7 +313,8 @@ export function calCells(days, full) {
       const e = evs(k),
         bh = BH[k],
         sh = full ? e : e.slice(0, 3);
-      return `<div class="dc2 ${out ? 'out' : ''} ${k == td ? 'today' : ''} ${k == uiState.cal.sd ? 'sel' : ''} ${isWk(k) ? '' : 'we'} ${bh ? 'bh' : ''}" ${onClick('setUI', 'cal.sd', k)}><span class="dn">${d}</span>${bh ? `<span class="more">${esc(bh)}</span>` : ''}<div class="evs">${sh.map((x) => `<span class="ce ${x.c}" ${ccolStyle(x.col)} title="${esc(x.s)}" ${onClick(...x.f)}>${esc(x.t)}</span>`).join('')}${!full && e.length > 3 ? `<span class="more">+${e.length - 3} more</span>` : ''}</div></div>`;
+      /* (v19.18.33, the owner's request) clicking a day offers what can be made on it */
+      return `<div class="dc2 ${out ? 'out' : ''} ${k == td ? 'today' : ''} ${k == uiState.cal.sd ? 'sel' : ''} ${isWk(k) ? '' : 'we'} ${bh ? 'bh' : ''}" data-act="calNew" data-args="${esc(JSON.stringify([k, { $: 'this' }]))}" title="Add something on ${esc(fd(k))}"><span class="dn">${d}</span>${bh ? `<span class="more">${esc(bh)}</span>` : ''}<div class="evs">${sh.map((x) => `<span class="ce ${x.c}" ${ccolStyle(x.col)} title="${esc(x.s)}" ${onClick(...x.f)}>${esc(x.t)}</span>`).join('')}${!full && e.length > 3 ? `<span class="more">+${e.length - 3} more</span>` : ''}</div></div>`;
     })
     .join('');
 }

@@ -82,9 +82,33 @@ function place(html, marker, block) {
 }
 
 // ---- styles ----
-const css = filesIn('css', '.css')
+/* (v19.18.33, the owner's request: the site works on an iPhone 7) the oldest browser the CRM supports is Safari 15
+   (the newest an iPhone 7 can run, iOS 15). The styles get the -webkit- prefixes it needs, and the app code is
+   written so it can run it. */
+const BROWSERS = ['es2020', 'safari15', 'chrome100', 'edge100', 'firefox100'];
+const cssRaw = filesIn('css', '.css')
   .map((f) => read(f.path))
   .join('\n');
+/* Safari 15 does not know color-mix(): each one gets a plain colour just before it (the colour with the larger share),
+   which Safari 15 uses and newer browsers then replace */
+const COL = String.raw`(var\(--[\w-]+(?:,[^)]*)?\)|#[0-9a-fA-F]{3,8}|[a-zA-Z]+)`;
+const MIX = new RegExp(
+  String.raw`([\w-]+):\s*color-mix\(in srgb,\s*` + COL + String.raw`(?:\s+(\d+)%)?\s*,\s*` + COL + String.raw`(?:\s+(\d+)%)?\s*\)(\s*!important)?`,
+  'g'
+);
+const cssMixed = cssRaw.replace(MIX, (all, prop, a, pa, b, pb, imp) => {
+  const wa = pa != null ? +pa : pb != null ? 100 - +pb : 50;
+  return `${prop}:${wa >= 50 ? a : b}${imp || ''};${all}`;
+});
+/* the same for dvh (Safari 15.4 and later): vh first for older Safari */
+const cssDvh = cssMixed.replace(/([\w-]+):([^;{}]*dvh\b[^;{}]*)/g, (all, prop, val) => `${prop}:${val.replace(/dvh\b/g, 'vh')};${all}`);
+let css;
+try {
+  css = transformSync(cssDvh, { loader: 'css', target: BROWSERS, minifyWhitespace: true, logLevel: 'silent' }).code;
+} catch (e) {
+  const m = e.errors && e.errors[0];
+  fail(`the CSS has an error${m ? `: ${m.text}` : ''}`);
+}
 checkInline(css, 'the CSS', ['</style']);
 
 // ---- embedded images ----
@@ -123,7 +147,7 @@ try {
     bundle: true,
     write: false,
     format: 'iife',
-    target: 'es2020',
+    target: BROWSERS,
     charset: 'utf8',
     minifyWhitespace: true, // smaller file; names are kept so errors stay readable
     legalComments: 'none',

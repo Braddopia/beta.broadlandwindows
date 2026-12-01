@@ -85,3 +85,15 @@
   .nav{height:2.6rem}
   .ptb input[type=checkbox]{width:1.3rem;height:1.3rem}
 }
+/* (v19.18.33, the owner's request: the site works on an iPhone 7, Safari 15)
+   - iPhone Safari zooms the page in when a box with text under 16px is tapped; boxes use 16px there (and only there:
+     -webkit-touch-callout is an iPhone / iPad Safari feature)
+   - a tapped button or link does not flash grey
+   - Files lists line up without subgrid (Safari 16) */
+@supports (-webkit-touch-callout:none){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+  a,button,[data-act],.clk-r{-webkit-tap-highlight-color:transparent}
+}
+@supports not (grid-template-columns:subgrid){
+  @media(min-width:701px){.flist>.frow,.flist>.fhead{grid-template-columns:minmax(8rem,1fr) 8rem 5rem max-content!important}}
+}

@@ -1,8 +1,8 @@
 # Next session: start here (written 28 November 2026, after v19.18.11)
 
 This is the hand-over for a **brand-new chat** on the Broadland Windows CRM. Read it top to bottom, then
-`CLAUDE.md` (the rules for code), `HANDOVER.md` (version-by-version history; the v19.18.x sections at the end are the
-latest work) and `docs/ARCHITECTURE.md`.
+`CLAUDE.md` (the rules for code), `HANDOVER.md` (the last 4 versions only, newest first; older history is in git and
+the Change Log) and `docs/ARCHITECTURE.md`.
 
 ## 1. The CRM in one page
 
@@ -97,7 +97,7 @@ ab-list.js, record-tools.js, record-parts.js, record-page.js, products.js, field
    wants to work through them next; ask which first.
 5. Before going live (CLAUDE.md): turn tours back on (`TOURS_AUTO = true`), set the review API secrets and run "Daily
    website figures", turn off "Show the welcome tour every time", change PINs still at 1234.
-6. Older open questions in HANDOVER.md ("Open questions for the owner"): the Units On Shelf card and an "Other
+6. Older open questions in HANDOVER.md ("Questions to ask the owner later"): the Units On Shelf card and an "Other
    length" option in Inventory.
 
 ---
@@ -120,7 +120,7 @@ The sections below are kept from the earlier hand-over (how to work with the own
   - Side menu Sales: Contact Book, Leads, Contracts, then Service Calls indented under Contracts.
   - New-version prompt: a centred window, Restart Now, "Remind Me In 10 Minutes" leaving a chip.
   - Windows desktop icon: the plain sun with the bird. Mac: a white rounded tile with the sun inside.
-  - Inventory: column order and widths from v19.13 to v19.15.1 (see HANDOVER.md). Do not rearrange.
+  - Inventory: column order and widths from v19.13 to v19.15.1 (see git history of HANDOVER.md). Do not rearrange.
 
 ## B. The round routine (every time; see section 4 for what changed)
 
@@ -130,7 +130,8 @@ The sections below are kept from the earlier hand-over (how to work with the own
    changing anything, to make local baselines. When a change is intended, look at the diff image in
    `test-results/…/*-diff.png` first, then `npm run test:visual:update`.
 4. Bump `package.json` "version" (19.17.x for small rounds), write 2 or 3 short lines in `src/whats-new.json` (they
-   show in the app's "A New Version Is Ready" window), add a section to `HANDOVER.md`.
+   show in the app's "A New Version Is Ready" window), add a section at the top of `HANDOVER.md`'s versions and
+   delete the oldest, so it keeps only the last 4.
 5. Commit, then push to the working branch **and** to `main` (`git push origin HEAD:main`). GitHub Pages deploys from
    `main`. Merge `origin/main` first: a daily bot commits `brochures.json` there.
 6. Wait for both GitHub workflows (**Tests** and **pages build and deployment**) to pass. Check them with the GitHub

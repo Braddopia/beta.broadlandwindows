@@ -51,7 +51,10 @@ export function parseHM(txt) {
         job = SAFE.code(b.split(' ')[0]),
         ref = SAFE.text(g(/Ref:\s*(.*?)\s+Desc:/), 80),
         desc = SAFE.text(g(/Desc:\s*(.*?)\s+Orig\. Load Date:/), 120),
-        load = g(/(?<!Orig\. )Load Date:\s*(\d{2}\/\d{2}\/\d{4})/),
+        /* the Load Date, not the Orig. Load Date. (v19.18.33) Without a look-behind: Safari before 16.4 (an iPhone 7)
+           cannot read one, and the whole app would fail to start */
+        load =
+          ([...b.matchAll(/(\S*)\s*Load Date:\s*(\d{2}\/\d{2}\/\d{4})/g)].find((m) => m[1] != 'Orig.') || [])[2] || '',
         pod = /POD Link:\s*Click Here/i.test(b),
         ms = [];
       for (const m of b.matchAll(/\b([A-Z][A-Za-z]+) Date:\s*(\d{2}\/\d{2}\/\d{4})?/g))
