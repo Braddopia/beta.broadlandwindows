@@ -100,7 +100,7 @@ test('the supplier form has one discount box, in Title Case, and the item window
   await app.page.selectOption('#f_cat', { index: 1 });
   await app.call('wzGo', 1);
   await expect(app.page.locator('#mbox #f_disc')).toHaveCount(1);
-  await expect(app.page.locator('#mbox')).toContainText('Our Discount (%)');
+  await expect(app.page.locator('#mbox')).toContainText('General Discount (%)');
   await expect(app.page.locator('#mbox #f_discount')).toHaveCount(0);
   await app.closeAll();
   /* an older supplier with the discount kept the v19.18.26 way still works */

@@ -157,8 +157,16 @@ export function supDetail(i) {
     'lg'
   );
 }
-/** the discount a supplier gives us (%): their "Our Discount" box (v19.18.26 briefly kept it as "discount") */
-export const supDiscOf = (x) => (x ? +(x.disc ?? x.discount) || 0 : 0);
+/** the discount a supplier gives us (%). (v19.18.28, the owner's choice) three boxes: Profile, Component and General.
+    A profile uses the Profile discount and anything else the Component discount; General is used when that box is
+    empty (or 0). `kind` left out gives the General discount. (v19.18.26 briefly kept General as "discount".) */
+export const supDiscOf = (x, kind) => {
+  if (!x) return 0;
+  const k = kind == 'profile' ? +x.discProfile : kind == 'component' ? +x.discComp : 0;
+  return k > 0 ? k : +(x.disc ?? x.discount) || 0;
+};
+/** which supplier discount a product takes: a profile (Product Group "Profiles", or sold in bars) or a component */
+export const discKind = (p) => (/profile/i.test((p && p.group) || '') || (p && p.bar) ? 'profile' : 'component');
 /* a supplier is a Supplier contact in the contact book; details are kept in step both ways */
 export const conOf = (name) =>
   state.contacts.find(
@@ -311,7 +319,17 @@ export function editSup(i, pre) {
           },
           { k: 'payBy', l: 'How We Pay', t: 'select', o: ['', 'BACS', 'Card', 'Direct debit', 'Pro forma', 'Cheque'] },
           /* the discount they give us; Inventory works out our cost from it (v19.18.27: one box, it was twice) */
-          { k: 'disc', l: 'Our Discount (%)', t: 'number', max: 100, dp: 1 },
+          /* (v19.18.28, the owner's request) profile and component discounts, with General used for anything else */
+          { k: 'discProfile', l: 'Profile Discount (%)', t: 'number', max: 100, dp: 1 },
+          { k: 'discComp', l: 'Component Discount (%)', t: 'number', max: 100, dp: 1 },
+          {
+            k: 'disc',
+            l: 'General Discount (%)',
+            t: 'number',
+            max: 100,
+            dp: 1,
+            hint: 'Used when the profile or component discount is empty',
+          },
           { k: 'credit', l: 'Credit Limit (£)', t: 'number', max: 1e7 },
           { k: 'minOrder', l: 'Minimum Order (£)', t: 'number', max: 1e6 },
           { k: 'carFree', l: 'Free Delivery Over (£)', t: 'number', max: 1e6 },
@@ -425,6 +443,8 @@ export function editSup(i, pre) {
           'payBy',
           'credit',
           'disc',
+          'discProfile',
+          'discComp',
           'minOrder',
           'carFree',
           'carCost',

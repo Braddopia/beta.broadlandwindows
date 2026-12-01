@@ -182,7 +182,11 @@ input[type=color]{width:48px!important;padding:2px!important;cursor:pointer}
 .ret::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--yellow);animation:sc 1.6s ease-in-out infinite alternate}
 /* (v19.18.27) the next required box to fill in: the moving rainbow edge, one box at a time */
 @keyframes nxGlow{0%,100%{outline-color:#ff6ec4;box-shadow:0 0 12px rgba(255,110,196,.4)}20%{outline-color:#ffc46b;box-shadow:0 0 12px rgba(255,196,107,.4)}40%{outline-color:#9cf59a;box-shadow:0 0 12px rgba(156,245,154,.4)}60%{outline-color:#5ab8ff;box-shadow:0 0 12px rgba(90,184,255,.45)}80%{outline-color:#b67cf0;box-shadow:0 0 12px rgba(182,124,240,.4)}}
-.nx-glow:not(.err) :is(input,select,textarea):not([type=checkbox]):not([type=radio]){outline:2px solid #5ab8ff;outline-offset:1px;animation:nxGlow 4s linear infinite}
+.nx-glow:not(.err) :is(input,select,textarea):not([type=checkbox]):not([type=radio]),.nx-glow:not(.err) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus,.nx-glow:not(.err) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):focus-visible{outline:2px solid #5ab8ff!important;outline-offset:1px;animation:nxGlow 4s linear infinite}
+/* (v19.18.28, the owner's request) no up/down arrows inside number boxes anywhere: they covered the unit (M, PCS)
+   at the right of the box. Numbers are typed; the stock take keeps its own buttons beside the box */
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;appearance:none;margin:0}
 @media(prefers-reduced-motion:reduce){.nx-glow:not(.err) :is(input,select,textarea){animation:none;box-shadow:0 0 10px rgba(90,184,255,.45)}}
 /* the To Sort Out heading on a delivery with something missing or damaged */
 #mbox h3.fsec.fsec-bad{color:var(--red)}

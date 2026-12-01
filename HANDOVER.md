@@ -972,6 +972,22 @@ page, page build times and a CPU profile). Findings and fixes:
 - Supplier form labels are Title Case; the orders email is full width.
 - Tests: `tests/e2e/round-191827.spec.js`.
 
+## Added in v19.18.28
+
+- **Glow order** (`ui/forms/form.js` `guideNext`): boxes are taken in screen order (top to bottom, then left to
+  right). In the product window when adding or editing (`.ie-h[data-guide=all]`) the glow goes to the next empty box
+  below the last one typed in or picked from (`guideAt`, set on input/change), then any required box still empty.
+  Everywhere else it is the required boxes only. Remove and Request give the Stock ID the star (`star: pickOnly()`),
+  so it glows first. The glow now wins over the focus ring.
+- **No number arrows** (`04-components.css`): `input[type=number]` has no spin buttons anywhere; the stock take keeps
+  its own up/down buttons beside the box.
+- **Supplier discounts** (owner's choice, "by group"): suppliers have `discProfile` (Profile Discount),
+  `discComp` (Component Discount) and `disc` (General Discount). `supDiscOf(x, kind)` gives the Profile or
+  Component discount, or General when that one is empty or 0. `discKind(p)` is `profile` for Product Group matching
+  "profile" or a bar length, else `component`. The product window fills the right one when the supplier, group, unit
+  or length changes (`formKind`), and a discount typed there is saved to the supplier's Profile or Component box.
+- Tests: `tests/e2e/round-191828.spec.js`.
+
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?

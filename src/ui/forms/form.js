@@ -157,25 +157,51 @@ export function fieldH(f, v) {
 /** (v19.18.27, the owner's request) one box at a time: the first required box still empty, in the order the window
     shows them, glows with the moving rainbow edge; when it is filled in, the glow moves on to the next. Works in every
     popup (plain forms, step-by-step forms, the product window, the lead, contract and supplier windows). */
-let guideF = 0;
+let guideF = 0,
+  guideAt = null;
+/* the box in a row or field wrapper, if it can be typed into or picked from and is on screen */
+const guideBox = (w) => {
+  const e = w.querySelector(
+    'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea'
+  );
+  return e && !e.disabled && !e.readOnly && e.offsetParent && !w.closest('[hidden]') ? e : null;
+};
+/* top to bottom as the window shows them, left to right along a row (the page order can differ in a grid) */
+const byPlace = (L) =>
+  L.map((w) => ({ w, r: w.getBoundingClientRect() }))
+    .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 8 ? a.r.top - b.r.top : a.r.left - b.r.left))
+    .map((x) => x.w);
 export function guideNext() {
   cancelAnimationFrame(guideF);
   guideF = requestAnimationFrame(() => {
     $$('#mbox .nx-glow').forEach((w) => w.classList.remove('nx-glow'));
     if (!$('#modal') || !$('#modal').classList.contains('open')) return;
-    for (const w of $$('#mbox .ff, #mbox .rf')) {
-      if (!w.querySelector('.rq')) continue;
-      const e = w.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea');
-      if (!e || e.disabled || e.readOnly || !e.offsetParent || w.closest('[hidden]')) continue;
-      if (String(e.value || '').trim()) continue;
-      w.classList.add('nx-glow');
-      break;
-    }
+    const L = byPlace($$('#mbox .ff, #mbox .rf').filter(guideBox)),
+      empty = (w) => !String(guideBox(w).value || '').trim();
+    const req = () => L.find((x) => x.querySelector('.rq') && empty(x));
+    let w;
+    if ($('#mbox [data-guide=all]')) {
+      /* (v19.18.28, the owner's request) adding or editing a product: every box in turn, top to bottom, quantities
+         and all: the next empty box below the last one used (one left empty is passed by), then any required box
+         still empty */
+      const at = guideAt && guideAt.isConnected ? L.findIndex((x) => x.contains(guideAt)) : -1;
+      w = L.slice(at + 1).find(empty) || req();
+    } else w = req(); /* elsewhere: the required boxes, the highest on screen first */
+    if (w) w.classList.add('nx-glow');
   });
 }
 /* start-up step (run once by main.js) */
 export function listenForFormChanges() {
   ['input', 'change', 'fields-changed'].forEach((t) => document.addEventListener(t, guideNext));
+  /* the last box typed in or picked from in a popup, so the glow carries on from there */
+  ['input', 'change'].forEach((t) =>
+    document.addEventListener(t, (e) => {
+      if (e.target.closest && e.target.closest('#mbox') && e.target.matches('input,select,textarea')) {
+        guideAt = e.target;
+        guideNext();
+      }
+    })
+  );
   document.addEventListener('click', (e) => e.target.closest && e.target.closest('#mbox') && guideNext());
   const mb = $('#mbox');
   if (mb && window.MutationObserver) new MutationObserver(guideNext).observe(mb, { childList: true });

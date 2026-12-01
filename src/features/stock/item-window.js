@@ -40,7 +40,7 @@ import {
 import { can } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
 import { SEL, pphotos } from './stock.js';
-import { SUPN, supDiscOf } from '../suppliers/suppliers.js';
+import { SUPN, discKind, supDiscOf } from '../suppliers/suppliers.js';
 import { pickC } from '../../ui/forms/colour-picker.js';
 import { fieldErr, fieldH, readFields } from '../../ui/forms/form.js';
 import { gallery, setPhotoList, tmp } from '../../ui/forms/photos.js';
@@ -76,6 +76,8 @@ export function ieFields() {
       /* (v19.18.24) admin-only boxes show the lock, as in My Details */
       lock: ed && !Own,
       req: !pickOnly(),
+      /* (v19.18.28) on Remove and Request the Stock ID is where you start: it has the star, so it glows first */
+      star: pickOnly(),
       max: 24,
       sec: 'p',
       ...(pickOnly() ? { ph: 'Type or scan', scan: 1 } : {}),
@@ -279,7 +281,7 @@ export function itemWindow(mode, k, pre) {
         qty: iePre.qty || (mode == 'remove' ? '' : 1),
         cost: ed ? r.cost : '',
         listCost: ed ? (r.listCost ?? r.cost) : '',
-        disc: supDisc(r.supplier) || '',
+        disc: supDisc(r.supplier, discKind({ ...r, bar: barLenOf(r.length) })) || '',
         netCost: ed ? money(+r.cost || 0) : '',
         barcode: r.barcode || r.item,
         notes: r.notes || '',
@@ -323,7 +325,7 @@ export function itemWindow(mode, k, pre) {
     B = { edit: 'Save changes', add: 'Add stock', remove: 'Remove stock', request: 'Send request' }[mode];
   const s = r ? stt(r) : null;
   openModal(
-    `<div class="ie-h"><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? ieSub(r, s) : mode == 'remove' || mode == 'request' ? 'Type or scan the Stock ID or item code, then pick the product' : 'Type or scan the item code: pick it if it is already in Inventory, or a new product gets a Stock ID automatically'}</span>${!r && mode != 'edit' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
+    `<div class="ie-h" ${mode == 'add' || mode == 'edit' ? 'data-guide="all"' : ''}><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? ieSub(r, s) : mode == 'remove' || mode == 'request' ? 'Type or scan the Stock ID or item code, then pick the product' : 'Type or scan the item code: pick it if it is already in Inventory, or a new product gets a Stock ID automatically'}</span>${!r && mode != 'edit' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
   <div class="ie"><div class="ie-ph"><div class="ie-main" id="ieMain"></div><div class="ie-strip" id="ieStrip"></div>
      <div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>
      <div class="ie-stats" id="ieStats"></div></div>
@@ -485,7 +487,8 @@ export function ieSave() {
   }
   /* the regular cost is kept only once someone has used it, so a discount never changes an older cost unasked */
   if (!costTyped || o.listCost === '' || o.listCost == null) delete o.listCost;
-  if (o.supplier && $('#f_disc') && $('#f_disc').dataset.t && can('money')) supDiscSet(o.supplier, +o.disc || 0);
+  if (o.supplier && $('#f_disc') && $('#f_disc').dataset.t && can('money'))
+    supDiscSet(o.supplier, +o.disc || 0, formKind());
   delete o.disc;
   delete o.netCost;
   /* (v19.18.24) the number box holds a number; it is kept as before ("6.5M" for metres) */
@@ -1008,15 +1011,23 @@ const lkey = (x) => ikey({ ...x, length: lenShow(x.length) });
 /** what we pay: the regular cost less the discount, to the penny */
 const netOf = (lc, d) => Math.round(lc * (1 - d / 100) * 100) / 100;
 /** a supplier's discount (%), kept on the supplier */
-const supDisc = (name) => supDiscOf(name && state.suppliers.find((s) => s.name == name));
-function supDiscSet(name, d) {
-  const x = state.suppliers.find((s) => s.name == name);
-  if (!x || (supDiscOf(x) === d && x.discount == null)) return;
-  /* (v19.18.27) kept in the supplier's own "Our Discount" box (v19.18.26 kept a second copy) */
-  x.disc = d;
+const supDisc = (name, kind) => supDiscOf(name && state.suppliers.find((s) => s.name == name), kind);
+/** (v19.18.28) profile or component, from what the window shows now (Product Group, or a bar length) */
+const formKind = () =>
+  discKind({
+    group: ($('#f_group') || {}).value,
+    bar: barLenOf(lenStore(($('#f_unit') || {}).value, ($('#f_length') || {}).value)),
+  });
+/** a discount typed in the product window is kept in the supplier's Profile or Component box */
+function supDiscSet(name, d, kind) {
+  const x = state.suppliers.find((s) => s.name == name),
+    k = kind == 'profile' ? 'discProfile' : 'discComp';
+  if (!x || (supDiscOf(x, kind) === d && x.discount == null)) return;
+  x[k] = d;
+  if (x.disc == null && x.discount != null) x.disc = +x.discount || 0;
   delete x.discount;
   repos.suppliers.changed(x);
-  audit('Supplier discount', name, d + '%');
+  audit('Supplier discount', name, (kind == 'profile' ? 'Profiles ' : 'Components ') + d + '%');
 }
 /** the cost boxes: "Our cost each" follows the regular cost and the discount; picking a supplier fills in theirs */
 function costWire() {
@@ -1035,12 +1046,16 @@ function costWire() {
       upd();
     })
   );
-  if (sp)
-    sp.addEventListener('change', () => {
-      if (dc.dataset.t) return;
-      dc.value = supDisc(sp.value) || '';
-      upd();
-    });
+  /* picking a supplier, or changing the group or length (profile or component), fills in their discount */
+  const fill = () => {
+    if (dc.dataset.t || !sp) return;
+    dc.value = supDisc(sp.value, formKind()) || '';
+    upd();
+  };
+  ['f_supplier', 'f_group', 'f_unit', 'f_length'].forEach((id) => {
+    const e = $('#' + id);
+    if (e) e.addEventListener('change', fill);
+  });
   upd();
 }
 /** (v19.18.26, the owner's choice) a product's notes save as you type, with "Saved" beside the heading, as My Notes
