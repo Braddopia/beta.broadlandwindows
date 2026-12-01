@@ -18,6 +18,12 @@ export const PRE = [
   ['Red', '#a33030', '3011'],
   ['Blue', '#034ea2', '5010'],
 ];
+/** (v19.18.32) a colour name as the colour boxes write it: a preset's name gets its RAL ("White" -> "White (RAL 9016)");
+    anything else (or one that already has it) is left as it is */
+export const withRal = (n) => {
+  const p = PRE.find(([a]) => a.toLowerCase() == String(n ?? '').trim().toLowerCase());
+  return p ? preLabel(p) : n;
+};
 /** what a preset puts in the colour box: "White (RAL 9016)" */
 export const preLabel = ([n, , ral]) => (ral ? n + ' (RAL ' + ral + ')' : n);
 /** a colour name without the RAL it was shown with: "White (RAL 9016)" -> "White" */

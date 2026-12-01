@@ -212,7 +212,7 @@ export function vCutting() {
       <div class="ff"><label for="cut_job_no">Job Number</label>${raw(fieldControl({ k: '', max: 30, combo: 'jobs' }, D.jobNo || '', { id: 'cut_job_no' }))}</div>
       <div class="ff"><label for="cut_job_name">Job Name</label>${raw(fieldControl({ k: '', max: 80 }, D.jobName || '', { id: 'cut_job_name' }))}</div>
     </div></div>
-    <div class="panel cut-card"><h2><span>Boards In Stock</span><small class="muted nocap">Sizes are width × height · How Many 0 means as many as needed</small></h2>${table('sheets', D.sheets)}
+    <div class="panel cut-card"><h2><span>Boards In Stock</span><small class="muted nocap" title="How Many 0 means as many boards as needed">Width × Height · How Many 0 = ∞</small></h2>${table('sheets', D.sheets)}
       <div class="cut-add"><button class="mini" ${raw(onClick('cutAdd', 'sheets'))}>+ Add Board</button>${PRESETS.map(
         (p, i) =>
           html`<button class="mini cut-pre" ${raw(onClick('cutPreset', i))}><b>${p.label}</b> <span class="nocap">${p.W} × ${p.L}mm</span></button>`

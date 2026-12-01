@@ -385,3 +385,15 @@ body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}
 .jt-stage .jt-pv{transition:transform .45s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s}
 .jt-stage .jt-pv.mag{transition:transform .12s ease-out,box-shadow .3s;box-shadow:0 26px 50px -16px rgba(1,30,70,.45)}
 @media(prefers-reduced-motion:reduce){.jt-stage .jt-pv{transition:none;transform:none!important}}
+/* (v19.18.32, the owner's request) the Change Log: the list runs to the window's right edge, so its scroll bar sits on
+   the edge and the text has the same room on the right as on the left; each version is a heading that stays at the
+   top while its notes scroll past, with the number in a badge and the date beside it */
+.chlog{margin:0 -1.4rem;padding:0 1.4rem 1.2rem;max-height:min(68vh,42rem)}
+.chlog .updw-rel{margin-top:1.4rem;padding-top:0;border-top:0}.chlog .updw-rel:first-child{margin-top:.4rem}
+.chlog .updw-rel h4{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.7rem;margin:0 -1.4rem .2rem;padding:.6rem 1.4rem;background:var(--card);border-bottom:1px solid var(--line);font:600 .9rem var(--body);color:var(--muted)}
+.chlog .chl-v{display:inline-flex;align-items:center;padding:.22rem .65rem;border-radius:8px;background:var(--navy,#012b59);color:#fff;font:700 .9rem var(--head);letter-spacing:.01em}
+.chlog .chl-d{color:var(--ink);font-weight:600}
+.chlog .chl-new{margin-left:auto;padding:.15rem .55rem;border-radius:999px;background:rgba(18,121,76,.12);color:#12794c;font:700 .7rem var(--body);letter-spacing:.05em;text-transform:uppercase}
+body[data-theme=dark] .chlog .chl-v{background:#2b8fe0}
+body[data-theme=dark] .chlog .chl-new{color:#5fd39b;background:rgba(95,211,155,.14)}
+@media(max-width:560px){.chlog{margin:0 -1rem;padding:0 1rem 1rem}.chlog .updw-rel h4{margin:0 -1rem .2rem;padding:.55rem 1rem;flex-wrap:wrap}}

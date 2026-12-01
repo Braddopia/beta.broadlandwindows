@@ -121,10 +121,10 @@ export function tagWording() {
 /* start-up step (run once by main.js): the colour boxes offer the app's own list of colours as you type */
 export function plugTagsIn() {
   plugInCombo('colours', () => PRE.map(([n]) => ({ v: n, t: n })));
-  /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet. (v19.18.31) Only close to it:
-     the pull starts 70px from the preview's own edge, the same on every side, grows as the pointer comes nearer, and
-     lets go beyond that (still for anyone who asks for less motion) */
-  const R = 70;
+  /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet. (v19.18.31) Only close to it,
+     the same distance on every side. (v19.18.32) A wider reach (150px from the preview's edge) and a firmer snap: the
+     pull eases in as the pointer comes nearer and is full strength on the preview (still for less motion) */
+  const R = 150;
   let raf = 0;
   const pull = (e) => {
     const pv = document.querySelector('#main .jt-stage .jt-pv');
@@ -139,7 +139,8 @@ export function plugTagsIn() {
       const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right),
         dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom),
         d = Math.hypot(dx, dy),
-        k = d >= R ? 0 : 1 - d / R;
+        f = d >= R ? 0 : 1 - d / R,
+        k = f * f * (3 - 2 * f);
       if (!k) {
         pv.classList.remove('mag');
         pv.style.transform = '';
@@ -148,7 +149,7 @@ export function plugTagsIn() {
       const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))) * k,
         y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2))) * k;
       pv.classList.add('mag');
-      pv.style.transform = `perspective(900px) translate(${(x * 16).toFixed(1)}px, ${(y * 12).toFixed(1)}px) rotateY(${(x * 5).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
+      pv.style.transform = `perspective(900px) translate(${(x * 22).toFixed(1)}px, ${(y * 16).toFixed(1)}px) rotateY(${(x * 6).toFixed(2)}deg) rotateX(${(-y * 5).toFixed(2)}deg)`;
     });
   };
   document.addEventListener('pointermove', (e) => {
@@ -178,8 +179,8 @@ export function vTags() {
       <div class="jt-g">
         <div class="ff jt-f-no"><label for="tag_${i}_jobNo">Job Number</label>${box('tag_' + i + '_jobNo', { max: 30, combo: 'jobs' }, t.jobNo)}</div>
         <div class="ff jt-f-name"><label for="tag_${i}_jobName">Job Name</label>${box('tag_' + i + '_jobName', { max: 80 }, t.jobName)}</div>
-        <div class="ff"><label for="tag_${i}_cIn">Colour Inside (B)</label>${box('tag_' + i + '_cIn', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cIn)}<span class="hint">${SIDE.B}</span></div>
-        <div class="ff"><label for="tag_${i}_cOut">Colour Outside (A)</label>${box('tag_' + i + '_cOut', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cOut)}<span class="hint">${SIDE.A}</span></div>
+        <div class="ff"><label for="tag_${i}_cIn">Colour Inside (B)</label><span class="in-note">${box('tag_' + i + '_cIn', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cIn)}<span aria-hidden="true">${SIDE.B}</span></span></div>
+        <div class="ff"><label for="tag_${i}_cOut">Colour Outside (A)</label><span class="in-note">${box('tag_' + i + '_cOut', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cOut)}<span aria-hidden="true">${SIDE.A}</span></span></div>
         <div class="ff jt-f-cp"><label for="tag_${i}_copies">Copies</label>${box('tag_' + i + '_copies', { t: 'number', min: 1, max: 10 }, t.copies)}</div>
       </div>
       <div class="jt-shared ${unlocked ? 'open' : 'locked'}"><h3><span>${raw(unlocked ? '' : svg(LOCK))}Wording On Every Tag</span><button type="button" class="mini" ${raw(onClick('tagWording'))}>${unlocked ? 'Done' : 'Change'}</button></h3>

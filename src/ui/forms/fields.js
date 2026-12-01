@@ -35,7 +35,9 @@ export function fieldControl(f, value, { id = 'f_' + f.k, rows = 3, lockedAsText
     );
   }
   if (f.t == 'area')
-    return String(html`<textarea id="${id}" rows="${f.rows || rows}" maxlength="${f.max || 2000}">${val}</textarea>`);
+    return String(
+      html`<textarea id="${id}" rows="${f.rows || rows}" maxlength="${f.max || 2000}"${when(f.ph, html` placeholder="${f.ph}"`)}>${val}</textarea>`
+    );
   const size =
     f.t == 'number'
       ? html` step="any" min="${f.min ?? 0}"${when(f.max, html` max="${f.max}"`)} inputmode="decimal"`

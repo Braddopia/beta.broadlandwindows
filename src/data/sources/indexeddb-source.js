@@ -44,6 +44,9 @@ export const indexedDbSource = {
 
   saveAll(j) {
     lastSize = j.length;
+    /* (v19.18.32) resolves once the database has the copy, so a restart can wait for it */
+    let done;
+    const written = new Promise((ok) => (done = ok));
     sdb()
       .then((d) => {
         const t = d.transaction('s', 'readwrite'),
@@ -65,11 +68,16 @@ export const indexedDbSource = {
         } else os.put(j, KEY);
         t.oncomplete = () => {
           channel && channel.postMessage('saved');
+          done();
         };
-        t.onerror = () => emit('notice', 'Could not save. Export a backup from Admin Console.');
+        t.onabort = () => done();
+        t.onerror = () => {
+          emit('notice', 'Could not save. Export a backup from Admin Console.');
+          done();
+        };
       })
-      .catch(() => {});
-    if (window.__BOOT_MISS) return; /* wait until the database check above has passed */
+      .catch(() => done());
+    if (window.__BOOT_MISS) return written; /* wait until the database check above has passed */
     try {
       if (j.length < 4.5e6) localStorage.setItem(KEY, j);
       else localStorage.removeItem(KEY);
@@ -78,6 +86,46 @@ export const indexedDbSource = {
         localStorage.removeItem(KEY);
       } catch (x) {}
     }
+    return written;
+  },
+
+  /** (v19.18.32) read the copy on disk and write the new one in a single step (one database transaction), so no other
+      window can save in between: build(raw) gets what is on disk and returns what to write */
+  saveWith(build) {
+    if (window.__BOOT_MISS) return Promise.resolve(build(null)).then((j) => this.saveAll(j));
+    return sdb()
+      .then(
+        (d) =>
+          new Promise((ok) => {
+            const t = d.transaction('s', 'readwrite'),
+              os = t.objectStore('s'),
+              g = os.get(KEY);
+            let j = '';
+            g.onsuccess = () => {
+              j = build(g.result ?? null);
+              lastSize = j.length;
+              os.put(j, KEY);
+            };
+            t.oncomplete = () => {
+              channel && channel.postMessage('saved');
+              try {
+                if (j.length < 4.5e6) localStorage.setItem(KEY, j);
+                else localStorage.removeItem(KEY);
+              } catch (e) {
+                try {
+                  localStorage.removeItem(KEY);
+                } catch (x) {}
+              }
+              ok();
+            };
+            t.onabort = () => ok();
+            t.onerror = () => {
+              emit('notice', 'Could not save. Export a backup from Admin Console.');
+              ok();
+            };
+          })
+      )
+      .catch(() => {});
   },
 
   replaceAll(j) {

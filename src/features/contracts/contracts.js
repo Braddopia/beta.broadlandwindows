@@ -89,7 +89,7 @@ export function contractWizard() {
           custPick(),
           { k: 'title', l: 'Title', t: 'select', o: ['', 'Mr', 'Mrs', 'Miss', 'Ms', 'Mr & Mrs', 'Dr', 'Company'] },
           { k: 'name', l: 'Name', req: 1 },
-          { k: 'mob1', l: 'Mobile', t: 'tel', max: 30, hint: 'Fill in at least one: a mobile or a home phone' },
+          { k: 'mob1', l: 'Mobile', t: 'tel', max: 30, hint: 'This or a home phone' },
           { k: 'home1', l: 'Home phone', t: 'tel', max: 30 },
           { k: 'email1', l: 'Email', t: 'email', w: 'full', req: 1 },
           { k: 'company', l: 'Company (if business)', w: 'full' },

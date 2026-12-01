@@ -1,33 +1,103 @@
 /* data/persistence: saving. store() writes the app data through the data source (data/sources).
-   New photos go to the photo store first, so the main save stays small. */
+   New photos go to the photo store first, so the main save stays small.
+   (v19.18.32, the owner's rule) Nothing made in one window may be lost because another window saved: before writing,
+   a save looks at the copy on disk, and if another window (another tab, the desktop app, or an older version still
+   open) has saved since this window last loaded, the two are merged record by record (domain/merge.js) and this
+   window takes in the other's records too. Saves run one after another, and a restart waits for them (whenSaved). */
 import { emit } from '../core/events.js';
+import { mergeState } from './merge.js';
 import { phBack, phOut, phPutMany, photosOff } from './photos.js';
 import { source } from './sources/data-source.js';
-import { state } from './state.js';
+import { savedBase, savedStamp, setBase, state } from './state.js';
 
-/** save everything now (call after every change; record the change with audit() too) */
-export function store() {
+let chain = Promise.resolve(),
+  queued = 0,
+  held = false;
+/** (v19.18.32) a backup is being restored: no more saves from this window until it reloads */
+export function holdSaves() {
+  held = true;
+}
+
+/** when the copy on disk (raw) is newer than the one this window last loaded or saved, merge it in */
+function mergeFrom(raw) {
+  if (typeof raw != 'string') return;
+  let other;
+  try {
+    other = JSON.parse(raw);
+  } catch (e) {
+    return;
+  }
+  if (!other || !Array.isArray(other.items)) return;
+  const at = +other._rev || 0;
+  /* nothing new on disk: the same save number and the same save time as this window last saw (an older version does
+     not count saves, but it does stamp the time) */
+  if (at <= savedBase && +other._saved == savedStamp) return;
+  const { data, theirs } = mergeState(other, state);
+  /* the lists are swapped in place, so a window still open keeps hold of its own records */
+  Object.keys(data).forEach((k) => {
+    if (k != '_saved' && k != '_rev') state[k] = data[k];
+  });
+  state._rev = Math.max(+state._rev || 0, at);
+  if (theirs) setTimeout(() => emit('data-replaced'), 0);
+}
+/** this window's copy, ready to write: the save number raised by one and put last */
+function nextCopy() {
+  const rev = Math.max(+state._rev || 0, savedBase) + 1;
+  delete state._rev;
+  state._rev = rev;
+  const j = JSON.stringify(state);
+  setBase(rev, state._saved);
+  return j;
+}
+
+/** save everything now (call after every change; record the change with audit() too). store({ replace: true }) writes
+    this window's copy as it is, without taking in another window's (starting again with fresh sample data) */
+export function store(opt) {
+  if (held) return;
+  const replace = !!(opt && opt.replace === true);
   try {
     delete state._saved;
     state._saved = Date.now();
     const N = phOut();
-    if (!N.length) {
-      source.saveAll(JSON.stringify(state));
-      return;
-    }
-    /* new photos go to the photo store first; if that fails they stay inside the record */
-    phPutMany(N).then(
-      () => source.saveAll(JSON.stringify(state)),
-      () => {
-        photosOff();
-        phBack(N);
-        source.saveAll(JSON.stringify(state));
-      }
-    );
+    queued++;
+    const job = () =>
+      (N.length
+        ? phPutMany(N).catch(() => {
+            /* new photos could not go to the photo store: they stay inside the record */
+            photosOff();
+            phBack(N);
+          })
+        : Promise.resolve()
+      )
+        .then(() => {
+          if (held) return;
+          /* read what is on disk, merge it in and write, all in one step where the source can (no other window can
+             save in between) */
+          if (source.saveWith)
+            return source.saveWith((raw) => {
+              if (!replace) mergeFrom(raw);
+              return nextCopy();
+            });
+          return source.readAll().then((raw) => {
+            if (!replace) mergeFrom(raw);
+            return source.saveAll(nextCopy());
+          });
+        })
+        .catch((e) => emit('notice', 'Could not save: ' + (e && e.message)))
+        .finally(() => {
+          queued--;
+          if (!queued) emit('saves-done');
+        });
+    chain = chain.then(job, job);
   } catch (e) {
     emit('notice', 'Could not save: ' + e.message);
   }
 }
+
+/** true while a save is still on its way to the disk */
+export const saving = () => queued > 0;
+/** resolves once every save started so far has been written (a restart waits for this) */
+export const whenSaved = () => chain.then(() => new Promise((ok) => setTimeout(ok, 60)));
 
 /** size of the last save in characters (Admin Console shows it) */
 export const savedSize = () => source.savedSize();

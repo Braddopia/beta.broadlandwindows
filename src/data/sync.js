@@ -1,8 +1,9 @@
 /* data/sync: keeping this tab in step when another tab (later: another person) saves.
    A newer copy is never swapped in while a popup is open; it waits until the popup closes. */
-import { emit } from '../core/events.js';
+import { emit, on } from '../core/events.js';
 import { source } from './sources/data-source.js';
-import { replaceState } from './state.js';
+import { replaceState, setBase } from './state.js';
+import { saving } from './persistence.js';
 
 let pending = false,
   busy = () => false;
@@ -16,6 +17,12 @@ const apply = (json) => {
   try {
     const n = JSON.parse(json);
     if (!n || !Array.isArray(n.items)) return;
+    /* (v19.18.32) a save of this window's is still on its way: it merges the other copy in, so wait for it */
+    if (saving()) {
+      pending = true;
+      return;
+    }
+    setBase(n._rev, n._saved);
     replaceState(n);
     emit('data-replaced');
   } catch (x) {}
@@ -27,11 +34,12 @@ export function syncPull() {
     try {
       const n = JSON.parse(json);
       if (!n || !Array.isArray(n.items)) return;
-      if (busy()) {
+      if (busy() || saving()) {
         pending = true;
         return;
       }
       pending = false;
+      setBase(n._rev, n._saved);
       replaceState(n);
       emit('data-replaced');
     } catch (x) {}
@@ -45,6 +53,8 @@ export function syncIfPending() {
 
 /* start-up step (run once by main.js) */
 export function listenForOtherTabs() {
+  /* a copy that arrived while this window was saving is read once the saves are done */
+  on('saves-done', () => syncIfPending());
   source.subscribe((json) => {
     if (json != null) return apply(json);
     if (busy()) {

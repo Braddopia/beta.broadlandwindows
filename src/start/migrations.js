@@ -1,5 +1,6 @@
 /* start/migrations: One-off updates that bring older saved data up to date. Each runs once, in order. */
 import { coLoad } from '../data/company.js';
+import { withRal } from '../config/colours.js';
 import { LOW, MAX_PHOTOS, SCATS, UNITS, guessCat } from '../config/constants.js';
 import { shortId, uuid } from '../core/ids.js';
 import { today } from '../core/dates.js';
@@ -412,6 +413,19 @@ export function sampleRefresh() {
    stock still holds only those sample codes (nothing real has been added), it is replaced once by the full sample
    (data/sample-stock.js): profile bars, handles, locks, hinges, gasket, sealant, fixings, packers; a warehouse and a
    fitter's van; a morning of movements and requests. Any other stock is left exactly as it is. */
+/** (v19.18.32, the owner's request) sample stock lines show their colours as the colour boxes write them, with the RAL:
+    "White" becomes "White (RAL 9016)". Only lines nobody has changed (no _meta stamp); a product's key ignores the RAL,
+    so nothing stops matching. */
+export function sampleRal() {
+  if (state.sampleRal) return;
+  state.sampleRal = 1;
+  (state.items || []).forEach((r) => {
+    if (r._meta) return;
+    ['cInName', 'cOutName'].forEach((k) => {
+      if (r[k]) r[k] = withRal(r[k]);
+    });
+  });
+}
 export function sampleStockRefresh() {
   if (state.sample1916) return;
   state.sample1916 = 1;

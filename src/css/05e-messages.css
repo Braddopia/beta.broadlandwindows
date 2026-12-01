@@ -179,3 +179,6 @@ body[data-theme=dark] .bub.me{background:#1d5fbf;color:#fff}
 .msn-in textarea:hover{background:var(--card2)}
 .msn-send.ready{background:var(--blue);box-shadow:0 6px 14px -6px rgba(3,78,162,.7)}
 .msn-send:hover{background:#023f85;box-shadow:0 8px 18px -6px rgba(3,78,162,.7)}
+/* (v19.18.32) the picture in the side menu takes the person's Messages colour, at its own size */
+#av.mav{color:#fff;border:0}
+#av.mav.c6{color:#3a2a00}

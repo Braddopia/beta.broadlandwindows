@@ -3,7 +3,7 @@
    and locks each, hinges and handles in pairs, gasket by the metre, packers and screws by the pack or box; a warehouse
    area and a fitter's van; a few lines low or out; and a morning of stock movements and requests to approve.
    Sample names only. Rows are the movement log, newest first; a product is the newest row of its Stock ID. */
-import { hex } from '../config/colours.js';
+import { hex, withRal } from '../config/colours.js';
 
 const PROFILES = 'Example Profiles Ltd',
   GLAZING = 'Example Glazing Ltd',
@@ -386,9 +386,10 @@ const row = (p, extra) => ({
   group: p[3],
   unit: p[4],
   length: p[5],
-  cInName: p[6],
+  /* (v19.18.32, the owner's request) as the colour boxes write them: "White (RAL 9016)" */
+  cInName: withRal(p[6]),
   cIn: hex(p[6]),
-  cOutName: p[7],
+  cOutName: withRal(p[7]),
   cOut: hex(p[7]),
   stock: p[8],
   cost: p[9],

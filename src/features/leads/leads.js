@@ -215,7 +215,7 @@ export function leadWizard() {
             req: 1,
           },
           { k: 'name', l: 'Name', req: 1 },
-          { k: 'mob1', l: 'Mobile', t: 'tel', max: 30, hint: 'Fill in at least one: a mobile or a home phone' },
+          { k: 'mob1', l: 'Mobile', t: 'tel', max: 30, hint: 'This or a home phone' },
           { k: 'mob2', nx: 'mob1', l: 'Second mobile', t: 'tel', max: 30 },
           { k: 'home1', l: 'Home phone', t: 'tel', max: 30 },
           { k: 'mob3', nx: 'mob2', l: 'Third mobile', t: 'tel', max: 30 },

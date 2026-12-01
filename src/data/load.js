@@ -1,7 +1,7 @@
 /* data/load: reads the saved copy of the app data at start-up (or demo data when there is none). */
 import { KEY } from '../config/constants.js';
 import { seed } from './seed.js';
-import { replaceState, state } from './state.js';
+import { replaceState, setBase, state } from './state.js';
 import { emit } from '../core/events.js';
 
 export function load() {
@@ -30,6 +30,7 @@ export function load() {
   }
   if (!state || typeof state != 'object' || !Array.isArray(state.items)) replaceState(seed());
   window.__BOOT_AT = +state._saved || 0;
+  setBase(state._rev, state._saved);
 }
 /* start-up step (run once by main.js) */
 export function defineCurrentUser() {

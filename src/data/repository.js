@@ -55,8 +55,19 @@ export function repo(name) {
     },
     changed: (r) => (r ? stamp(r, false) : r),
     remove(test) {
-      const before = list().length;
+      const before = list().length,
+        gone = list().filter(test);
       state[name] = list().filter((x) => !test(x));
+      /* (v19.18.32) remember what was deleted, so a merge with another window's copy does not bring it back */
+      if (gone.length) {
+        const G = (state._deleted = state._deleted || {}),
+          L = (G[name] = G[name] || {}),
+          now = Date.now();
+        gone.forEach((r) => {
+          const id = r && (r.id ?? r.uid);
+          if (id != null) L[id] = now;
+        });
+      }
       return before - state[name].length;
     },
   };

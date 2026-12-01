@@ -29,7 +29,7 @@ import { vHolidays } from '../../features/holidays/holidays.js';
 import { vHome } from '../../features/home/home.js';
 import { vLeads } from '../../features/leads/leads.js';
 import { liveAfter, vLive } from '../../features/live-boards/live-boards.js';
-import { msgUnread, msnAfter, vMessages } from '../../features/messages/messages.js';
+import { avColour, msgUnread, msnAfter, vMessages } from '../../features/messages/messages.js';
 import { ncCount, ncDraw } from '../../features/notifications/notifications.js';
 import { vReports } from '../../features/reports/reports.js';
 import { sbSync, srchMatch, srchText } from '../../features/search/search.js';
@@ -324,6 +324,9 @@ function draw(soft) {
 export function shellSync() {
   const m = me();
   $('#av').textContent = initials(USER);
+  /* (v19.18.32, the owner's choice) the same colour as this person's picture in Messages, picked from their name (their
+     Microsoft 365 name once they sign in with it), so it is theirs from the first day */
+  $('#av').className = 'av2 mav ' + avColour(USER);
   $('#whoN').textContent = USER;
   $('#whoR').textContent = (m && m.role ? m.role + ' · ' : '') + ROLES[ROLE].n;
   $('#acct').innerHTML = svg(ICONS.switch) + '<span>' + esc(ROLES[ROLE].n) + '</span>';

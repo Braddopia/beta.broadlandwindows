@@ -191,8 +191,8 @@ export function vBars() {
         <div class="bar-ph"><span class="bar-pn">Profile ${pi + 1}</span>
           <label class="bar-f bar-code"><span>Profile Code</span><input id="bar_p_${pi}_code" maxlength="40" data-combo="profiles" value="${p.code}" autocomplete="off"></label>
           <label class="bar-f bar-desc"><span>Description</span><input id="bar_p_${pi}_desc" maxlength="80" value="${p.desc}" autocomplete="off"></label>
-          <label class="bar-f bar-col"><span>Colour Inside (B)</span><input id="bar_p_${pi}_cIn" maxlength="40" data-combo="colours" value="${p.cIn || ''}" placeholder="e.g. White" autocomplete="off"><small class="hint">${SIDE.B}</small></label>
-          <label class="bar-f bar-col"><span>Colour Outside (A)</span><input id="bar_p_${pi}_cOut" maxlength="40" data-combo="colours" value="${p.cOut || ''}" placeholder="e.g. Anthracite" autocomplete="off"><small class="hint">${SIDE.A}</small></label>
+          <label class="bar-f bar-col"><span>Colour Inside (B)</span><input id="bar_p_${pi}_cIn" maxlength="40" data-combo="colours" value="${p.cIn || ''}" placeholder="${SIDE.B}" autocomplete="off"></label>
+          <label class="bar-f bar-col"><span>Colour Outside (A)</span><input id="bar_p_${pi}_cOut" maxlength="40" data-combo="colours" value="${p.cOut || ''}" placeholder="${SIDE.A}" autocomplete="off"></label>
           <label class="bar-f bar-n"><span>Bar Length <i class="nocap">(mm)</i></span><input id="bar_p_${pi}_bar" type="number" min="500" max="20000" step="1" list="barLens" value="${p.bar}"></label>
           ${D.profiles.length > 1 ? html`<button class="mini del" ${raw(onClick('barProfDel', pi))}>Remove Profile</button>` : ''}</div>
         <div class="bar-cuts">${p.cuts.map((c, ci) => cutRow(pi, c, ci))}</div>

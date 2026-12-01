@@ -7,7 +7,7 @@
    @typedef {object} DataSource
    @property {string} name                                     shown in Admin Console
    @property {() => Promise<string|null>} readAll              the whole saved copy (JSON text), or null
-   @property {(json: string) => void} saveAll                  save the whole copy (errors are reported as 'notice' events)
+   @property {(json: string) => (Promise<void>|void)} saveAll   save the whole copy (resolves once written) (errors are reported as 'notice' events)
    @property {(onChange: (json: string|null) => void) => () => void} subscribe
              called when another tab or user saved; json is the new copy when it came with the message,
              null when it must be read again with readAll. Returns a function that stops listening.

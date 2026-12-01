@@ -108,9 +108,10 @@ test('v19.18.5: colour boxes marked (A) or (B) say which is typically inside and
   await expect(app.page.locator('#f_cOutName')).toHaveAttribute('placeholder', /^A – Typically Outside/);
   await app.closeAll();
   await app.go('tags');
-  await expect(app.page.locator('.ff:has(#tag_0_cIn) .hint')).toHaveText('B – Typically Inside');
+  /* (v19.18.32) inside the box: at its right on Job Stock Tags, as the faint text on the Cutting Optimiser */
+  await expect(app.page.locator('.ff:has(#tag_0_cIn) .in-note > span')).toHaveText('B – Typically Inside');
   await app.go('bars');
-  await expect(app.page.locator('#main .bar-col').first()).toContainText('B – Typically Inside');
+  await expect(app.page.locator('#main .bar-col input').first()).toHaveAttribute('placeholder', 'B – Typically Inside');
   expect(app.errors).toEqual([]);
 });
 

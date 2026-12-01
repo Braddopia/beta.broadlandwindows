@@ -194,3 +194,8 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .dcal-c.sort{box-shadow:inset 0 0 0 1.5px var(--red)}
 /* (v19.18.30) No Colour chosen: the button stays marked */
 .sws .mini.on{background:var(--blue-bg,rgba(43,143,224,.1));border-color:var(--blue);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+/* (v19.18.32, the owner's request) a short note inside a box, at its right (B – Typically Inside), instead of under it */
+.in-note{position:relative;display:block;width:100%}
+.in-note>input{width:100%;padding-right:10.5rem!important}
+.in-note>span{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:.74rem;color:var(--muted);white-space:nowrap;pointer-events:none}
+@media(max-width:700px){.in-note>input{padding-right:.7rem!important}.in-note>span{display:none}}

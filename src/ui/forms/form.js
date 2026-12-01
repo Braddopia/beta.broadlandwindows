@@ -20,6 +20,13 @@ export const MARK = (req, adm) =>
   (adm
     ? `<span class="lockd" title="Only administrators can change this" aria-label="Only administrators can change this">${svg(ICONS.lock)}</span>`
     : '');
+/** (v19.18.32, the owner's rule: notes go inside the boxes) a box that can show text inside it (text, number, email,
+    phone, a note box) and is not locked shows its note there, faint, instead of under it. Drop-downs, dates and locked
+    boxes keep the note underneath. */
+export const inField = (f) =>
+  f && f.hint && !f.ph && !f.ro && (!f.t || ['text', 'number', 'email', 'tel', 'area'].includes(f.t))
+    ? { ...f, ph: f.hint, hint: '' }
+    : f;
 /* "next" fields: Mobile 2 shows once Mobile 1 has something in it, and so on */
 export const nxHid = (f, v) => !!f.nx && !String(v[f.nx] ?? '').trim() && !String(v[f.k] ?? '').trim();
 export function form(title, fields, v, cb, photos, size) {
@@ -27,7 +34,7 @@ export function form(title, fields, v, cb, photos, size) {
   setPhotoList(photos ? (v.photos || []).filter(SAFE.img).slice() : null, drawThumbs);
   const inp = (f) => fieldControl(f, v[f.k], { rec: v });
   openModal(
-    `<h2>${esc(title)}</h2><div class="grid">${fields.map((f) => (f.t == 'h' ? `<h3 class="fsec full">${esc(f.l)}</h3>` : `<div class="ff ${f.w || ''}"><label for="f_${f.k}">${esc(f.l)}${MARK(f.req || f.star, f.adm || f.lock)}</label>${f.scan ? `<div class="inl">${inp(f)}<button type="button" class="btn scan sm" ${onClick('scanInto', 'f_' + f.k)}>Scan</button></div>` : inp(f)}${f.hint ? `<span class="hint ${/https?:|@/.test(f.hint) ? 'nocap' : ''}">${esc(f.hint)}</span>` : ''}</div>`)).join('')}
+    `<h2>${esc(title)}</h2><div class="grid">${fields.map(inField).map((f) => (f.t == 'h' ? `<h3 class="fsec full">${esc(f.l)}</h3>` : `<div class="ff ${f.w || ''}"><label for="f_${f.k}">${esc(f.l)}${MARK(f.req || f.star, f.adm || f.lock)}</label>${f.scan ? `<div class="inl">${inp(f)}<button type="button" class="btn scan sm" ${onClick('scanInto', 'f_' + f.k)}>Scan</button></div>` : inp(f)}${f.hint ? `<span class="hint ${/https?:|@/.test(f.hint) ? 'nocap' : ''}">${esc(f.hint)}</span>` : ''}</div>`)).join('')}
    ${photos ? `<div class="ff full"><label>Photos <span class="muted">(up to ${MAX_PHOTOS})</span></label>${typeof photos == 'string' ? `<span class="hint">${esc(photos)}</span>` : ''}<div class="thumbs phg" id="thumbs"></div><div class="prow"><label class="btn ghost sm">Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Choose from gallery<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label></div></div>` : ''}</div>
    <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" id="saveBtn">Save changes</button></div>`,
     size || 'md'
@@ -147,6 +154,7 @@ export function plugInForms(h) {
   Object.assign(HOOKS, h);
 }
 export function fieldH(f, v) {
+  f = inField(f);
   const val = v[f.k] ?? '';
   let inp = fieldControl(f, val, { rec: v });
   /* a scan icon inside the box (like the search bar) when the scanner is plugged in */

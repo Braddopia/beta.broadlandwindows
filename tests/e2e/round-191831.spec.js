@@ -88,9 +88,10 @@ test('Job Stock Tags: far from the preview (beside it) there is no pull; close t
   await p.emulateMedia({ reducedMotion: 'no-preference' });
   const st = await p.locator('#main .jt-stage').boundingBox(),
     pv = await p.locator('#main .jt-pv').boundingBox();
-  /* the stage's far side, level with the middle of the preview */
-  await p.mouse.move(st.x + 4, pv.y + pv.height / 2);
-  await p.mouse.move(st.x + 6, pv.y + pv.height / 2);
+  /* (v19.18.32: a 150px reach) well beyond it, level with the middle of the preview */
+  void st;
+  await p.mouse.move(pv.x - 200, pv.y + pv.height / 2);
+  await p.mouse.move(pv.x - 198, pv.y + pv.height / 2);
   await p.waitForTimeout(100);
   expect(await app.run(() => document.querySelector('#main .jt-pv').style.transform)).toBe('');
   await p.mouse.move(pv.x - 20, pv.y + pv.height / 2);

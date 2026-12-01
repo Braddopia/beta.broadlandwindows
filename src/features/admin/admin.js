@@ -7,7 +7,7 @@ import { holSpan } from '../../domain/holidays.js';
 import { esc } from '../../core/dom.js';
 import { csvDownload } from '../../ui/download.js';
 import { kb, m0, money, pc, sum } from '../../core/format.js';
-import { savedSize, store } from '../../data/persistence.js';
+import { savedSize, store, whenSaved } from '../../data/persistence.js';
 import { seed } from '../../data/seed.js';
 import { askYes } from '../../ui/modal.js';
 import { replaceState, state } from '../../data/state.js';
@@ -92,8 +92,8 @@ export function resetSample() {
     'Wipe And Reload',
     () => {
       replaceState(seed());
-      store();
-      setTimeout(() => location.reload(), 700);
+      store({ replace: true });
+      whenSaved().then(() => setTimeout(() => location.reload(), 300));
     },
     true
   );
