@@ -9,6 +9,8 @@ import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
 import { me, renamePerson } from '../../domain/people.js';
+/* (v19.18.35, the owner's rule) the picture in My Details has the same colour as in the side menu and Messages */
+import { avColour } from '../messages/messages.js';
 import { ROLE } from '../../data/session.js';
 import { can } from '../../domain/permissions.js';
 import { MARK, fieldErr } from '../../ui/forms/form.js';
@@ -24,7 +26,7 @@ export function editProfile() {
     nm = nameParts(p),
     lk = (t) => MARK(0, 1);
   openModal(
-    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><div class="pf"><span class="av2">${esc(initials(p.name))}</span><div><h2 style="margin:0">My Details</h2><span class="muted">${esc(ROLES[ROLE].n)} account</span></div></div>
+    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><div class="pf"><span class="av2 mav ${esc(avColour(p.name || USER))}">${esc(initials(p.name || USER))}</span><div><h2 style="margin:0">My Details</h2><span class="muted">${esc(ROLES[ROLE].n)} account</span></div></div>
   <div class="grid">
    <div class="ff"><label for="p_first">First name${MARK(1)}</label><input id="p_first" maxlength="40" autocomplete="given-name" value="${esc(nm.first)}"></div>
    <div class="ff"><label for="p_last">Last name${MARK(1)}</label><input id="p_last" maxlength="40" autocomplete="family-name" value="${esc(nm.last)}"></div>

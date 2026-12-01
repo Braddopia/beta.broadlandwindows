@@ -172,7 +172,7 @@ const guideBox = (w) => {
   const e = w.querySelector(
     'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea'
   );
-  return e && !e.disabled && !e.readOnly && e.offsetParent && !w.closest('[hidden]') ? e : null;
+  return e && !e.disabled && !e.readOnly && e.type != 'search' && e.offsetParent && !w.closest('[hidden]') ? e : null;
 };
 /* top to bottom as the window shows them, left to right along a row (the page order can differ in a grid) */
 const byPlace = (L) =>
@@ -191,14 +191,15 @@ export function guideNext() {
         return !String(e.value || '').trim() && !e.dataset.none;
       };
     const req = () => L.find((x) => x.querySelector('.rq') && empty(x));
+    /* (v19.18.28, the owner's request) every box in turn, top to bottom and left to right along a row: the next empty
+       box below the last one used (one left empty is passed by), then any required box still empty. (v19.18.35, the
+       owner's request) in every window, not only the product window; a window can still ask for its required boxes
+       only with data-guide="req" */
     let w;
-    if ($('#mbox [data-guide=all]')) {
-      /* (v19.18.28, the owner's request) adding or editing a product: every box in turn, top to bottom, quantities
-         and all: the next empty box below the last one used (one left empty is passed by), then any required box
-         still empty */
+    if (!$('#mbox [data-guide=req]')) {
       const at = guideAt && guideAt.isConnected ? L.findIndex((x) => x.contains(guideAt)) : -1;
       w = L.slice(at + 1).find(empty) || req();
-    } else w = req(); /* elsewhere: the required boxes, the highest on screen first */
+    } else w = req();
     if (w) w.classList.add('nx-glow');
   });
 }

@@ -64,8 +64,9 @@ test('the next required box glows, one at a time, and moves on when it is filled
   await p.selectOption('#f_supplier', { index: 1 });
   await expect(p.locator('#mbox .nx-glow #f_items')).toHaveCount(1);
   await p.fill('#f_items', 'Sample frames');
-  /* the due date is already filled in: nothing left to fill, so nothing glows */
-  await expect(p.locator('#mbox .nx-glow')).toHaveCount(0);
+  /* (v19.18.35) every box in turn: the glow moves on to the next empty box below, never back up to one filled */
+  await expect(p.locator('#mbox .nx-glow')).toHaveCount(1);
+  await expect(p.locator('#mbox .nx-glow #f_items, #mbox .nx-glow #f_supplier, #mbox .nx-glow #f_due')).toHaveCount(0);
 });
 
 test('supplier window: square cards with Title Case labels, Products-style tables, notes saved as you type', async ({

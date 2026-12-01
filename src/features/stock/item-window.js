@@ -432,6 +432,8 @@ export function itemWindow(mode, k, pre) {
     });
     $$('#mbox .sws button').forEach((b) => b.addEventListener('click', () => setTimeout(sync)));
   }
+  /* boxes added after the first lock (the barcode tick) are locked too */
+  rmLock();
 }
 /* the line under the product window's title: Stock ID, how many movements, and the status as the list says it */
 function ieSub(r, s) {
@@ -440,9 +442,31 @@ function ieSub(r, s) {
     html`Stock ID ${r.pid} · ${n} movement${n == 1 ? '' : 's'} · <span class="tag ${s[1]}">${s[0] == 'OK' ? 'In Stock' : s[0]}</span>`
   );
 }
+/** (v19.18.35, the owner's rule) Remove Stock: once the product is picked it is known (code, unit, size, colours,
+    where it is), so every box but the Stock ID and the quantity to remove is locked; nothing picked unlocks them */
+function rmLock() {
+  if (ieMode != 'remove' || !$('#mbox .ie-f')) return;
+  const on = !!ieKey,
+    keep = ['f_pid', 'f_qty'].map((id) => $('#' + id)).filter(Boolean);
+  $$('#mbox .ie-f input, #mbox .ie-f select, #mbox .ie-f textarea, #mbox .ie-f button').forEach((e) => {
+    if (keep.some((k) => k == e || (e.tagName == 'BUTTON' && k.parentElement && k.parentElement.contains(e)))) return;
+    if (on) {
+      if (e.readOnly || e.disabled) return;
+      e.dataset.rmlock = '1';
+      if (e.tagName == 'TEXTAREA' || (e.tagName == 'INPUT' && !/^(checkbox|radio|file)$/.test(e.type))) e.readOnly = true;
+      else e.disabled = true;
+    } else if (e.dataset.rmlock) {
+      delete e.dataset.rmlock;
+      e.readOnly = false;
+      e.disabled = false;
+    }
+  });
+  $('#mbox').classList.toggle('rm-locked', on);
+}
 export function ieStats() {
   const el = $('#ieStats');
   if (!el) return;
+  rmLock();
   const r = ieKey && prod(ieKey);
   el.innerHTML = r
     ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`

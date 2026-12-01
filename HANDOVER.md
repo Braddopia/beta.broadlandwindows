@@ -15,6 +15,17 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.35
+
+- **Remove Stock locks** (`features/stock/item-window.js` `rmLock`, run from `ieStats` and at the end of `itemWindow`):
+  in Remove mode, while a product is picked (`ieKey`), every box in `.ie-f` but `f_pid` and `f_qty` (and the Stock ID's
+  scan button) is made read-only or disabled and marked `data-rmlock`; when nothing is picked they are unlocked.
+- **Glow walks every window** (`ui/forms/form.js` `guideNext`): the "every box in turn" order (next empty box below the
+  last one used, then any required box) is now the default in every popup; `data-guide="req"` keeps a window to its
+  required boxes only. Search boxes never glow.
+- **My Details picture** (`features/profile/profile.js`) takes `avColour` like the side menu (`.av2.mav` CSS in `05e`).
+- Tests: `tests/e2e/round-191835.spec.js`.
+
 ## Added in v19.18.34
 
 - **Warehouse screen on phones** (the owner: "a really basic PDA for the warehouse", iPhone 7 size): on a phone (700px
@@ -68,23 +79,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   sample rows nobody changed.
 - **Side-menu picture** takes the Messages colour (`avColour`) for the signed-in name.
 - **Tags magnet**: 150px reach, smoothstep easing.
-
-## Added in v19.18.31
-
-- **Service call Visit step** (`features/service/service.js`): no hint on the second engineer; `engReveal` also hides
-  (and disables) a name in each engineer box that another box already has; the fields run Visit date | Visit time,
-  Arrived | Left, then Status.
-- **No Colour** looks chosen with a soft blue outline (`.sws .mini.on`), not a solid fill.
-- **Zeros**: the product window starts Reorder level, Reorder quantity and Supplier discount at 0 (`UNTOUCHED` knows
-  reorderQty 0 so filling from a matching product still works); a new supplier's three discounts start at 0.
-- **Creatable drop-downs** (`ui/components/pickers.js`): the "Search first; if it is not here you can create it" note
-  and "Nothing matches" (when + Create shows) are gone; Enter in the search box creates when nothing matches.
-- **Metres need colours** (`item-window.js` `needCols`, `colStars`): adding or editing with unit Meters (M) and a
-  length above 0, both colour labels get the required star (so the glow asks for them) and Save refuses until each
-  has a colour or No Colour.
-- **Job Stock Tags magnet** (`plugTagsIn`): measured from the preview's own edge, with a 70px pull on every side,
-  stronger the closer the pointer.
-- Tests: `tests/e2e/round-191831.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
