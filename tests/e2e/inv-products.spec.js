@@ -67,8 +67,8 @@ test('Add Stock from the top: a code two products share lists both; a new code i
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', 'KL005');
   await expect(p.locator('#iePick button')).toHaveCount(2);
-  // the boxes are not filled in until one is picked
-  await expect(p.locator('#f_reorder')).toHaveValue('');
+  // the boxes are not filled in until one is picked ((v19.18.31) the reorder level starts at 0)
+  await expect(p.locator('#f_reorder')).toHaveValue('0');
   await p.locator('#iePick button:has-text("Anthracite")').click();
   await expect(p.locator('#f_pid')).toHaveValue('0003');
   await expect(p.locator('#f_reorder')).toHaveValue('8');

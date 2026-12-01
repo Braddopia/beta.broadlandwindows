@@ -134,7 +134,7 @@ export const ENGF = (req) =>
     t: 'select',
     o: ['', ...FITL()],
     ...(i == 0 && req ? { req: 1 } : {}),
-    ...(i == 1 ? { hint: 'If two are going' } : {}),
+    /* (v19.18.31, the owner's request) no note under the second box only: the four boxes line up evenly */
   }));
 /** the engineers in the order picked, with gaps and repeats taken out (a form can leave the second box empty) */
 function engTidy(o) {
@@ -151,8 +151,27 @@ export function engReveal() {
         w = e && (e.closest('.ff') || e);
       if (w) w.hidden = !e.value && !(pv && pv.value && !(pv.closest('.ff') || pv).hidden);
     });
-  ['#f_fitter2', '#f_fitter3'].forEach((q) => $(q) && $(q).addEventListener('change', sync));
+  /* (v19.18.31, the owner's request) a name picked in one box is not offered again in the others */
+  const unique = () => {
+    const boxes = ENG_KEYS.map((k) => $('#f_' + k)).filter(Boolean);
+    boxes.forEach((b) => {
+      const taken = new Set(boxes.filter((o) => o != b).map((o) => o.value).filter(Boolean));
+      [...b.options].forEach((o) => {
+        const off = !!o.value && taken.has(o.value);
+        o.hidden = off;
+        o.disabled = off;
+      });
+    });
+  };
+  ENG_KEYS.forEach((k) => {
+    const e = $('#f_' + k);
+    if (e) e.addEventListener('change', () => {
+      sync();
+      unique();
+    });
+  });
   sync();
+  unique();
 }
 function engCell(c) {
   const L = callTeam(c);
@@ -356,11 +375,12 @@ export const SVCF = () => [
   { k: 'guarantee', l: 'Under guarantee?', t: 'select', o: ['', 'Yes', 'No', 'Not sure'] },
   { t: 'h', l: 'The Visit' },
   ...ENGF(),
-  { k: 'status', l: 'Status', t: 'select', o: SVC_ST },
+  /* (v19.18.31) in pairs: the day and time, arriving and leaving, then the status */
   { k: 'visit', l: 'Visit date', t: 'date' },
   { k: 'visitTime', l: 'Visit time', t: 'time' },
   { k: 'arrived', l: 'Arrived on site', t: 'time' },
   { k: 'left', l: 'Left site', t: 'time' },
+  { k: 'status', l: 'Status', t: 'select', o: SVC_ST },
   { t: 'h', l: 'Work Done' },
   { k: 'notes', l: 'Work carried out', t: 'area', w: 'full' },
   { k: 'parts', l: 'Parts used or ordered', t: 'area', w: 'full', max: 400 },
@@ -469,7 +489,7 @@ export function callWizard(cid, id) {
       f: pick(
         F,
         c
-          ? ['fitter', 'fitter2', 'fitter3', 'fitter4', 'status', 'visit', 'visitTime', 'arrived', 'left']
+          ? ['fitter', 'fitter2', 'fitter3', 'fitter4', 'visit', 'visitTime', 'arrived', 'left', 'status']
           : ['fitter', 'fitter2', 'fitter3', 'fitter4', 'visit', 'visitTime']
       ),
       after: engReveal,

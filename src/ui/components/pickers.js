@@ -180,11 +180,10 @@ function drawSelect() {
   });
   const typed = selQ.trim(),
     exact = typed && opts.some((o) => (o.value || '').trim().toLowerCase() == typed.toLowerCase());
-  if (!n) html = '<p class="pk-none">Nothing matches</p>';
+  if (!n) html = mk && typed && !exact ? '' : '<p class="pk-none">Nothing matches</p>';
   if (mk && typed && !exact)
     html += `<button type="button" class="pk-o pk-new" data-new="1">+ Create ${esc(mk.label || '')} "${esc(typed)}"</button>`;
-  else if (mk && !typed && long)
-    html = `<p class="pk-hint">Search first; if it is not here you can create it</p>` + html;
+  /* (v19.18.31, the owner's request) no note saying a new one can be made: searching shows it */
   box().className = 'pk-list pk-sel open' + (long ? ' pk-long' : '');
   let s = pop.querySelector(':scope>.pk-s'),
     ol = pop.querySelector(':scope>.pk-ol');
@@ -390,7 +389,10 @@ export function listenForPickers() {
         } else if (k == 'Enter' || (k == ' ' && !(pop && pop.contains(e.target)))) {
           e.preventDefault();
           e.stopPropagation();
-          chooseOpt(at);
+          /* (v19.18.31, the owner's request) Enter on a search that found nothing creates it, as + Create does */
+          if (k == 'Enter' && pop && pop.querySelector('.pk-new') && !pop.querySelector('.pk-o:not(.pk-new)'))
+            createOpt();
+          else chooseOpt(at);
         } else if (k.length == 1 && !e.ctrlKey && !e.metaKey && !(pop && pop.contains(e.target))) {
           /* type the first letters to jump to an option */
           e.preventDefault();

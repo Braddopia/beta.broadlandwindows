@@ -1019,6 +1019,23 @@ page, page build times and a CPU profile). Findings and fixes:
   at 56rem).
 - Tests: `tests/e2e/round-191830.spec.js`.
 
+## Added in v19.18.31
+
+- **Service call Visit step** (`features/service/service.js`): no hint on the second engineer; `engReveal` also hides
+  (and disables) a name in each engineer box that another box already has; the fields run Visit date | Visit time,
+  Arrived | Left, then Status.
+- **No Colour** looks chosen with a soft blue outline (`.sws .mini.on`), not a solid fill.
+- **Zeros**: the product window starts Reorder level, Reorder quantity and Supplier discount at 0 (`UNTOUCHED` knows
+  reorderQty 0 so filling from a matching product still works); a new supplier's three discounts start at 0.
+- **Creatable drop-downs** (`ui/components/pickers.js`): the "Search first; if it is not here you can create it" note
+  and "Nothing matches" (when + Create shows) are gone; Enter in the search box creates when nothing matches.
+- **Metres need colours** (`item-window.js` `needCols`, `colStars`): adding or editing with unit Meters (M) and a
+  length above 0, both colour labels get the required star (so the glow asks for them) and Save refuses until each
+  has a colour or No Colour.
+- **Job Stock Tags magnet** (`plugTagsIn`): measured from the preview's own edge, with a 70px pull on every side,
+  stronger the closer the pointer.
+- Tests: `tests/e2e/round-191831.spec.js`.
+
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?

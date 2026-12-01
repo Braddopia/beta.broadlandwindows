@@ -193,4 +193,4 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 /* a delivery to sort out on the calendar: a red edge */
 .dcal-c.sort{box-shadow:inset 0 0 0 1.5px var(--red)}
 /* (v19.18.30) No Colour chosen: the button stays marked */
-.sws .mini.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sws .mini.on{background:var(--blue-bg,rgba(43,143,224,.1));border-color:var(--blue);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}

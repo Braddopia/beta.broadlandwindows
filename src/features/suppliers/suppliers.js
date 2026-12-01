@@ -261,7 +261,8 @@ export function editSup(i, pre) {
   wizard({
     saveLabel: 'Save supplier',
     title: i == null ? 'Add Supplier' : 'Edit ' + x.name,
-    v: { ...x },
+    /* (v19.18.31, the owner's request) a new supplier's discounts start at 0 */
+    v: i == null ? { discProfile: 0, discComp: 0, disc: 0, ...x } : { ...x },
     edit: i != null,
     steps: [
       {

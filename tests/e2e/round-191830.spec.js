@@ -65,7 +65,8 @@ test('Job Stock Tags: the preview leans towards the pointer and springs back', a
   await app.go('tags');
   /* the tests run with reduced motion, which keeps the preview still: this one has motion on */
   await p.emulateMedia({ reducedMotion: 'no-preference' });
-  const st = await p.locator('#main .jt-stage').boundingBox();
+  /* (v19.18.31) the pull is only close to the preview */
+  const st = await p.locator('#main .jt-pv').boundingBox();
   await p.mouse.move(st.x + st.width - 10, st.y + 10);
   await p.mouse.move(st.x + st.width - 12, st.y + 12);
   await expect

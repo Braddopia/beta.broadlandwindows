@@ -277,11 +277,12 @@ export function itemWindow(mode, k, pre) {
         cOutName: clean(r.cOutName),
         location: hasLoc(r) ? r.location : '',
         unit: unitOf(r),
-        reorder: ro(r) || '',
+        reorder: String(ro(r) || 0),
+        reorderQty: String(r.reorderQty || 0),
         qty: iePre.qty || (mode == 'remove' ? '' : 1),
         cost: ed ? r.cost : '',
         listCost: ed ? (r.listCost ?? r.cost) : '',
-        disc: supDisc(r.supplier, discKind({ ...r, bar: barLenOf(r.length) })) || '',
+        disc: String(supDisc(r.supplier, discKind({ ...r, bar: barLenOf(r.length) })) || 0),
         netCost: ed ? money(+r.cost || 0) : '',
         barcode: r.barcode || r.item,
         notes: r.notes || '',
@@ -298,10 +299,11 @@ export function itemWindow(mode, k, pre) {
         cOutName: '',
         cIn: '',
         cOut: '',
-        reorder: '',
+        reorder: '0',
+        reorderQty: '0',
         cost: '',
         listCost: '',
-        disc: '',
+        disc: '0',
         netCost: '',
         location: '',
         supplier: '',
@@ -335,6 +337,11 @@ export function itemWindow(mode, k, pre) {
   );
   ieDraw();
   ieStats();
+  ['f_unit', 'f_length'].forEach((id) => {
+    const e = $('#' + id);
+    if (e) ['input', 'change'].forEach((t) => e.addEventListener(t, colStars));
+  });
+  colStars();
   costWire();
   notesWire(r);
   qtySuffix();
@@ -480,6 +487,18 @@ export function ieSave() {
   if ((mode == 'edit' || (mode == 'add' && !was0)) && !String(o.desc || '').trim()) {
     fieldErr($('#f_desc'), 'Description must be filled in');
     return;
+  }
+  /* (v19.18.31, the owner's rule) a length in metres means a profile or a bar: both colours must be chosen (No Colour
+     counts as chosen) before it can be saved */
+  if (mode == 'edit' || mode == 'add') {
+    const miss = needCols().find((k) => {
+      const e = $('#f_' + k);
+      return e && !e.value.trim() && !e.dataset.none;
+    });
+    if (miss) {
+      fieldErr($('#f_' + miss), 'Pick the colour (or No Colour): it is needed when a length in metres is given');
+      return;
+    }
   }
   /* (v19.18.26) cost each = the regular cost less the supplier's discount, worked out only when the regular cost or
      the discount was typed (an older product with no regular cost keeps its cost as it is) */
@@ -901,7 +920,7 @@ const FILL = {
   isBar: (x) => ((state.cutProf || {})[x.pid] ? 'Yes' : 'No'),
 };
 /* what a box holds before anyone types in it */
-const UNTOUCHED = { reorder: '0', isBar: 'No' };
+const UNTOUCHED = { reorder: '0', reorderQty: '0', isBar: 'No' };
 function fillFrom(ex) {
   if (ieMode != 'add' && ieMode != 'request') return;
   Object.entries(FILL).forEach(([k, f]) => {
@@ -1070,7 +1089,7 @@ function costWire() {
   /* picking a supplier, or changing the group or length (profile or component), fills in their discount */
   const fill = () => {
     if (dc.dataset.t || !sp) return;
-    dc.value = supDisc(sp.value, formKind()) || '';
+    dc.value = String(supDisc(sp.value, formKind()) || 0);
     upd();
   };
   ['f_supplier', 'f_group', 'f_unit', 'f_length'].forEach((id) => {
@@ -1135,6 +1154,30 @@ function qtySuffix() {
 }
 /** the unit shown inside the number box */
 const lenSuffix = (unit) => (unit == 'Meters (M)' ? 'M' : unit == 'PCS' ? 'pcs' : '');
+/** (v19.18.31) the colour boxes that must be filled in: both, once a length in metres is typed (add or edit) */
+function needCols() {
+  const u = $('#f_unit'),
+    l = $('#f_length');
+  return (ieMode == 'add' || ieMode == 'edit') &&
+    u &&
+    u.value == 'Meters (M)' &&
+    l &&
+    +String(l.value).replace(/m$/i, '') > 0
+    ? ['cInName', 'cOutName']
+    : [];
+}
+/** the colour labels show the required star while a length in metres is given, so the glow asks for them too */
+function colStars() {
+  const need = needCols();
+  ['cInName', 'cOutName'].forEach((k) => {
+    const lab = $('label[for=f_' + k + ']');
+    if (!lab) return;
+    const on = need.includes(k),
+      st = lab.querySelector('.rq.col-rq');
+    if (on && !st) lab.insertAdjacentHTML('beforeend', '<span class="rq col-rq" aria-hidden="true">*</span>');
+    if (!on && st) st.remove();
+  });
+}
 export function lenSync() {
   const u = $('#f_unit'),
     e = $('#f_length'),

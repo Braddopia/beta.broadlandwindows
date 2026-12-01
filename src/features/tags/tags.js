@@ -121,29 +121,38 @@ export function tagWording() {
 /* start-up step (run once by main.js): the colour boxes offer the app's own list of colours as you type */
 export function plugTagsIn() {
   plugInCombo('colours', () => PRE.map(([n]) => ({ v: n, t: n })));
-  /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet: it leans and slides a little
-     towards it while the pointer is over the preview's area, and springs back when it leaves (still for anyone who
-     asks for less motion) */
+  /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet. (v19.18.31) Only close to it:
+     the pull starts 70px from the preview's own edge, the same on every side, grows as the pointer comes nearer, and
+     lets go beyond that (still for anyone who asks for less motion) */
+  const R = 70;
   let raf = 0;
-  document.addEventListener('pointermove', (e) => {
-    const st = e.target.closest && e.target.closest('#main .jt-stage'),
-      pv = st && st.querySelector('.jt-pv');
+  const pull = (e) => {
+    const pv = document.querySelector('#main .jt-stage .jt-pv');
     if (!pv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => {
-      const r = st.getBoundingClientRect(),
-        x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))),
-        y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2)));
+      /* measured from where the preview sits at rest (its pull taken off) */
+      const was = pv.style.transform;
+      pv.style.transform = '';
+      const r = pv.getBoundingClientRect();
+      pv.style.transform = was;
+      const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right),
+        dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom),
+        d = Math.hypot(dx, dy),
+        k = d >= R ? 0 : 1 - d / R;
+      if (!k) {
+        pv.classList.remove('mag');
+        pv.style.transform = '';
+        return;
+      }
+      const x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))) * k,
+        y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2))) * k;
       pv.classList.add('mag');
-      pv.style.transform = `perspective(900px) translate(${(x * 18).toFixed(1)}px, ${(y * 14).toFixed(1)}px) rotateY(${(x * 5).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
+      pv.style.transform = `perspective(900px) translate(${(x * 16).toFixed(1)}px, ${(y * 12).toFixed(1)}px) rotateY(${(x * 5).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
     });
-  });
-  document.addEventListener('pointerout', (e) => {
-    const st = e.target.closest && e.target.closest('#main .jt-stage');
-    if (!st || (e.relatedTarget && st.contains(e.relatedTarget))) return;
-    cancelAnimationFrame(raf);
-    const pv = st.querySelector('.jt-pv');
-    if (pv) pv.style.transform = '';
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (document.body.dataset.view == 'tags') pull(e);
   });
 }
 export function tagPick(i) {
