@@ -988,6 +988,18 @@ page, page build times and a CPU profile). Findings and fixes:
   or length changes (`formKind`), and a discount typed there is saved to the supplier's Profile or Component box.
 - Tests: `tests/e2e/round-191828.spec.js`.
 
+## Added in v19.18.29
+
+- **Panel Optimiser** (`features/cutting/cutting.js`): the colour boxes show `SIDE.B` / `SIDE.A` ("B – Typically
+  Inside" / "A – Typically Outside") as their placeholder instead of a note underneath, so a board row is level; the
+  colour columns are wider (`05c-refinements.css`). A list starts with one empty piece (`BLANK_PIECE`); the old
+  untouched Side / Shelf samples are swapped for it once (`state.cut.v19129`). Emptied piece sizes and quantities stay
+  empty rather than 0.
+- **Glow on the Panel Optimiser** (`cutGuide`): each piece's width and height, then each board's thickness and
+  colours, then each piece's How Many; the next empty box after the last one typed in (`cutAt`). Adding a piece starts
+  it again from that piece's width.
+- Tests: `tests/e2e/round-191829.spec.js`; `cutting-map.spec.js` now sets up its own sample pieces.
+
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?

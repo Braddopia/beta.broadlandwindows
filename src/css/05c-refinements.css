@@ -1210,3 +1210,5 @@ body.tv .main::after,body.vmsg .main::after,body.lv .main::after{display:none}
 .t-svc td.ac .acts{justify-content:flex-end;flex-wrap:nowrap;gap:.35rem}
 .t-svc td.ac .mini{flex:0 0 auto;white-space:nowrap}
 .t-svc .svc-more{width:auto;display:inline-flex;align-items:center;gap:.25rem;padding:0 .55rem 0 .65rem}
+/* (v19.18.29) the side note sits inside the colour boxes, so they are wide enough to read "A – Typically Outside" */
+@media(min-width:1101px){.cut-r-sheets{grid-template-columns:.7rem minmax(8rem,1fr) 5.4rem 5.4rem 6.6rem minmax(10.5rem,11rem) minmax(10.5rem,11rem) 5rem 2rem}}

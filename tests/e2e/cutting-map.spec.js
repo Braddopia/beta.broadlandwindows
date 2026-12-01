@@ -121,6 +121,13 @@ test('a service call postcode is tidied when saved and filled in from the contra
 
 test('Panel Optimiser: change a piece, the plan updates; save, reopen and print it', async ({ app }) => {
   await app.role('staff');
+  /* (v19.18.29 starts with one empty piece) these tests use the two sample pieces */
+  await app.run(() => {
+    cutData().parts = [
+      { label: 'Side', L: 720, W: 560, qty: 2, turn: true },
+      { label: 'Shelf', L: 764, W: 540, qty: 3, turn: true },
+    ];
+  });
   await app.go('cutting');
   await expect(app.page.locator('#main h1')).toHaveText('Panel Optimiser');
   await expect(app.page.locator('#main .cut-b')).toHaveCount(1);
@@ -136,7 +143,7 @@ test('Panel Optimiser: change a piece, the plan updates; save, reopen and print 
   await expect(app.page.locator('#main .cut-pre').first()).toContainText('1200 × 2400mm');
   await expect(app.page.locator('#main label[for=cut_sheets_0_cIn] > span')).toHaveText('Colour Inside (B)');
   await expect(app.page.locator('#main label[for=cut_sheets_0_cOut] > span')).toHaveText('Colour Outside (A)');
-  await expect(app.page.locator('#main label[for=cut_sheets_0_cOut] .hint')).toHaveText('A – Typically Outside');
+  await expect(app.page.locator('#cut_sheets_0_cOut')).toHaveAttribute('placeholder', 'A – Typically Outside');
   await app.page.fill('#cut_sheets_0_T', '4');
   await app.page.fill('#cut_sheets_0_cIn', 'White');
   await app.page.fill('#cut_sheets_0_cOut', 'Anthracite');
@@ -158,6 +165,8 @@ test('Panel Optimiser: change a piece, the plan updates; save, reopen and print 
   // a piece bigger than the board is reported, not lost
   await app.page.click('#main >> text=+ Add Piece');
   await app.page.fill('#cut_parts_2_L', '3000');
+  await app.page.fill('#cut_parts_2_W', '300');
+  await app.page.fill('#cut_parts_2_qty', '1');
   await expect(app.page.locator('#main .note.bad')).toContainText('would not fit');
   await app.page.click('#main .cut-t >> nth=1 >> [aria-label="Remove row 3"]');
   await expect(app.page.locator('#main .note.bad')).toHaveCount(0);
@@ -243,6 +252,13 @@ test('Panel Optimiser: job number and name lead everywhere, and the plan can be 
   app,
 }) => {
   await app.role('beta');
+  /* (v19.18.29 starts with one empty piece) these tests use the two sample pieces */
+  await app.run(() => {
+    cutData().parts = [
+      { label: 'Side', L: 720, W: 560, qty: 2, turn: true },
+      { label: 'Shelf', L: 764, W: 540, qty: 3, turn: true },
+    ];
+  });
   await app.go('cutting');
   await expect(app.page.locator('#cutToC')).toBeHidden();
   await app.page.fill('#cut_job_no', '1023421');

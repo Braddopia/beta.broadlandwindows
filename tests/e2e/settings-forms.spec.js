@@ -208,6 +208,12 @@ test('contact lines pair a label with a phone and an email; old main and account
 
 test('Document Builder: switch parts of a printed document off and the next print leaves them out', async ({ app }) => {
   await app.role('beta');
+  await app.run(() => {
+    cutData().parts = [
+      { label: 'Side', L: 720, W: 560, qty: 2, turn: true },
+      { label: 'Shelf', L: 764, W: 540, qty: 3, turn: true },
+    ];
+  });
   await app.go('cutting');
   // print once, so the builder knows this document's tables
   let [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);

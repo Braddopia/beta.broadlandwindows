@@ -37,11 +37,10 @@ const BLANK = () => ({
   kerf: PANEL_KERF,
   trim: 10,
   sheets: [{ ...PRESETS[0], qty: 0 }],
-  parts: [
-    { label: 'Side', L: 720, W: 560, qty: 2, turn: true },
-    { label: 'Shelf', L: 764, W: 540, qty: 3, turn: true },
-  ],
+  /* (v19.18.29, the owner's choice) one empty piece to start, filled in box by box as the glow moves along */
+  parts: [BLANK_PIECE(1)],
 });
+const BLANK_PIECE = (n) => ({ label: 'Piece ' + n, L: '', W: '', qty: '', turn: true });
 /** the cut list being worked on (kept with the rest of the data) */
 export function cutData() {
   if (!state.cut || !Array.isArray(state.cut.sheets) || !Array.isArray(state.cut.parts))
@@ -53,6 +52,20 @@ export function cutData() {
       if (L.kerf == 3) L.kerf = PANEL_KERF;
     });
     state.cut.v195 = 1;
+  }
+  if (!state.cut.v19129) {
+    const P = state.cut.parts;
+    if (
+      P.length == 2 &&
+      P[0].label == 'Side' &&
+      P[0].L == 720 &&
+      P[0].W == 560 &&
+      P[1].label == 'Shelf' &&
+      P[1].L == 764 &&
+      P[1].W == 540
+    )
+      state.cut.parts = [BLANK_PIECE(1)];
+    state.cut.v19129 = 1;
   }
   return state.cut;
 }
@@ -132,10 +145,10 @@ function table(kind, rows) {
                   ],
                 }
               : t == 'colour'
-                ? { k: '', t: 'text', max: 40, combo: 'colours', ph: 'e.g. White' }
+                ? { k: '', t: 'text', max: 40, combo: 'colours', ph: k == 'cIn' ? SIDE.B : SIDE.A }
                 : { k: '', t, max: t == 'number' ? 100000 : 60 };
           const v = k == 'turn' ? (r.turn === false ? 'no' : 'yes') : r[k];
-          return html`<label class="bar-f cut-f-${k}" for="${'cut_' + kind + '_' + i + '_' + k}"><span>${l}${k == 'L' || k == 'W' || k == 'T' ? raw(' <i class="nocap">(mm)</i>') : ''}</span>${raw(fieldControl(f, v, { id: 'cut_' + kind + '_' + i + '_' + k }))}${k == 'cIn' || k == 'cOut' ? html`<small class="hint">${k == 'cIn' ? SIDE.B : SIDE.A}</small>` : ''}</label>`;
+          return html`<label class="bar-f cut-f-${k}" for="${'cut_' + kind + '_' + i + '_' + k}"><span>${l}${k == 'L' || k == 'W' || k == 'T' ? raw(' <i class="nocap">(mm)</i>') : ''}</span>${raw(fieldControl(f, v, { id: 'cut_' + kind + '_' + i + '_' + k }))}</label>`;
         }
       )}<button class="cut-x" aria-label="Remove row ${i + 1}" title="Remove" ${raw(onClick('cutDel', kind, i))}>&times;</button></div>`
   )}${rows.length ? '' : html`<p class="muted bar-none">Nothing here yet.</p>`}</div>`;
@@ -188,6 +201,7 @@ export const cutContract = (D = cutData()) => {
 /** "1023456 - JOB NAME", or the page name when no job is given */
 const cutTitle = (D) => jobTitle(D.jobNo, D.jobName) || 'Panel Optimiser';
 export function vCutting() {
+  cutGuide();
   const D = cutData(),
     S = planOf(D).stats,
     k = cutContract(D);
@@ -208,6 +222,29 @@ export function vCutting() {
   </div>
   <div class="kpis cut-k" id="cutKpis">${raw(kpis(S, Math.round(S.efficiency * 100)))}</div>
   <div class="cut-out" id="cutOut">${raw(cutResults())}</div>`);
+}
+/** (v19.18.29, the owner's request) the rainbow glow walks the page one box at a time: each piece's width and height,
+    then the board's thickness and colours, then how many of each piece. It goes to the next empty box after the last
+    one typed in (one left empty is passed by); a new piece starts it again from its width. */
+let cutAt = '';
+export function cutGuide() {
+  requestAnimationFrame(() => {
+    document.querySelectorAll('#main .cut-in .nx-glow').forEach((e) => e.classList.remove('nx-glow'));
+    const D = state.cut;
+    if (!D || !document.querySelector('#main .cut-in')) return;
+    const ids = [
+      ...D.parts.flatMap((_, i) => ['cut_parts_' + i + '_L', 'cut_parts_' + i + '_W']),
+      ...D.sheets.flatMap((_, i) => ['T', 'cIn', 'cOut'].map((k) => 'cut_sheets_' + i + '_' + k)),
+      ...D.parts.map((_, i) => 'cut_parts_' + i + '_qty'),
+    ];
+    const at = ids.indexOf(cutAt),
+      next = ids.slice(at + 1).find((id) => {
+        const e = document.getElementById(id);
+        return e && !String(e.value).trim();
+      }),
+      e = next && document.getElementById(next);
+    if (e && e.closest('.bar-f')) e.closest('.bar-f').classList.add('nx-glow');
+  });
 }
 /* redraw only the plan and the totals, so the box being typed in keeps its place */
 let saveT = 0;
@@ -264,11 +301,14 @@ export function cutEdit(e) {
     if (k == 'label') r.label = SAFE.text(t.value, 60);
     else if (k == 'cIn' || k == 'cOut') r[k] = SAFE.text(t.value, 40);
     else if (k == 'turn') r.turn = t.value != 'no';
+    else if (!t.value.trim() && (m[1] == 'parts' || k == 'T')) r[k] = '';
     else
       r[k] =
         SAFE.num(t.value, { min: 0, max: k == 'qty' ? 5000 : k == 'T' ? 200 : 100000, dp: k == 'qty' ? 0 : 1 }) ?? 0;
+    cutAt = t.id;
   }
   refresh();
+  cutGuide();
 }
 /** saw blade width and edge trim, in a small window (they rarely change) */
 export function cutSettings() {
@@ -294,11 +334,12 @@ export function cutSettings() {
 }
 export function cutAdd(kind) {
   const D = cutData();
+  cutAt = '';
   if (!D[kind] || D[kind].length >= 200) return;
   D[kind].push(
     kind == 'sheets'
       ? { label: 'Board', L: 2400, W: 1200, qty: 0 }
-      : { label: 'Piece ' + (D.parts.length + 1), L: 500, W: 300, qty: 1, turn: true }
+      : BLANK_PIECE(D.parts.length + 1)
   );
   store();
   render(true);
@@ -329,7 +370,7 @@ export function cutNew() {
     'Start New',
     () => {
       const jobs = cutData().jobs;
-      state.cut = { ...BLANK(), parts: [], jobs };
+      state.cut = { ...BLANK(), jobs, v195: 1, v19129: 1 };
       store();
       render();
     }

@@ -3,7 +3,17 @@
 const { test, expect } = require('../helpers');
 
 const PRINTOUTS = [
-  ['Panel Optimiser plan', () => cutPrint()],
+  [
+    'Panel Optimiser plan',
+    () => {
+      /* (v19.18.29 starts with one empty piece) */
+      cutData().parts = [
+        { label: 'Side', L: 720, W: 560, qty: 2, turn: true },
+        { label: 'Shelf', L: 764, W: 540, qty: 3, turn: true },
+      ];
+      cutPrint();
+    },
+  ],
   ['Fitting Schedule', () => schedPrint()],
   [
     'Job Stock Tags',

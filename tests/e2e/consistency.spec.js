@@ -31,7 +31,10 @@ for (const w of [1000, 1440]) {
     for (const v of VIEWS) {
       await app.go(v);
       // let the page finish sliding in
-      await app.page.waitForFunction(() => document.getAnimations().every((a) => a.playState != 'running'));
+      /* (the rainbow glow on the next box to fill in keeps moving on purpose) */
+      await app.page.waitForFunction(() =>
+        document.getAnimations().every((a) => a.playState != 'running' || a.animationName == 'nxGlow')
+      );
       await app.page.waitForTimeout(200);
       seen[v] = await app.run(() => {
         const kids = [...document.querySelectorAll('#main > *')].filter((e) => e.offsetHeight > 0);

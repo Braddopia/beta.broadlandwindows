@@ -43,6 +43,12 @@ test('a long website or email stays inside its box in the supplier window', asyn
 
 test('Panel Optimiser board is light in day mode', async ({ app }) => {
   await app.call('setTh', 'light');
+  await app.run(() => {
+    cutData().parts = [
+      { label: 'Side', L: 720, W: 560, qty: 2, turn: true },
+      { label: 'Shelf', L: 764, W: 540, qty: 3, turn: true },
+    ];
+  });
   await app.go('cutting');
   expect(await app.run(() => getComputedStyle(document.querySelector('#main .cut-b')).backgroundColor)).toBe(
     'rgb(233, 238, 246)'
