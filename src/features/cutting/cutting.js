@@ -206,7 +206,7 @@ export function vCutting() {
     S = planOf(D).stats,
     k = cutContract(D);
   return String(html`<div class="head"><div><h1 id="cutTitle">${cutTitle(D)}</h1><span class="muted">${D.jobNo || D.jobName ? 'Panel Optimiser · p' : 'P'}lan how to cut pieces from whole boards with the least waste</span></div>
-    <div class="tools"><button class="mini" ${raw(onClick('cutJobs'))}>Saved Lists (${D.jobs.length})</button><button class="mini" ${raw(onClick('cutNew'))}>New List</button><button class="mini" ${raw(onClick('cutSave'))}>Save</button><button class="mini" ${raw(onClick('cutSettings'))}>Cutting Settings</button><button class="mini pri" id="cutToC" ${raw(onClick('cutToContract'))} ${k && canSee('contracts') ? '' : raw('hidden')}>Save To Contract</button><button class="btn" ${raw(onClick('cutPrint'))}>Print Plan</button></div></div>
+    <div class="tools"><button class="mini" ${raw(onClick('cutNew'))}>New List</button><button class="mini" ${raw(onClick('cutSettings'))}>Cutting Settings</button><button class="mini pri" id="cutToC" ${raw(onClick('cutToContract'))} ${k && canSee('contracts') ? '' : raw('hidden')}>Save To Contract</button><button class="btn" ${raw(onClick('cutPrint'))}>Print Plan</button></div></div>
   <div class="cut-in" ${raw(onEvent('oninput', 'cutEdit', 'event'))} ${raw(onEvent('onchange', 'cutEdit', 'event'))}>
     <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="cutJobHint">${k ? 'Contract ' + k.id + ' found: Save To Contract keeps the plan with its documents' : 'Type the contract number to link the plan to it'}</small></h2><div class="cut-og cut-eq">
       <div class="ff"><label for="cut_job_no">Job Number</label>${raw(fieldControl({ k: '', max: 30, combo: 'jobs' }, D.jobNo || '', { id: 'cut_job_no' }))}</div>
@@ -223,27 +223,30 @@ export function vCutting() {
   <div class="kpis cut-k" id="cutKpis">${raw(kpis(S, Math.round(S.efficiency * 100)))}</div>
   <div class="cut-out" id="cutOut">${raw(cutResults())}</div>`);
 }
-/** (v19.18.29, the owner's request) the rainbow glow walks the page one box at a time: each piece's width and height,
-    then the board's thickness and colours, then how many of each piece. It goes to the next empty box after the last
-    one typed in (one left empty is passed by); a new piece starts it again from its width. */
+/** (v19.18.30, the owner's request) the rainbow glow walks the page one box at a time, top to bottom and left to right
+    as the boxes sit on screen: the job, the board (thickness, colours), then each piece (width, height, how many). It
+    goes to the next empty box after the last one typed in (one left empty is passed by); a new piece starts it again
+    from that piece. */
 let cutAt = '';
 export function cutGuide() {
   requestAnimationFrame(() => {
     document.querySelectorAll('#main .cut-in .nx-glow').forEach((e) => e.classList.remove('nx-glow'));
     const D = state.cut;
     if (!D || !document.querySelector('#main .cut-in')) return;
-    const ids = [
-      ...D.parts.flatMap((_, i) => ['cut_parts_' + i + '_L', 'cut_parts_' + i + '_W']),
-      ...D.sheets.flatMap((_, i) => ['T', 'cIn', 'cOut'].map((k) => 'cut_sheets_' + i + '_' + k)),
-      ...D.parts.map((_, i) => 'cut_parts_' + i + '_qty'),
-    ];
+    const ids = [...document.querySelectorAll('#main .cut-in input[id], #main .cut-in select[id]')]
+      .filter((e) => e.offsetParent)
+      .map((e) => ({ id: e.id, r: e.getBoundingClientRect() }))
+      .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 8 ? a.r.top - b.r.top : a.r.left - b.r.left))
+      .map((x) => x.id);
+    if (!D.parts.length) return;
     const at = ids.indexOf(cutAt),
       next = ids.slice(at + 1).find((id) => {
         const e = document.getElementById(id);
         return e && !String(e.value).trim();
       }),
       e = next && document.getElementById(next);
-    if (e && e.closest('.bar-f')) e.closest('.bar-f').classList.add('nx-glow');
+    const w = e && e.closest('.bar-f, .ff');
+    if (w) w.classList.add('nx-glow');
   });
 }
 /* redraw only the plan and the totals, so the box being typed in keeps its place */
@@ -293,6 +296,7 @@ export function cutEdit(e) {
       }
     } else D.jobName = SAFE.text(t.value, 80);
     jobBits();
+    cutAt = t.id;
   } else if (m[1] == 'opt') D[m[2]] = SAFE.num(t.value, { min: 0, max: m[2] == 'kerf' ? 20 : 100, dp: 1 }) ?? 0;
   else {
     const r = D[m[1]][+m[2]],

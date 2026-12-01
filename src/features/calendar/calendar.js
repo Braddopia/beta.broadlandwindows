@@ -248,6 +248,35 @@ export function calMine() {
   return `<div class="two" style="margin-top:1rem"><div class="panel"><h2><span>My Holiday</span><span class="acts"><button class="btn sm" data-act="bookMine">Book Holiday</button></span></h2>${holBody(m)}</div>
   <div class="panel"><h2>My Jobs</h2>${J.map((c) => `<div class="row clk-r" ${rowClick('calFit', c.id)}><span><b>${fd(c.fit)}</b> ${esc(jobTitle(c.id, c.name))}<br><span class="muted">${esc(c.product)}, ${esc(c.town || '')}</span></span></div>`).join('') || emptyArt('done', 'No fittings booked for you.')}</div></div>`;
 }
+/** (v19.18.30, the owner's request) the month fills the screen to the bottom, like the Deliveries calendar: the weeks
+    share the height left on screen (never less than 5.5rem a week, and a busy day can still grow). The rest of the
+    page (holidays, jobs, My Notes) is below, a scroll away. Phones and the Week and Agenda views are left as they are. */
+export function calScreenFit() {
+  const m = document.querySelector('#main'),
+    g = m && m.querySelector('.cm:not(.wk)');
+  if (!g) return;
+  g.style.removeProperty('--calrow');
+  if (innerWidth < 900) return;
+  let top = 0;
+  for (let e = g; e && e != m; e = e.offsetParent) top += e.offsetTop;
+  if (!m.contains(g.offsetParent) && g.offsetParent != m) top -= m.offsetTop;
+  const side = document.querySelector('.side'),
+    mr = m.getBoundingClientRect(),
+    bottom = Math.min(side ? side.getBoundingClientRect().bottom : mr.bottom, mr.bottom),
+    head = (g.querySelector('.dh') || {}).offsetHeight || 0,
+    weeks = Math.max(1, Math.round(g.querySelectorAll('.dc2').length / 7)),
+    room = bottom - (mr.top + top) - head - 2,
+    min = 5.5 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  g.style.setProperty('--calrow', Math.max(min, Math.floor(room / weeks)) + 'px');
+}
+/** start-up step (run once by main.js): fit the month again when the window changes size */
+export function watchCalSize() {
+  let t = 0;
+  addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => document.body.dataset.view == 'fitting' && calScreenFit(), 100);
+  });
+}
 export function vCalendar() {
   const n = new Date(),
     C = uiState.cal,

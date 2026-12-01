@@ -35,7 +35,7 @@ export function colourField(f, v) {
   const base = f.k.slice(0, -4),
     saved = v[base] && String(v[base]).toLowerCase() != GREY ? v[base] : '',
     hx = SAFE.hex(saved || nameHex(v[f.k]) || GREY);
-  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a')}>No Colour</button>${PRE.map((p) => `<button type="button" class="sw" title="${esc(preLabel(p))}" aria-label="${esc(preLabel(p))}" style="background:${p[1]}" ${onClick('pickC', f.k, preLabel(p), p[1])}></button>`).join('')}</div>`;
+  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button>${PRE.map((p) => `<button type="button" class="sw" title="${esc(preLabel(p))}" aria-label="${esc(preLabel(p))}" style="background:${p[1]}" ${onClick('pickC', f.k, preLabel(p), p[1])}></button>`).join('')}</div>`;
 }
 /* the screen colour of a colour code: its RAL colour, or grey until it is linked */
 const codeHex = (c) => (c && c.ral && (RAL.find((r) => r[0] == c.ral) || [])[2]) || '#8a8a8a';
@@ -48,11 +48,25 @@ export function colCodeIn(k) {
   /* any other colour typed in: its colour when it is known, grey when not (or when the box is cleared) */
   pickC(k, el.value, nameHex(el.value) || GREY);
 }
-export function pickC(k, n, h) {
-  $('#f_' + k).value = n;
+export function pickC(k, n, h, none) {
+  const e = $('#f_' + k);
+  e.value = n;
   $('#f_' + k + '_hex').value = h;
   const b = $('#cb_' + k);
   if (b) b.style.background = h;
+  /* (v19.18.30, the owner's request) No Colour is an answer: the box says so, the button shows it is chosen, and the
+     glow on the next box to fill in moves on (a bolt has no colour) */
+  if (e.dataset.ph == null) e.dataset.ph = e.placeholder;
+  if (none) {
+    e.dataset.none = '1';
+    e.placeholder = 'No Colour';
+  } else {
+    delete e.dataset.none;
+    e.placeholder = e.dataset.ph;
+  }
+  const nb = e.closest('.ff') && e.closest('.ff').querySelector('.sws .mini');
+  if (nb) nb.classList.toggle('on', !!none);
+  e.dispatchEvent(new Event('guide-used', { bubbles: true }));
 }
 /* ---- colour picker: window and door finishes first, then any colour ---- */
 /* RAL Classic: [number, name, screen colour] (screen colours are close, not exact: always check a real swatch) */

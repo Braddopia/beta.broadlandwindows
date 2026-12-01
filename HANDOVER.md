@@ -1000,6 +1000,25 @@ page, page build times and a CPU profile). Findings and fixes:
   it again from that piece's width.
 - Tests: `tests/e2e/round-191829.spec.js`; `cutting-map.spec.js` now sets up its own sample pieces.
 
+## Added in v19.18.30
+
+- **Request / Remove pick** (`features/stock/item-window.js`): the Stock ID box follows every change. No match (or an
+  empty box) calls `pickClear(true)`, which clears the last product's code, description, size, colours, area,
+  location, barcode and supplier, and `ieKey`; the note under the title says "No product has Stock ID ...". A code
+  that stops matching on Remove / Request clears the rest too (`pickClear(false)` in `sync`). `removePick` auto-picks
+  whenever a different code is typed (`iePick.dataset.auto` holds the code; it used to be a one-off flag).
+- **No Colour** (`ui/forms/colour-picker.js` `pickC(k, n, h, none)`): the No Colour button passes `none`, which sets
+  `data-none`, the placeholder "No Colour" and an `.on` button, and fires `guide-used` so `guideNext` (which treats
+  `data-none` as filled) moves on.
+- **Optimisers**: Panel Optimiser `cutGuide` takes every box in `.cut-in` in screen order (job, board, pieces). Save and
+  Saved Lists are gone from both optimisers (the functions are kept, nothing calls them from the page).
+- **Job Stock Tags**: the preview leans towards the pointer (`plugTagsIn`, `.jt-pv.mag`); still with reduced motion.
+- **Calendar**: `calScreenFit` (router `after`, and `watchCalSize` on resize) sets `--calrow` so the month's weeks
+  reach the bottom of the side menu on screens 900px and wider.
+- **Lead / contract tabs**: `.rcols`, `.fin`, `.rw-todo`, `.now` inside a record window are full width (they stopped
+  at 56rem).
+- Tests: `tests/e2e/round-191830.spec.js`.
+
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?

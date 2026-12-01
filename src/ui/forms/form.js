@@ -177,7 +177,11 @@ export function guideNext() {
     $$('#mbox .nx-glow').forEach((w) => w.classList.remove('nx-glow'));
     if (!$('#modal') || !$('#modal').classList.contains('open')) return;
     const L = byPlace($$('#mbox .ff, #mbox .rf').filter(guideBox)),
-      empty = (w) => !String(guideBox(w).value || '').trim();
+      empty = (w) => {
+        const e = guideBox(w);
+        /* a colour box set to No Colour has its answer */
+        return !String(e.value || '').trim() && !e.dataset.none;
+      };
     const req = () => L.find((x) => x.querySelector('.rq') && empty(x));
     let w;
     if ($('#mbox [data-guide=all]')) {
@@ -194,7 +198,7 @@ export function guideNext() {
 export function listenForFormChanges() {
   ['input', 'change', 'fields-changed'].forEach((t) => document.addEventListener(t, guideNext));
   /* the last box typed in or picked from in a popup, so the glow carries on from there */
-  ['input', 'change'].forEach((t) =>
+  ['input', 'change', 'guide-used'].forEach((t) =>
     document.addEventListener(t, (e) => {
       if (e.target.closest && e.target.closest('#mbox') && e.target.matches('input,select,textarea')) {
         guideAt = e.target;

@@ -170,17 +170,8 @@ test('Panel Optimiser: change a piece, the plan updates; save, reopen and print 
   await expect(app.page.locator('#main .note.bad')).toContainText('would not fit');
   await app.page.click('#main .cut-t >> nth=1 >> [aria-label="Remove row 3"]');
   await expect(app.page.locator('#main .note.bad')).toHaveCount(0);
-  // save under a name, start again, reopen
-  await app.page.click('#main .tools >> text=/^Save$/');
-  await app.page.fill('#f_name', 'Sample kitchen');
-  await app.page.click('#saveBtn');
-  await app.call('closeModal');
-  await app.page.click('#main >> text=New List');
-  await app.page.click('.aski >> text=Start New');
-  await expect(app.page.locator('#main .cut-b')).toHaveCount(0);
-  await app.page.click('#main >> text=Saved Lists (1)');
-  await app.page.click('#mbox >> text=Open');
-  await expect(app.page.locator('#main .cut-b')).toHaveCount(3);
+  // (v19.18.30) lists are not saved: no Save or Saved Lists buttons
+  await expect(app.page.locator('#main .tools button', { hasText: /^Save$|Saved Lists/ })).toHaveCount(0);
   // print
   const [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);
   await w.waitForLoadState();

@@ -25,18 +25,21 @@ test('Panel Optimiser: side notes inside the colour boxes, one empty piece, the 
   expect(tops.length).toBe(1);
   await expect(p.locator('#main .cut-r-parts')).toHaveCount(1);
   const order = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     await expect.poll(() => glowing(app)).not.toBe(order[order.length - 1] || 'x');
     const id = await glowing(app);
     order.push(id);
     await p.fill('#' + id, /c(In|Out)$/.test(id) ? 'White' : '400');
   }
+  /* (v19.18.30, the owner's request) top to bottom and left to right, as the boxes sit on the page */
   expect(order).toEqual([
-    'cut_parts_0_L',
-    'cut_parts_0_W',
+    'cut_job_no',
+    'cut_job_name',
     'cut_sheets_0_T',
     'cut_sheets_0_cIn',
     'cut_sheets_0_cOut',
+    'cut_parts_0_L',
+    'cut_parts_0_W',
     'cut_parts_0_qty',
   ]);
   await expect.poll(() => glowing(app)).toBe('');

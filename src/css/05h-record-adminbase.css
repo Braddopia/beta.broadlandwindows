@@ -446,3 +446,6 @@ body[data-theme=dark] .mb.ab .rw-hc .rw-flash{background:#3a2f0a;border-color:#8
 /* the last card (Stock And Deliveries) runs the full width, its figures in one row */
 .mb.ab .rw[data-kind=supplier] .sw-d>.abl:last-child:nth-child(odd){grid-column:1/-1}
 .mb.ab .rw[data-kind=supplier] .sw-d>.abl:last-child:nth-child(odd) .abg.open>.abg-b{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}
+/* (v19.18.30, the owner's request) every tab of the lead and contract windows uses the full width: Finance, Notes,
+   Documents and Appointments stopped at 56rem */
+.mb.ab .rw-p .rcols,.mb.ab .rw-p .fin,.mb.ab .rw-p .fin>*,.mb.ab .rw-p .rw-todo,.mb.ab .rw-p .now{max-width:none;width:100%}

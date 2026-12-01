@@ -121,6 +121,30 @@ export function tagWording() {
 /* start-up step (run once by main.js): the colour boxes offer the app's own list of colours as you type */
 export function plugTagsIn() {
   plugInCombo('colours', () => PRE.map(([n]) => ({ v: n, t: n })));
+  /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet: it leans and slides a little
+     towards it while the pointer is over the preview's area, and springs back when it leaves (still for anyone who
+     asks for less motion) */
+  let raf = 0;
+  document.addEventListener('pointermove', (e) => {
+    const st = e.target.closest && e.target.closest('#main .jt-stage'),
+      pv = st && st.querySelector('.jt-pv');
+    if (!pv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = st.getBoundingClientRect(),
+        x = Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2))),
+        y = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2)));
+      pv.classList.add('mag');
+      pv.style.transform = `perspective(900px) translate(${(x * 18).toFixed(1)}px, ${(y * 14).toFixed(1)}px) rotateY(${(x * 5).toFixed(2)}deg) rotateX(${(-y * 4).toFixed(2)}deg)`;
+    });
+  });
+  document.addEventListener('pointerout', (e) => {
+    const st = e.target.closest && e.target.closest('#main .jt-stage');
+    if (!st || (e.relatedTarget && st.contains(e.relatedTarget))) return;
+    cancelAnimationFrame(raf);
+    const pv = st.querySelector('.jt-pv');
+    if (pv) pv.style.transform = '';
+  });
 }
 export function tagPick(i) {
   sel = +i || 0;

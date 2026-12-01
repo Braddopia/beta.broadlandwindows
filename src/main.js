@@ -323,6 +323,7 @@ featuresTagsTags.plugTagsIn();
 featuresRecordsRecordPage.startRecordPage();
 featuresSearchSiteIndex.warmSiteIndex();
 featuresDeliveriesDeliveries.watchDelCalSize();
+featuresCalendarCalendar.watchCalSize();
 uiModal.listenForBackdropClicks();
 uiComponentsPopover.listenForOutsideClicks();
 uiShellShell.shell();

@@ -365,7 +365,12 @@ export function itemWindow(mode, k, pre) {
       const v = normCode(pidBox.value),
         x = v && products().find((p) => normCode(p.pid) == v);
       if (x && x.pid != ieKey) iePickProd(x.pid);
-      else if (!x && v) removePick(null, '', 'No product has Stock ID ' + pidBox.value.trim());
+      else if (!x) {
+        /* (v19.18.30, the owner's request) as the Stock ID changes the window follows it: no match, nothing picked
+           (the last product's details are cleared), and a note says so; an empty box shows nothing */
+        pickClear(true);
+        removePick(null, '', v ? 'No product has Stock ID ' + pidBox.value.trim() : ' ');
+      }
     });
   if (view) {
     const b = $('#mbox');
@@ -398,6 +403,7 @@ export function itemWindow(mode, k, pre) {
             })
         );
       $('#f_pid').value = ex ? ex.pid : pickOnly() ? '' : stkId();
+      if (!ex && pickOnly() && ieKey) pickClear(false);
       /* one product has this code: it was picked, and that pick has already updated the window */
       if (!r && removePick(ex, g('item')) === true) return;
       if (ex && ex.pid != ieKey) {
@@ -915,14 +921,29 @@ function fillFrom(ex) {
 /* Started without a product (Remove Stock, Add Stock or Request from the top of the page): the products with this
    code are offered to pick from, and picking one fills in its length, colours and area. Removing and requesting never
    make a new product (v19.18.25); adding makes a new one only when the code, length, colours or area are new. */
+/** (v19.18.30) nothing picked any more: the last product's details go (and its code too, when `code` is true) */
+function pickClear(code) {
+  ['desc', 'length', 'area', 'location', 'barcode', 'supplier', ...(code ? ['item'] : [])].forEach((k) => {
+    const e = $('#f_' + k);
+    if (e) e.value = '';
+  });
+  pickC('cInName', '', '#8a8a8a');
+  pickC('cOutName', '', '#8a8a8a');
+  ieKey = null;
+  const el = $('#iePick');
+  if (el) el.dataset.auto = '';
+  ieStats();
+}
 function removePick(ex, code, msg) {
   const el = $('#iePick');
   if (!el) return;
   const rm = pickOnly(),
     c = normCode(code),
     L = c ? products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c) : [];
-  if (!ex && L.length == 1 && !el.dataset.auto) {
-    el.dataset.auto = '1';
+  /* one product has this code: it is picked. (v19.18.30) Again each time a different code is typed (it was only the
+     first time), but not again for the same code, so a new length or colour typed when adding is kept */
+  if (!ex && L.length == 1 && el.dataset.auto != c) {
+    el.dataset.auto = c;
     iePickProd(L[0].pid);
     return true;
   }
@@ -941,8 +962,8 @@ function removePick(ex, code, msg) {
       ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${stockText(ex)} in stock</span>`
       : L.length
         ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one, or give a new length, colour or area'}</b>${L.slice(0, 12).map(btn)}`
-        : rm && (msg || c)
-          ? html`<span class="muted">${msg || 'No product has this code'}</span>`
+        : rm && ((msg && msg.trim()) || c)
+          ? html`<span class="muted">${msg && msg.trim() ? msg : 'No product has this code'}</span>`
           : ''
   );
   /* leaving the code box redraws this; keep the same buttons so a click on one is not lost */

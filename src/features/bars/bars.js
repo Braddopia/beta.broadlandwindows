@@ -180,7 +180,7 @@ export function vBars() {
     k = barContract(D),
     L = barProducts();
   return String(html`<div class="head"><div><h1 id="barTitle">${barTitle(D)}</h1><span class="muted">Cut lengths of profile from full bars with the least waste</span></div>
-    <div class="tools"><button class="mini" ${raw(onClick('barNew'))}>Reset</button><button class="mini" ${raw(onClick('barSave'))}>Save</button><button class="mini bar-more" id="barMoreB" aria-haspopup="true" data-act="barMore" data-args="${raw(actJson(['this'], 1))}">More<span aria-hidden="true" class="svc-chev">▾</span></button><button class="mini pri" id="barToC" ${raw(onClick('barToContract'))} ${k && canSee('contracts') ? '' : raw('hidden')}>Save To Contract</button><button class="btn" ${raw(onClick('barPrint'))}>Print Cutting List</button></div></div>
+    <div class="tools"><button class="mini" ${raw(onClick('barNew'))}>Reset</button><button class="mini bar-more" id="barMoreB" aria-haspopup="true" data-act="barMore" data-args="${raw(actJson(['this'], 1))}">More<span aria-hidden="true" class="svc-chev">▾</span></button><button class="mini pri" id="barToC" ${raw(onClick('barToContract'))} ${k && canSee('contracts') ? '' : raw('hidden')}>Save To Contract</button><button class="btn" ${raw(onClick('barPrint'))}>Print Cutting List</button></div></div>
   <div class="cut-in bar-in" ${raw(onEvent('oninput', 'barEdit', 'event'))} ${raw(onEvent('onchange', 'barEdit', 'event'))}>
     <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="barJobHint">${k ? 'Contract ' + k.id + ' found: Save To Contract keeps the list with its documents' : 'Type the contract number to link the list to it'}</small></h2><div class="cut-og cut-eq">
       <div class="ff"><label for="bar_job_no">Job Number</label><input id="bar_job_no" maxlength="30" data-combo="jobs" value="${D.jobNo || ''}" autocomplete="off"></div>
@@ -329,7 +329,7 @@ export function barProfDel(pi) {
     render(true);
   });
 }
-/** (v19.18.13) the less used buttons, under More: saved lists, saw settings, booking offcuts into stock */
+/** (v19.18.13) the less used buttons, under More: saw settings, booking offcuts into stock (v19.18.30: no saved lists, the owner never keeps one) */
 export function barMore(btn) {
   if (!btn) return;
   const D = barData(),
@@ -337,7 +337,7 @@ export function barMore(btn) {
     item = (fn, t) => String(html`<button type="button" class="pm-i" ${raw(onClick('barMenu', fn))}>${t}</button>`);
   openFpop(
     btn,
-    `<div class="pm" role="menu">${item('barJobs', 'Saved Lists (' + D.jobs.length + ')')}${item('barSettings', 'Saw Settings')}${book ? item('barBook', 'Book Into Stock') : ''}</div>`
+    `<div class="pm" role="menu">${item('barSettings', 'Saw Settings')}${book ? item('barBook', 'Book Into Stock') : ''}</div>`
   );
 }
 export function barMenu(fn) {

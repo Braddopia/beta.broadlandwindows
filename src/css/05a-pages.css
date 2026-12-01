@@ -297,3 +297,5 @@ body[data-theme=dark] tbody tr:hover td,body[data-theme=dark] tbody tr:hover td.
 /* leads */
 .lref{cursor:pointer;color:var(--blue);font-family:ui-monospace,Menlo,monospace;font-size:.82rem}
 .stp.lst span{cursor:pointer}.stp.lst span:hover i{box-shadow:0 0 0 3px var(--blue-bg)}
+/* (v19.18.30) the Calendar month fills the screen: each week's height is worked out on the page (calScreenFit) */
+.cm:not(.wk) .dc2{min-height:var(--calrow,6.8rem)}

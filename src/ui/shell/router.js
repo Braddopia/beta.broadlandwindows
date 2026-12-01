@@ -19,7 +19,7 @@ import { vAdmin } from '../../features/admin/admin.js';
 import { ROLE } from '../../data/session.js';
 import { can, canSee } from '../../domain/permissions.js';
 import { HOME, setPendView, swRole } from '../../features/auth/session.js';
-import { vCalendar } from '../../features/calendar/calendar.js';
+import { calScreenFit, vCalendar } from '../../features/calendar/calendar.js';
 import { vContacts } from '../../features/contacts/contacts.js';
 import { vContracts } from '../../features/contracts/contracts.js';
 import { vDeliveries, delCalFit } from '../../features/deliveries/deliveries.js';
@@ -63,7 +63,7 @@ export const VIEWS = {
   suppliers: { t: 'Suppliers', fn: vSuppliers },
   leads: { t: 'Leads', fn: vLeads },
   contracts: { t: 'Contracts', fn: vContracts },
-  fitting: { t: 'Calendar', fn: vCalendar },
+  fitting: { t: 'Calendar', fn: vCalendar, after: calScreenFit },
   service: { t: 'Service Calls', fn: vService, after: svcMapMount },
   cutting: { t: 'Panel Optimiser', fn: vCutting },
   bars: { t: 'Cutting Optimiser', fn: vBars },

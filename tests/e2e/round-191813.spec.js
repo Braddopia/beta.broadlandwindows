@@ -30,7 +30,7 @@ test('Cutting Optimiser: typing a code again brings in the colour changed in Inv
   expect(app.errors).toEqual([]);
 });
 
-test('Cutting Optimiser: Reset, Save, More and Print showing; the rest under More; Reset clears the list', async ({
+test('Cutting Optimiser: Reset, More and Print showing (no Save, v19.18.30); the rest under More; Reset clears the list', async ({
   app,
 }) => {
   await app.go('bars');
@@ -39,9 +39,9 @@ test('Cutting Optimiser: Reset, Save, More and Print showing; the rest under Mor
       .filter((b) => !b.hidden)
       .map((b) => b.textContent.trim())
   );
-  expect(shown).toEqual(['Reset', 'Save', 'More▾', 'Print Cutting List']);
+  expect(shown).toEqual(['Reset', 'More▾', 'Print Cutting List']);
   await app.page.click('#barMoreB');
-  await expect(app.page.locator('#fpop .pm-i')).toHaveText(['Saved Lists (0)', 'Saw Settings']);
+  await expect(app.page.locator('#fpop .pm-i')).toHaveText(['Saw Settings']);
   await app.page.keyboard.press('Escape');
   await app.call('closeFpop');
   await app.page.fill('#bar_c_0_0_label', 'Kitchen');
