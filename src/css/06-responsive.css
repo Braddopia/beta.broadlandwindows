@@ -97,3 +97,46 @@
 @supports not (grid-template-columns:subgrid){
   @media(min-width:701px){.flist>.frow,.flist>.fhead{grid-template-columns:minmax(8rem,1fr) 8rem 5rem max-content!important}}
 }
+/* (v19.18.34, the owner's request) the warehouse screen on a phone: a basic handheld PDA. One column of big buttons,
+   big text, a big check-stock box; the top bar keeps only the menu and the bell */
+body.pda-on header.top #sb,body.pda-on header.top .nw,body.pda-on header.top .tsep,body.pda-on header.top #lookBtn,body.pda-on header.top #thb,body.pda-on header.top #helpBtn{display:none}
+body.pda-on header.top{justify-content:space-between}
+body.pda-on header.top .ib{width:3.2rem;height:3.2rem}body.pda-on header.top .ib svg{width:1.5rem;height:1.5rem}
+.pda-w{max-width:34rem;margin:0 auto}
+.pda-head{display:flex;flex-direction:column;gap:.15rem;margin:.2rem 0 .8rem}
+.pda-head h1{margin:0;font-size:1.9rem}
+.pda-head span{color:var(--muted);font-size:1rem}
+.pda-q{display:flex;align-items:center;gap:.6rem;min-height:4rem;padding:0 1rem;border-radius:18px;border:2px solid var(--line);background:var(--card,#fff);margin-bottom:.7rem}
+.pda-q:focus-within{border-color:var(--blue)}
+.pda-q svg{width:1.5rem;height:1.5rem;flex:none;color:var(--muted)}
+.pda-q input{flex:1;min-width:0;border:0;background:none;outline:none;box-shadow:none;font-size:1.25rem;padding:.8rem 0;color:var(--ink)}
+.pda-res:empty{display:none}
+.pda-res{display:grid;gap:.6rem;margin-bottom:1rem}
+.pda-none{margin:0;padding:1rem;border-radius:16px;background:var(--yellow-bg,#fff7d6);font-size:1.05rem;text-align:center}
+.pda-hit{border-radius:18px;border:1px solid var(--line);background:var(--card,#fff);overflow:hidden}
+.pda-hit-t{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.9rem 1rem;cursor:pointer}
+.pda-hit-t>span:first-child{display:flex;flex-direction:column;min-width:0}
+.pda-hit-t b{font-size:1.3rem;color:var(--navy)}
+.pda-hit-t small{font-size:.92rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pda-n{display:flex;flex-direction:column;align-items:center;flex:none;min-width:4.6rem;padding:.4rem .6rem;border-radius:14px}
+.pda-n b{font-size:2rem;line-height:1.05;color:inherit}
+.pda-n small{font-size:.8rem;font-weight:700;color:inherit}
+.pda-n.g{background:var(--green-bg);color:var(--green)}.pda-n.y{background:var(--yellow-bg,#fff7d6);color:#8a6100}.pda-n.r{background:var(--red-bg);color:var(--red)}
+.pda-hit-a{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.pda-s{min-height:3.6rem;border:0;background:none;font:700 1.15rem var(--body);cursor:pointer}
+.pda-s.g{color:var(--green)}.pda-s.r{color:var(--red);border-left:1px solid var(--line)}
+.pda-s:active{background:var(--line)}
+.pda-w .pda{grid-template-columns:1fr;gap:.75rem}
+.pda-w .pda-b{flex-direction:row;align-items:center;gap:1rem;min-height:86px;padding:1rem 1.1rem}
+.pda-w .pda-i{width:3.4rem;height:3.4rem;border-radius:16px;flex:none}
+.pda-w .pda-i svg{width:1.8rem;height:1.8rem}
+.pda-t{display:flex;flex-direction:column;gap:.1rem}
+.pda-w .pda-b b{font-size:1.45rem}
+.pda-w .pda-b small{font-size:.95rem}
+.pda-w .pda-b.g{border-left:6px solid var(--green)}.pda-w .pda-b.r{border-left:6px solid var(--red)}.pda-w .pda-b.y{border-left:6px solid var(--yellow)}.pda-w .pda-b.b{border-left:6px solid var(--blue)}
+.pda-p{margin-top:1rem}
+.pda-p .row b{font-size:1.1rem}
+.pda-more{text-align:center;margin:1.4rem 0 .5rem}
+.pda-more .btn{min-height:3.2rem;font-size:1.05rem}
+body[data-theme=dark] .pda-hit,body[data-theme=dark] .pda-q{background:rgba(255,255,255,.05)}
+body[data-theme=dark] .pda-hit-t b{color:#fff}

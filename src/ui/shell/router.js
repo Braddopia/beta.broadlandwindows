@@ -288,6 +288,8 @@ function draw(soft) {
   if (soft && view == lastView) morph(m, h);
   else m.innerHTML = h;
   document.body.dataset.view = view;
+  /* (v19.18.34) the warehouse screen on a phone: a plain top bar (menu and bell only) */
+  document.body.classList.toggle('pda-on', !!m.querySelector('.pda-w'));
   document.body.classList.toggle('lv', view == 'live');
   document.body.classList.toggle('vmsg', view == 'messages');
   requestAnimationFrame(() =>

@@ -15,6 +15,17 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.34
+
+- **Warehouse screen on phones** (the owner: "a really basic PDA for the warehouse", iPhone 7 size): on a phone (700px
+  or narrower) `features/auth/session.js` `HOME()` opens Stock, and `features/stock/phone-mode.js` `vPDA` draws the
+  Warehouse screen: a big Check Stock box (`pdaFind` redraws only `#pdaRes`, so the keyboard stays up; matches Stock ID,
+  code, barcode, description, location) with each hit's stock in a big number and + Add / − Remove buttons for it, then
+  four full-width buttons (Scan Barcode, Add Stock, Remove Stock, Request Stock), Running Low, My Last Moves and Show The
+  Full Inventory. `router.js` sets `body.pda-on` while it shows, and `06-responsive.css` then hides everything in the top
+  bar but the menu and bell. Stock Report and Find An Item buttons were dropped from the phone screen.
+- Tests: `tests/e2e/round-191834.spec.js`.
+
 ## Added in v19.18.33
 
 - **Calendar: click a day to add** (`features/calendar/calendar.js` `calNew`): a menu where the day was clicked with
@@ -74,25 +85,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - **Job Stock Tags magnet** (`plugTagsIn`): measured from the preview's own edge, with a 70px pull on every side,
   stronger the closer the pointer.
 - Tests: `tests/e2e/round-191831.spec.js`.
-
-## Added in v19.18.30
-
-- **Request / Remove pick** (`features/stock/item-window.js`): the Stock ID box follows every change. No match (or an
-  empty box) calls `pickClear(true)`, which clears the last product's code, description, size, colours, area,
-  location, barcode and supplier, and `ieKey`; the note under the title says "No product has Stock ID ...". A code
-  that stops matching on Remove / Request clears the rest too (`pickClear(false)` in `sync`). `removePick` auto-picks
-  whenever a different code is typed (`iePick.dataset.auto` holds the code; it used to be a one-off flag).
-- **No Colour** (`ui/forms/colour-picker.js` `pickC(k, n, h, none)`): the No Colour button passes `none`, which sets
-  `data-none`, the placeholder "No Colour" and an `.on` button, and fires `guide-used` so `guideNext` (which treats
-  `data-none` as filled) moves on.
-- **Optimisers**: Panel Optimiser `cutGuide` takes every box in `.cut-in` in screen order (job, board, pieces). Save and
-  Saved Lists are gone from both optimisers (the functions are kept, nothing calls them from the page).
-- **Job Stock Tags**: the preview leans towards the pointer (`plugTagsIn`, `.jt-pv.mag`); still with reduced motion.
-- **Calendar**: `calScreenFit` (router `after`, and `watchCalSize` on resize) sets `--calrow` so the month's weeks
-  reach the bottom of the side menu on screens 900px and wider.
-- **Lead / contract tabs**: `.rcols`, `.fin`, `.rw-todo`, `.now` inside a record window are full width (they stopped
-  at 56rem).
-- Tests: `tests/e2e/round-191830.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

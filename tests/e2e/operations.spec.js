@@ -132,7 +132,7 @@ test('phone: stock page becomes big handheld buttons', async ({ app }) => {
   await app.page.setViewportSize({ width: 390, height: 844 });
   await app.role('beta');
   await app.go('stock');
-  expect(await app.run(() => document.querySelectorAll('.pda-b').length)).toBe(6);
+  expect(await app.run(() => document.querySelectorAll('.pda-b').length)).toBe(4);
 });
 
 test('holiday days skip bank holidays and the Christmas shutdown; impossible dates are refused', async ({ app }) => {

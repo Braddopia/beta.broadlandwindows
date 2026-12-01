@@ -8,7 +8,9 @@ import { closeModal, openModal } from '../../ui/modal.js';
 import { render, setView, view } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 
-export const HOME = () => (canSee('home') ? 'home' : 'live');
+/* (v19.18.34, the owner's request) a phone opens on the warehouse screen (Stock), the CRM's handheld PDA */
+const onPhone = () => typeof matchMedia == 'function' && matchMedia('(max-width:700px)').matches;
+export const HOME = () => (onPhone() && canSee('stock') ? 'stock' : canSee('home') ? 'home' : 'live');
 /* guard for privileged actions: checked again inside the action, not just by hiding buttons */
 export function need(permission, what) {
   if (can(permission)) return true;
