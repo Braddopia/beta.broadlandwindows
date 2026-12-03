@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.45",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Stock ID Back to Normal",
+          "d": "The Stock ID box uses the same font as Item Code and every other box again, rather than the bold, spaced-out code style."
+        }
+      ]
+    },
+    {
       "version": "19.18.44",
       "date": "2026-12-03",
       "notes": [

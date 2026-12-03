@@ -143,11 +143,9 @@ body[data-theme=dark] .m-pill.req{color:#f2c14e}
 .tk-t th.tk-by,.tk-t td.tk-by{text-align:right;white-space:nowrap}
 .tk-t th.tk-in,.tk-t td.tk-in{text-align:right;padding-right:.9rem}
 @media(max-width:600px){.tk-t .tk-unit{font-size:.72rem}}
-/* (v19.18.41, the owner's request) a Stock ID reads as a code: fixed-width figures, spaced out, bold */
-.mb #f_pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;letter-spacing:.08em}
+/* (v19.18.45, the owner's request) the Stock ID box uses the same font as every other box again */
 code.sid{font-size:.9em;font-weight:700;letter-spacing:.1em;color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);padding:.08rem .4rem;margin:0 .1rem}
 body[data-theme=dark] code.sid{color:#fff}
-.mb #f_pid::placeholder{font-family:var(--body);letter-spacing:0;font-weight:400}
 /* (v19.18.43, the owner's request) "Our cost each" is worked out, not typed: it reads as a locked figure */
 .mb .ff input.calc{background:var(--card2)!important;border-style:dashed;cursor:not-allowed;pointer-events:none;font-weight:700}
 /* (v19.18.44) Inventory, Damaged: the damage reports, laid out like Movements */

@@ -14,20 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.44
+## Added in v19.18.45
 
-- **Inventory, Damaged** (`features/stock/damaged.js`): the 4th Inventory tab (`inv.v == 'damaged'`, count badge
-  `.seg2 i.cnt`). Lists `state.damage` with Open / Sorted / All (`uiState.dmg.f`). `dmgDone(id, on)` needs `money`
-  and sets `done`/`doneBy`; `dmgDel(id)` needs `manage`. The bell only shows reports that are not `done`.
-- **Job Stock Tags**: `linkSame()` copies the tag before (`T.list[k-1]`), label "Same As Tag N"; changing any tag
-  passes on down the chain.
-- **Stock Lists colours** = the colour sheet: `DEF_COLOURS` built from `CODES` (`finOf()`: `M` Matt, `MST` Matt
-  Structured). `colourSheet()` in `start/migrations.js` (flag `state.colSheet44`) swaps an existing list over and
-  keeps codes the office added (not on the old or new sheet, `OLD_SHEET_CODES`). `officeCode()` in
-  `colour-picker.js`: an office link wins only when its RAL differs from the sheet.
-- `domain/stock-lists.js` and `features/stock/damaged.js` are now registered in `main.js`.
-- Phone (`06-responsive.css`): Inventory tabs 2x2, `.t-dmg` rows as cards, `.rw-h`/`.rw-hk` wrap in record windows,
-  contract `.abd` one column.
+- The Stock ID box (`#f_pid`) is back to the normal box font: the v19.18.41 monospace rule in `05f-inventory.css` is
+  gone (owner: "just wanted it how it use to be"). `code.sid` in lists is unchanged.
+- v19.18.44 (just before): Inventory Damaged tab (`features/stock/damaged.js`), Job Stock Tags "Same As" copies the
+  tag before, Stock Lists colours are the colour sheet (`colourSheet()` migration), phone fixes. See git history.
 - Tests: `tests/e2e/round-191844.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
