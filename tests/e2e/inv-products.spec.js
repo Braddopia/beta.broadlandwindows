@@ -141,7 +141,7 @@ test('Batch Add: a line with only the code adds to the one product with it; a co
   const gasket = await product(app, '0006');
   expect(gasket.unit).toBe('Meters (M)');
   await p.click('#main button:has-text("Batch Add")');
-  await p.fill('#bn', 'GB-24, 5, 0.38, ' + gasket.supplier);
+  await p.fill('#bn', 'GB-24, 5');
   await p.click('#mbox [data-act=invNewRun]');
   const g2 = await product(app, '0006');
   expect([g2.stock, g2.unit]).toEqual([gasket.stock + 5, 'Meters (M)']);

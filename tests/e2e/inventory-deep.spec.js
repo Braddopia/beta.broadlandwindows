@@ -80,8 +80,8 @@ test('Batch Add: an existing product keeps its description and group; locations 
   await app.page.fill(
     '#bn',
     [
-      ['WR-01', 3, '1.10', p0.supplier, p0.location, p0.length, p0.cInName, p0.cOutName, 'PCS'].join('\t'),
-      ['NEWLINE1', 2, '1.00', p0.supplier, 'door locks'].join('\t'),
+      ['WR-01', 3, '1.10', p0.supplier, '', 'PCS', p0.location, p0.length, p0.cInName, p0.cOutName].join('\t'),
+      ['NEWLINE1', 2, '1.00', p0.supplier, 'Sample part', 'Each', 'door locks'].join('\t'),
     ].join('\n')
   );
   await app.page.click('#mbox [data-act=invNewRun]');

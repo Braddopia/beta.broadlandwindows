@@ -135,22 +135,18 @@ export function updLater() {
 
 /** (v19.18.24, the owner's choice) Settings, Change Log: what changed in the newest version (v19.18.43: that one only) */
 export function changeLog() {
-  /* (v19.18.43, the owner's request) only the newest version now, not the whole history */
-  const R = (typeof APP_NOTES != 'undefined' && Array.isArray(APP_NOTES) ? APP_NOTES : []).slice(0, 1);
+  /* (v19.18.43, the owner's request) only the newest version now, not the whole history; (v19.18.46, the owner's
+     request) laid out like the What's New window: the version and date under the title, no dark badge */
+  const r = (typeof APP_NOTES != 'undefined' && Array.isArray(APP_NOTES) ? APP_NOTES : [])[0];
   openModal(
     String(
-      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Change Log</h2><p class="muted">What changed in the latest update.</p><div class="chlog">${
-        R.length
-          ? R.map(
-              (r, i) =>
-                /* (v19.18.32, the owner's request) each version stands out: its number in a badge, the date beside it,
-                   and the heading stays at the top while its notes scroll */
-                html`<div class="updw-rel"><h4><span class="chl-v">Version ${r.v}</span>${r.d ? html`<span class="chl-d">${longDate(r.d)}</span>` : ''}${i == 0 ? html`<span class="chl-new">Latest</span>` : ''}</h4>${r.n.map(
-                  (n, k) =>
-                    html`<section class="updw-s c${k % 4}">${n.t ? html`<h3>${n.t}</h3>` : ''}<p>${n.d}</p></section>`
-                )}</div>`
-            )
-          : html`<p class="empty">No notes yet.</p>`
+      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><div class="chlog">${
+        r
+          ? html`<div class="updw-rel"><h2>Change Log</h2><h4>Version ${r.v}${r.d ? ' · ' + longDate(r.d) : ''}</h4>${r.n.map(
+              (n, k) =>
+                html`<section class="updw-s c${k % 4}">${n.t ? html`<h3>${n.t}</h3>` : ''}<p>${n.d}</p></section>`
+            )}</div>`
+          : html`<h2>Change Log</h2><p class="empty">No notes yet.</p>`
       }</div>`
     ),
     'md'

@@ -3,6 +3,7 @@ import { UNITS } from '../../config/constants.js';
 import { onClick, onEvent, rowClick } from '../../core/actions.js';
 import { today } from '../../core/dates.js';
 import { $, esc } from '../../core/dom.js';
+import { html } from '../../core/html.js';
 import { csvDownload } from '../../ui/download.js';
 import { m0, money, sum } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
@@ -64,9 +65,10 @@ export const pphotos = (k) => (state.pphotos[k] || []).filter(SAFE.img);
 export function vStock() {
   const v = uiState.inv.v;
   const T = openTake();
-  /* (v19.18.44, the owner's request) Damaged: the damage reports from the phone, kept to look back on */
+  /* (v19.18.44, the owner's request) Damaged: the damage reports from the phone, kept to look back on; (v19.18.46)
+     the tabs go Products, Damaged, Movements, Stock Take */
   const D = (state.damage || []).filter((d) => !d.done).length;
-  const tog = `<div class="seg2"><button class="${v == 'products' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'products')}>Products</button><button class="${v == 'moves' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'moves')}>Movements</button><button class="${v == 'take' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'take')}>Stock Take${T ? ' <i class="dotn"></i>' : ''}</button><button class="${v == 'damaged' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'damaged')}>Damaged${D ? ` <i class="cnt">${D}</i>` : ''}</button></div>`;
+  const tog = `<div class="seg2"><button class="${v == 'products' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'products')}>Products</button><button class="${v == 'damaged' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'damaged')}>Damaged${D ? ` <i class="cnt">${D}</i>` : ''}</button><button class="${v == 'moves' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'moves')}>Movements</button><button class="${v == 'take' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'take')}>Stock Take${T ? ' <i class="dotn"></i>' : ''}</button></div>`;
   return v == 'moves'
     ? vMoves(tog)
     : v == 'take'
@@ -428,8 +430,12 @@ export function invDel() {
   );
 }
 export function invNew() {
+  /* (v19.18.46, the owner's rule) a line for a product already in Inventory only needs its code and quantity; a new
+     product needs every box the Add Stock window asks for */
   openModal(
-    `<h2>Batch Add Products</h2><p class="muted">One product per line, comma or tab separated: Item Code, Qty, Cost, Supplier, Location, Length, Colour In, Colour Out, Unit. The first four are required. You can paste straight from Excel.</p><div class="ff"><textarea id="bn" rows="9" placeholder="ACET848, 20, 1.85, Example Profiles Ltd, Bay 3 Shelf B, 4MM, Black, Gold, PCS"></textarea></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="invNewRun">Add Products</button></div>`,
+    String(
+      html`<h2>Batch Add Products</h2><p class="muted">One product per line, comma or tab separated, in this order: Item Code, Qty, Cost, Supplier, Description, Unit, Location, Length, Colour In, Colour Out. You can paste straight from Excel.</p><ul class="bn-rules"><li><b>Already in Inventory:</b> Item Code and Qty are enough. Give the length and colours too when the code is more than one product.</li><li><b>New product:</b> Item Code, Qty, Cost, Supplier, Description and Unit are all needed, and both colours when the length is in metres.</li></ul><div class="ff"><textarea id="bn" rows="9" placeholder="ACET848, 20, 1.85, Example Profiles Ltd, Gasket 4mm, Each, Bay 3 Shelf B, 4MM, KL008, KL010"></textarea></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="invNewRun">Add Products</button></div>`
+    ),
     'lg'
   );
 }
@@ -458,33 +464,51 @@ export function invNewRun() {
        by hand they are split by commas */
     const c = l.split(l.includes('\t') ? /\t/ : /,/).map((x) => SAFE.text(x, 60).trim());
     if (i == 0 && /^item/i.test(c[0])) return;
-    const [item, q, cost, sup, loc, len, ci, co, un] = c,
+    const [item, q, cost, sup, desc, un, loc, len, ci, co] = c,
       qty = SAFE.num(q, { max: 1e6 }),
-      cs = SAFE.num(cost, { max: 1e6 });
-    if (!SAFE.code(item) || !(qty > 0) || !(cs > 0) || !sup) {
-      bad.push(i + 1);
+      cs = SAFE.num(cost, { max: 1e6 }),
+      code = SAFE.code(item);
+    if (!code || !(qty > 0)) {
+      bad.push(i + 1 + ': item code or quantity missing');
       return;
     }
     const uFound = UNITS.find((u) => u.toLowerCase() == String(un || '').toLowerCase()),
-      unit = uFound || 'Each';
+      codeOnly = !len && !ci && !co,
+      ex =
+        lineFor({ item: code, length: len || '-', cInName: ci || '-', cOutName: co || '-', area: '' }) ||
+        (codeOnly && sameCode(code).length == 1 ? sameCode(code)[0] : null);
     /* only the code given, and that code is several products (sizes or colours): which one is meant is not known */
-    if (!len && !ci && !co && !lineFor({ item: SAFE.code(item) }) && sameCode(SAFE.code(item)).length > 1) {
-      several.push(i + 1 + ' (' + SAFE.code(item) + ')');
+    if (!ex && codeOnly && sameCode(code).length > 1) {
+      several.push(i + 1 + ' (' + code + ')');
       return;
     }
+    /* a new product: every box the Add Stock window needs */
+    if (!ex) {
+      const miss = [
+        !(cs > 0) && 'cost',
+        !sup && 'supplier',
+        !desc && 'description',
+        !uFound && 'unit',
+        /m$/i.test(len || '') && (!ci || !co) && 'both colours',
+      ].filter(Boolean);
+      if (miss.length) {
+        bad.push(i + 1 + ': ' + code + ' is new, so it needs its ' + miss.join(', '));
+        return;
+      }
+    }
     ok.push({
-      item: SAFE.code(item),
+      item: code,
       qty,
-      cost: cs,
-      supplier: sup,
+      cost: cs > 0 ? cs : 0,
+      supplier: sup || '',
+      desc: desc || '',
       location: loc || '',
       length: len || '-',
       cInName: ci || '-',
       cOutName: co || '-',
-      unit,
-      codeOnly: !len && !ci && !co,
-      /* a line with no unit keeps the unit of the product it adds to */
-      unitGiven: !!uFound,
+      unit: uFound || '',
+      codeOnly,
+      ex,
     });
   });
   if (several.length) {
@@ -497,12 +521,7 @@ export function invNewRun() {
     return;
   }
   if (bad.length) {
-    toast(
-      'Check line' +
-        (bad.length > 1 ? 's ' : ' ') +
-        bad.slice(0, 8).join(', ') +
-        ': item, quantity, cost and supplier are required'
-    );
+    toast('Check line' + (bad.length > 1 ? 's ' : ' ') + bad.slice(0, 4).join('; '));
     return;
   }
   if (!ok.length) {
@@ -521,22 +540,23 @@ export function invNewRun() {
         added.push(o.location);
       }
     }
-    const one = o.codeOnly ? sameCode(o.item) : [],
-      ex = lineFor(o) || (one.length == 1 ? one[0] : null),
+    const ex = o.ex,
       pid = ex ? ex.pid : stkId(),
       st = (ex ? +ex.stock || 0 : 0) + o.qty;
-    if (!state.suppliers.some((s) => s.name == o.supplier)) state.suppliers.push({ name: o.supplier });
+    if (o.supplier && !state.suppliers.some((s) => s.name == o.supplier)) state.suppliers.push({ name: o.supplier });
     const base = ex
       ? {
           ...ex,
-          cost: o.cost,
-          supplier: o.supplier,
-          unit: o.unitGiven ? o.unit : ex.unit,
+          cost: o.cost || ex.cost,
+          supplier: o.supplier || ex.supplier,
+          unit: o.unit || ex.unit,
+          desc: ex.desc || o.desc,
           location: o.location || ex.location,
         }
       : {
           pid,
           item: o.item,
+          desc: o.desc,
           unit: o.unit,
           length: o.length,
           cInName: o.cInName,

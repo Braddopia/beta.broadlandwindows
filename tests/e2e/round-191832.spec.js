@@ -84,12 +84,14 @@ test('an older version that does not count saves: its new service call is still 
   expect(d.deliveries[0].items).toBe('Sample changed here');
 });
 
-test('Change Log: each version in a badge with its date; the list runs to the window edge', async ({ app }) => {
+test('Change Log: the version and its date under the title (v19.18.46); the list runs to the window edge', async ({
+  app,
+}) => {
   await app.role('staff');
   await app.go('settings');
   await app.call('changeLog');
-  await expect(app.page.locator('#mbox .chlog .chl-v').first()).toHaveText(/^Version \d+\.\d+\.\d+$/);
-  await expect(app.page.locator('#mbox .chlog .chl-new')).toHaveCount(1);
+  await expect(app.page.locator('#mbox .chlog h4')).toHaveText(/^Version \d+\.\d+\.\d+ · /);
+  await expect(app.page.locator('#mbox .chlog .chl-v')).toHaveCount(0);
   const gap = await app.run(() => {
     const l = document.querySelector('#mbox .chlog').getBoundingClientRect(),
       b = document.querySelector('#mbox').getBoundingClientRect();

@@ -144,7 +144,8 @@ body[data-theme=dark] .m-pill.req{color:#f2c14e}
 .tk-t th.tk-in,.tk-t td.tk-in{text-align:right;padding-right:.9rem}
 @media(max-width:600px){.tk-t .tk-unit{font-size:.72rem}}
 /* (v19.18.45, the owner's request) the Stock ID box uses the same font as every other box again */
-code.sid{font-size:.9em;font-weight:700;letter-spacing:.1em;color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);padding:.08rem .4rem;margin:0 .1rem}
+/* (v19.18.46, the owner's request) the Stock ID under a product window's title is in the page's own font too */
+code.sid{font:700 1em var(--body);color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);padding:.08rem .4rem;margin:0 .1rem}
 body[data-theme=dark] code.sid{color:#fff}
 /* (v19.18.43, the owner's request) "Our cost each" is worked out, not typed: it reads as a locked figure */
 .mb .ff input.calc{background:var(--card2)!important;border-style:dashed;cursor:not-allowed;pointer-events:none;font-weight:700}

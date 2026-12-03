@@ -14,13 +14,20 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.45
+## Added in v19.18.46
 
-- The Stock ID box (`#f_pid`) is back to the normal box font: the v19.18.41 monospace rule in `05f-inventory.css` is
-  gone (owner: "just wanted it how it use to be"). `code.sid` in lists is unchanged.
-- v19.18.44 (just before): Inventory Damaged tab (`features/stock/damaged.js`), Job Stock Tags "Same As" copies the
-  tag before, Stock Lists colours are the colour sheet (`colourSheet()` migration), phone fixes. See git history.
-- Tests: `tests/e2e/round-191844.spec.js`.
+- **Batch Add** (`invNew`/`invNewRun` in `features/stock/stock.js`), owner's choice: columns Item Code, Qty, Cost,
+  Supplier, Description, Unit, Location, Length, Colour In, Colour Out. A line matching a product in Inventory needs
+  only code + qty (blank cost/supplier/unit keep the product's). A new product needs cost, supplier, description and a
+  unit from `UNITS`, and both colours when the length ends in M; refused lines are named in the toast.
+- Inventory tabs: Products, Damaged, Movements, Stock Take.
+- `code.sid` (Stock ID under the product window title) uses `var(--body)`; `#f_pid` lost its monospace in v19.18.45.
+- **Change Log** (`changeLog()` in `ui/shell/update-card.js`): title, then `h4` "Version x · date" in grey, then the
+  notes, like What's New; no `.chl-v` badge.
+- **Colour picker** (`cpOpen`): the Window And Door Finishes section and `FINISH`/`FIN_RAL` are gone; `codesH()` lists
+  the codes under sticky `.cp-rg` range headings in one `.cp-codes` scroll box. The swatch read-out (`.sws-h`,
+  `listenForSwatchHover`) is removed.
+- Tests: `tests/e2e/round-191846.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,

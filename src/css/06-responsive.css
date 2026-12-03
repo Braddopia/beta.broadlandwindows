@@ -226,7 +226,7 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .mb .sws-r{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:5px 4px;margin:-5px -4px}
   .mb .sws-r::-webkit-scrollbar{display:none}
   .mb .sws .sw{flex:none;width:30px;height:30px}
-  .mb .sws-t{flex-wrap:wrap;row-gap:.35rem}.mb .sws-h{flex-basis:100%;margin-left:0;min-height:1.2em;line-height:1.2}
+  .mb .sws-t{flex-wrap:wrap;row-gap:.35rem}
   .mb .sws .mini{flex:none;height:auto;min-height:1.9rem;padding:0 .55rem;font-size:.78rem;white-space:nowrap}
 }
 /* the yellow bird sun only shows in the phone's top bar */

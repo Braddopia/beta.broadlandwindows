@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "19.18.46",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Batch Add Checks New Products",
+          "d": "Batch Add now goes Item Code, Qty, Cost, Supplier, Description, Unit, Location, Length, Colour In, Colour Out. A product already in Inventory only needs its code and quantity. A new product needs its cost, supplier, description and unit (and both colours when the length is in metres), and the message says which line is missing what."
+        },
+        {
+          "t": "Inventory Tabs Reordered",
+          "d": "The Inventory tabs now go Products, Damaged, Movements, Stock Take."
+        },
+        {
+          "t": "Stock ID in the Normal Font",
+          "d": "The Stock ID under a product window's title is now in the same font as the rest of the page."
+        },
+        {
+          "t": "Simpler Change Log",
+          "d": "The Change Log now looks like the What's New window: the version and date in grey under the title, with no dark blue badge."
+        },
+        {
+          "t": "Colour Picker Tidied",
+          "d": "The colour picker now shows only our colour codes, grouped under KL, SEN and CWD in one scrolling list at the same size. The Window And Door Finishes section is gone. Pointing at or tapping a swatch no longer shows its name above the swatches."
+        }
+      ]
+    },
+    {
       "version": "19.18.45",
       "date": "2026-12-03",
       "notes": [

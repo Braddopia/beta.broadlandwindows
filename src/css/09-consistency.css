@@ -397,3 +397,9 @@ body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}
 body[data-theme=dark] .chlog .chl-v{background:#2b8fe0}
 body[data-theme=dark] .chlog .chl-new{color:#5fd39b;background:rgba(95,211,155,.14)}
 @media(max-width:560px){.chlog{margin:0 -1rem;padding:0 1rem 1rem}.chlog .updw-rel h4{margin:0 -1rem .2rem;padding:.55rem 1rem;flex-wrap:wrap}}
+/* (v19.18.46, the owner's request) the Change Log reads like the What's New window: title, then the version and date
+   in grey under it, then the notes; no dark version badge or banded heading */
+.chlog .updw-rel h2{margin:0 0 .15rem}
+.chlog .updw-rel h4{position:static;display:block;margin:0 0 .5rem;padding:0;background:none;border:0;font:500 .85rem var(--body);color:var(--muted)}
+.chlog .updw-rel:first-child{margin-top:0}
+

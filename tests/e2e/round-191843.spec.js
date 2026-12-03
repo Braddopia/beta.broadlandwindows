@@ -4,9 +4,7 @@
 // footer buttons sharing the width.
 const { test, expect } = require('../helpers');
 
-test('colour boxes offer the KL, SEN and CWD codes; pointing at one reads out its code, name and RAL', async ({
-  app,
-}) => {
+test('colour boxes offer the KL, SEN and CWD codes; picking one writes its code and RAL', async ({ app }) => {
   const p = app.page;
   await app.role('staff');
   await app.go('stock');
@@ -25,10 +23,8 @@ test('colour boxes offer the KL, SEN and CWD codes; pointing at one reads out it
   await expect(w.locator('.sw:visible')).toHaveCount(17);
   await w.locator('.sgt', { hasText: 'CWD' }).click();
   await expect(w.locator('.sw:visible')).toHaveCount(15);
-  // pointing at a swatch reads it out; picking it writes the code with its RAL
+  // picking a swatch writes the code with its RAL (v19.18.46: no read-out when one is pointed at)
   await w.locator('.sgt', { hasText: 'KL' }).click();
-  await w.locator('.sw[data-tip^=KL005]').hover();
-  await expect(w.locator('.sws-h')).toHaveText('KL005 · Anthracite Grey · RAL 7016M');
   await w.locator('.sw[data-tip^=KL005]').click();
   await expect(p.locator('#f_cInName')).toHaveValue('KL005 (RAL 7016M)');
   await expect(w.locator('.sw.on')).toHaveCount(1);
