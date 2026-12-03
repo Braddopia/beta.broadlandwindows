@@ -1217,7 +1217,7 @@ body.tv .main::after,body.vmsg .main::after,body.lv .main::after{display:none}
 .cut-r-parts{grid-template-columns:.7rem minmax(0,1fr) 5.4rem 5.4rem 5rem 6.6rem minmax(9rem,14rem) 2rem}
 @media(max-width:1100px) and (min-width:701px){.cut-r-parts{grid-template-columns:.7rem minmax(0,1fr) 5.4rem 5.4rem 5rem 6.6rem 2rem}.cut-r-parts .cut-f-on{grid-column:2/7;grid-row:2}.cut-r-parts .cut-x{grid-row:1;grid-column:7}}
 @media(max-width:700px){.cut-r-parts .cut-f-on{grid-column:2/4}}
-/* (v19.18.43) Job Stock Tags: "Same As Tag 1" sits inside the job number box, on the right, like the barcode tick */
+/* (v19.18.43) Job Stock Tags: "Same As Tag N" (the tag before) sits inside the job number box, on the right, like the barcode tick */
 .jt-same-w{position:relative}
 .jt-same-w input[type=text],.jt-same-w input:not([type]){padding-right:9.5rem}
 .jt-same-w .cbl.jt-same{position:absolute;right:.5rem;top:50%;transform:translateY(-50%);margin:0;padding:.22rem .6rem;border-radius:7px;background:var(--card2);font-size:.8rem;white-space:nowrap;cursor:pointer}

@@ -58,7 +58,8 @@ test('Stock Lists: an administrator adds a location and links a colour code; pro
   await expect(app.page.locator('#cpop .cp-codes')).toContainText('KL016');
   await app.page.fill('#cpRal', '7032');
   await app.page.dispatchEvent('#cpRal', 'input');
-  await expect(app.page.locator('#cpSug')).toContainText('KL016 (RAL 7032 Matt)');
+  /* (v19.18.44) KL016 is on the office colour sheet, so it reads as the sheet writes it */
+  await expect(app.page.locator('#cpSug')).toContainText('KL016 · Pebble Grey · RAL 7032M');
   await app.closeAll();
   /* the Inventory filter by group finds it */
   await app.run(() => {

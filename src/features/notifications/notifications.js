@@ -96,25 +96,28 @@ export function ncData() {
       })
     );
   /* (v19.18.41) a damaged item reported from the phone stays on the office's list until it is cleared */
-  (state.damage || []).forEach((d) =>
-    alr.push({
-      k: 'Damaged',
-      t: d.qty + ' × ' + d.code + (d.cIn || d.cOut ? ' (' + [d.cIn, d.cOut].filter(Boolean).join(' / ') + ')' : ''),
-      s:
-        'Job ' +
-        d.job +
-        ': ' +
-        d.why +
-        '. ' +
-        d.by +
-        ', ' +
-        fd(new Date(d.at).toISOString().slice(0, 10)) +
-        ' ' +
-        d.time,
-      key: 'dmg:' + d.id,
-      stock: 1,
-    })
-  );
+  /* (v19.18.44) until it is marked Sorted on Inventory, Damaged */
+  (state.damage || [])
+    .filter((d) => !d.done)
+    .forEach((d) =>
+      alr.push({
+        k: 'Damaged',
+        t: d.qty + ' × ' + d.code + (d.cIn || d.cOut ? ' (' + [d.cIn, d.cOut].filter(Boolean).join(' / ') + ')' : ''),
+        s:
+          'Job ' +
+          d.job +
+          ': ' +
+          d.why +
+          '. ' +
+          d.by +
+          ', ' +
+          fd(new Date(d.at).toISOString().slice(0, 10)) +
+          ' ' +
+          d.time,
+        key: 'dmg:' + d.id,
+        stock: 1,
+      })
+    );
   /* (v19.18.27) a delivery with something missing or damaged stays on the list until it is sorted out */
   state.deliveries.filter(dToSort).forEach((d) =>
     alr.push({

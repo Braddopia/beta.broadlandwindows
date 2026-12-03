@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.44",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Inventory: Damaged",
+          "d": "A new Damaged tab in Inventory keeps every damage report to look back on: product, colours, job, quantity, what is wrong, photos and who reported it. Open, Sorted and All filters. Administrators mark a report Sorted (it then leaves the bell) or reopen it."
+        },
+        {
+          "t": "Same As the Tag Before",
+          "d": "On Job Stock Tags each tag's Same As tick now copies the tag before it: tag 2 matches tag 1, tag 3 matches tag 2, and so on. Change an earlier tag and the ones after it follow."
+        },
+        {
+          "t": "Stock Lists Use the Colour Sheet",
+          "d": "The colour codes in Stock Lists are now the office colour sheet (KL, SEN and CWD with their RAL and finish, KL14ST and KL15ST as Matt Structured). Codes the office added itself are kept."
+        },
+        {
+          "t": "Phone Fixes",
+          "d": "Inventory's four tabs fit two by two, damage reports show as cards, and the supplier and contract windows no longer run off the side of the screen."
+        }
+      ]
+    },
+    {
       "version": "19.18.43",
       "date": "2026-12-03",
       "notes": [

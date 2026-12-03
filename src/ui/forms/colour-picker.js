@@ -10,9 +10,9 @@ import { codeFind, codeOf, codeText } from '../../domain/stock-lists.js';
 export function nameHex(n) {
   const t = String(n || '').trim();
   if (!t || t == '-') return '';
-  /* a code the office linked to a RAL colour in Stock Lists comes first, then our KL, SEN and CWD codes */
-  const oc = codeOf(t);
-  if (oc && oc.ral) return codeHex(oc);
+  /* our KL, SEN and CWD codes, unless the office linked that code to a different RAL colour in Stock Lists */
+  const oc = officeCode(t);
+  if (oc) return codeHex(oc);
   const k = codeIn(t);
   if (k) return k[4];
   const p = PRE.find(([a]) => a.toLowerCase() == colBase(t).toLowerCase());
@@ -84,16 +84,24 @@ export function listenForSwatchHover() {
   document.addEventListener('pointerout', hide);
   document.addEventListener('focusout', hide);
 }
+/** (v19.18.44) the office's Stock Lists entry for a code, when it is linked to a RAL colour the sheet does not give it
+    (the sheet's own links read as the sheet writes them: "KL005 (RAL 7016M)") */
+function officeCode(t) {
+  const oc = codeOf(t);
+  if (!oc || !oc.ral) return null;
+  const kc = codeIn(t);
+  return kc && String(kc[3]).slice(0, 4) == oc.ral ? null : oc;
+}
 /* the screen colour of a colour code: its RAL colour, or grey until it is linked */
 const codeHex = (c) => (c && c.ral && (RAL.find((r) => r[0] == c.ral) || [])[2]) || '#8a8a8a';
 /** a colour code typed into a colour box ("kl016") becomes "KL016 (RAL 7032 Matt)" with its colour */
 export function colCodeIn(k) {
   const el = $('#f_' + k);
   if (!el) return;
-  /* a code the office linked to a RAL colour in Stock Lists first, then one of our colour codes ("kl005", "bl"):
-     written out with its RAL, and its range shown */
-  const c = codeOf(el.value);
-  if (c && c.ral) return pickC(k, codeText(c), codeHex(c));
+  /* one of our colour codes ("kl005", "bl") written out with its RAL, and its range shown; a code the office linked
+     to a different RAL colour in Stock Lists (or one only the office has) as the office linked it */
+  const c = officeCode(el.value);
+  if (c) return pickC(k, codeText(c), codeHex(c));
   const kc = codeIn(el.value);
   if (kc) {
     swRange(k, rangeOf(kc));
@@ -325,12 +333,12 @@ export function cpRalIn(v) {
       .replace(/^RAL\s*/, ''),
     ours = q
       ? CODES.filter(
-          (c) =>
-            (c[0].startsWith(q) || (c[1] && c[1] == q) || (c[3] && c[3].startsWith(q))) &&
-            !(codeOf(c[0]) && codeOf(c[0]).ral)
+          (c) => (c[0].startsWith(q) || (c[1] && c[1] == q) || (c[3] && c[3].startsWith(q))) && !officeCode(c[0])
         ).slice(0, 4)
       : [],
-    codes = codeFind(v).slice(0, Math.max(1, 6 - ours.length)),
+    codes = codeFind(v)
+      .filter((c) => !codeIn(c.code) || officeCode(c.code))
+      .slice(0, Math.max(1, 6 - ours.length)),
     codeBtns =
       ours
         .map(

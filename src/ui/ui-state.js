@@ -24,6 +24,8 @@ export const uiState = {
   },
   take: { area: '', f: 'all', q: '', show: false, page: 1, per: 100 },
   mov: { f: 'all', sort: '', dir: 1, page: 1, per: 50 },
+  /* (v19.18.44) Inventory, Damaged: open reports first */
+  dmg: { f: 'open', page: 1, per: 50 },
   cal: { m: 'month', o: 0, sd: null, who: '', ly: {} },
   hol: { m: 0, v: 'chart', cm: new Date().getMonth(), y: new Date().getFullYear(), brush: '' },
   rep: { t: 'summary' },

@@ -150,3 +150,11 @@ body[data-theme=dark] code.sid{color:#fff}
 .mb #f_pid::placeholder{font-family:var(--body);letter-spacing:0;font-weight:400}
 /* (v19.18.43, the owner's request) "Our cost each" is worked out, not typed: it reads as a locked figure */
 .mb .ff input.calc{background:var(--card2)!important;border-style:dashed;cursor:not-allowed;pointer-events:none;font-weight:700}
+/* (v19.18.44) Inventory, Damaged: the damage reports, laid out like Movements */
+.seg2 i.cnt{display:inline-grid;place-items:center;min-width:1.15rem;height:1.15rem;margin-left:.35rem;padding:0 .3rem;border-radius:999px;background:var(--red);color:#fff;font:700 .68rem/1 var(--body);font-style:normal}
+.t-dmg .m-when,.t-dmg .d-job,.t-dmg .d-qty,.t-dmg .m-st{text-align:center;white-space:nowrap}
+.t-dmg .m-by{white-space:nowrap}
+.t-dmg .d-why span{display:block;white-space:normal;line-height:1.35}
+.t-dmg .d-why .gal{display:flex;gap:.3rem;margin-top:.35rem}.t-dmg .d-why .gal img{width:2.6rem;height:2.6rem;object-fit:cover;border-radius:6px;cursor:zoom-in}
+.t-dmg tr.m-faded td{opacity:.6}
+.t-dmg .i-item small{display:block;color:var(--muted);font-size:.76rem}

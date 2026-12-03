@@ -41,6 +41,7 @@ import { need } from '../auth/session.js';
 import { repBtn } from './reports.js';
 import { stockForm, viewItem } from './item-window.js';
 import { openTake, vTake } from './stock-take.js';
+import { vDamaged } from './damaged.js';
 import { srchMatch, srchText } from '../search/search.js';
 import { isPhone, vPDA } from './phone-mode.js';
 import { SUPN, suppliersPanel } from '../suppliers/suppliers.js';
@@ -63,8 +64,16 @@ export const pphotos = (k) => (state.pphotos[k] || []).filter(SAFE.img);
 export function vStock() {
   const v = uiState.inv.v;
   const T = openTake();
-  const tog = `<div class="seg2"><button class="${v == 'products' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'products')}>Products</button><button class="${v == 'moves' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'moves')}>Movements</button><button class="${v == 'take' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'take')}>Stock Take${T ? ' <i class="dotn"></i>' : ''}</button></div>`;
-  return v == 'moves' ? vMoves(tog) : v == 'take' ? vTake(invNav(tog)) : vProducts(tog);
+  /* (v19.18.44, the owner's request) Damaged: the damage reports from the phone, kept to look back on */
+  const D = (state.damage || []).filter((d) => !d.done).length;
+  const tog = `<div class="seg2"><button class="${v == 'products' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'products')}>Products</button><button class="${v == 'moves' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'moves')}>Movements</button><button class="${v == 'take' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'take')}>Stock Take${T ? ' <i class="dotn"></i>' : ''}</button><button class="${v == 'damaged' ? 'on' : ''}" ${onClick('setUI', 'inv.v', 'damaged')}>Damaged${D ? ` <i class="cnt">${D}</i>` : ''}</button></div>`;
+  return v == 'moves'
+    ? vMoves(tog)
+    : v == 'take'
+      ? vTake(invNav(tog))
+      : v == 'damaged'
+        ? vDamaged(invNav(tog), invMain())
+        : vProducts(tog);
 }
 export function invFiltered() {
   const I = uiState.inv,

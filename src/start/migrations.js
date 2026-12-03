@@ -15,7 +15,7 @@ import { pinMake } from '../features/auth/pins.js';
 import { fitSync } from '../features/contracts/finance-step.js';
 import { conOf } from '../features/suppliers/suppliers.js';
 import { custToBook } from '../features/contacts/customer-book.js';
-import { DEF_COLOURS, DEF_GROUPS, DEF_LOCS } from '../domain/stock-lists.js';
+import { DEF_COLOURS, DEF_GROUPS, DEF_LOCS, OLD_SHEET_CODES } from '../domain/stock-lists.js';
 
 export function migrate() {
   const s0 = seed();
@@ -416,6 +416,20 @@ export function sampleRefresh() {
 /** (v19.18.32, the owner's request) sample stock lines show their colours as the colour boxes write them, with the RAL:
     "White" becomes "White (RAL 9016)". Only lines nobody has changed (no _meta stamp); a product's key ignores the RAL,
     so nothing stops matching. */
+/** (v19.18.44, the owner's choice) the Stock Lists colour codes become the office colour sheet: the old sheet's codes
+    go, the new sheet's come in, and any code the office added themselves stays (with its RAL link) */
+export function colourSheet() {
+  if (state.colSheet44) return;
+  state.colSheet44 = 1;
+  const L = state.stockLists;
+  if (!L || !Array.isArray(L.colours)) return;
+  const D = DEF_COLOURS(),
+    mine = L.colours.filter(
+      (c) => c && c.code && !OLD_SHEET_CODES.includes(c.code) && !D.some((d) => d.code == c.code)
+    );
+  L.colours = [...D, ...mine];
+  store();
+}
 export function sampleRal() {
   if (state.sampleRal) return;
   state.sampleRal = 1;

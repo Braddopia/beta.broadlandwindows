@@ -45,6 +45,7 @@ import * as domainService from './domain/service.js';
 import * as domainPostcode from './domain/postcode.js';
 import * as domainStockTake from './domain/stock-take.js';
 import * as domainStock from './domain/stock.js';
+import * as domainStockLists from './domain/stock-lists.js';
 import * as featuresAdminAdmin from './features/admin/admin.js';
 import * as featuresAuthPins from './features/auth/pins.js';
 import * as featuresAuthSession from './features/auth/session.js';
@@ -117,6 +118,7 @@ import * as featuresStockReports from './features/stock/reports.js';
 import * as featuresStockStockTake from './features/stock/stock-take.js';
 import * as featuresStockStock from './features/stock/stock.js';
 import * as featuresStockStockLists from './features/stock/stock-lists.js';
+import * as featuresStockDamaged from './features/stock/damaged.js';
 import * as featuresSuppliersSuppliers from './features/suppliers/suppliers.js';
 import * as featuresTourTour from './features/tour/tour.js';
 import * as integrationsHallmark from './integrations/hallmark.js';
@@ -194,6 +196,7 @@ const modules = {
   domainGroups,
   domainPostcode,
   domainStock,
+  domainStockLists,
   domainStockTake,
   featuresAdminAdmin,
   featuresAuthPins,
@@ -265,6 +268,7 @@ const modules = {
   featuresStockReports,
   featuresStockStock,
   featuresStockStockLists,
+  featuresStockDamaged,
   featuresStockStockTake,
   featuresSuppliersSuppliers,
   featuresTourTour,
@@ -346,6 +350,7 @@ featuresStockPhoneMode.watchPhoneSize();
 startMigrations.migrateCustomers();
 startMigrations.custBook();
 startMigrations.stockListsInit();
+startMigrations.colourSheet();
 startMigrations.sampleRefresh();
 startMigrations.sampleStockRefresh();
 startMigrations.sampleRoll();

@@ -41,17 +41,18 @@ export function tagData() {
   T.warn = caps(T.warn ?? TAG_WARN);
   T.note = caps(T.note ?? TAG_NOTE);
   T.recent = Array.isArray(T.recent) ? T.recent : [];
-  /* (v19.18.43) the first tag is never "Same As Tag 1"; the others that are follow it */
+  /* (v19.18.43) the first tag has no tag before it to be the same as */
   T.list[0].same = 0;
   linkSame(T);
   return T;
 }
-/** (v19.18.43, the owner's request) tags ticked "Same As Tag 1" take its job number and name (one job, a tag for each
-    colour); returns the ones that changed */
+/** (v19.18.43, the owner's request) a tag ticked "Same As Tag N" takes the job number and name of the tag before it
+    (one job, a tag for each colour). (v19.18.44) The tag before, not always tag 1: 2 matches 1, 3 matches 2 and so on,
+    so a run of ticked tags all follow the first one. Returns the ones that changed. */
 function linkSame(T) {
-  const a = T.list[0];
   return T.list.filter((t, k) => {
-    if (!k || !t.same || (t.jobNo == a.jobNo && t.jobName == a.jobName)) return false;
+    const a = T.list[k - 1];
+    if (!a || !t.same || (t.jobNo == a.jobNo && t.jobName == a.jobName)) return false;
     t.jobNo = a.jobNo;
     t.jobName = a.jobName;
     return true;
@@ -209,8 +210,8 @@ export function vTags() {
       <div class="jt-g">
         <div class="ff jt-f-no"><label for="tag_${i}_jobNo">Job Number</label>${
           i
-            ? /* (v19.18.43) tag 2 onwards: a tick inside the box takes tag 1's job number and name */
-              html`<div class="jt-same-w ${t.same ? 'on' : ''}">${box('tag_' + i + '_jobNo', { max: 30, combo: t.same ? '' : 'jobs', ro: !!t.same }, t.jobNo)}<label class="cbl jt-same"><input type="checkbox" id="tag_${i}_same" ${raw(t.same ? 'checked' : '')}> Same As Tag 1</label></div>`
+            ? /* (v19.18.43) tag 2 onwards: a tick inside the box takes the tag before's job number and name */
+              html`<div class="jt-same-w ${t.same ? 'on' : ''}">${box('tag_' + i + '_jobNo', { max: 30, combo: t.same ? '' : 'jobs', ro: !!t.same }, t.jobNo)}<label class="cbl jt-same"><input type="checkbox" id="tag_${i}_same" ${raw(t.same ? 'checked' : '')}> Same As Tag ${i}</label></div>`
             : box('tag_' + i + '_jobNo', { max: 30, combo: 'jobs' }, t.jobNo)
         }</div>
         <div class="ff jt-f-name"><label for="tag_${i}_jobName">Job Name</label>${box('tag_' + i + '_jobName', { max: 80, ro: !!(i && t.same) }, t.jobName)}</div>
@@ -299,8 +300,8 @@ export function tagEdit(e) {
     }
     const pv = $('#tagPv_' + i);
     if (pv) pv.innerHTML = tagSheet(full(T, t));
-    /* tag 1's job number or name changed: the tags that are the same as it follow (their tab shows the number) */
-    if (i == 0 && (k == 'jobNo' || k == 'jobName'))
+    /* a job number or name changed: the tags after it that are the same follow (their tab shows the number) */
+    if (k == 'jobNo' || k == 'jobName')
       linkSame(T).forEach((x) => {
         const j = T.list.indexOf(x),
           tab = document.querySelectorAll('#main .jt-tab')[j];

@@ -2,6 +2,7 @@
    colour codes used on the stock sheet, each linked to its RAL colour and finish (KL016 is RAL 7032 Matt).
    An administrator keeps them up to date in Inventory, Stock Lists. Plain data and functions (tests/unit). */
 import { state } from '../data/state.js';
+import { CODES } from '../config/colours.js';
 
 /* from the office stock sheet (locations named after a person are added by the office, not kept here) */
 export const DEF_LOCS = ['Door Locks', 'Solar', 'Window Handles', 'Tilt & Turn', 'T/V'];
@@ -27,16 +28,20 @@ export const STOCK_AREAS = [
   'Blue Container',
   'Green Container',
 ];
-export const FINISHES = ['Matt', 'Satin', 'Gloss', 'Textured', 'Woodgrain', 'Anodised', 'Other'];
-/* the colour codes on the stock sheet; a RAL code links to its own number, KL016 is RAL 7032 Matt, the rest are
-   linked by the office */
-const SHEET_CODES =
-  'SSS SAN WP BL SA RAL2001 RAL6001 RAL1015 RAL1019 RAL6003 SEN012 SEN002 SEN018 SEN010 SEN015 SEN003 SEN014 CWD001 KL14ST CWD002 KL15ST RAL1013 RAL7030 RAL7012 RAL7037 RAL7026 RAL7011 KL017 RAL7044 KL016 RAL7009 RAL7038 RAL7005 RAL7043 RAL9002 18B29M RAL8007 RAL9003 KL006 RAL8015 KL013 RAL9011 RAL7031 SEN004 KL015ST RAL7021 RAL7023';
+export const FINISHES = ['Matt', 'Matt Structured', 'Satin', 'Gloss', 'Textured', 'Woodgrain', 'Anodised', 'Other'];
+/** (v19.18.44, the owner's choice) the colour codes are the office colour sheet (config/colours.js CODES): KL linked to
+    its RAL ("7016M" is RAL 7016 Matt, "7016MST" Matt Structured), SEN and CWD with no RAL */
+export const finOf = (s) => (/MST$/i.test(s) ? 'Matt Structured' : /M$/i.test(s) ? 'Matt' : '');
 export const DEF_COLOURS = () =>
-  SHEET_CODES.split(' ').map((code) => {
-    const m = /^RAL(\d{4})$/.exec(code);
-    return { code, ral: m ? m[1] : code == 'KL016' ? '7032' : '', fin: code == 'KL016' ? 'Matt' : '' };
+  CODES.map((c) => {
+    const m = /^(\d{4})/.exec(String(c[3]).replace(/\s+/g, ''));
+    return { code: c[0], ral: m ? m[1] : '', fin: m ? finOf(c[3]) : '' };
   });
+/** the codes on the old stock sheet (until v19.18.44), so a list the office never changed can be told apart */
+export const OLD_SHEET_CODES =
+  'SSS SAN WP BL SA RAL2001 RAL6001 RAL1015 RAL1019 RAL6003 SEN012 SEN002 SEN018 SEN010 SEN015 SEN003 SEN014 CWD001 KL14ST CWD002 KL15ST RAL1013 RAL7030 RAL7012 RAL7037 RAL7026 RAL7011 KL017 RAL7044 KL016 RAL7009 RAL7038 RAL7005 RAL7043 RAL9002 18B29M RAL8007 RAL9003 KL006 RAL8015 KL013 RAL9011 RAL7031 SEN004 KL015ST RAL7021 RAL7023'.split(
+    ' '
+  );
 
 /** the lists in use: what the office has set, or the defaults until then */
 export function stockLists() {

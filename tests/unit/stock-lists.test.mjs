@@ -9,11 +9,16 @@ test('until the office sets them, the lists come from the stock sheet', () => {
   const L = stockLists();
   assert.ok(L.locs.includes('T/V'));
   assert.ok(L.groups.includes('Door Cylinders'));
-  assert.equal(L.colours.length, 47);
+  /* (v19.18.44) the office colour sheet: 17 KL, 24 SEN, 15 CWD */
+  assert.equal(L.colours.length, 56);
 });
 test('a colour code reads with its RAL colour and finish', () => {
   const C = DEF_COLOURS();
   assert.equal(codeText(C.find((c) => c.code == 'KL016')), 'KL016 (RAL 7032 Matt)');
+  assert.equal(codeText(C.find((c) => c.code == 'KL14ST')), 'KL14ST (RAL 7016 Matt Structured)');
+  assert.equal(codeText(C.find((c) => c.code == 'KL009')), 'KL009');
+  assert.equal(codeText(C.find((c) => c.code == 'SEN002')), 'SEN002');
+  assert.ok(!C.some((c) => c.code == 'WW'));
   assert.equal(codeText(C.find((c) => c.code == 'RAL7016') || { code: 'RAL7016', ral: '7016' }), 'RAL7016 (RAL 7016)');
   assert.equal(codeText({ code: 'SSS' }), 'SSS');
 });

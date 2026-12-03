@@ -14,30 +14,25 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.43
+## Added in v19.18.44
 
-- **Colour codes** (`config/colours.js`): `CODES` holds the owner's colour sheet as `[code, short name, colour name, RAL as
-  on the sheet, swatch]` in three `RANGES` (KL, SEN, CWD). `codeIn()` finds a code in any text (also `BL`/`WP`),
-  `codeLabel()` is what goes in the box (`KL005 (RAL 7016M)`, `SEN002 (Beige)`), `codeTip()` the read-out. `PRE` (the
-  old Black/Grey/White presets) is kept only so colours saved by name still get their dot. A code the office linked
-  to a RAL in Stock Lists wins over the built-in one (`nameHex`, `colCodeIn`, `cpRalIn`).
-- **Colour box tray** (`ui/forms/colour-picker.js`): `.sws` with `.sws-t` (No Colour, `.sgt` range buttons via
-  `swRange`, `.sws-h` read-out) and `.sws-r` (swatches, `data-g` hides the other ranges). The read-out is filled by
-  `listenForSwatchHover()` (start-up step in `main.js`). On a phone `.sws-r` slides sideways and `.sws-h` keeps its
-  line so a tap never moves the swatches.
-- **Job Stock Tags**: `t.same` with `linkSame()` in `tags.js`; tag 1 never has it.
-- **Item window**: Unit `['', ...UNITS]`, required on Add/Edit; `#f_netCost.calc` is not focusable; `rmLock()` now
-  covers Remove and Request before a pick (only Stock ID and item code open); `removePick()` sets the barcode from
-  the product and the different-barcode tick.
-- **Updates**: `checkVersion` every 15s and on the first touch/key/mouse after a minute idle (`desktop-app.js`).
-- **Change Log** (Settings) shows `APP_NOTES[0]` only; this file keeps the latest version only (owner's rule).
-- Phone: `.tsun` in the top bar's flow after `#mnb`; `.mact` a grid of equal buttons (two a row from three).
-- Tests: `tests/e2e/round-191843.spec.js`.
+- **Inventory, Damaged** (`features/stock/damaged.js`): the 4th Inventory tab (`inv.v == 'damaged'`, count badge
+  `.seg2 i.cnt`). Lists `state.damage` with Open / Sorted / All (`uiState.dmg.f`). `dmgDone(id, on)` needs `money`
+  and sets `done`/`doneBy`; `dmgDel(id)` needs `manage`. The bell only shows reports that are not `done`.
+- **Job Stock Tags**: `linkSame()` copies the tag before (`T.list[k-1]`), label "Same As Tag N"; changing any tag
+  passes on down the chain.
+- **Stock Lists colours** = the colour sheet: `DEF_COLOURS` built from `CODES` (`finOf()`: `M` Matt, `MST` Matt
+  Structured). `colourSheet()` in `start/migrations.js` (flag `state.colSheet44`) swaps an existing list over and
+  keeps codes the office added (not on the old or new sheet, `OLD_SHEET_CODES`). `officeCode()` in
+  `colour-picker.js`: an office link wins only when its RAL differs from the sheet.
+- `domain/stock-lists.js` and `features/stock/damaged.js` are now registered in `main.js`.
+- Phone (`06-responsive.css`): Inventory tabs 2x2, `.t-dmg` rows as cards, `.rw-h`/`.rw-hk` wrap in record windows,
+  contract `.abd` one column.
+- Tests: `tests/e2e/round-191844.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
-- (v19.18.43) The colour sheet was cut off on the right: is KL009 (WP) just "SA018E", and what do "MST" (KL14ST, KL15ST) and the cut-off words after KL008, KL012 and KL013 say? Taken as Matt Structured, Black and Metallic for now.
-- (v19.18.43) Should Stock Lists' colour codes (used for typing in a code) be replaced by the same KL/SEN/CWD sheet?
-- Damage reports cleared from the bell can't be looked back at: want a Damaged list (e.g. a tab in Inventory)?
+- (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,
+  e.g. "CRM Administrators" and "CRM Staff", instead of the Approved People list in Admin Console?
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?
 - Should a customer's contacts also go into the Contact Book?
