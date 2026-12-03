@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "19.18.50",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Top of the Screen Fades Into the Bar",
+          "d": "On iPhones and the Mac app, the bar at the very top (clock, battery or window title) is one flat colour set by the device. The page now starts in exactly that colour and fades gently into the background, so there is no hard line between them, in day and night mode and for every Page Background."
+        },
+        {
+          "t": "Report Damaged Item: Stock ID and New Products",
+          "d": "The report now has a Stock ID box: type the number on the bar label (0009, or just 9) and the product code and colours fill in. Typing a code fills in its Stock ID. If the code is not in Inventory yet, boxes for its description, unit, length, supplier and location appear, and the product is added to Inventory (with no stock) when the report is sent."
+        },
+        {
+          "t": "Warehouse Buttons",
+          "d": "Scan now reads Read A Barcode. Report Damaged Item For Job has no icon and its words are centred."
+        },
+        {
+          "t": "Only the Boxes Each Job Needs",
+          "d": "Remove Stock asks only what picks out the product and how many (no barcode, product group, supplier, notes or colour swatches). Add Stock leaves reorder amounts, lead time, quality checks and notes to Edit. Request Stock no longer shows the barcode, product group, location or area. Every Inventory button was click-tested on computer and phone."
+        },
+        {
+          "t": "Product Window Steadier, Colours Easier to Tell Apart",
+          "d": "The product window is now solid rather than frosted glass and its sections no longer slide in again, which stops the flicker on Safari, iPhones and the Mac app. Our colour codes now show as cards: a block of the colour, its code and its name, in a tidy grid."
+        }
+      ]
+    },
+    {
       "version": "19.18.49",
       "date": "2026-12-03",
       "notes": [

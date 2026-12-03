@@ -287,6 +287,26 @@ export function ieFields() {
   ];
 }
 export let ieView = false;
+/* (v19.18.50, the owner's request) each window shows only the boxes its job needs. Goods in (Add) leaves the
+   product's ordering settings, quality check and notes to Edit; Remove asks only what identifies the product and how
+   many; Request adds the job and supplier. A hidden box keeps its value, because the length, colours and area are what
+   pick out the product. */
+const IE_HIDE = {
+  add: ['reorderQty', 'lead', 'paintCharge', 'qc', 'cond', 'damaged', 'batch', 'expiry', 'coshh', 'qcNote', 'notes'],
+  remove: ['group', 'barcode', 'supplier', 'notes'],
+  request: ['group', 'barcode', 'location', 'area'],
+};
+function ieTrim(mode) {
+  (IE_HIDE[mode] || []).forEach((k) => {
+    const w = $('#f_' + k)?.closest('.ff');
+    if (w) w.hidden = true;
+  });
+  /* the colours of a product being taken or requested are locked: no swatches to pick from */
+  if (pickOnly()) document.querySelectorAll('#mbox .ie-f .sws').forEach((x) => (x.hidden = true));
+  document.querySelectorAll('#mbox .ie-f fieldset').forEach((fs) => {
+    fs.hidden = ![...fs.querySelectorAll('.ff')].some((w) => !w.hidden);
+  });
+}
 /* Add or Request for a code already in stock, with a length, colours or area no product has: asked once */
 let ieNewOk = false;
 export function itemWindow(mode, k, pre) {
@@ -370,8 +390,10 @@ export function itemWindow(mode, k, pre) {
   ${view ? `<div class="mact"><button class="btn ghost" ${repBtn(r.pid)}>Report</button><button class="btn ghost" ${onClick('stockForm', 'request', r.pid)}>Request stock</button><button class="btn ghost" data-act="closeModal">Close</button><button class="btn" ${onClick('itemWindow', 'edit', r.pid)}>Edit</button>` : `<div class="mact">${ed && can('manage') ? `<button class="btn ghost l" style="color:var(--red)" ${onClick('delProduct', r.pid)}>Delete product</button>` : ''}${r ? `<button class="btn ghost" ${repBtn(r.pid)}>Report</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn ${mode == 'remove' ? 'red' : mode == 'add' ? 'green' : ''}" data-act="ieSave">${B}</button>`}</div>`,
     'xl'
   );
+  $('#mbox').classList.add('ie-win');
   ieDraw();
   ieStats();
+  ieTrim(mode);
   ['f_unit', 'f_length'].forEach((id) => {
     const e = $('#' + id);
     if (e) ['input', 'change'].forEach((t) => e.addEventListener(t, colStars));

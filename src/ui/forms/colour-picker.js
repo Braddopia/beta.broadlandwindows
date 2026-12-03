@@ -41,7 +41,8 @@ export function colourField(f, v) {
     saved = v[base] && String(v[base]).toLowerCase() != GREY ? v[base] : '',
     hx = SAFE.hex(saved || nameHex(v[f.k]) || GREY),
     /* (v19.18.43, the owner's colour sheet) the KL, SEN and CWD codes, one range at a time (the one the box holds
-       first); (v19.18.46, the owner's request) no read-out when a swatch is pointed at: the code is on the box once picked */
+       first); (v19.18.46, the owner's request) no read-out when a swatch is pointed at: the code is on the box once picked.
+       (v19.18.50, the owner's request: the dots got mixed up) each swatch is a card with its colour, code and name */
     cur = codeIn(v[f.k]),
     on = rangeOf(cur || ['KL']) || 'KL',
     tabs = RANGES.map(
@@ -50,7 +51,7 @@ export function colourField(f, v) {
     ).join(''),
     sw = CODES.map(
       (c) =>
-        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" style="background:${c[4]}" ${onClick('pickC', f.k, codeLabel(c), c[4])}></button>`
+        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}><i style="background:${c[4]}"></i><b>${esc(c[0])}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
     ).join('');
   return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div></div>`;
 }

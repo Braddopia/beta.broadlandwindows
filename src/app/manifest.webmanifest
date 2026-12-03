@@ -6,7 +6,7 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#012b59",
-  "theme_color": "#e9eef7",
+  "theme_color": "#e4ebf6",
   "icons": [
     {
       "src": "app-sun-192.png",

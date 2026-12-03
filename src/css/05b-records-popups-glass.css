@@ -48,10 +48,14 @@
 body[data-theme=dark]{--glass:rgba(24,30,42,.5);--glass-b:rgba(255,255,255,.1);--glass-hi:inset 0 1px 0 rgba(255,255,255,.07)}
 /* (v19.18.48, the owner's iPhone screenshots) the page's colour glow is its own layer pinned to the whole screen, as the
    start screen is: on an iPhone a "fixed" page background stopped below the clock, leaving a flat band behind it */
-body{--pgc:#e9eef7;background:var(--pgc)}
-body[data-theme=dark]{--pgc:#0b0f16;background:var(--pgc)}
-body:not([data-bg=plain]):not([data-bg=aurora])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1000px 680px at -6% -12%,rgba(3,78,162,.24),transparent 62%),radial-gradient(820px 600px at 106% -8%,rgba(255,208,2,.26),transparent 60%),radial-gradient(900px 700px at 90% 112%,rgba(3,78,162,.18),transparent 62%),radial-gradient(700px 520px at 30% 105%,rgba(255,208,2,.12),transparent 60%),#e9eef7}
-body[data-theme=dark]:not([data-bg=plain]):not([data-bg=aurora])::before{background:radial-gradient(1000px 680px at -6% -12%,rgba(42,98,201,.32),transparent 62%),radial-gradient(820px 600px at 106% -8%,rgba(255,208,2,.10),transparent 60%),radial-gradient(900px 700px at 90% 112%,rgba(42,98,201,.22),transparent 62%),#0b0f16}
+body{--pgc:#e4ebf6;background:var(--pgc)}
+body[data-theme=dark]{--pgc:#0c1422;background:var(--pgc)}
+/* (v19.18.50, the owner's iPhone and Mac app screenshots) an iPhone's status bar and a Mac app's title bar are painted
+   in one flat colour taken from the page, not the page itself: the page's top edge is that same colour (--pgc, also the
+   theme-color) and fades into the glow, so there is no hard line under the clock or the title bar */
+body{--pgfade:linear-gradient(to bottom,var(--pgc) 0,var(--pgc) var(--safe-t),rgba(0,0,0,0) calc(var(--safe-t) + 6rem))}
+body:not([data-bg=plain]):not([data-bg=aurora])::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--pgfade),radial-gradient(1000px 680px at -6% -12%,rgba(3,78,162,.24),transparent 62%),radial-gradient(820px 600px at 106% -8%,rgba(255,208,2,.26),transparent 60%),radial-gradient(900px 700px at 90% 112%,rgba(3,78,162,.18),transparent 62%),radial-gradient(700px 520px at 30% 105%,rgba(255,208,2,.12),transparent 60%),#e9eef7}
+body[data-theme=dark]:not([data-bg=plain]):not([data-bg=aurora])::before{background:var(--pgfade),radial-gradient(1000px 680px at -6% -12%,rgba(42,98,201,.32),transparent 62%),radial-gradient(820px 600px at 106% -8%,rgba(255,208,2,.10),transparent 60%),radial-gradient(900px 700px at 90% 112%,rgba(42,98,201,.22),transparent 62%),#0b0f16}
 .side,.top,.panel,.kpi,.tw,.cc,.bc,.dlane,.supw,.col,.nc,.menu,.fpop{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 .mb{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);border:1px solid rgba(255,255,255,.7)}
 body[data-theme=dark] .mb{background:rgba(20,25,35,.8);border-color:rgba(255,255,255,.08)}

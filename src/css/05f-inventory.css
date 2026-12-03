@@ -157,3 +157,29 @@ body[data-theme=dark] code.sid{color:#fff}
 .t-dmg .d-why .gal{display:flex;gap:.3rem;margin-top:.35rem}.t-dmg .d-why .gal img{width:2.6rem;height:2.6rem;object-fit:cover;border-radius:6px;cursor:zoom-in}
 .t-dmg tr.m-faded td{opacity:.6}
 .t-dmg .i-item small{display:block;color:var(--muted);font-size:.76rem}
+/* (v19.18.50) Report Damaged: what the Stock ID or code matched, or that the code is a new product */
+.dmg-note{grid-column:1/-1;margin:-.3rem 0 0;padding:.55rem .8rem;border-radius:12px;background:var(--blue-bg,rgba(1,43,89,.06));color:var(--ink);font-size:.9rem}
+.mb .ff.dmg-new[hidden]{display:none}
+.ie-f fieldset[hidden],.ie-f .ff[hidden]{display:none!important}
+/* (v19.18.50, the owner's request: "our colour options ... it gets mixed") each colour code is a card: a block of the
+   colour, the code, and its name, in a tidy grid that scrolls; pointing at one rings it, nothing grows or jumps */
+.sws .sws-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));gap:.45rem;max-height:13.5rem;overflow-y:auto;overscroll-behavior:contain;padding:2px;margin:0;flex-wrap:initial}
+.sws .sw{display:flex;flex-direction:column;align-items:stretch;gap:.2rem;width:auto;height:auto;padding:.3rem .3rem .35rem;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:none;text-align:left;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.sws .sw i{display:block;height:1.6rem;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sws .sw b{font:700 .74rem/1.1 var(--body);letter-spacing:.01em}
+.sws .sw small{font-size:.66rem;line-height:1.15;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sws .sw:hover,.sws .sw:focus-visible{transform:none;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue);outline:0}
+.sws .sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+@media(max-width:700px){
+  .mb .sws .sws-r.sws-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));flex-wrap:initial;overflow-x:hidden;overflow-y:auto;max-height:12.5rem;padding:2px;margin:0}
+  .mb .sws .sws-r .sw{width:auto;height:auto}
+  .mb .sws .sw b{font-size:.8rem}.mb .sws .sw small{font-size:.7rem}
+}
+/* (v19.18.50, the owner's report: the product window flickered) the product window is solid rather than frosted glass
+   (a blurred window that scrolls redraws its whole background on Safari), its sections no longer slide in again, and
+   the glow on the next box only changes the outline colour */
+.mb.ie-win{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--card)!important}
+.mb.ie-win .ie-f fieldset{animation:none}
+@keyframes nxGlowO{0%,100%{outline-color:#ff6ec4}20%{outline-color:#ffc46b}40%{outline-color:#9cf59a}60%{outline-color:#5ab8ff}80%{outline-color:#b67cf0}}
+.mb.ie-win .nx-glow:not(.err) :is(input,select,textarea):not([type=checkbox]):not([type=radio]){animation-name:nxGlowO!important;box-shadow:0 0 10px rgba(90,184,255,.35)}
+.ie-f .sws[hidden]{display:none!important}

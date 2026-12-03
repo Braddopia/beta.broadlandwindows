@@ -88,20 +88,15 @@ test('(v19.18.41) phone: Report Damaged Item For Job takes a typed product code 
   await p.click('#main .pda-b.d');
   await expect(p.locator('#mbox h2')).toHaveText('Report Damaged Item For Job');
   await expect(p.locator('#saveBtn')).toHaveText('Report Damage');
-  // the colour swatches sit on one line (v19.18.43: it slides sideways)
-  const rows = await app.run(() =>
-    [...document.querySelectorAll('#mbox .sws-r')].map(
-      (w) =>
-        new Set(
-          [...w.children]
-            .filter((c) => c.offsetParent)
-            .map((c) => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2))
-        ).size
-    )
+  // (v19.18.50) the colour swatches are cards in a grid that scrolls inside its tray, never past the window's edge
+  const spill = await app.run(() =>
+    [...document.querySelectorAll('#mbox .sws-r')].map((w) => w.scrollWidth - w.clientWidth)
   );
-  expect(rows).toEqual([1, 1]);
-  // a code that is not in Inventory is fine
+  expect(spill).toEqual([0, 0]);
+  // (v19.18.50) a code that is not in Inventory is made as a new product with no stock
   await p.fill('#f_code', 'sash-horn-99');
+  await p.fill('#f_desc', 'Sample sash horn');
+  await p.selectOption('#f_unit', 'Each');
   await p.locator('#mbox .sws').first().locator('.sw[data-tip^=KL010]').click();
   await p.fill('#f_job', '1023421');
   await p.fill('#f_qty', '2');
@@ -114,10 +109,12 @@ test('(v19.18.41) phone: Report Damaged Item For Job takes a typed product code 
   expect(
     await app.run(() =>
       products()
+        .filter((r) => r.item != 'SASH-HORN-99')
         .map((r) => r.pid + ':' + r.stock)
         .join()
     )
   ).toBe(before);
+  expect(await app.run(() => products().find((r) => r.item == 'SASH-HORN-99').stock)).toBe(0);
   expect(await app.run(() => state.audit[0].a)).toBe('Damaged item reported');
   // the office sees it on the bell
   await app.role('beta');

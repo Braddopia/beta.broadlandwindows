@@ -300,3 +300,10 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
 @media(max-width:700px){.mb.full,.mb.full.ab,.mb.full.ab:not(.fp){padding-top:var(--safe-t)}}
 @media(max-width:900px){.mb.full.ab:not(.fp){padding-top:var(--safe-t)}}
 
+/* (v19.18.50, the owner's request) Report Damaged Item For Job: no icon, the words centred */
+@media(max-width:700px){
+  .pda-w .pda-b.d{justify-content:center;align-items:center;text-align:center}
+  .pda-w .pda-b.d .pda-t{align-items:center;width:100%}
+}
+.pda-w .pda-b.d{justify-content:center;text-align:center}
+.pda-w .pda-b.d .pda-t{align-items:center}

@@ -40,7 +40,7 @@ test('phone: pop-ups are tidy and the sun sits beside the menu in the top bar', 
   // the damage report's Scan is an icon inside the box, like the rest of the CRM
   await app.run(() => pdaDamage());
   await expect(p.locator('#mbox .fscan #f_code')).toBeVisible();
-  await expect(p.locator('#mbox .fscan-b')).toBeVisible();
+  await expect(p.locator('#mbox .fscan-b')).toHaveCount(2);
   await expect(p.locator('#mbox .btn.scan')).toHaveCount(0);
   await app.closeAll();
   // No Match: just the message and its two buttons

@@ -20,9 +20,9 @@ test('the home-screen app draws under the status bar; the status bar is the page
   );
   await expect(p.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/);
   await app.call('setTh', 'light');
-  await expect(p.locator('meta[name=theme-color]')).toHaveAttribute('content', '#e9eef7');
+  await expect(p.locator('meta[name=theme-color]')).toHaveAttribute('content', '#e4ebf6');
   await app.call('setTh', 'dark');
-  await expect(p.locator('meta[name=theme-color]')).toHaveAttribute('content', '#0b0f16');
+  await expect(p.locator('meta[name=theme-color]')).toHaveAttribute('content', '#0c1422');
 });
 
 for (const [w, h] of [
