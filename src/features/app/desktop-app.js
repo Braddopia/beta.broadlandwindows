@@ -141,9 +141,23 @@ export function startDesktopApp() {
   if ('serviceWorker' in navigator && location.protocol == 'https:')
     navigator.serviceWorker.register('sw.js').catch(() => {});
   checkVersion(true);
-  /* (v19.18.25, the owner's choice) a new version shows within half a minute, without clicking anything */
-  setInterval(() => checkVersion(), 30 * 1000);
-  document.addEventListener('visibilitychange', () => document.visibilityState == 'visible' && checkVersion());
+  /* (v19.18.25, the owner's choice) a new version shows without clicking anything. (v19.18.43, the owner's request:
+     after being left idle it was slow to show) every 15 seconds, and straight away when someone comes back to the
+     screen: the first touch, click, key or mouse move after a minute or more of nothing */
+  setInterval(() => checkVersion(), 15 * 1000);
+  let quietFrom = performance.now();
+  ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'].forEach((t) =>
+    addEventListener(
+      t,
+      () => {
+        const n = performance.now();
+        if (n - quietFrom > 60 * 1000) checkVersion(true);
+        quietFrom = n;
+      },
+      { passive: true, capture: true }
+    )
+  );
+  document.addEventListener('visibilitychange', () => document.visibilityState == 'visible' && checkVersion(true));
   addEventListener('focus', () => checkVersion());
   addEventListener('online', () => checkVersion(true));
   on('view-changed', () => checkVersion());

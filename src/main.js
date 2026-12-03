@@ -316,6 +316,7 @@ dataSync.listenForOtherTabs();
 featuresAuthSession.restoreRole();
 featuresAuthSession.watchForIdle();
 uiFormsForm.listenForFormChanges();
+uiFormsColourPicker.listenForSwatchHover();
 featuresRecordsRecordWindow.plugRecordWindowIn();
 featuresScannerScanner.plugScannerIn();
 featuresSuppliersSuppliers.plugSuppliersIn();

@@ -103,12 +103,18 @@ test('Inventory: a colour keeps its dot, picked or typed, when the product is op
   const pid = await app.run(() => products()[0].pid);
   // picked from the swatches
   await app.call('editItem', pid);
-  await app.page.click('#mbox .sws .sw[title^=Blue] >> nth=0');
+  // (v19.18.43) the owner's colour codes: SEN028 is a blue in the SEN range
+  await app.page.click('#sws_cInName .sgt:has-text("SEN")');
+  await app.page.click('#sws_cInName .sw[data-tip^=SEN028]');
+  await expect(app.page.locator('#f_cInName')).toHaveValue('SEN028 (Blue)');
   await app.page.click('#mbox [data-act=ieSave]');
-  expect(await app.run((id) => products().find((r) => r.pid == id).cIn, pid)).toBe('#034ea2');
+  expect(await app.run((id) => products().find((r) => r.pid == id).cIn, pid)).toBe('#057ec5');
   await app.page.waitForTimeout(300);
   await app.call('editItem', pid);
-  await expect(app.page.locator('#cb_cInName')).toHaveCSS('background-color', 'rgb(3, 78, 162)');
+  await expect(app.page.locator('#cb_cInName')).toHaveCSS('background-color', 'rgb(5, 126, 197)');
+  // opened again on the SEN range, with SEN028 ringed
+  await expect(app.page.locator('#sws_cInName')).toHaveAttribute('data-g', 'SEN');
+  await expect(app.page.locator('#sws_cInName .sw.on')).toHaveAttribute('data-tip', /^SEN028/);
   // typed in, never picked
   await app.page.fill('#f_cOutName', 'Red');
   await app.page.dispatchEvent('#f_cOutName', 'change');

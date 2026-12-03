@@ -11,68 +11,33 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - Always publish: the owner's standing instruction is that every finished round goes live. Push the round to
   `main` (GitHub Pages deploys from `main` only), then wait for the Pages deploy to pass.
 - Tours stay switched off until go-live (`TOURS_AUTO = false` in `src/features/tour/tour.js`).
-- (v19.18.33, the owner's rule) This file stays short: only the **last 4 versions** are kept below. When adding a new
-  version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
-  Change Log (`src/whats-new.json`, shown in Settings).
+- (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
+  new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.42
+## Added in v19.18.43
 
-- **Phone top bar**: `#tsun` (`src/index.html`, filled from `LOGO_SRC.icon` in `ui/shell/shell.js`) shows the yellow bird
-  sun, centred, only on the Warehouse screen of a phone (`body.pda-on`).
-- **Phone pop-ups** (`06-responsive.css`, last block): box text 16px (iOS zooms in on anything smaller; the phone's root
-  size is 12.5px), labels 1.05rem; `.ie-h` keeps 3.9rem clear for the close button; `.ie` rows `max-content` (the rows
-  were shrinking and the photo column overlapped the form); photo area 6.5rem with only the camera, centred; `.prow`
-  buttons a 2-column grid; `.ie-stats` centred.
-- **`form()` scan boxes** use the in-box `.fscan` icon (as `fieldH` does) instead of the old Scan button.
-- **`.mact.col` bug**: the board columns' `.col` class (200px min-height, card) also matched the stacked button row;
-  `04-components.css` resets it.
-- Tests: `tests/e2e/round-191842.spec.js`.
-
-## Added in v19.18.41
-
-- **Damage reports** (the owner's choice: damaged items are usually not in Inventory): `pdaDamage()` asks for a typed
-  product code (`f_code`, combo + Scan, not looked up), `cInName` / `cOutName` colour boxes, job, qty, what is wrong and
-  photos. Saved with `repos.damage` (`state.damage`, `data/repository.js`), never in `state.items` (every row there is a
-  product). Photos go through `phLists()`. The office sees each on the bell (`ncData`, `k: 'Damaged'`, dismiss key
-  `dmg:<id>`; managers only).
-- **Phone CSS** (`06-responsive.css`, last block): more space on the Warehouse screen, the warning icon lifted 1.5px
-  (optical centre), 1.15rem between form boxes, `.sws` colour presets `nowrap` with shrinking swatches.
-- **Stock ID as a code**: `#f_pid` monospace and spaced; `code.sid` in the item window's subtitle (`05f-inventory.css`).
-- Tests: `round-191839` damage test rewritten.
-- Open: should cleared damage reports be kept somewhere to look back on (they only leave the bell now)?
-
-## Added in v19.18.40
-
-- **Optimisers** (the owner's choices): Saw Settings is a button again (`cutSettings`, `barSettings`: `form()` windows,
-  audited). The on-page settings panels, the take-from-stock ticks (`cutTake`, `boardStock`, `barBookGo`, `bookPlan`,
-  `bookSig`) and the Panel Optimiser's 10-minute / after-print clear (`CUT_IDLE`, `cutIdle`, `cutTouched`) are removed:
-  boards are never kept in stock. `cutPrint` / `barPrint` only print.
-- **Phone**: `go()` / `draw()` no longer force the Warehouse screen; `HOME()` still opens it on a phone, and the side menu
-  lists every page. `vProducts` shows the Warehouse screen unless `uiState.inv.full` (Full List button `.pda-full`;
-  Warehouse Screen button goes back). No scrolling: under `body.pda-on` `#main` is a flex column with `overflow:hidden`,
-  its `::after` spacer is hidden and `.pda-w` takes `flex:1` (no fixed height sum). Tiles: one even 1px border, colour
-  band as `::before` (`--pda-c`); the damage tile an even 2px red border.
-- Tests: `round-191838` rewritten for the above; smoke, inv-products, cutting-map, 191813 and 191839 updated.
-- Still open: should Report Damaged Item For Job take items out of stock (it does)? Glow skipping optional boxes?
-  Stock take: apply counts straight away?
-
-## Added in v19.18.39
-
-- **Phone = Warehouse only** (the owner's choice): `isPhone()` (<= 700px) makes `go()` and `draw()` in `ui/shell/router.js`
-  open `stock`, and `vStock` always returns `vPDA()` on a phone. The side menu's page list is hidden under `body.pda-on`.
-- **Warehouse screen** (`features/stock/phone-mode.js`): one screen, no scrolling (`06-responsive.css`, `.pda-w` is a
-  flex column the height of the screen; `html`/`body` do not scroll). 2x2 tiles plus a full-width `.pda-b.d`; typing adds
-  `.pda-finding` (results replace the tiles, best 3); `pdaClear`; `.pda-last` shows the last move with Undo.
-- **`pdaDamage()`**: a `form()` (item with Scan, job, qty, what is wrong, photos). Saves a `remove` movement with `flag`,
-  `why: 'Damaged for job N'`, `job`, `damaged: true` and any photos; audits 'Damaged item reported'.
-- **Phone pop-ups**: every `.mb` is a full-width bottom sheet with 1.25rem padding; `#rpb` hidden on phones.
-- Tests: `tests/e2e/round-191839.spec.js`; smoke (phone pages open the Warehouse), 191834, operations, inv-products and
-  service-more (now 720px, the smallest non-phone width) updated. The Overview-on-a-phone test was replaced, as a phone no
-  longer shows Overview.
-- Questions for the owner: should Report Damaged Item For Job take the items out of stock (it does now)? Should admins on
-  a phone also be Warehouse only (they are now)?
+- **Colour codes** (`config/colours.js`): `CODES` holds the owner's colour sheet as `[code, short name, colour name, RAL as
+  on the sheet, swatch]` in three `RANGES` (KL, SEN, CWD). `codeIn()` finds a code in any text (also `BL`/`WP`),
+  `codeLabel()` is what goes in the box (`KL005 (RAL 7016M)`, `SEN002 (Beige)`), `codeTip()` the read-out. `PRE` (the
+  old Black/Grey/White presets) is kept only so colours saved by name still get their dot. A code the office linked
+  to a RAL in Stock Lists wins over the built-in one (`nameHex`, `colCodeIn`, `cpRalIn`).
+- **Colour box tray** (`ui/forms/colour-picker.js`): `.sws` with `.sws-t` (No Colour, `.sgt` range buttons via
+  `swRange`, `.sws-h` read-out) and `.sws-r` (swatches, `data-g` hides the other ranges). The read-out is filled by
+  `listenForSwatchHover()` (start-up step in `main.js`). On a phone `.sws-r` slides sideways and `.sws-h` keeps its
+  line so a tap never moves the swatches.
+- **Job Stock Tags**: `t.same` with `linkSame()` in `tags.js`; tag 1 never has it.
+- **Item window**: Unit `['', ...UNITS]`, required on Add/Edit; `#f_netCost.calc` is not focusable; `rmLock()` now
+  covers Remove and Request before a pick (only Stock ID and item code open); `removePick()` sets the barcode from
+  the product and the different-barcode tick.
+- **Updates**: `checkVersion` every 15s and on the first touch/key/mouse after a minute idle (`desktop-app.js`).
+- **Change Log** (Settings) shows `APP_NOTES[0]` only; this file keeps the latest version only (owner's rule).
+- Phone: `.tsun` in the top bar's flow after `#mnb`; `.mact` a grid of equal buttons (two a row from three).
+- Tests: `tests/e2e/round-191843.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
+- (v19.18.43) The colour sheet was cut off on the right: is KL009 (WP) just "SA018E", and what do "MST" (KL14ST, KL15ST) and the cut-off words after KL008, KL012 and KL013 say? Taken as Matt Structured, Black and Metallic for now.
+- (v19.18.43) Should Stock Lists' colour codes (used for typing in a code) be replaced by the same KL/SEN/CWD sheet?
+- Damage reports cleared from the bell can't be looked back at: want a Damaged list (e.g. a tab in Inventory)?
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?
 - Should AdminBase's other finance columns be added: Week / Month / Year No, Report Date, S/L Acc Ref, Cust Ref, Excl From Inv & Reps, Exported, Clear?
 - Should a customer's contacts also go into the Contact Book?

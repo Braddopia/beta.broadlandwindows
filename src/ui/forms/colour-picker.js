@@ -1,15 +1,20 @@
 /* ui/forms/colour-picker: The colour picker (RAL colours and finishes). */
 import { onClick } from '../../core/actions.js';
 import { $, esc } from '../../core/dom.js';
-import { PRE, colBase, preLabel } from '../../config/colours.js';
+import { CODES, PRE, RANGES, codeIn, codeLabel, codeTip, colBase, preLabel, rangeOf } from '../../config/colours.js';
 import { SAFE } from '../../data/sanitize.js';
-import { codeFind, codeOf, codeText, stockLists } from '../../domain/stock-lists.js';
+import { codeFind, codeOf, codeText } from '../../domain/stock-lists.js';
 
 /** the screen colour for a colour as typed: a preset name (Blue), one of our colour codes linked to a RAL colour
     (KL016), or a RAL number or name ("RAL 7016", "Anthracite grey"); '' when it is not known */
 export function nameHex(n) {
   const t = String(n || '').trim();
   if (!t || t == '-') return '';
+  /* a code the office linked to a RAL colour in Stock Lists comes first, then our KL, SEN and CWD codes */
+  const oc = codeOf(t);
+  if (oc && oc.ral) return codeHex(oc);
+  const k = codeIn(t);
+  if (k) return k[4];
   const p = PRE.find(([a]) => a.toLowerCase() == colBase(t).toLowerCase());
   if (p) return p[1];
   const c = codeOf(t);
@@ -34,8 +39,50 @@ export function colourField(f, v) {
   if (pre) v = { ...v, [f.k]: preLabel(pre) };
   const base = f.k.slice(0, -4),
     saved = v[base] && String(v[base]).toLowerCase() != GREY ? v[base] : '',
-    hx = SAFE.hex(saved || nameHex(v[f.k]) || GREY);
-  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button>${PRE.map((p) => `<button type="button" class="sw" title="${esc(preLabel(p))}" aria-label="${esc(preLabel(p))}" style="background:${p[1]}" ${onClick('pickC', f.k, preLabel(p), p[1])}></button>`).join('')}</div>`;
+    hx = SAFE.hex(saved || nameHex(v[f.k]) || GREY),
+    /* (v19.18.43, the owner's colour sheet) the KL, SEN and CWD codes, one range at a time (the one the box holds
+       first); pointing at a swatch shows its code, name and RAL on the line above */
+    cur = codeIn(v[f.k]),
+    on = rangeOf(cur || ['KL']) || 'KL',
+    tabs = RANGES.map(
+      ([r, t]) =>
+        `<button type="button" class="sgt${r == on ? ' on' : ''}" aria-pressed="${r == on}" ${onClick('swRange', f.k, r)}>${esc(t)}</button>`
+    ).join(''),
+    sw = CODES.map(
+      (c) =>
+        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" style="background:${c[4]}" ${onClick('pickC', f.k, codeLabel(c), c[4])}></button>`
+    ).join('');
+  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span><span class="sws-h" aria-hidden="true"></span></div><div class="sws-r">${sw}</div></div>`;
+}
+/** (v19.18.43) a colour box's range buttons: KL, SEN or CWD swatches */
+export function swRange(k, r) {
+  const w = $('#sws_' + k);
+  if (!w || !RANGES.some(([x]) => x == r)) return;
+  w.dataset.g = r;
+  w.querySelectorAll('.sgt').forEach((b) => {
+    const is = b.textContent == (RANGES.find(([x]) => x == r) || [])[1];
+    b.classList.toggle('on', is);
+    b.setAttribute('aria-pressed', is);
+  });
+}
+/* start-up step (run once by main.js): pointing at (or tabbing to) a swatch writes its code, name and RAL on the line
+   above the swatches, so nothing pops over the box or gets cut off at the window's edge */
+export function listenForSwatchHover() {
+  const show = (e) => {
+    const b = e.target.closest && e.target.closest('.sws .sw'),
+      w = b && b.closest('.sws'),
+      h = w && w.querySelector('.sws-h');
+    if (h) h.textContent = b.dataset.tip || '';
+  };
+  const hide = (e) => {
+    const w = e.target.closest && e.target.closest('.sws'),
+      h = w && w.querySelector('.sws-h');
+    if (h && !(e.relatedTarget && w.contains(e.relatedTarget) && e.relatedTarget.closest('.sw'))) h.textContent = '';
+  };
+  document.addEventListener('pointerover', show);
+  document.addEventListener('focusin', show);
+  document.addEventListener('pointerout', hide);
+  document.addEventListener('focusout', hide);
 }
 /* the screen colour of a colour code: its RAL colour, or grey until it is linked */
 const codeHex = (c) => (c && c.ral && (RAL.find((r) => r[0] == c.ral) || [])[2]) || '#8a8a8a';
@@ -43,8 +90,15 @@ const codeHex = (c) => (c && c.ral && (RAL.find((r) => r[0] == c.ral) || [])[2])
 export function colCodeIn(k) {
   const el = $('#f_' + k);
   if (!el) return;
+  /* a code the office linked to a RAL colour in Stock Lists first, then one of our colour codes ("kl005", "bl"):
+     written out with its RAL, and its range shown */
   const c = codeOf(el.value);
   if (c && c.ral) return pickC(k, codeText(c), codeHex(c));
+  const kc = codeIn(el.value);
+  if (kc) {
+    swRange(k, rangeOf(kc));
+    return pickC(k, codeLabel(kc), kc[4]);
+  }
   /* any other colour typed in: its colour when it is known, grey when not (or when the box is cleared) */
   pickC(k, el.value, nameHex(el.value) || GREY);
 }
@@ -66,6 +120,13 @@ export function pickC(k, n, h, none) {
   }
   const nb = e.closest('.ff') && e.closest('.ff').querySelector('.sws .mini');
   if (nb) nb.classList.toggle('on', !!none);
+  /* (v19.18.43) the swatch for the colour in the box is ringed */
+  const kc = codeIn(n),
+    tip = kc ? codeTip(kc) : '';
+  if (e.closest('.ff'))
+    e.closest('.ff')
+      .querySelectorAll('.sws .sw')
+      .forEach((b) => b.classList.toggle('on', !!tip && b.dataset.tip == tip));
   e.dispatchEvent(new Event('guide-used', { bubbles: true }));
 }
 /* ---- colour picker: window and door finishes first, then any colour ---- */
@@ -212,11 +273,10 @@ export function cpOpen(k) {
     $('#cpPv').style.background = hx;
   }
 }
-/* the office's colour codes that are linked to a RAL colour, as swatches with the code under each */
+/* (v19.18.43, the owner's colour sheet) our colour codes, KL, SEN and CWD, as swatches with the code under each */
 function codesH(cur) {
-  const C = stockLists().colours.filter((c) => c.ral);
-  if (!C.length) return '';
-  return `<small class="cp-l">Our colour codes</small><div class="cp-g cp-codes">${C.map((c) => `<button type="button" class="cp-s ${cur.startsWith(c.code.toLowerCase()) ? 'on' : ''}" title="${esc(codeText(c))}" ${onClick('cpPick', codeText(c), codeHex(c))}><i style="background:${codeHex(c)}"></i><span>${esc(c.code)}</span></button>`).join('')}</div>`;
+  const k = codeIn(cur);
+  return `<small class="cp-l">Our colour codes</small><div class="cp-g cp-codes">${CODES.map((c) => `<button type="button" class="cp-s ${k && k[0] == c[0] ? 'on' : ''}" title="${esc(codeTip(c))}" ${onClick('cpPick', codeLabel(c), c[4])}><i style="background:${c[4]}"></i><span>${esc(c[0])}</span></button>`).join('')}</div>`;
 }
 export function cpDraw(setHex) {
   const hx = hsv2hex(CP.h, CP.s, CP.v),
@@ -258,13 +318,32 @@ export function cpRalIn(v) {
           .trim()
           .replace(/^ral\s*/i, '')
     );
-  const codes = codeFind(v).slice(0, 4),
-    codeBtns = codes
-      .map(
-        (c) =>
-          `<button type="button" ${onClick('cpPick', codeText(c), codeHex(c))}><i style="background:${codeHex(c)}"></i>${esc(codeText(c))}</button>`
-      )
-      .join('');
+  /* our KL, SEN and CWD codes first (by code, short name or RAL), then the office's other stock codes */
+  const q = String(v || '')
+      .trim()
+      .toUpperCase()
+      .replace(/^RAL\s*/, ''),
+    ours = q
+      ? CODES.filter(
+          (c) =>
+            (c[0].startsWith(q) || (c[1] && c[1] == q) || (c[3] && c[3].startsWith(q))) &&
+            !(codeOf(c[0]) && codeOf(c[0]).ral)
+        ).slice(0, 4)
+      : [],
+    codes = codeFind(v).slice(0, Math.max(1, 6 - ours.length)),
+    codeBtns =
+      ours
+        .map(
+          (c) =>
+            `<button type="button" ${onClick('cpPick', codeLabel(c), c[4])}><i style="background:${c[4]}"></i>${esc(codeTip(c))}</button>`
+        )
+        .join('') +
+      codes
+        .map(
+          (c) =>
+            `<button type="button" ${onClick('cpPick', codeText(c), codeHex(c))}><i style="background:${codeHex(c)}"></i>${esc(codeText(c))}</button>`
+        )
+        .join('');
   /* an exact RAL number picks it, and still shows any of our codes that are that colour */
   if (ex) {
     cpSet(ex);
@@ -276,7 +355,8 @@ export function cpRalIn(v) {
       L.map(
         (r) =>
           `<button type="button" ${onClick('cpSugPick', r[0])}><i style="background:${r[2]}"></i>${esc(r[0])} ${esc(r[1])}</button>`
-      ).join('') || (v.trim() && !codes.length ? '<span class="muted">No RAL colour or code matches</span>' : '');
+      ).join('') ||
+    (v.trim() && !codes.length && !ours.length ? '<span class="muted">No RAL colour or code matches</span>' : '');
 }
 export function cpSugPick(n) {
   const r = RAL.find((x) => x[0] == n);

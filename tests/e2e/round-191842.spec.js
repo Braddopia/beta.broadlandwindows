@@ -1,23 +1,25 @@
 // v19.18.42: the phone pop-ups checked box by box: 16px box text (no iPhone zoom), the subtitle clear of the close
 // button, the scan icon inside the box on every form, the photo buttons sharing the width, no empty block under
-// "No Match", and the yellow bird sun in the middle of the phone's top bar.
+// "No Match", and the yellow bird sun in the phone's top bar (v19.18.43: on the left, beside the menu).
 const { test, expect } = require('../helpers');
 
-test('phone: pop-ups are tidy and the sun sits in the middle of the top bar', async ({ app }) => {
+test('phone: pop-ups are tidy and the sun sits beside the menu in the top bar', async ({ app }) => {
   const p = app.page;
   await p.setViewportSize({ width: 375, height: 667 });
   await p.reload();
   await p.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
   await app.role('staff');
   await app.go('stock');
-  // the sun, centred in the top bar
+  // (v19.18.43, the owner's choice) the sun sits on the left, just after the menu button
   const sun = await app.run(() => {
     const s = document.querySelector('#tsun').getBoundingClientRect(),
-      h = document.querySelector('header.top').getBoundingClientRect();
-    return { shown: s.width > 0, off: Math.abs(s.left + s.width / 2 - (h.left + h.width / 2)) };
+      m = document.querySelector('#mnb').getBoundingClientRect();
+    return { shown: s.width > 0, gap: s.left - m.right, mid: Math.abs(s.top + s.height / 2 - (m.top + m.height / 2)) };
   });
   expect(sun.shown).toBe(true);
-  expect(sun.off).toBeLessThanOrEqual(1);
+  expect(sun.gap).toBeGreaterThanOrEqual(0);
+  expect(sun.gap).toBeLessThanOrEqual(16);
+  expect(sun.mid).toBeLessThanOrEqual(1);
   // Add Stock: the subtitle stops short of the close button; boxes are 16px; the photo buttons share the width
   await app.run(() => stockForm('add'));
   const a = await app.run(() => {

@@ -161,8 +161,20 @@ body[data-theme=dark] .selbar{background:#0f2a4d}
 .cbl input{width:auto!important}
 .dfm label{margin:.55rem 0 .15rem}
 input[type=color]{width:48px!important;padding:2px!important;cursor:pointer}
-.sws{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.4rem}
-.sw{width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s}.sw:hover{transform:scale(1.15)}
+/* (v19.18.43, the owner's request) the colour codes sit in their own tray, clear of the box above: No Colour, the
+   KL / SEN / CWD range buttons, and the code, name and RAL of the swatch pointed at; the swatch grows and is ringed */
+.sws{display:flex;flex-direction:column;gap:.55rem;margin-top:.75rem;padding:.6rem .7rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--card2)}
+.sws-t{display:flex;align-items:center;gap:.55rem;min-height:1.9rem;min-width:0}
+.sws-gs{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.sgt{border:0;background:transparent;padding:.28rem .75rem;font:600 .76rem var(--body);color:var(--muted);cursor:pointer;transition:background .15s,color .15s}
+.sgt+.sgt{border-left:1px solid var(--line)}
+.sgt:hover{color:var(--ink)}.sgt.on{background:var(--blue);color:#fff}
+.sws-h{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 .82rem var(--body);color:var(--ink)}
+.sws-r{display:flex;flex-wrap:wrap;gap:.5rem}
+.sws[data-g=KL] .sw:not([data-g=KL]),.sws[data-g=SEN] .sw:not([data-g=SEN]),.sws[data-g=CWD] .sw:not([data-g=CWD]){display:none}
+.sw{position:relative;width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.sw:hover,.sw:focus-visible{transform:scale(1.25);z-index:1;box-shadow:0 0 0 2px var(--blue),0 4px 10px rgba(1,30,70,.25);outline:0}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
 .thumbs{display:flex;flex-wrap:wrap;gap:.5rem;margin:.3rem 0}
 .th{position:relative}
 .thumbs img{width:78px;height:78px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}

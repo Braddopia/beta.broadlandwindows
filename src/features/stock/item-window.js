@@ -107,7 +107,16 @@ export function ieFields() {
       star: ieMode == 'edit' || ieMode == 'add',
     },
     /* (v19.18.24, the owner's layout) Unit, then its number (numbers only), then Product Group */
-    { k: 'unit', l: 'Unit', t: 'select', o: UNITS, sec: 's', ro: pickOnly() },
+    /* (v19.18.43, the owner's rule) a new product starts on "-": the unit has to be picked, it is not assumed */
+    {
+      k: 'unit',
+      l: 'Unit',
+      t: 'select',
+      o: ['', ...UNITS],
+      sec: 's',
+      ro: pickOnly(),
+      req: ieMode == 'add' || ieMode == 'edit',
+    },
     { k: 'length', l: lenBox(unitOf(r)).l, max: 12, sec: 's', ph: lenBox(unitOf(r)).ph },
     { k: 'group', l: 'Product group', t: 'select', o: listChoices(stockLists().groups, r.group), sec: 's' },
     ed
@@ -191,7 +200,8 @@ export function ieFields() {
             create: 'discPct',
             sec: 'o',
           },
-          { k: 'netCost', l: 'Our cost each (£)', ro: 1, sec: 'o' },
+          /* worked out from the two boxes before it, so it reads as a locked figure and cannot be clicked into (v19.18.43) */
+          { k: 'netCost', l: 'Our cost each (£)', ro: 1, sec: 'o', ph: 'Worked out from the cost and discount' },
         ]
       : []),
     {
@@ -317,7 +327,7 @@ export function itemWindow(mode, k, pre) {
     : {
         pid: mode == 'remove' || mode == 'request' ? '' : stkId(),
         item: '',
-        unit: 'Each',
+        unit: '',
         qty: mode == 'remove' ? '' : 1,
         length: '',
         cInName: '',
@@ -368,6 +378,11 @@ export function itemWindow(mode, k, pre) {
   });
   colStars();
   costWire();
+  const nc = $('#f_netCost');
+  if (nc) {
+    nc.tabIndex = -1;
+    nc.classList.add('calc');
+  }
   notesWire(r);
   qtySuffix();
   bcDeco({ diff: !!(r && r.barcode && r.barcode != r.item), val: r ? r.barcode || '' : '' });
@@ -468,26 +483,30 @@ function ieSub(r, s) {
   );
 }
 /** (v19.18.35, the owner's rule) Remove Stock: once the product is picked it is known (code, unit, size, colours,
-    where it is), so every box but the Stock ID and the quantity to remove is locked; nothing picked unlocks them */
+    where it is), so every box but the Stock ID and the quantity to remove is locked. (v19.18.43, the owner's rule)
+    Remove and Request only work on a product already in Inventory, so until one is picked every box but the Stock
+    ID and the item code is locked too; Request opens the rest up again once picked. */
 function rmLock() {
-  if (ieMode != 'remove' || !$('#mbox .ie-f')) return;
+  if (!pickOnly() || !$('#mbox .ie-f')) return;
   const on = !!ieKey,
-    keep = ['f_pid', 'f_qty'].map((id) => $('#' + id)).filter(Boolean);
+    open = !on ? ['f_pid', 'f_item'] : ieMode == 'remove' ? ['f_pid', 'f_qty'] : null,
+    keep = (open || []).map((id) => $('#' + id)).filter(Boolean);
   $$('#mbox .ie-f input, #mbox .ie-f select, #mbox .ie-f textarea, #mbox .ie-f button').forEach((e) => {
-    if (keep.some((k) => k == e || (e.tagName == 'BUTTON' && k.parentElement && k.parentElement.contains(e)))) return;
-    if (on) {
+    const lock =
+      !!open && !keep.some((k) => k == e || (e.tagName == 'BUTTON' && k.parentElement && k.parentElement.contains(e)));
+    if (lock && !e.dataset.rmlock) {
       if (e.readOnly || e.disabled) return;
       e.dataset.rmlock = '1';
       if (e.tagName == 'TEXTAREA' || (e.tagName == 'INPUT' && !/^(checkbox|radio|file)$/.test(e.type)))
         e.readOnly = true;
       else e.disabled = true;
-    } else if (e.dataset.rmlock) {
+    } else if (!lock && e.dataset.rmlock) {
       delete e.dataset.rmlock;
       e.readOnly = false;
       e.disabled = false;
     }
   });
-  $('#mbox').classList.toggle('rm-locked', on);
+  $('#mbox').classList.toggle('rm-locked', !!open);
 }
 /** (v19.18.37) Request: the paint charge tick follows the product's own setting when it has one (locked) */
 function paintSync() {
@@ -509,7 +528,7 @@ export function ieStats() {
   paintSync();
   const r = ieKey && prod(ieKey);
   el.innerHTML = r
-    ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
+    ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Our Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
     : pickOnly()
       ? `<div style="grid-column:1/-1"><small>${ieMode == 'request' ? 'Request Stock' : 'Remove Stock'}</small><b>Pick a product first</b></div>`
       : `<div style="grid-column:1/-1"><small>New Product</small><b>Not in stock yet</b></div>`;
@@ -1037,7 +1056,7 @@ function fillFrom(ex) {
    make a new product (v19.18.25); adding makes a new one only when the code, length, colours or area are new. */
 /** (v19.18.30) nothing picked any more: the last product's details go (and its code too, when `code` is true) */
 function pickClear(code) {
-  ['desc', 'length', 'area', 'location', 'barcode', 'supplier', ...(code ? ['item'] : [])].forEach((k) => {
+  ['desc', 'length', 'area', 'location', 'barcode', 'supplier', 'unit', ...(code ? ['item'] : [])].forEach((k) => {
     const e = $('#f_' + k);
     if (e) e.value = '';
   });
@@ -1062,10 +1081,17 @@ function removePick(ex, code, msg) {
     return true;
   }
   if (ex && rm) {
-    ['desc', 'location', 'barcode'].forEach((k) => {
+    ['desc', 'location'].forEach((k) => {
       const e = $('#f_' + k);
       if (e) e.value = k == 'location' ? (hasLoc(ex) ? ex.location : '') : ex[k] || '';
     });
+    /* (v19.18.43, the owner's report) the barcode is the picked product's: its own barcode, or its item code when it
+       has none (it was left empty, or showed the last product's), with the different-barcode tick to match */
+    const bc = $('#f_barcode'),
+      cx = $('#bcx'),
+      own = ex.barcode && ex.barcode != ex.item;
+    if (bc) bc.value = ex.barcode || ex.item || '';
+    if (cx) cx.checked = !!own;
     const sp = $('#f_supplier');
     if (sp) sp.value = ex.supplier || '';
   }

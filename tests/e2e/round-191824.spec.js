@@ -19,7 +19,8 @@ test('item window: locks, required description, number box with its unit, notes 
   await expect(p.locator('label[for=f_desc] .rq')).toHaveCount(1);
   /* Unit, its number, then Product Group */
   const order = await p.locator('#mbox .ie-f fieldset:nth-of-type(2) label').allTextContents();
-  expect(order.slice(0, 3)).toEqual(['Unit', 'Length (m)', 'Product group']);
+  /* (v19.18.43) the unit has to be picked, so it has the star */
+  expect(order.slice(0, 3).map((t) => t.replace(/\*.*$/, ''))).toEqual(['Unit', 'Length (m)', 'Product group']);
   await expect(p.locator('#f_length')).toHaveValue('6.5');
   await expect(p.locator('.ie-sfx > span')).toHaveText('M');
   /* the different-barcode tick is inside the barcode box */
@@ -60,6 +61,7 @@ test('Add Stock: reorder level starts at 0 (v19.18.31, was empty) and saves as 0
   await p.fill('#f_item', 'SAMPLE-NEW-24');
   await p.fill('#f_desc', 'Sample new product');
   await p.selectOption('#f_supplier', { index: 1 });
+  await p.selectOption('#f_unit', 'Each');
   await p.click('#mbox [data-act=ieSave]');
   expect(await app.run(() => products().find((r) => r.item == 'SAMPLE-NEW-24').reorder)).toBe(0);
 });
@@ -106,11 +108,11 @@ test('stock reports: Stock ID first; the Report choices open as a menu at the bu
   }
 });
 
-test('Settings: the Change Log lists every version, newest first', async ({ app }) => {
+test('Settings: the Change Log shows the newest version only (v19.18.43)', async ({ app }) => {
   await app.go('settings');
   await app.page.click('#main [data-act=changeLog]');
   const h = app.page.locator('#mbox .chlog h4');
-  expect(await h.count()).toBeGreaterThan(5);
+  expect(await h.count()).toBe(1);
   await expect(h.first()).toContainText(await app.run(() => 'Version ' + APP_BUILD));
 });
 

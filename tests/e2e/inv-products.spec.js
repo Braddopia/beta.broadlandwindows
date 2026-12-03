@@ -79,6 +79,11 @@ test('Add Stock from the top: a code two products share lists both; a new code i
   // (v19.18.24) a new product needs a description
   await p.fill('#f_desc', 'Sample new product');
   await p.selectOption('#f_supplier', { index: 1 });
+  // (v19.18.43) the unit starts on "-" and has to be picked
+  await expect(p.locator('#f_unit')).toHaveValue('');
+  await p.click('#mbox [data-act=ieSave]');
+  expect(await count(app)).toBe(n);
+  await p.selectOption('#f_unit', 'Each');
   await p.click('#mbox [data-act=ieSave]');
   expect(await count(app)).toBe(n + 1);
 });

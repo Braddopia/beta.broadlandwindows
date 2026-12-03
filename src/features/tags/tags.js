@@ -4,7 +4,7 @@
 import { onClick, onEvent } from '../../core/actions.js';
 import { $, esc } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
-import { PRE, SIDE } from '../../config/colours.js';
+import { CODES, SIDE, codeName, codeTip } from '../../config/colours.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { SAFE } from '../../data/sanitize.js';
@@ -41,7 +41,21 @@ export function tagData() {
   T.warn = caps(T.warn ?? TAG_WARN);
   T.note = caps(T.note ?? TAG_NOTE);
   T.recent = Array.isArray(T.recent) ? T.recent : [];
+  /* (v19.18.43) the first tag is never "Same As Tag 1"; the others that are follow it */
+  T.list[0].same = 0;
+  linkSame(T);
   return T;
+}
+/** (v19.18.43, the owner's request) tags ticked "Same As Tag 1" take its job number and name (one job, a tag for each
+    colour); returns the ones that changed */
+function linkSame(T) {
+  const a = T.list[0];
+  return T.list.filter((t, k) => {
+    if (!k || !t.same || (t.jobNo == a.jobNo && t.jobName == a.jobName)) return false;
+    t.jobNo = a.jobNo;
+    t.jobName = a.jobName;
+    return true;
+  });
 }
 /** the colour most of a contract's openings have, in capitals ('' when none is set) */
 export function jobColour(c) {
@@ -135,7 +149,8 @@ export function tagFit() {
   }
 }
 export function plugTagsIn() {
-  plugInCombo('colours', () => PRE.map(([n]) => ({ v: n, t: n })));
+  /* (v19.18.43, the owner's colour sheet) the KL, SEN and CWD codes; the tag keeps the code ("(BL) KL008") */
+  plugInCombo('colours', () => CODES.map((c) => ({ v: codeName(c), t: codeTip(c) })));
   /* (v19.18.30, the owner's request) the preview is drawn to the pointer like a magnet. (v19.18.31) Only close to it,
      the same distance on every side. (v19.18.32) A wider reach (150px from the preview's edge) and a firmer snap: the
      pull eases in as the pointer comes nearer and is full strength on the preview (still for less motion) */
@@ -192,8 +207,13 @@ export function vTags() {
     <div class="jt-edit">
       <h2><span class="jt-n">Tag ${i + 1}</span><small class="muted nocap" id="tagHint_${i}">${contractOf(t.jobNo) ? 'Contract ' + t.jobNo + ' found' : ''}</small>${T.list.length > 1 ? html`<button class="mini del" ${raw(onClick('tagDel', i))}>Remove Tag</button>` : ''}</h2>
       <div class="jt-g">
-        <div class="ff jt-f-no"><label for="tag_${i}_jobNo">Job Number</label>${box('tag_' + i + '_jobNo', { max: 30, combo: 'jobs' }, t.jobNo)}</div>
-        <div class="ff jt-f-name"><label for="tag_${i}_jobName">Job Name</label>${box('tag_' + i + '_jobName', { max: 80 }, t.jobName)}</div>
+        <div class="ff jt-f-no"><label for="tag_${i}_jobNo">Job Number</label>${
+          i
+            ? /* (v19.18.43) tag 2 onwards: a tick inside the box takes tag 1's job number and name */
+              html`<div class="jt-same-w ${t.same ? 'on' : ''}">${box('tag_' + i + '_jobNo', { max: 30, combo: t.same ? '' : 'jobs', ro: !!t.same }, t.jobNo)}<label class="cbl jt-same"><input type="checkbox" id="tag_${i}_same" ${raw(t.same ? 'checked' : '')}> Same As Tag 1</label></div>`
+            : box('tag_' + i + '_jobNo', { max: 30, combo: 'jobs' }, t.jobNo)
+        }</div>
+        <div class="ff jt-f-name"><label for="tag_${i}_jobName">Job Name</label>${box('tag_' + i + '_jobName', { max: 80, ro: !!(i && t.same) }, t.jobName)}</div>
         <div class="ff"><label for="tag_${i}_cIn">Colour Inside (B)</label><span class="in-note">${box('tag_' + i + '_cIn', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cIn)}<span aria-hidden="true">${SIDE.B}</span></span></div>
         <div class="ff"><label for="tag_${i}_cOut">Colour Outside (A)</label><span class="in-note">${box('tag_' + i + '_cOut', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cOut)}<span aria-hidden="true">${SIDE.A}</span></span></div>
         <div class="ff jt-f-cp"><label for="tag_${i}_copies">Copies</label>${box('tag_' + i + '_copies', { t: 'number', min: 1, max: 10 }, t.copies)}</div>
@@ -245,6 +265,16 @@ export function tagEdit(e) {
     const i = +m[1],
       t = T.list[i];
     if (!t) return;
+    if (k == 'same') {
+      /* the tick sends both input and change: acted on once */
+      if (e.type != 'change') return;
+      t.same = i && el.checked ? 1 : 0;
+      linkSame(T);
+      store();
+      render(true);
+      return;
+    }
+    if (i && t.same && (k == 'jobNo' || k == 'jobName')) return;
     if (k == 'copies') t.copies = Math.min(10, Math.max(1, Math.round(+el.value || 1)));
     else if (k in t) t[k] = SAFE.text(el.value, k == 'jobName' ? 80 : k == 'jobNo' ? 30 : 40);
     if (k == 'jobNo') {
@@ -269,6 +299,13 @@ export function tagEdit(e) {
     }
     const pv = $('#tagPv_' + i);
     if (pv) pv.innerHTML = tagSheet(full(T, t));
+    /* tag 1's job number or name changed: the tags that are the same as it follow (their tab shows the number) */
+    if (i == 0 && (k == 'jobNo' || k == 'jobName'))
+      linkSame(T).forEach((x) => {
+        const j = T.list.indexOf(x),
+          tab = document.querySelectorAll('#main .jt-tab')[j];
+        if (tab && tab.querySelector('small')) tab.querySelector('small').textContent = x.jobNo || 'No job number yet';
+      });
   }
   const n = tagsToPrint(T).reduce((s2, t) => s2 + (+t.copies || 1), 0),
     go = $('#tagGo');

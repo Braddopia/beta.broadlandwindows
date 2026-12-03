@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "19.18.43",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Your Colour Codes Everywhere",
+          "d": "Every colour box now offers the KL, SEN and CWD codes from the office colour sheet, with their RAL colours, in place of Black, Grey, White and so on. WW is gone, KL017 (RAL 7038M) is new, and KL008 and KL009 show as (BL) KL008 and (WP) KL009. Typing a code, or BL or WP, fills it in with its RAL."
+        },
+        {
+          "t": "Easier Colour Picking",
+          "d": "The colour swatches sit in their own tray, clear of the box, with buttons to switch between KL, SEN and CWD. Pointing at a swatch makes it bigger and shows its code, name and RAL above the swatches. The colour in the box is ringed."
+        },
+        {
+          "t": "Job Stock Tags: Same As Tag 1",
+          "d": "From the second tag on, tick Same As Tag 1 inside the Job Number box to copy tag 1's job number and name, so one job can have a tag for each colour. The ticked tags follow tag 1 if it changes."
+        },
+        {
+          "t": "Inventory: Unit, Our Cost Each, Remove Stock",
+          "d": "A new product's Unit starts on '-' and has to be picked. Our Cost Each now looks like a worked-out figure and cannot be clicked into. Remove Stock keeps every box locked until a Stock ID or item code is found, and the barcode always matches the product picked."
+        },
+        {
+          "t": "Phone, Updates And Change Log",
+          "d": "On a phone the sun sits on the left beside the menu, the Warehouse tiles' icons are centred under their coloured band, and the buttons at the bottom of a pop-up share the width equally. A new version now shows within 15 seconds, and straight away when you come back to an idle screen. Settings, Change Log shows the newest version only."
+        }
+      ]
+    },
+    {
       "version": "19.18.42",
       "date": "2026-12-03",
       "notes": [

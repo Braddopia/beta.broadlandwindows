@@ -38,7 +38,8 @@ test('Request: only a product already in Inventory; a new code is refused, no ne
   await expect(p.locator('#f_pid')).toHaveValue('');
   await expect(p.locator('#ieSub')).toContainText('then pick the product');
   await p.fill('#f_item', 'SAMPLE-NOT-THERE');
-  await p.fill('#f_qty', '2');
+  // (v19.18.43) nothing picked: every box but the Stock ID and item code stays locked
+  await expect(p.locator('#f_qty')).not.toBeEditable();
   await p.click('#mbox [data-act=ieSave]');
   await expect(p.locator('#toast')).toContainText('Only a product already in Inventory can be requested');
   expect(await app.run(() => products().length)).toBe(n);

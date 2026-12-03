@@ -222,8 +222,11 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .mb .ff+.ff,.mb .grid,.mb .ie-prod,.mb .ie-three{row-gap:1.15rem}
   .mb .grid{gap:1.15rem .9rem}
   .mb .ff label{margin-bottom:.45rem}
-  .mb .sws{flex-wrap:nowrap;gap:5px;align-items:center}
-  .mb .sws .sw{flex:1 1 0;min-width:0;width:auto;height:auto;max-width:28px;aspect-ratio:1;border-width:2px}
+  /* (v19.18.43) the colour codes: one row that slides sideways, the code read out under the range buttons */
+  .mb .sws-r{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:5px 4px;margin:-5px -4px}
+  .mb .sws-r::-webkit-scrollbar{display:none}
+  .mb .sws .sw{flex:none;width:30px;height:30px}
+  .mb .sws-t{flex-wrap:wrap;row-gap:.35rem}.mb .sws-h{flex-basis:100%;margin-left:0;min-height:1.2em;line-height:1.2}
   .mb .sws .mini{flex:none;height:auto;min-height:1.9rem;padding:0 .55rem;font-size:.78rem;white-space:nowrap}
 }
 /* the yellow bird sun only shows in the phone's top bar */
@@ -245,6 +248,15 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .mb .prow>.btn{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.9rem;margin:0;text-align:center}
   .mb .prow>.muted,.mb .prow>.hint{grid-column:1/-1;text-align:center;align-self:center}
   .mb .ie-stats div{text-align:center}
-  body.pda-on header.top{position:relative}
-  body.pda-on .tsun{display:block;position:absolute;left:50%;top:50%;width:2.9rem;height:2.9rem;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 2px 10px rgba(240,170,0,.35);pointer-events:none}
+  /* (v19.18.43, the owner's choice) the sun sits on the left, just after the menu button, like a logo */
+  body.pda-on .tsun{display:block;flex:none;width:2.35rem;height:2.35rem;margin:0 auto 0 .1rem;border-radius:50%;box-shadow:0 2px 8px rgba(240,170,0,.3);pointer-events:none}
+}
+/* (v19.18.43, the owner's requests) on a phone the buttons along the bottom of a window share its width equally (two
+   or more side by side, or two to a row when there are three or more); the Warehouse tiles' icon and name sit in the
+   middle of the space under the coloured band, which looked high in day mode */
+@media(max-width:700px){
+  .mb .mact:not(.col){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.6rem}
+  .mb .mact:not(.col):has(>:nth-child(3):not([hidden])){grid-auto-flow:row;grid-template-columns:1fr 1fr}
+  .mb .mact:not(.col)>*{width:100%;min-width:0;margin:0!important;justify-content:center;text-align:center}
+  .pda-w .pda-b:not(.d){padding-top:calc(.9rem + 9px);padding-bottom:calc(.9rem - 3px)}
 }

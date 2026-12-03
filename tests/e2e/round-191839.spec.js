@@ -57,7 +57,8 @@ for (const [name, w, h] of [
           sw: Math.max(
             0,
             ...[...x.querySelectorAll('input,select,textarea,button')]
-              .filter((e) => e.offsetParent)
+              /* (v19.18.43) the colour swatches slide sideways inside their own row */
+              .filter((e) => e.offsetParent && !e.closest('.sws-r'))
               .map((e) => e.getBoundingClientRect().right - innerWidth)
           ),
         };
@@ -87,19 +88,21 @@ test('(v19.18.41) phone: Report Damaged Item For Job takes a typed product code 
   await p.click('#main .pda-b.d');
   await expect(p.locator('#mbox h2')).toHaveText('Report Damaged Item For Job');
   await expect(p.locator('#saveBtn')).toHaveText('Report Damage');
-  // the colour presets sit on one line
+  // the colour swatches sit on one line (v19.18.43: it slides sideways)
   const rows = await app.run(() =>
-    [...document.querySelectorAll('#mbox .sws')].map(
+    [...document.querySelectorAll('#mbox .sws-r')].map(
       (w) =>
         new Set(
-          [...w.children].map((c) => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2))
+          [...w.children]
+            .filter((c) => c.offsetParent)
+            .map((c) => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2))
         ).size
     )
   );
   expect(rows).toEqual([1, 1]);
   // a code that is not in Inventory is fine
   await p.fill('#f_code', 'sash-horn-99');
-  await p.locator('#mbox .sws').first().locator('.sw').nth(3).click();
+  await p.locator('#mbox .sws').first().locator('.sw[data-tip^=KL010]').click();
   await p.fill('#f_job', '1023421');
   await p.fill('#f_qty', '2');
   await p.fill('#f_why', 'Glass cracked');
@@ -107,7 +110,7 @@ test('(v19.18.41) phone: Report Damaged Item For Job takes a typed product code 
   await expect(p.locator('#toast')).toContainText('damaged for job 1023421');
   const d = await app.run(() => state.damage[0]);
   expect([d.code, d.job, d.qty, d.why, d.by]).toEqual(['SASH-HORN-99', '1023421', 2, 'Glass cracked', 'Demo User']);
-  expect(d.cIn).toContain('White');
+  expect(d.cIn).toBe('KL010 (RAL 9010M)');
   expect(
     await app.run(() =>
       products()

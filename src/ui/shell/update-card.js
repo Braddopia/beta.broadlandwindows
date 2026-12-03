@@ -133,12 +133,13 @@ export function updLater() {
   if (last) showChip(last);
 }
 
-/** (v19.18.24, the owner's choice) Settings, Change Log: every version and what changed in it, newest first */
+/** (v19.18.24, the owner's choice) Settings, Change Log: what changed in the newest version (v19.18.43: that one only) */
 export function changeLog() {
-  const R = typeof APP_NOTES != 'undefined' && Array.isArray(APP_NOTES) ? APP_NOTES : [];
+  /* (v19.18.43, the owner's request) only the newest version now, not the whole history */
+  const R = (typeof APP_NOTES != 'undefined' && Array.isArray(APP_NOTES) ? APP_NOTES : []).slice(0, 1);
   openModal(
     String(
-      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Change Log</h2><p class="muted">Every update and what changed in it, newest first.</p><div class="chlog">${
+      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Change Log</h2><p class="muted">What changed in the latest update.</p><div class="chlog">${
         R.length
           ? R.map(
               (r, i) =>
