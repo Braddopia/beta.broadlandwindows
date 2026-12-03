@@ -14,13 +14,19 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.48
+## Added in v19.18.48 and v19.18.49
 
 - **iPhone band behind the clock** (owner's screenshots: the start screen ran under the clock, the site had a flat band):
   iOS stops a `background-attachment:fixed` page background below the status bar. The Soft Glow gradient is now
   `body::before` (fixed, `inset:0`, `z-index:-1`) like Aurora's, and `body` keeps a plain colour that becomes the
   canvas. Never put a background on `html` (it stops `body`'s colour reaching the canvas and puts `body`'s background
   over the `::before` layers). Rules in `05b-records-popups-glass.css` (Soft Glow) and `07-looks.css` (Aurora, Plain).
+- v19.18.49: night mode's `body[data-theme=dark]` must set `background` too (an older 05a rule with a fixed gradient
+  wins otherwise). `--pgc` on `body` is the page colour (Plain has its own); `syncBar()` in `ui/shell/theme.js` copies it
+  to `meta[name=theme-color]` on every theme or background change (`looks.js`). The owner's start-screen screenshot
+  proved the page is drawn behind the clock (the strip was the start screen's own navy), so no fade is needed there.
+- Note for the owner: GitHub Pages lets a phone reuse a page for up to 10 minutes, so a release can look unchanged
+  until then (or until the update card's Restart).
 - Tests: `tests/e2e/round-191848.spec.js`.
 
 ## Also from v19.18.47 (same fix, first half)

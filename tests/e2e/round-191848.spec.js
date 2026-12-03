@@ -17,7 +17,7 @@ test('every page background covers the whole screen, behind the status bar too, 
             img: b.backgroundImage,
             html: getComputedStyle(document.documentElement).backgroundColor,
             layer: l.content == 'none' ? 'none' : [l.position, l.top, l.left, l.zIndex].join(' '),
-            glow: l.backgroundImage.slice(0, 15),
+            glow: l.backgroundImage.includes('radial-gradient'),
           };
         },
         [bg, th]
@@ -29,7 +29,31 @@ test('every page background covers the whole screen, behind the status bar too, 
       if (bg == 'plain') expect(r.layer).toBe('none');
       else {
         expect(r.layer).toBe('fixed 0px 0px -1');
-        expect(r.glow).toBe('radial-gradient');
+        expect(r.glow).toBe(true);
       }
+    }
+});
+
+// v19.18.49: the status bar colour (theme-color) is the page's own colour for every background and theme
+test('the status bar colour is the page colour, for every background, day and night', async ({ app }) => {
+  for (const bg of ['aurora', 'glow', 'plain'])
+    for (const th of ['light', 'dark']) {
+      await app.run(
+        ([bg, th]) => {
+          document.body.dataset.bg = bg;
+          setTh(th);
+        },
+        [bg, th]
+      );
+      const read = () =>
+        app.run(() => {
+          const c = document.createElement('i');
+          c.style.color = document.querySelector('meta[name=theme-color]').content;
+          document.body.appendChild(c);
+          const bar = getComputedStyle(c).color;
+          c.remove();
+          return bar == getComputedStyle(document.body).backgroundColor;
+        });
+      await expect.poll(read).toBe(true);
     }
 });
