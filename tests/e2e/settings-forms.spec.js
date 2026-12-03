@@ -228,6 +228,10 @@ test('Document Builder: switch parts of a printed document off and the next prin
   await app.page.locator('#mbox .db-sw', { hasText: 'Cut List' }).locator('input').uncheck();
   await expect(app.page.locator('#mbox .db-d.on')).toContainText('2 off');
   await app.call('closeModal');
+  // (v19.18.38) printing cleared the list, so it is filled in again
+  await app.run(() => {
+    cutData().parts = [{ label: 'Side', L: 720, W: 560, qty: 2, turn: true }];
+  });
   await app.go('cutting');
   [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);
   await w.waitForLoadState();

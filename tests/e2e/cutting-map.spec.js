@@ -188,6 +188,7 @@ test('Panel Optimiser: change a piece, the plan updates; save, reopen and print 
     '560',
     '2',
     'Yes',
+    'Any board',
   ]);
   await expect(w.locator('table.dt').nth(1)).toContainText('Thickness (mm)');
   await expect(w.locator('table.dt').nth(1)).toContainText('Outside (A)');
@@ -251,35 +252,19 @@ test('Panel Optimiser: job number and name lead everywhere, and the plan can be 
     ];
   });
   await app.go('cutting');
-  await expect(app.page.locator('#cutToC')).toBeHidden();
   await app.page.fill('#cut_job_no', '1023421');
-  // a known contract fills the job name in and offers Save To Contract
+  // a known contract fills the job name in (v19.18.38: there is no Save To Contract any more)
   await expect(app.page.locator('#cut_job_name')).toHaveValue('Sample Customer E');
   await expect(app.page.locator('#cutTitle')).toHaveText('1023421 - SAMPLE CUSTOMER E');
-  await expect(app.page.locator('#cutToC')).toBeVisible();
+  await expect(app.page.locator('#cutToC')).toHaveCount(0);
   // printed plan: the job first
   const [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);
   await w.waitForLoadState();
   await expect(w.locator('h1')).toHaveText('1023421 - SAMPLE CUSTOMER E');
   await expect(w.locator('.pg')).toContainText('Job Number');
   await w.close();
-  // kept with the contract's documents
-  await app.page.click('#cutToC');
-  await expect(app.page.locator('.toast')).toContainText('Saved to contract 1023421');
-  const docs = await app.page.evaluate(
-    () =>
-      new Promise((ok) => {
-        const r = indexedDB.open('bb_files');
-        r.onsuccess = () => {
-          const q = r.result.transaction('f').objectStore('f').getAll();
-          q.onsuccess = () => ok(q.result.map((f) => [f.ref, f.name, f.cat]));
-        };
-        r.onerror = () => ok([]);
-      })
-  );
-  expect(
-    docs.some(([ref, name]) => ref == 'contract:1023421' && /^1023421 - SAMPLE CUSTOMER E Cutting Plan/.test(name))
-  ).toBe(true);
+  // (v19.18.38) printing clears the list for the next one
+  await expect(app.page.locator('#cut_job_no')).toHaveValue('');
   expect(app.errors).toEqual([]);
 });
 
@@ -317,21 +302,15 @@ test('Cutting Optimiser: cuts with angles plan into bars as you type, print as a
   await expect(app.page.locator('#main h1')).toHaveText('Cutting Optimiser');
   // a new list: 10mm saw blade, 50mm off each end, offcuts kept only from 1M; the saw sheet this test copies used 4 and 10
   expect(await app.run(() => [state.bars.kerf, state.bars.trim, state.bars.keep])).toEqual([10, 50, 1000]);
-  await app.page.click('#barMoreB');
-  await app.page.click('#fpop >> text=Saw Settings');
-  await expect(app.page.locator('#f_kerf')).toHaveValue('10');
-  await app.page.fill('#f_kerf', '4');
-  await app.page.fill('#f_trim', '10');
-  // shorter offcuts than 1M are never kept: 500 is refused
-  await app.page.fill('#f_keep', '500');
-  await expect(app.page.locator('#f_kerf')).toHaveValue('4');
-  await expect(app.page.locator('#f_trim')).toHaveValue('10');
-  await app.page.click('#saveBtn');
-  await expect(app.page.locator('#mbox .ferr')).toContainText('between 1000');
-  await app.page.fill('#f_keep', '1000');
-  await app.page.click('#saveBtn');
+  // (v19.18.38) the saw settings sit on the page
+  await expect(app.page.locator('#bar_set_kerf')).toHaveValue('10');
+  await app.page.fill('#bar_set_kerf', '4');
+  await app.page.fill('#bar_set_trim', '10');
+  // shorter offcuts than 1M are never kept: 500 goes back up to 1000
+  await app.page.fill('#bar_set_keep', '500');
+  await app.page.locator('#bar_set_keep').dispatchEvent('change');
+  await expect(app.page.locator('#bar_set_keep')).toHaveValue('1000');
   expect(await app.run(() => [state.bars.kerf, state.bars.trim, state.bars.keep])).toEqual([4, 10, 1000]);
-  await app.call('closeModal');
   // a list saved with one bar colour opens with it split into inside and outside
   expect(
     await app.run(() => {
@@ -363,6 +342,7 @@ test('Cutting Optimiser: cuts with angles plan into bars as you type, print as a
   // print: our report, job first, a section per profile with its bars
   await app.page.fill('#bar_job_no', '1023421');
   await expect(app.page.locator('#barTitle')).toHaveText('1023421 - SAMPLE CUSTOMER E');
+  const before = await app.run((p) => prod(p).stock, pid);
   const [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Cutting List')]);
   await w.waitForLoadState();
   await expect(w.locator('h1')).toHaveText('1023421 - SAMPLE CUSTOMER E');
@@ -376,15 +356,7 @@ test('Cutting Optimiser: cuts with angles plan into bars as you type, print as a
   await expect(w.locator('table').first()).toContainText('Outside (A)');
   expect(await colsLineUp(w)).toBe(true);
   await w.close();
-  // kept with the contract
-  await app.page.click('#barToC');
-  await expect(app.page.locator('.toast')).toContainText('Saved to contract 1023421');
-  // Book Into Stock: the 2 full bars come out, and the 1,624mm offcut goes back in as its own stock line
-  const before = await app.run((p) => prod(p).stock, pid);
-  await app.page.click('#barMoreB');
-  await app.page.click('#fpop >> text=Book Into Stock');
-  await expect(app.page.locator('#mbox')).toContainText('1,624mm');
-  await app.page.click('#mbox .mact >> text=Book Into Stock');
+  // (v19.18.38) printing took it off stock: the 2 full bars came out, and the 1,624mm offcut went back in as its own line
   expect(await app.run((p) => prod(p).stock, pid)).toBe(before - 2);
   const off = await app.run((it) => products().find((r) => r.item == it && r.length == '1624MM'), item);
   expect(off.stock).toBe(1);

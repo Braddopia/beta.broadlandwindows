@@ -39,17 +39,15 @@ test('Cutting Optimiser: Reset, More and Print showing (no Save, v19.18.30); the
       .filter((b) => !b.hidden)
       .map((b) => b.textContent.trim())
   );
-  expect(shown).toEqual(['Reset', 'More▾', 'Print Cutting List']);
-  await app.page.click('#barMoreB');
-  await expect(app.page.locator('#fpop .pm-i')).toHaveText(['Saw Settings']);
-  await app.page.keyboard.press('Escape');
-  await app.call('closeFpop');
+  /* (v19.18.38) like Job Stock Tags: Start Again and Print, the saw settings on the page */
+  expect(shown).toEqual(['Start Again', 'Print Cutting List']);
+  await expect(app.page.locator('#bar_set_kerf')).toBeVisible();
   await app.page.fill('#bar_c_0_0_label', 'Kitchen');
   await app.page.fill('#bar_c_0_0_len', '1200');
   await app.call('barCutAdd', 0);
   await expect(app.page.locator('#main .bar-r')).toHaveCount(2);
-  await app.page.click('#main .tools >> text=Reset');
-  await app.page.click('.aski button >> text=/^Reset$/');
+  await app.page.click('#main .tools >> text=Start Again');
+  await app.page.click('.aski button >> text=/^Start Again$/');
   await expect(app.page.locator('#main .bar-r')).toHaveCount(1);
   await expect(app.page.locator('#bar_c_0_0_label')).toHaveValue('');
   expect(app.errors).toEqual([]);

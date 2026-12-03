@@ -53,10 +53,9 @@ test('Panel Optimiser: no Save or Saved Lists; Cutting Optimiser: none under Mor
   await app.role('staff');
   await app.go('cutting');
   await expect(app.page.locator('#main .tools button', { hasText: /^Save$|Saved Lists/ })).toHaveCount(0);
-  await expect(app.page.locator('#main .tools button', { hasText: 'New List' })).toHaveCount(1);
+  await expect(app.page.locator('#main .tools button', { hasText: 'Start Again' })).toHaveCount(1);
   await app.go('bars');
-  await app.page.click('#barMoreB');
-  await expect(app.page.locator('#fpop .pm-i', { hasText: 'Saved Lists' })).toHaveCount(0);
+  await expect(app.page.locator('#barMoreB')).toHaveCount(0);
 });
 
 test('Job Stock Tags: the preview leans towards the pointer and springs back', async ({ app }) => {

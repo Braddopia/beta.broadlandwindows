@@ -5,12 +5,10 @@
    on the contract, and lists can be saved and opened again. Profiles can come from Inventory once they
    are marked in their Inventory window (Cutting: "Cut from full bars?"). */
 import { plugInCombo } from '../../ui/components/pickers.js';
-import { closeFpop, openFpop } from '../../ui/components/popover.js';
-import { actJson, onClick, onEvent } from '../../core/actions.js';
+import { onClick, onEvent } from '../../core/actions.js';
 import { fd, today } from '../../core/dates.js';
 import { $ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
-import { uuid } from '../../core/ids.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { SAFE } from '../../data/sanitize.js';
@@ -21,11 +19,11 @@ import { canSee } from '../../domain/permissions.js';
 import { ikey, moveRow, prod, products, stkId, stockText } from '../../domain/stock.js';
 import { SIDE } from '../../config/colours.js';
 import { printDoc } from '../../print/print.js';
-import { form } from '../../ui/forms/form.js';
 import { askIn, closeModal, openModal } from '../../ui/modal.js';
+import { form } from '../../ui/forms/form.js';
+import { fieldControl } from '../../ui/forms/fields.js';
 import { render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
-import { fx } from '../files/files.js';
 
 const cut0 = (label = '', len = 1000, qty = 1) => ({ label, ref: '', len, qty, aL: 45, aR: 45 });
 const prof0 = () => ({ code: '', desc: '', cIn: '', cOut: '', bar: 6500, cuts: [cut0('', 1000, 1)] });
@@ -37,6 +35,8 @@ const BLANK = () => ({
   kerf: DEFAULT_KERF,
   trim: 50,
   keep: MIN_OFFCUT,
+  /* (v19.18.38, the owner's choice) printing takes the full bars out of stock and puts the offcuts back, unless unticked */
+  take: true,
   profiles: [prof0()],
 });
 /* an end angle as typed: 90 is a square cut; anything from 15 to 90 degrees */
@@ -180,12 +180,18 @@ export function vBars() {
     k = barContract(D),
     L = barProducts();
   return String(html`<div class="head"><div><h1 id="barTitle">${barTitle(D)}</h1><span class="muted">Cut lengths of profile from full bars with the least waste</span></div>
-    <div class="tools"><button class="mini" ${raw(onClick('barNew'))}>Reset</button><button class="mini bar-more" id="barMoreB" aria-haspopup="true" data-act="barMore" data-args="${raw(actJson(['this'], 1))}">More<span aria-hidden="true" class="svc-chev">▾</span></button><button class="mini pri" id="barToC" ${raw(onClick('barToContract'))} ${k && canSee('contracts') ? '' : raw('hidden')}>Save To Contract</button><button class="btn" ${raw(onClick('barPrint'))}>Print Cutting List</button></div></div>
+    <div class="tools"><button class="mini" ${raw(onClick('barNew'))}>Start Again</button><button class="btn" id="barGo" ${raw(onClick('barPrint'))}>Print Cutting List</button></div></div>
   <div class="cut-in bar-in" ${raw(onEvent('oninput', 'barEdit', 'event'))} ${raw(onEvent('onchange', 'barEdit', 'event'))}>
-    <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="barJobHint">${k ? 'Contract ' + k.id + ' found: Save To Contract keeps the list with its documents' : 'Type the contract number to link the list to it'}</small></h2><div class="cut-og cut-eq">
+    <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="barJobHint">${k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the list to it'}</small></h2><div class="cut-og cut-eq">
       <div class="ff"><label for="bar_job_no">Job Number</label><input id="bar_job_no" maxlength="30" data-combo="jobs" value="${D.jobNo || ''}" autocomplete="off"></div>
       <div class="ff"><label for="bar_job_name">Job Name</label><input id="bar_job_name" maxlength="80" value="${D.jobName || ''}" autocomplete="off"></div>
     </div><datalist id="barAngles"><option value="90"></option><option value="45"></option><option value="67.5"></option><option value="60"></option><option value="30"></option><option value="22.5"></option></datalist><datalist id="barLens"><option value="6000">6M</option><option value="6500">6.5M (most bars)</option><option value="7000">7M</option></datalist></div>
+    <div class="panel cut-job cut-set"><h2><span>Saw Settings</span><small class="muted nocap">Offcuts shorter than the keep length are scrap</small></h2><div class="cut-og cut-set-g bar-set-g">
+      <div class="ff"><label for="bar_set_kerf">Saw Blade <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', max: 20, ph: 'Lost on every cut' }, D.kerf, { id: 'bar_set_kerf' }))}</div>
+      <div class="ff"><label for="bar_set_trim">End Trim Each End <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', max: 200, ph: 'Off both ends' }, D.trim, { id: 'bar_set_trim' }))}</div>
+      <div class="ff"><label for="bar_set_keep">Keep Offcuts Over <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', min: MIN_OFFCUT, max: 10000, ph: '1000 or more' }, D.keep, { id: 'bar_set_keep' }))}</div>
+      <div class="ff ff-tick cut-take"><input type="checkbox" class="tick" id="bar_take" ${raw(D.take !== false ? 'checked' : '')} ${raw(canSee('stock') ? '' : 'disabled')}><label for="bar_take">Take the bars off stock when printed (offcuts back in)</label></div>
+    </div></div>
     ${D.profiles.map(
       (p, pi) => html`<div class="panel bar-p">
         <div class="bar-ph"><span class="bar-pn">Profile ${pi + 1}</span>
@@ -225,17 +231,27 @@ function jobBits() {
     h = $('#barJobHint'),
     b = $('#barToC');
   if (t) t.textContent = barTitle(D);
-  if (h)
-    h.textContent = k
-      ? 'Contract ' + k.id + ' found: Save To Contract keeps the list with its documents'
-      : 'Type the contract number to link the list to it';
+  if (h) h.textContent = k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the list to it';
   if (b) b.hidden = !(k && canSee('contracts'));
 }
 export function barEdit(e) {
   const t = e && e.target,
-    m = t && /^bar_(job|p|c)_(\w+?)(?:_(\w+?))?(?:_(\w+))?$/.exec(t.id);
+    m = t && /^bar_(job|p|c|set)_(\w+?)(?:_(\w+?))?(?:_(\w+))?$/.exec(t.id);
+  if (t && t.id == 'bar_take') {
+    barData().take = !!t.checked;
+    store();
+    return;
+  }
   if (!m) return;
   const D = barData();
+  /* (v19.18.38) the saw settings sit on the page */
+  if (m[1] == 'set') {
+    if (m[2] == 'kerf') D.kerf = SAFE.num(t.value, { min: 0, max: 20, dp: 1 }) ?? DEFAULT_KERF;
+    else if (m[2] == 'trim') D.trim = SAFE.num(t.value, { min: 0, max: 200, dp: 0 }) ?? 0;
+    else if (m[2] == 'keep' && e.type == 'change')
+      t.value = D.keep = Math.max(MIN_OFFCUT, SAFE.num(t.value, { min: 0, max: 10000, dp: 0 }) ?? MIN_OFFCUT);
+    return refresh();
+  }
   if (m[1] == 'job') {
     if (m[2] == 'no') {
       D.jobNo = SAFE.text(t.value, 30);
@@ -329,63 +345,26 @@ export function barProfDel(pi) {
     render(true);
   });
 }
-/** (v19.18.13) the less used buttons, under More: saw settings, booking offcuts into stock (v19.18.30: no saved lists, the owner never keeps one) */
-export function barMore(btn) {
-  if (!btn) return;
-  const D = barData(),
-    book = D.profiles.some((p) => findProd(p.code)),
-    item = (fn, t) => String(html`<button type="button" class="pm-i" ${raw(onClick('barMenu', fn))}>${t}</button>`);
-  openFpop(
-    btn,
-    `<div class="pm" role="menu">${item('barSettings', 'Saw Settings')}${book ? item('barBook', 'Book Into Stock') : ''}</div>`
-  );
-}
-export function barMenu(fn) {
-  closeFpop();
-  ({ barJobs, barSettings, barBook })[fn]();
-}
-/** Reset: clear the list on screen and start again (saved lists are kept) */
+/** Start Again: clear the list on screen (the saw settings are kept) */
 export function barNew() {
   askIn(
-    'Reset the cutting list?',
-    'Everything on screen is cleared so you can start again. Save it first if you want to keep it; your saved lists are kept.',
-    'Reset',
+    'Start a new cutting list?',
+    'Everything on screen is cleared, ready for the next list. The saw settings are kept.',
+    'Start Again',
     () => {
-      const jobs = barData().jobs;
-      state.bars = { ...BLANK(), jobs, trimV2: 1, kerfV2: 1 };
+      const D = barData();
+      state.bars = {
+        ...BLANK(),
+        jobs: D.jobs,
+        kerf: D.kerf,
+        trim: D.trim,
+        keep: D.keep,
+        take: D.take,
+        trimV2: 1,
+        kerfV2: 1,
+      };
       store();
       render();
-    }
-  );
-}
-/** saw blade, end trim and the shortest offcut worth keeping, in a small window */
-export function barSettings() {
-  const D = barData();
-  form(
-    'Saw Settings',
-    [
-      { k: 'kerf', l: 'Saw blade width', t: 'number', max: 20, hint: 'In millimetres: lost on every cut' },
-      {
-        k: 'trim',
-        l: 'End trim each end',
-        t: 'number',
-        max: 200,
-        hint: 'In millimetres: taken off both ends of every bar',
-      },
-      {
-        k: 'keep',
-        l: 'Keep offcuts of at least',
-        t: 'number',
-        min: MIN_OFFCUT,
-        max: 10000,
-        hint: 'In millimetres, 1000 (1M) or more: shorter offcuts are scrap',
-      },
-    ],
-    { kerf: D.kerf, trim: D.trim, keep: D.keep },
-    (o) => {
-      D.kerf = SAFE.num(o.kerf, { min: 0, max: 20, dp: 1 }) ?? DEFAULT_KERF;
-      D.trim = SAFE.num(o.trim, { min: 0, max: 200, dp: 0 }) ?? 0;
-      D.keep = Math.max(MIN_OFFCUT, SAFE.num(o.keep, { min: 0, max: 10000, dp: 0 }) ?? MIN_OFFCUT);
     }
   );
 }
@@ -400,30 +379,16 @@ function bookPlan(D = barData()) {
     })
     .filter(Boolean);
 }
-export function barBook() {
-  if (!canSee('stock')) return toast('Your account cannot change stock');
-  const D = barData(),
-    P = bookPlan(D);
-  if (!P.length) return toast('Mark a product as cut from full bars in its Inventory window first');
-  const job = jobTitle(D.jobNo, D.jobName);
-  openModal(
-    String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Book Into Stock</h2>
-      <p class="muted">${job ? job + ': ' : ''}the full bars used come out of stock, and offcuts over ${mm(D.keep)}mm go back in as their own stock lines, with their length.</p>
-      ${D.bookedAt ? html`<div class="note bad"><b>Already booked</b> on ${fd(D.bookedAt)}${D.bookedBy ? ' by ' + D.bookedBy : ''}. Booking again takes the bars out a second time.</div>` : ''}
-      <div class="tw bar-link"><table class="ptb"><thead><tr><th>Profile</th><th class="n">In Stock</th><th class="n">Bars Out</th><th>Offcuts Back In</th></tr></thead><tbody>${P.map(
-        (x) =>
-          html`<tr><td><b>${x.lp.r.item}</b><small class="sub">${mm(x.p.bar)}mm bar</small></td><td class="n ${x.lp.r.stock < x.bars ? 'od' : ''}">${x.lp.r.stock}</td><td class="n"><b>${x.bars}</b></td><td>${x.offs.length ? x.offs.map((o) => mm(o) + 'mm').join(', ') : html`<span class="muted">None long enough</span>`}</td></tr>`
-      )}</tbody></table></div>
-      ${P.some((x) => x.lp.r.stock < x.bars) ? html`<p class="muted">Some profiles do not show enough bars in stock. Their count stops at 0.</p>` : ''}
-      <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" ${raw(onClick('barBookGo'))}>Book Into Stock</button></div>`),
-    'md'
-  );
-}
+/** (v19.18.38) what the list would take: the same list printed twice is only taken once */
+const bookSig = (D) => JSON.stringify([D.kerf, D.trim, D.keep, D.profiles.map((p) => [p.code, p.bar, p.cuts])]);
+/** take the full bars out of stock and put the offcuts worth keeping back in (when the list is printed) */
 export function barBookGo() {
   if (!canSee('stock')) return;
   const D = barData(),
     P = bookPlan(D);
   if (!P.length) return;
+  if (D.bookedSig == bookSig(D))
+    return toast('This list was already taken off stock on ' + fd(D.bookedAt) + ', so it is not taken again');
   const note = 'Cutting list' + (jobTitle(D.jobNo, D.jobName) ? ' ' + jobTitle(D.jobNo, D.jobName) : '');
   let out = 0,
     back = 0;
@@ -462,15 +427,24 @@ export function barBookGo() {
   });
   D.bookedAt = today();
   D.bookedBy = USER;
+  D.bookedSig = bookSig(D);
   audit(
     'Cutting list booked into stock',
     jobTitle(D.jobNo, D.jobName) || D.name || 'Cutting list',
     out + ' bars out, ' + back + ' offcuts in'
   );
   store();
-  closeModal();
-  toast(out + ' bar' + (out == 1 ? '' : 's') + ' removed, ' + back + ' offcut' + (back == 1 ? '' : 's') + ' added');
-  render(true);
+  toast(
+    'Taken off stock: ' +
+      out +
+      ' bar' +
+      (out == 1 ? '' : 's') +
+      ' out, ' +
+      back +
+      ' offcut' +
+      (back == 1 ? '' : 's') +
+      ' back in'
+  );
 }
 const copyOf = (D) =>
   JSON.parse(
@@ -616,40 +590,12 @@ function listDoc(asHtml) {
   );
 }
 export function barPrint() {
+  const D = barData();
+  if (!D.profiles.some((p) => p.cuts.some((c) => +c.len > 0 && +c.qty > 0))) return listDoc(false);
   listDoc(false);
+  /* (v19.18.38, the owner's choice) printing takes the bars off stock, unless the tick is off */
+  if (D.take !== false) barBookGo();
 }
-export async function barToContract() {
-  const D = barData(),
-    k = barContract(D);
-  if (!k) return toast('Type the contract number in Job Number first');
-  if (!canSee('contracts')) return toast('Your account cannot open contracts');
-  const page = listDoc(true);
-  if (!page) return;
-  const name = jobTitle(k.id, D.jobName || k.name) + ' Cutting List ' + today() + '.html',
-    blob = new Blob([page], { type: 'text/html' });
-  try {
-    await fx('readwrite', (st) =>
-      st.put({
-        id: uuid(),
-        ref: 'contract:' + k.id,
-        name: SAFE.text(name, 120),
-        cat: 'Drawing',
-        size: blob.size,
-        type: 'text/html',
-        gen: 'cutplan',
-        time: Date.now(),
-        by: USER,
-        blob,
-      })
-    );
-    audit('Cutting list saved to contract', k.id, name);
-    store();
-    toast('Saved to contract ' + k.id + ' documents');
-  } catch (e) {
-    toast('Document storage is not available here');
-  }
-}
-
 /* start-up step (run once by main.js): the list of linked profiles under a Profile Code box */
 export function plugProfilePicker() {
   plugInCombo('profiles', () =>

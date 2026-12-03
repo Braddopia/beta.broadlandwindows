@@ -14,13 +14,14 @@ import { optimise } from '../../domain/cutlist.js';
 import { SIDE } from '../../config/colours.js';
 import { jobTitle } from '../../domain/job-title.js';
 import { canSee } from '../../domain/permissions.js';
-import { uuid } from '../../core/ids.js';
-import { fx } from '../files/files.js';
+import { moveRow, normCode, prod, products, stockText } from '../../domain/stock.js';
+import { view } from '../../ui/shell/router.js';
 import { printDoc } from '../../print/print.js';
 import { fieldControl } from '../../ui/forms/fields.js';
 import { form } from '../../ui/forms/form.js';
 import { askIn, closeModal, openModal } from '../../ui/modal.js';
 import { render } from '../../ui/shell/router.js';
+import { shortId } from '../../core/ids.js';
 import { toast } from '../../ui/toast.js';
 
 /* the boards the company buys most, one click to add. Sizes read width x height in mm, as the company gives
@@ -36,11 +37,13 @@ const BLANK = () => ({
   name: '',
   kerf: PANEL_KERF,
   trim: 10,
-  sheets: [{ ...PRESETS[0], qty: 0 }],
+  sheets: [{ ...PRESETS[0], qty: 0, id: shortId('B') }],
+  /* (v19.18.38, the owner's choice) printing takes the boards used off stock, unless this is unticked */
+  take: true,
   /* (v19.18.29, the owner's choice) one empty piece to start, filled in box by box as the glow moves along */
   parts: [BLANK_PIECE(1)],
 });
-const BLANK_PIECE = (n) => ({ label: 'Piece ' + n, L: '', W: '', qty: '', turn: true });
+const BLANK_PIECE = (n) => ({ label: 'Piece ' + n, L: '', W: '', qty: '', turn: true, on: '' });
 /** the cut list being worked on (kept with the rest of the data) */
 export function cutData() {
   if (!state.cut || !Array.isArray(state.cut.sheets) || !Array.isArray(state.cut.parts))
@@ -67,6 +70,11 @@ export function cutData() {
       state.cut.parts = [BLANK_PIECE(1)];
     state.cut.v19129 = 1;
   }
+  /* (v19.18.38) every board has an id, so a piece can say which board it is cut from */
+  state.cut.sheets.forEach((s) => {
+    if (!s.id) s.id = shortId('B');
+  });
+  if (state.cut.take == null) state.cut.take = true;
   return state.cut;
 }
 const COLS = {
@@ -85,11 +93,25 @@ const COLS = {
     ['W', 'Height', 'number'],
     ['qty', 'How Many', 'number'],
     ['turn', 'Can Turn', 'select'],
+    /* (v19.18.38, the owner's request) boards in different colours on one run: each piece says which board */
+    ['on', 'Cut From', 'board'],
   ],
 };
 /* one colour per piece name, so the same piece looks the same on every board */
 const HUES = [212, 172, 262, 38, 328, 192, 148, 14, 234, 52];
-const hue = (s) => HUES[[...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) % HUES.length];
+/* (v19.18.38, the owner's rule) pieces with the same name (whatever the capitals or spaces) share a colour, and the
+   names get the colours in the order they are listed, so two different names never look alike (up to ten) */
+const nameKey = (s) =>
+  String(s || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toUpperCase();
+const hue = (s) => {
+  const k = nameKey(s),
+    L = [...new Set(((state.cut && state.cut.parts) || []).map((p) => nameKey(p.label)))],
+    i = L.indexOf(k);
+  return HUES[(i >= 0 ? i : [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7)) % HUES.length];
+};
 const mm = (n) => (Math.round(n * 10) / 10).toLocaleString('en-GB');
 const m2 = (n) => (n / 1e6).toFixed(2) + ' m²';
 
@@ -144,10 +166,14 @@ function table(kind, rows) {
                     ['no', 'No (grain)'],
                   ],
                 }
-              : t == 'colour'
-                ? { k: '', t: 'text', max: 40, combo: 'colours', ph: k == 'cIn' ? SIDE.B : SIDE.A }
-                : { k: '', t, max: t == 'number' ? 100000 : 60 };
-          const v = k == 'turn' ? (r.turn === false ? 'no' : 'yes') : r[k];
+              : t == 'board'
+                ? { k: '', t: 'select', o: boardChoices() }
+                : t == 'colour'
+                  ? { k: '', t: 'text', max: 40, combo: 'colours', ph: k == 'cIn' ? SIDE.B : SIDE.A }
+                  : kind == 'sheets' && k == 'label'
+                    ? { k: '', t: 'text', max: 60, combo: 'stockCodes', ph: 'Board name or stock code' }
+                    : { k: '', t, max: t == 'number' ? 100000 : 60 };
+          const v = k == 'turn' ? (r.turn === false ? 'no' : 'yes') : k == 'on' ? r.on || '' : r[k];
           return html`<label class="bar-f cut-f-${k}" for="${'cut_' + kind + '_' + i + '_' + k}"><span>${l}${k == 'L' || k == 'W' || k == 'T' ? raw(' <i class="nocap">(mm)</i>') : ''}</span>${raw(fieldControl(f, v, { id: 'cut_' + kind + '_' + i + '_' + k }))}</label>`;
         }
       )}<button class="cut-x" aria-label="Remove row ${i + 1}" title="Remove" ${raw(onClick('cutDel', kind, i))}>&times;</button></div>`
@@ -157,8 +183,8 @@ function table(kind, rows) {
 export const boardCols = (s) => boardSpec(s).join(' · ');
 /** the printed heading over each board: the title with a dark underline (pieces and % used on the right),
    then the size, thickness and colours on one bold line: "1,200 × 2,400mm  28mm Thickness  Inside (B) KL010 ..." */
-function boardStrip(b, i, n, s) {
-  return html`<div class="cbh"><h3>Board ${i + 1} of ${n}: ${b.sheet}</h3><span>${b.pieces.length} piece${b.pieces.length == 1 ? '' : 's'} · ${Math.round((b.used / b.area) * 100)}% used</span></div><p class="cbd">${[mm(b.W) + ' × ' + mm(b.L) + 'mm', ...boardSpec(s)].map((x) => html`<b>${x}</b>`)}</p>`;
+function boardStrip(b, i, n, s, set) {
+  return html`${set ? html`<p class="cbset">Colour Set ${set}: ${boardCols(s) || 'no colours given'}</p>` : ''}<div class="cbh"><h3>Board ${i + 1} of ${n}: ${b.sheet}</h3><span>${b.pieces.length} piece${b.pieces.length == 1 ? '' : 's'} · ${Math.round((b.used / b.area) * 100)}% used</span></div><p class="cbd">${[mm(b.W) + ' × ' + mm(b.L) + 'mm', ...boardSpec(s)].map((x) => html`<b>${x}</b>`)}</p>`;
 }
 /** a board's details, one per line on the printed plan: "28mm Thickness", "Inside (B) KL010", "Outside (A) KL005" */
 export const boardSpec = (s) =>
@@ -170,8 +196,70 @@ export const boardSpec = (s) =>
 /* the plan. A piece's Width box is its L and its Height box its W (as it always was), while a board's L is its
    height. The optimiser keeps a piece's L along the board's L, so the piece is handed over height-first: a piece
    that may not turn (grain) then keeps its height along the board's height. */
-const planOf = (D) => optimise({ ...D, parts: (D.parts || []).map((p) => ({ ...p, L: p.W, W: p.L })) });
+const flip = (P) => P.map((p) => ({ ...p, L: p.W, W: p.L }));
+/* (v19.18.38) pieces set to one board are planned on that board; the rest on any board. The plans are put together */
+export const planOf = (D) => {
+  const P = D.parts || [],
+    S = D.sheets || [],
+    on = (p) => (p.on && S.some((s) => s.id == p.on) ? p.on : ''),
+    runs = [
+      ...S.filter((s) => P.some((p) => on(p) == s.id)).map((s) => ({
+        sheets: [s],
+        parts: P.filter((p) => on(p) == s.id),
+      })),
+      ...(P.some((p) => !on(p)) || !P.length ? [{ sheets: S, parts: P.filter((p) => !on(p)) }] : []),
+    ];
+  const R = runs.map((r) => optimise({ ...D, sheets: r.sheets, parts: flip(r.parts) }));
+  if (R.length == 1) return R[0];
+  const boards = R.flatMap((r) => r.boards),
+    sum = (k) => R.reduce((a, r) => a + r.stats[k], 0),
+    byType = [];
+  R.forEach((r) =>
+    r.stats.byType.forEach((t) => {
+      const x = byType.find((y) => y.label == t.label);
+      if (x) x.used += t.used;
+      else byType.push({ ...t });
+    })
+  );
+  const area = sum('area'),
+    used = sum('used');
+  return {
+    boards,
+    unplaced: R.flatMap((r) => r.unplaced),
+    stats: {
+      boards: boards.length,
+      pieces: sum('pieces'),
+      unplaced: sum('unplaced'),
+      area,
+      used,
+      waste: area - used,
+      efficiency: area ? used / area : 0,
+      byType,
+    },
+  };
+};
 const sheetOf = (D, name) => D.sheets.find((x) => x.label == name);
+/** the board choices for a piece: any board, or one of the boards listed (its name and colours) */
+function boardChoices() {
+  const S = (state.cut && state.cut.sheets) || [];
+  const bCols = (s) => [s.cIn, s.cOut].filter(Boolean).join(' / ');
+  return [
+    ['', 'Any board'],
+    ...S.map((s, i) => [s.id, (s.label || 'Board ' + (i + 1)) + (bCols(s) ? ' · ' + bCols(s) : '')]),
+  ];
+}
+/** the Inventory product a board is, by its name or stock code (the one with its colours when there are several) */
+export function boardStock(s) {
+  const c = normCode(s && s.label);
+  if (!c) return null;
+  const L = products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c);
+  const col = (a, b) =>
+    !b ||
+    String(a || '')
+      .toLowerCase()
+      .startsWith(String(b).toLowerCase());
+  return L.find((p) => col(p.cInName, s.cIn) && col(p.cOutName, s.cOut)) || L[0] || null;
+}
 /** the plan side: totals, warnings and every board. Redrawn on its own as you type */
 export function cutResults() {
   const D = cutData(),
@@ -201,16 +289,22 @@ export const cutContract = (D = cutData()) => {
 /** "1023456 - JOB NAME", or the page name when no job is given */
 const cutTitle = (D) => jobTitle(D.jobNo, D.jobName) || 'Panel Optimiser';
 export function vCutting() {
+  cutIdle();
   cutGuide();
   const D = cutData(),
     S = planOf(D).stats,
     k = cutContract(D);
   return String(html`<div class="head"><div><h1 id="cutTitle">${cutTitle(D)}</h1><span class="muted">${D.jobNo || D.jobName ? 'Panel Optimiser · p' : 'P'}lan how to cut pieces from whole boards with the least waste</span></div>
-    <div class="tools"><button class="mini" ${raw(onClick('cutNew'))}>New List</button><button class="mini" ${raw(onClick('cutSettings'))}>Cutting Settings</button><button class="mini pri" id="cutToC" ${raw(onClick('cutToContract'))} ${k && canSee('contracts') ? '' : raw('hidden')}>Save To Contract</button><button class="btn" ${raw(onClick('cutPrint'))}>Print Plan</button></div></div>
+    <div class="tools"><button class="mini" ${raw(onClick('cutNew'))}>Start Again</button><button class="btn" id="cutGo" ${raw(onClick('cutPrint'))}>Print Plan</button></div></div>
   <div class="cut-in" ${raw(onEvent('oninput', 'cutEdit', 'event'))} ${raw(onEvent('onchange', 'cutEdit', 'event'))}>
-    <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="cutJobHint">${k ? 'Contract ' + k.id + ' found: Save To Contract keeps the plan with its documents' : 'Type the contract number to link the plan to it'}</small></h2><div class="cut-og cut-eq">
+    <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="cutJobHint">${k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the plan to it'}</small></h2><div class="cut-og cut-eq">
       <div class="ff"><label for="cut_job_no">Job Number</label>${raw(fieldControl({ k: '', max: 30, combo: 'jobs' }, D.jobNo || '', { id: 'cut_job_no' }))}</div>
       <div class="ff"><label for="cut_job_name">Job Name</label>${raw(fieldControl({ k: '', max: 80 }, D.jobName || '', { id: 'cut_job_name' }))}</div>
+    </div></div>
+    <div class="panel cut-job cut-set"><h2><span>Cutting Settings</span><small class="muted nocap">The list clears itself after printing, or after 10 minutes untouched</small></h2><div class="cut-og cut-set-g">
+      <div class="ff"><label for="cut_opt_kerf">Saw Blade <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', max: 20, ph: 'Lost on every cut' }, D.kerf, { id: 'cut_opt_kerf' }))}</div>
+      <div class="ff"><label for="cut_opt_trim">Edge Trim Each Side <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', max: 100, ph: 'Off every edge' }, D.trim, { id: 'cut_opt_trim' }))}</div>
+      <div class="ff ff-tick cut-take"><input type="checkbox" class="tick" id="cut_take" ${raw(D.take !== false ? 'checked' : '')} ${raw(canSee('stock') ? '' : 'disabled')}><label for="cut_take">Take the boards used off stock when printed</label></div>
     </div></div>
     <div class="panel cut-card"><h2><span>Boards In Stock</span><small class="muted nocap" title="How Many 0 means as many boards as needed">Width × Height · How Many 0 = ∞</small></h2>${table('sheets', D.sheets)}
       <div class="cut-add"><button class="mini" ${raw(onClick('cutAdd', 'sheets'))}>+ Add Board</button>${PRESETS.map(
@@ -234,7 +328,7 @@ export function cutGuide() {
     const D = state.cut;
     if (!D || !document.querySelector('#main .cut-in')) return;
     const ids = [...document.querySelectorAll('#main .cut-in input[id], #main .cut-in select[id]')]
-      .filter((e) => e.offsetParent)
+      .filter((e) => e.offsetParent && e.type != 'checkbox' && !/_on$/.test(e.id))
       .map((e) => ({ id: e.id, r: e.getBoundingClientRect() }))
       .sort((a, b) => (Math.abs(a.r.top - b.r.top) > 8 ? a.r.top - b.r.top : a.r.left - b.r.left))
       .map((x) => x.id);
@@ -272,18 +366,54 @@ function jobBits() {
     h = $('#cutJobHint'),
     b = $('#cutToC');
   if (t) t.textContent = cutTitle(D);
-  if (h)
-    h.textContent = k
-      ? 'Contract ' + k.id + ' found: Save To Contract keeps the plan with its documents'
-      : 'Type the contract number to link the plan to it';
+  if (h) h.textContent = k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the plan to it';
   if (b) b.hidden = !(k && canSee('contracts'));
+}
+/* (v19.18.38, the owner's choice) 10 minutes with nothing typed and the list clears, ready for the next one */
+export const CUT_IDLE = 10 * 60 * 1000;
+let idleT = 0;
+function cutTouched() {
+  cutData().touched = Date.now();
+  clearTimeout(idleT);
+  idleT = setTimeout(cutIdle, CUT_IDLE);
+}
+/** clear the list if it has sat untouched for 10 minutes (checked by a timer, and when the page opens) */
+export function cutIdle() {
+  const D = cutData();
+  if (!D.touched || Date.now() - D.touched < CUT_IDLE - 1000) return;
+  if (
+    view == 'cutting' &&
+    document.activeElement &&
+    document.activeElement.closest &&
+    document.activeElement.closest('.cut-in')
+  ) {
+    cutTouched();
+    return;
+  }
+  cutClear();
+  if (view == 'cutting') {
+    render();
+    toast('The Panel Optimiser was left for 10 minutes, so it has cleared for a new cutting list');
+  }
+}
+/** a fresh list, keeping the saw settings, the take-from-stock choice and the boards' names */
+function cutClear() {
+  const D = cutData();
+  state.cut = { ...BLANK(), kerf: D.kerf, trim: D.trim, take: D.take, jobs: D.jobs, v195: 1, v19129: 1 };
+  store();
 }
 /* a box changed: read it back into the list (ids are cut_<kind>_<row>_<field>) */
 export function cutEdit(e) {
   const t = e && e.target,
     m = t && /^cut_(sheets|parts|opt|job)_(\w+?)(?:_(\w+))?$/.exec(t.id);
+  if (t && t.id == 'cut_take') {
+    cutData().take = !!t.checked;
+    store();
+    return;
+  }
   if (!m) return;
   const D = cutData();
+  cutTouched();
   if (m[1] == 'job') {
     if (m[2] == 'no') {
       D.jobNo = SAFE.text(t.value, 30);
@@ -305,6 +435,7 @@ export function cutEdit(e) {
     if (k == 'label') r.label = SAFE.text(t.value, 60);
     else if (k == 'cIn' || k == 'cOut') r[k] = SAFE.text(t.value, 40);
     else if (k == 'turn') r.turn = t.value != 'no';
+    else if (k == 'on') r.on = SAFE.text(t.value, 20);
     else if (!t.value.trim() && (m[1] == 'parts' || k == 'T')) r[k] = '';
     else
       r[k] =
@@ -314,33 +445,13 @@ export function cutEdit(e) {
   refresh();
   cutGuide();
 }
-/** saw blade width and edge trim, in a small window (they rarely change) */
-export function cutSettings() {
-  const D = cutData();
-  form(
-    'Cutting Settings',
-    [
-      { k: 'kerf', l: 'Saw blade width', t: 'number', max: 20, hint: 'In millimetres: lost on every cut' },
-      {
-        k: 'trim',
-        l: 'Edge trim each side',
-        t: 'number',
-        max: 100,
-        hint: 'In millimetres: taken off every edge of a board',
-      },
-    ],
-    { kerf: D.kerf, trim: D.trim },
-    (o) => {
-      D.kerf = SAFE.num(o.kerf, { min: 0, max: 20, dp: 1 }) ?? 0;
-      D.trim = SAFE.num(o.trim, { min: 0, max: 100, dp: 1 }) ?? 0;
-    }
-  );
-}
 export function cutAdd(kind) {
   const D = cutData();
   cutAt = '';
   if (!D[kind] || D[kind].length >= 200) return;
-  D[kind].push(kind == 'sheets' ? { label: 'Board', L: 2400, W: 1200, qty: 0 } : BLANK_PIECE(D.parts.length + 1));
+  D[kind].push(
+    kind == 'sheets' ? { label: 'Board', L: 2400, W: 1200, qty: 0, id: shortId('B') } : BLANK_PIECE(D.parts.length + 1)
+  );
   store();
   render(true);
 }
@@ -352,7 +463,7 @@ export function cutPreset(i) {
   if (D.sheets.some((s) => s.L == p.L && s.W == p.W && s.label == p.label))
     return toast(p.label + ' is already listed');
   if (D.sheets.length >= 200) return;
-  D.sheets.push({ ...p, qty: 0 });
+  D.sheets.push({ ...p, qty: 0, id: shortId('B') });
   store();
   render(true);
 }
@@ -364,17 +475,10 @@ export function cutDel(kind, i) {
   render(true);
 }
 export function cutNew() {
-  askIn(
-    'Start a new cut list?',
-    'The list on screen is cleared. Save it first if you want to keep it.',
-    'Start New',
-    () => {
-      const jobs = cutData().jobs;
-      state.cut = { ...BLANK(), jobs, v195: 1, v19129: 1 };
-      store();
-      render();
-    }
-  );
+  askIn('Start a new cut list?', 'The list on screen is cleared, ready for the next one.', 'Start Again', () => {
+    cutClear();
+    render();
+  });
 }
 /* save under a name (saving again with the same name replaces it) */
 export function cutSave() {
@@ -470,10 +574,18 @@ function planDoc(asHtml) {
     toast('Add a board and some pieces first');
     return null;
   }
+  /* (v19.18.38, the owner's request) boards in more than one colour: each colour set gets a letter, printed in a heavy
+     band over every board and in the tables, so nobody cuts a piece from the wrong colour */
+  const sets = [...new Set(D.sheets.map((s) => boardCols(s)))],
+    setOf = (s) => (sets.length > 1 ? String.fromCharCode(65 + sets.indexOf(boardCols(s || {}))) : ''),
+    fromOf = (p) => {
+      const s = p.on && D.sheets.find((x) => x.id == p.on);
+      return s ? s.label + (setOf(s) ? ' (Set ' + setOf(s) + ')' : '') : 'Any board';
+    };
   const boards = R.boards
     .map(
       (b, i) =>
-        `<section class="cbp">${boardStrip(b, i, R.boards.length, sheetOf(D, b.sheet))}${boardSvg(b, i, true)}</section>`
+        `<section class="cbp">${boardStrip(b, i, R.boards.length, sheetOf(D, b.sheet), setOf(sheetOf(D, b.sheet)))}${boardSvg(b, i, true)}</section>`
     )
     /* three boards to a printed page, starting on a fresh page */
     .reduce((pages, sec, i) => {
@@ -515,18 +627,35 @@ function planDoc(asHtml) {
       tables: [
         {
           t: 'Cut List',
-          h: ['Name', 'Width (mm)', 'Height (mm)', 'How many', 'Can turn'],
-          align: ['l', 'c', 'c', 'c', 'c'],
-          r: D.parts.map((p) => [p.label, mm(p.L), mm(p.W), String(p.qty), p.turn === false ? 'No (grain)' : 'Yes']),
+          h: ['Name', 'Width (mm)', 'Height (mm)', 'How many', 'Can turn', 'Cut from'],
+          align: ['l', 'c', 'c', 'c', 'c', 'l'],
+          r: D.parts.map((p) => [
+            p.label,
+            mm(p.L),
+            mm(p.W),
+            String(p.qty),
+            p.turn === false ? 'No (grain)' : 'Yes',
+            fromOf(p),
+          ]),
         },
         {
           t: 'Boards',
-          h: ['Board', 'Width (mm)', 'Height (mm)', 'Thickness (mm)', 'Inside (B)', 'Outside (A)', 'Used'],
-          align: ['l', 'c', 'c', 'c', 'l', 'l', 'c'],
+          h: [
+            'Board',
+            ...(sets.length > 1 ? ['Colour set'] : []),
+            'Width (mm)',
+            'Height (mm)',
+            'Thickness (mm)',
+            'Inside (B)',
+            'Outside (A)',
+            'Used',
+          ],
+          align: ['l', ...(sets.length > 1 ? ['c'] : []), 'c', 'c', 'c', 'l', 'l', 'c'],
           r: S.byType.map((t) => {
             const s = sheetOf(D, t.label) || {};
             return [
               t.label,
+              ...(sets.length > 1 ? [setOf(s)] : []),
               mm(s.W || 0),
               mm(s.L || 0),
               s.T ? mm(s.T) : '-',
@@ -547,42 +676,43 @@ function planDoc(asHtml) {
             ]
           : []),
       ],
-      post: `<style>.cbpg{break-before:page;padding-top:12mm}.cbp{break-inside:avoid;margin:0 0 8mm}.cbp h3{display:flex;justify-content:flex-start;align-items:baseline;gap:4mm}.cbh{display:flex;align-items:baseline;gap:4mm;border-bottom:.5mm solid #012b59;padding-bottom:1.2mm}.cbh h3{margin:0;display:block}.cbh h3::before{content:none}.cbh span{margin-left:auto;font-size:8.6pt;color:#5b6b80;white-space:nowrap}.cbd{display:flex;flex-wrap:wrap;gap:1mm 6mm;margin:1.6mm 0 2.5mm;font-size:9pt;color:#13233a}.cbd b{white-space:nowrap}.cbp .cut-b{width:calc(62mm * var(--ar));max-width:100%;max-height:none;margin:0 auto}.cbp h3 span{margin-left:auto;font-weight:400;color:#5b6b80;font-size:8pt}.cut-b{display:block;width:100%;height:auto;max-height:110mm;border:.3mm solid #13233a;border-radius:1.5mm}.cut-b .bd{fill:#f7f9fc}.cut-b .gl{fill:none;stroke:#e3e8ef;stroke-width:1}.cut-b rect{stroke-width:2}.cut-b text{text-anchor:middle;dominant-baseline:middle;fill:#13233a;font-weight:700;font-family:Arial,sans-serif}.cut-b text.sz{font-weight:400}</style>${boards}`,
+      pre:
+        sets.length > 1
+          ? String(
+              html`<p class="cbwarn">This plan uses boards in ${sets.length} different colours (Sets ${sets.map((x, i) => String.fromCharCode(65 + i)).join(', ')}). Check the colour set printed over each board before cutting.</p>`
+            )
+          : '',
+      post: `<style>.cbwarn{border:.6mm solid #13233a;background:#fff4cc;padding:2.5mm 3.5mm;font-weight:700;font-size:10pt;margin:0 0 4mm}.cbset{margin:0 0 1.5mm;padding:1.6mm 3mm;background:#13233a;color:#fff;font-weight:800;font-size:10.5pt;letter-spacing:.02em;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cbpg{break-before:page;padding-top:12mm}.cbp{break-inside:avoid;margin:0 0 8mm}.cbp h3{display:flex;justify-content:flex-start;align-items:baseline;gap:4mm}.cbh{display:flex;align-items:baseline;gap:4mm;border-bottom:.5mm solid #012b59;padding-bottom:1.2mm}.cbh h3{margin:0;display:block}.cbh h3::before{content:none}.cbh span{margin-left:auto;font-size:8.6pt;color:#5b6b80;white-space:nowrap}.cbd{display:flex;flex-wrap:wrap;gap:1mm 6mm;margin:1.6mm 0 2.5mm;font-size:9pt;color:#13233a}.cbd b{white-space:nowrap}.cbp .cut-b{width:calc(62mm * var(--ar));max-width:100%;max-height:none;margin:0 auto}.cbp h3 span{margin-left:auto;font-weight:400;color:#5b6b80;font-size:8pt}.cut-b{display:block;width:100%;height:auto;max-height:110mm;border:.3mm solid #13233a;border-radius:1.5mm}.cut-b .bd{fill:#f7f9fc}.cut-b .gl{fill:none;stroke:#e3e8ef;stroke-width:1}.cut-b rect{stroke-width:2}.cut-b text{text-anchor:middle;dominant-baseline:middle;fill:#13233a;font-weight:700;font-family:Arial,sans-serif}.cut-b text.sz{font-weight:400}</style>${boards}`,
     }
   );
 }
 export function cutPrint() {
+  const D = cutData();
+  if (!planOf(D).boards.length) return planDoc(false);
   planDoc(false);
+  /* (v19.18.38, the owner's choices) the boards used come off stock (when ticked), then the list clears */
+  if (D.take !== false) cutTake(D);
+  cutClear();
+  render();
 }
-/* keep the plan with the contract's documents (Photos And Docs in the contract window) */
-export async function cutToContract() {
-  const D = cutData(),
-    k = cutContract(D);
-  if (!k) return toast('Type the contract number in Job Number first');
-  if (!canSee('contracts')) return toast('Your account cannot open contracts');
-  const page = planDoc(true);
-  if (!page) return;
-  const name = jobTitle(k.id, D.jobName || k.name) + ' Cutting Plan ' + today() + '.html',
-    blob = new Blob([page], { type: 'text/html' });
-  try {
-    await fx('readwrite', (st) =>
-      st.put({
-        id: uuid(),
-        ref: 'contract:' + k.id,
-        name: SAFE.text(name, 120),
-        cat: 'Drawing',
-        size: blob.size,
-        type: 'text/html',
-        gen: 'cutplan',
-        time: Date.now(),
-        by: USER,
-        blob,
-      })
-    );
-    audit('Cutting plan saved to contract', k.id, name);
-    store();
-    toast('Saved to contract ' + k.id + ' documents');
-  } catch (e) {
-    toast('Document storage is not available here');
-  }
+/** take the boards the plan uses off stock: each board that is an Inventory product (by its name or stock code) */
+function cutTake(D) {
+  if (!canSee('stock')) return;
+  const R = planOf(D),
+    note = 'Panel Optimiser' + (jobTitle(D.jobNo, D.jobName) ? ' ' + jobTitle(D.jobNo, D.jobName) : ''),
+    took = [],
+    none = [];
+  R.stats.byType.forEach((t) => {
+    const s = sheetOf(D, t.label),
+      p = s && boardStock(s),
+      r = p && prod(p.pid);
+    if (!r) return none.push(t.label);
+    state.items.unshift(moveRow(r, 'remove', t.used, Math.max(0, (+r.stock || 0) - t.used), { note }));
+    took.push(t.used + ' × ' + r.item + ' (' + stockText(prod(r.pid)) + ' left)');
+  });
+  if (took.length) audit('Boards taken off stock', jobTitle(D.jobNo, D.jobName) || 'Panel Optimiser', took.join(', '));
+  toast(
+    (took.length ? 'Taken off stock: ' + took.join(', ') + '. ' : '') +
+      (none.length ? 'Not in Inventory, so not taken: ' + none.join(', ') : '')
+  );
 }

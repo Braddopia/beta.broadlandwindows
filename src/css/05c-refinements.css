@@ -1212,3 +1212,15 @@ body.tv .main::after,body.vmsg .main::after,body.lv .main::after{display:none}
 .t-svc .svc-more{width:auto;display:inline-flex;align-items:center;gap:.25rem;padding:0 .55rem 0 .65rem}
 /* (v19.18.29) the side note sits inside the colour boxes, so they are wide enough to read "A – Typically Outside" */
 @media(min-width:1101px){.cut-r-sheets{grid-template-columns:.7rem minmax(8rem,1fr) 5.4rem 5.4rem 6.6rem minmax(10.5rem,11rem) minmax(10.5rem,11rem) 5rem 2rem}}
+
+/* (v19.18.38) Panel Optimiser: each piece says which board it is cut from; the cutting settings sit on the page */
+.cut-r-parts{grid-template-columns:.7rem minmax(0,1fr) 5.4rem 5.4rem 5rem 6.6rem minmax(9rem,14rem) 2rem}
+@media(max-width:1100px) and (min-width:701px){.cut-r-parts{grid-template-columns:.7rem minmax(0,1fr) 5.4rem 5.4rem 5rem 6.6rem 2rem}.cut-r-parts .cut-f-on{grid-column:2/7;grid-row:2}.cut-r-parts .cut-x{grid-row:1;grid-column:7}}
+@media(max-width:700px){.cut-r-parts .cut-f-on{grid-column:2/4}}
+.cut-set .cut-set-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem 1rem;align-items:end}
+.cut-set .cut-take{align-self:center;min-height:2.6rem}
+@media(max-width:800px){.cut-set .cut-set-g{grid-template-columns:1fr 1fr}.cut-set .cut-take{grid-column:1/-1}}
+.cut-og input.tick{width:1.15rem;height:1.15rem;padding:0;flex:none}
+.cut-og .ff-tick label{display:inline;margin:0;font-size:.9rem;color:var(--ink)}
+.cut-set .bar-set-g{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(14rem,1.3fr)}
+@media(max-width:1100px){.cut-set .bar-set-g{grid-template-columns:1fr 1fr}.cut-set .bar-set-g .cut-take{grid-column:1/-1}}

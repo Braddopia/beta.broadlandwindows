@@ -210,7 +210,9 @@ test('a supplier window brought back is its own: not the contract opened before 
   await expect(page.locator('#mbox .rw-p[data-t=deliveries]')).not.toContainText('for this job');
 });
 
-test('Book Into Stock: full bars out, offcuts back as their own lines worth their share of a bar', async ({ app }) => {
+test('printing a cutting list: full bars out, offcuts back as their own lines worth their share of a bar', async ({
+  app,
+}) => {
   const page = app.page;
   await app.role('staff');
   const p = await app.run(() => {
@@ -233,16 +235,18 @@ test('Book Into Stock: full bars out, offcuts back as their own lines worth thei
   await page.fill('#bar_c_0_0_qty', '2');
   await page.locator('#bar_c_0_0_qty').dispatchEvent('input');
   await expect(page.locator('#barOut_0 .bar-sum')).toContainText('× ');
-  await page.click('#barMoreB');
-  await page.click('#fpop button:has-text("Book Into Stock")');
-  /* what the window says will happen: bars out, offcut lengths back in */
-  const cells = await page.locator('#mbox .bar-link tbody tr').first().locator('td').allInnerTexts();
+  /* (v19.18.38) what the plan shows: bars needed; printing takes them out and puts the offcuts back */
   const plan = {
-    bars: +cells[2],
-    offs: (cells[3].match(/[\d,]+(?=mm)/g) || []).map((x) => +x.replace(/,/g, '')),
+    bars: +(await page.locator('#barOut_0 .bar-sum').innerText()).match(/(\d+) bars?/)[1],
+    offs: await app.run(() =>
+      [...document.querySelectorAll('#barOut_0 .bar-s .bw')]
+        .map((t) => +t.textContent.replace(/[^\d]/g, ''))
+        .filter((n) => n >= state.bars.keep)
+    ),
   };
   expect(plan.offs.length).toBeGreaterThan(0);
-  await page.click('#mbox .mact button:has-text("Book Into Stock")');
+  const [w] = await Promise.all([app.nextPopup(), page.click('#main >> text=Print Cutting List')]);
+  await w.close();
   await expect(page.locator('#toast')).toContainText(plan.bars + ' bar');
   expect((await prodOf(app, p.pid)).stock).toBe(p.stock - plan.bars);
   const offs = await app.run(
