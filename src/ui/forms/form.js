@@ -39,7 +39,7 @@ export function form(title, fields, v, cb, photos, size) {
       .map((f) =>
         f.t == 'h'
           ? `<h3 class="fsec full">${esc(f.l)}</h3>`
-          : `<div class="ff ${f.w || ''}"><label for="f_${f.k}">${esc(f.l)}${MARK(f.req || f.star, f.adm || f.lock)}</label>${f.scan ? `<div class="inl">${inp(f)}<button type="button" class="btn scan sm" ${onClick('scanInto', 'f_' + f.k)}>Scan</button></div>` : inp(f)}${f.hint ? `<span class="hint ${/https?:|@/.test(f.hint) ? 'nocap' : ''}">${esc(f.hint)}</span>` : ''}</div>`
+          : `<div class="ff ${f.w || ''}"><label for="f_${f.k}">${esc(f.l)}${MARK(f.req || f.star, f.adm || f.lock)}</label>${f.scan && !f.ro ? `<div class="fscan">${inp(f)}<button type="button" class="fscan-b" title="Scan a barcode" aria-label="Scan a barcode into ${esc(f.l)}" ${onClick('scanInto', 'f_' + f.k)}>${svg(ICONS.scan)}</button></div>` : inp(f)}${f.hint ? `<span class="hint ${/https?:|@/.test(f.hint) ? 'nocap' : ''}">${esc(f.hint)}</span>` : ''}</div>`
       )
       .join('')}
    ${photos ? `<div class="ff full"><label>Photos <span class="muted">(up to ${MAX_PHOTOS})</span></label>${typeof photos == 'string' ? `<span class="hint">${esc(photos)}</span>` : ''}<div class="thumbs phg" id="thumbs"></div><div class="prow"><label class="btn ghost sm">Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Choose from gallery<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label></div></div>` : ''}</div>

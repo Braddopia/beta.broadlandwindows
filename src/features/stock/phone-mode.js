@@ -14,7 +14,6 @@ import { state } from '../../data/state.js';
 import { canUndo, hasLoc, isLow, isMove, key, products, unitLabel } from '../../domain/stock.js';
 import { canSee } from '../../domain/permissions.js';
 import { damage as damageRepo } from '../../data/repository.js';
-import { SIDE } from '../../config/colours.js';
 import { shortId } from '../../core/ids.js';
 import { nowT } from '../../core/dates.js';
 import { audit } from '../../data/audit.js';
@@ -106,8 +105,8 @@ export function pdaDamage() {
     'Report Damaged Item For Job',
     [
       { k: 'code', l: 'Product code', req: 1, max: 40, combo: 'stockCodes', ph: 'e.g. CYL-4050', scan: 1 },
-      { k: 'cInName', l: 'Colour inside (B)', t: 'colour', w: 'full', ph: SIDE.B + ': name, code or RAL' },
-      { k: 'cOutName', l: 'Colour outside (A)', t: 'colour', w: 'full', ph: SIDE.A + ': name, code or RAL' },
+      { k: 'cInName', l: 'Colour inside (B)', t: 'colour', w: 'full', ph: 'Name, code or RAL' },
+      { k: 'cOutName', l: 'Colour outside (A)', t: 'colour', w: 'full', ph: 'Name, code or RAL' },
       { k: 'job', l: 'Job number', req: 1, max: 30, combo: 'jobs' },
       { k: 'qty', l: 'How many are damaged', t: 'number', req: 1, min: 1, max: 1000, dp: 0 },
       { k: 'why', l: 'What is wrong', t: 'area', req: 1, max: 300, ph: 'e.g. glass cracked, frame scratched' },

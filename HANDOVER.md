@@ -15,6 +15,19 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.42
+
+- **Phone top bar**: `#tsun` (`src/index.html`, filled from `LOGO_SRC.icon` in `ui/shell/shell.js`) shows the yellow bird
+  sun, centred, only on the Warehouse screen of a phone (`body.pda-on`).
+- **Phone pop-ups** (`06-responsive.css`, last block): box text 16px (iOS zooms in on anything smaller; the phone's root
+  size is 12.5px), labels 1.05rem; `.ie-h` keeps 3.9rem clear for the close button; `.ie` rows `max-content` (the rows
+  were shrinking and the photo column overlapped the form); photo area 6.5rem with only the camera, centred; `.prow`
+  buttons a 2-column grid; `.ie-stats` centred.
+- **`form()` scan boxes** use the in-box `.fscan` icon (as `fieldH` does) instead of the old Scan button.
+- **`.mact.col` bug**: the board columns' `.col` class (200px min-height, card) also matched the stacked button row;
+  `04-components.css` resets it.
+- Tests: `tests/e2e/round-191842.spec.js`.
+
 ## Added in v19.18.41
 
 - **Damage reports** (the owner's choice: damaged items are usually not in Inventory): `pdaDamage()` asks for a typed
@@ -58,20 +71,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   longer shows Overview.
 - Questions for the owner: should Report Damaged Item For Job take the items out of stock (it does now)? Should admins on
   a phone also be Warehouse only (they are now)?
-
-## Added in v19.18.38
-
-- **Panel Optimiser** (`features/cutting/cutting.js`): toolbar Start Again / Print Plan only; a Cutting Settings panel
-  (`cut_opt_kerf`, `cut_opt_trim`, `cut_take`). Boards have ids (`shortId('B')`); pieces have `on` (board id or '' = any),
-  drawn as a Cut From select. `planOf` (exported) optimises each board's own pieces on that board, then the rest across all
-  boards, and merges the stats. `hue` uses the order of distinct normalised names. Printing (`cutPrint`) takes the boards
-  off stock with `cutTake` (board name matched to an Inventory item code by `boardStock`), then `cutClear`; `cutIdle`
-  clears after 10 minutes untouched (`CUT_IDLE`, `D.touched`). The printout warns (`.cbwarn`) and labels colour sets
-  (`.cbset`, Cut From and Colour set columns) when boards differ in colour. `cutSettings` and `cutToContract` removed.
-- **Cutting Optimiser** (`features/bars/bars.js`): toolbar Start Again / Print Cutting List; a Saw Settings panel
-  (`bar_set_kerf/trim/keep`, `bar_take`). `barPrint` runs `barBookGo` when ticked; `bookedSig` stops the same list being
-  taken twice. More menu, `barSettings`, `barBook` and `barToContract` removed.
-- Tests: `tests/e2e/round-191838.spec.js`; cutting-map, inv-movements, 191813, 191830 and top-half updated.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

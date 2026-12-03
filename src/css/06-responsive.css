@@ -226,3 +226,25 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .mb .sws .sw{flex:1 1 0;min-width:0;width:auto;height:auto;max-width:28px;aspect-ratio:1;border-width:2px}
   .mb .sws .mini{flex:none;height:auto;min-height:1.9rem;padding:0 .55rem;font-size:.78rem;white-space:nowrap}
 }
+/* the yellow bird sun only shows in the phone's top bar */
+.tsun{display:none}
+/* (v19.18.42, the owner's requests) phone pop-ups checked box by box: the boxes' text is 16px so an iPhone does not zoom
+   in when one is tapped (that made the text jump big); labels a touch bigger to match; the title's second line stops
+   short of the close button; the photo area shows the camera centred; the photo buttons share the width, centred; the
+   figures under the photo are centred in their cards */
+@media(max-width:700px){
+  .mb input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.mb select,.mb textarea{font-size:16px}
+  .mb .ff label,.mb .dfm label{font-size:1.05rem}
+  .mb.xl .ie-h{padding-right:3.9rem}
+  .mb.xl .ie-h .muted{display:block;font-size:.92rem;line-height:1.4}
+  .mb.xl .ie{grid-template-rows:max-content max-content}
+  .mb.xl .ie-main{height:6.5rem!important;max-height:6.5rem;flex:none}
+  .mb.xl .ie-main .empty{display:grid;place-items:center;position:absolute;inset:0;padding:0;font-size:0;line-height:0}
+  .mb.xl .ie-main .empty svg{width:2.6rem;height:2.6rem;margin:0}
+  .mb .prow{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+  .mb .prow>.btn{display:flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.9rem;margin:0;text-align:center}
+  .mb .prow>.muted,.mb .prow>.hint{grid-column:1/-1;text-align:center;align-self:center}
+  .mb .ie-stats div{text-align:center}
+  body.pda-on header.top{position:relative}
+  body.pda-on .tsun{display:block;position:absolute;left:50%;top:50%;width:2.9rem;height:2.9rem;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 2px 10px rgba(240,170,0,.35);pointer-events:none}
+}

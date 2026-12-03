@@ -42,6 +42,8 @@ export function shell() {
   $$('.lg-w').forEach((i) => (i.src = LOGO_SRC.white));
   $$('.lg-e').forEach((i) => (i.src = LOGO_SRC.emblem));
   $('#fav').href = LOGO_SRC.icon;
+  /* (v19.18.42, the owner's choice) the yellow bird sun in the middle of the phone's top bar */
+  $('#tsun').src = LOGO_SRC.icon;
   document.documentElement.style.setProperty('--hero-emblem', 'url("' + LOGO_SRC.emblem + '")');
   let th = 'light';
   try {

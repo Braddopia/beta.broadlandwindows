@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.42",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Phone: The Sun In The Top Bar",
+          "d": "The yellow bird sun now sits in the middle of the phone's top bar on the Warehouse screen, between the menu and the bell."
+        },
+        {
+          "t": "Phone: Boxes No Longer Jump",
+          "d": "The text in every box on a phone pop-up is now 16px, so an iPhone no longer zooms in when a box is tapped (that is what made the text look big and different). The labels are a touch bigger to match."
+        },
+        {
+          "t": "Phone: Tidier Pop-Ups",
+          "d": "A long line under a pop-up's title no longer runs under the close button. The photo area shows the camera centred, and Take Photo and Upload Photos share the width, centred. The figures under the photo are centred in their cards, and the photo area no longer overlaps the boxes below it."
+        },
+        {
+          "t": "Scan Icon Inside The Box",
+          "d": "Every form with a scannable box (like Product Code on Report Damaged Item For Job) now has the yellow scan icon inside the box, like the rest of the CRM, instead of a separate Scan button. The 'No Match' window after a scan no longer has an empty block above its buttons."
+        }
+      ]
+    },
+    {
       "version": "19.18.41",
       "date": "2026-12-03",
       "notes": [

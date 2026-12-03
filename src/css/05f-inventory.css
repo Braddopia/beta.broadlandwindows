@@ -144,6 +144,7 @@ body[data-theme=dark] .m-pill.req{color:#f2c14e}
 .tk-t th.tk-in,.tk-t td.tk-in{text-align:right;padding-right:.9rem}
 @media(max-width:600px){.tk-t .tk-unit{font-size:.72rem}}
 /* (v19.18.41, the owner's request) a Stock ID reads as a code: fixed-width figures, spaced out, bold */
-.mb #f_pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;letter-spacing:.14em}
+.mb #f_pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;letter-spacing:.08em}
 code.sid{font-size:.9em;font-weight:700;letter-spacing:.1em;color:var(--navy);background:var(--card,#fff);border:1px solid var(--line);padding:.08rem .4rem;margin:0 .1rem}
 body[data-theme=dark] code.sid{color:#fff}
+.mb #f_pid::placeholder{font-family:var(--body);letter-spacing:0;font-weight:400}
