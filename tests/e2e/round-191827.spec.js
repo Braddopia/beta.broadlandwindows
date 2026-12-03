@@ -81,7 +81,9 @@ test('supplier window: square cards with Title Case labels, Products-style table
   await expect(p.locator('#mbox .sw-d .rf', { hasText: 'What They Supply' })).toHaveCount(1);
   await expect(p.locator('#mbox .sw-d .rf.full', { hasText: 'Orders Email' })).toHaveCount(1);
   /* the cards in each pair are the same height */
-  const h = await p.locator('#mbox .sw-d > .abl').evaluateAll((L) => L.map((e) => Math.round(e.getBoundingClientRect().height)));
+  const h = await p
+    .locator('#mbox .sw-d > .abl')
+    .evaluateAll((L) => L.map((e) => Math.round(e.getBoundingClientRect().height)));
   expect(h[0]).toBe(h[1]);
   expect(h[2]).toBe(h[3]);
   await app.call('supTab', 'stock');
@@ -91,7 +93,9 @@ test('supplier window: square cards with Title Case labels, Products-style table
   await app.call('supTab', 'notes');
   await p.fill('#swNotes', 'Ask for the trade counter, sample');
   await expect(p.locator('#swNoteSt')).toHaveText('Saved', { timeout: 3000 });
-  expect(await app.run((x) => state.suppliers.find((s) => s.name == x).notes, n)).toBe('Ask for the trade counter, sample');
+  expect(await app.run((x) => state.suppliers.find((s) => s.name == x).notes, n)).toBe(
+    'Ask for the trade counter, sample'
+  );
 });
 
 test('the supplier form has one discount box, in Title Case, and the item window uses it', async ({ app }) => {

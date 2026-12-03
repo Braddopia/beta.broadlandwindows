@@ -15,6 +15,18 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.37
+
+- **Product window** (`features/stock/item-window.js`): sections now run Location And Supplier, then Stock And
+  Ordering. `disc` is a select of `discChoices(supplier, special)` (Profile / Component / General / None / Special),
+  creatable via `plugInCreate('discPct')`; `costWire` rebuilds it when the supplier changes. The supplier's discounts are
+  no longer written back from here (`supDiscSet` removed); a non-standard % is saved on the product as `discSpecial`.
+- **Paint charge** is a product field `paintCharge` ('' / No / Yes, in Stock And Ordering); `paintSync` ticks and locks
+  the request's `paint` tick to match. `fieldH` draws tick fields as `.ff.ff-tick` (box and words on one line).
+- **Metres**: Unit Meters (M) needs `material` (labelled Material (profile type), starred by `colStars`); Aluminium in
+  metres must be >= 1 (checked in `ieSave`).
+- Tests: `tests/e2e/round-191837.spec.js`; 191826 and 191831 updated.
+
 ## Added in v19.18.36
 
 - **Group invites** (`features/messages/groups.js` `grpAddOne` / `grpAnswer`, `domain/groups.js` `isInvited`,
@@ -50,24 +62,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   Full Inventory. `router.js` sets `body.pda-on` while it shows, and `06-responsive.css` then hides everything in the top
   bar but the menu and bell. Stock Report and Find An Item buttons were dropped from the phone screen.
 - Tests: `tests/e2e/round-191834.spec.js`.
-
-## Added in v19.18.33
-
-- **Calendar: click a day to add** (`features/calendar/calendar.js` `calNew`): a menu where the day was clicked with
-  Holiday (`holBook`), Delivery (`editDel` with the due date), Service Visit (`callWizard('', null, { visit })`, new
-  third argument), Appointment (a small form: open lead, type, date, time, with; pushed to `lead.appts`), Fitting
-  (managers: pick a contract and fitter, sets `fit`) and See The Day (`cal.sd`). Each only shows when the person may.
-- **iPhone 7 / Safari 15** (the oldest browser the CRM supports; iOS 15.8 is the newest an iPhone 7 runs):
-  - `integrations/hallmark.js`: the Load Date pattern no longer uses a look-behind `(?<!...)`. Safari before 16.4
-    cannot parse one, and a single one stops the whole bundle loading. Never use look-behind in `src/`.
-  - `scripts/build.mjs`: JS and CSS are built for `BROWSERS` (Safari 15, Chrome / Edge / Firefox 100) so syntax is
-    lowered and -webkit- prefixes added; before each `color-mix()` declaration the build adds a plain colour (the
-    larger share) and before each `dvh` value a `vh` one, for Safari that lacks them. CSS is now whitespace-minified.
-  - `tags.js` `tagFit` sizes the tag preview's lettering where container units (cqw) are missing.
-  - `06-responsive.css`: boxes are 16px on iPhone Safari (no zoom on tap), no grey tap flash, a Files list fallback
-    without subgrid.
-  - Checked at 375 x 667: no page is wider than the screen.
-- Tests: `tests/e2e/round-191833.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

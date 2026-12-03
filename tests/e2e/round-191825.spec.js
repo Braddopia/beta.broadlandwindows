@@ -54,7 +54,22 @@ test('stock take, manager: system figures shown, rows like Inventory, up and dow
   await app.run(() => setUI('inv.v', 'take'));
   await p.click('text=Start Stock Take');
   await p.click('#mbox >> text=Save');
-  await expect(p.locator('#main .tk-t thead th')).toContainText(['ID', 'Item', 'Location', 'Colours', 'Unit', 'In Stock', 'Diff', 'Cost Each', 'Value Before', 'Value After', 'Value Diff', '', 'Counted By', 'Counted']);
+  await expect(p.locator('#main .tk-t thead th')).toContainText([
+    'ID',
+    'Item',
+    'Location',
+    'Colours',
+    'Unit',
+    'In Stock',
+    'Diff',
+    'Cost Each',
+    'Value Before',
+    'Value After',
+    'Value Diff',
+    '',
+    'Counted By',
+    'Counted',
+  ]);
   const row = p.locator('#main .tk-t tbody tr').first(),
     pid = await row.locator('input.cnt').getAttribute('data-pid');
   await expect(row.locator('td.i-id code')).toHaveText(pid);

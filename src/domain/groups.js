@@ -43,7 +43,8 @@ export const TIMEOUTS = [
 
 export const myGroups = (groups, who) => (groups || []).filter((g) => isMember(g, who));
 /** open groups someone is not in yet (they can join them) */
-export const joinable = (groups, who) => (groups || []).filter((g) => g.open && !isMember(g, who) && !isInvited(g, who));
+export const joinable = (groups, who) =>
+  (groups || []).filter((g) => g.open && !isMember(g, who) && !isInvited(g, who));
 /** (v19.18.36) asked to join and not answered yet */
 export const isInvited = (g, who) => !!g && !isMember(g, who) && !!(g.invites || {})[who];
 /** the groups inviting this person, waiting for their answer */

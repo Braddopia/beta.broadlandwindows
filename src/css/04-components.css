@@ -199,3 +199,7 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .in-note>input{width:100%;padding-right:10.5rem!important}
 .in-note>span{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);font-size:.74rem;color:var(--muted);white-space:nowrap;pointer-events:none}
 @media(max-width:700px){.in-note>input{padding-right:.7rem!important}.in-note>span{display:none}}
+/* (v19.18.37) a tick box on the same line as its words */
+.ff.ff-tick{display:flex;flex-direction:row;align-items:center;gap:.6rem}
+.ff.ff-tick label{margin:0;cursor:pointer}
+.ff.ff-tick input.tick{flex:none;width:1.15rem;height:1.15rem;margin:0}

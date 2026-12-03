@@ -292,9 +292,14 @@ export function groupPanelH(g, av) {
       `<div class="msn-c msn-pp grp-m ${n == me ? 'you' : ''}">${av(n)}<span class="msn-ct"><b>${esc((g.nicks || {})[n] || n)}${n == me ? ' <i class="msn-you">You</i>' : ''}</b><small>${tag(n) || esc([(g.nicks || {})[n] ? n : '', (state.staff.find((s) => s.name == n) || {}).role || ''].filter(Boolean).join(' · '))}</small></span>${canActOn(g, me, n) ? `<button type="button" class="grp-mb" id="gm_${esc(g.id)}_${esc(n.replace(/\W/g, ''))}" aria-haspopup="true" aria-label="Options for ${esc(n)}" data-act="grpMenu" data-args="${actJson([g.id, n, 'this'], 2)}">⋯</button>` : ''}</div>`;
   return `<aside class="msn-p" aria-label="This group"><div class="msn-lh"><h1>Group</h1><span class="msn-pn" title="People in this group">${g.members.length}</span></div>
     <div class="grp-card"><b>${esc(g.name)}</b><span class="tag ${g.open ? 'g' : ''}">${g.open ? 'Open group' : 'Invite only'}</span>${g.desc ? `<p>${esc(g.desc)}</p>` : '<p class="muted">No description yet.</p>'}<div class="grp-tools">${mgr ? `<button class="mini pri" ${onClick('grpAdd', g.id)}>Add people</button><button class="mini" ${onClick('grpEdit', g.id)}>Edit Group</button>` : ''}${isMember(g, me) ? `<button class="mini" ${onClick('grpLeave', g.id)}>Leave</button>` : ''}${g.owner == me ? `<button class="mini del" ${onClick('grpDelete', g.id)}>Delete</button>` : ''}</div></div>
-    <p class="msn-ph">In This Group</p><div class="msn-pl">${g.members.slice().sort(order).map(row).join('')}${Object.keys(g.invites || {})
+    <p class="msn-ph">In This Group</p><div class="msn-pl">${g.members.slice().sort(order).map(row).join('')}${Object.keys(
+      g.invites || {}
+    )
       .filter((n) => isInvited(g, n))
-      .map((n) => `<div class="msn-c msn-pp grp-m grp-wait">${av(n)}<span class="msn-ct"><b>${esc(n)}</b><small><i class="grp-t inv">Invited</i> waiting for them to accept</small></span></div>`)
+      .map(
+        (n) =>
+          `<div class="msn-c msn-pp grp-m grp-wait">${av(n)}<span class="msn-ct"><b>${esc(n)}</b><small><i class="grp-t inv">Invited</i> waiting for them to accept</small></span></div>`
+      )
       .join('')}</div>
     <div class="msn-rp"><button type="button" class="btn ghost sm" data-act="bugHere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Report A Problem</button></div>
   </aside>`;

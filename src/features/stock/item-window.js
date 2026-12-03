@@ -154,6 +154,19 @@ export function ieFields() {
           },
           { k: 'reorderQty', l: 'Reorder quantity', t: 'number', max: 1e6, dp: 0, sec: 'o' },
           { k: 'lead', l: 'Lead time (days)', t: 'number', max: 365, dp: 0, sec: 'o' },
+          /* (v19.18.37, the owner's rule) whether ordering it means a paint charge, kept on the product so a request
+             already knows */
+          {
+            k: 'paintCharge',
+            l: 'Paint charge when ordered',
+            t: 'select',
+            o: [
+              ['', '-'],
+              ['No', 'No paint charge'],
+              ['Yes', 'Yes, it is sprayed (paint charge)'],
+            ],
+            sec: 'o',
+          },
         ]
       : []),
     ...(ieMode == 'add' || (ed && Ad)
@@ -168,7 +181,16 @@ export function ieFields() {
             sec: 'o',
             ph: ieMode == 'add' && r.pid ? 'Empty keeps the current cost' : '',
           },
-          { k: 'disc', l: 'Supplier discount (%)', t: 'number', max: 100, sec: 'o', ph: 'From the supplier' },
+          /* (v19.18.37, the owner's request) the supplier's own discounts to pick from (Profile, Component,
+             General), or type a special % for this product */
+          {
+            k: 'disc',
+            l: 'Supplier discount',
+            t: 'select',
+            o: discChoices(r.supplier, r.discSpecial),
+            create: 'discPct',
+            sec: 'o',
+          },
           { k: 'netCost', l: 'Our cost each (£)', ro: 1, sec: 'o' },
         ]
       : []),
@@ -215,7 +237,8 @@ export function ieFields() {
              bar length comes from the Length box (6.5M) */
           {
             k: 'material',
-            l: 'Material',
+            /* (v19.18.37, the owner's rule) a product in metres must say what profile it is */
+            l: 'Material (profile type)',
             t: 'select',
             o: listChoices(MATERIALS, matOf(r.pid || '')).slice(1),
             sec: 'k',
@@ -282,7 +305,9 @@ export function itemWindow(mode, k, pre) {
         qty: iePre.qty || (mode == 'remove' ? '' : 1),
         cost: ed ? r.cost : '',
         listCost: ed ? (r.listCost ?? r.cost) : '',
-        disc: String(supDisc(r.supplier, discKind({ ...r, bar: barLenOf(r.length) })) || 0),
+        disc: String(
+          r.discSpecial != null ? +r.discSpecial : supDisc(r.supplier, discKind({ ...r, bar: barLenOf(r.length) })) || 0
+        ),
         netCost: ed ? money(+r.cost || 0) : '',
         barcode: r.barcode || r.item,
         notes: r.notes || '',
@@ -331,7 +356,7 @@ export function itemWindow(mode, k, pre) {
   <div class="ie"><div class="ie-ph"><div class="ie-main" id="ieMain"></div><div class="ie-strip" id="ieStrip"></div>
      <div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>
      <div class="ie-stats" id="ieStats"></div></div>
-   <div class="ie-f">${sec('Product', 'p', 'ie-prod')}${sec('Size And Quantity', 's', 'ie-three')}${sec('Barcode', 'b')}${sec('Colours', 'c')}${sec('Stock And Ordering', 'o')}${sec('Location And Supplier', 'l')}${sec('Cutting', 'k')}${sec('Quality Check', 'q')}${sec(mode == 'request' ? 'Request' : 'Notes', 'n')}</div></div>
+   <div class="ie-f">${sec('Product', 'p', 'ie-prod')}${sec('Size And Quantity', 's', 'ie-three')}${sec('Barcode', 'b')}${sec('Colours', 'c')}${sec('Location And Supplier', 'l')}${sec('Stock And Ordering', 'o')}${sec('Cutting', 'k')}${sec('Quality Check', 'q')}${sec(mode == 'request' ? 'Request' : 'Notes', 'n')}</div></div>
   ${view ? `<div class="mact"><button class="btn ghost" ${repBtn(r.pid)}>Report</button><button class="btn ghost" ${onClick('stockForm', 'request', r.pid)}>Request stock</button><button class="btn ghost" data-act="closeModal">Close</button><button class="btn" ${onClick('itemWindow', 'edit', r.pid)}>Edit</button>` : `<div class="mact">${ed && can('manage') ? `<button class="btn ghost l" style="color:var(--red)" ${onClick('delProduct', r.pid)}>Delete product</button>` : ''}${r ? `<button class="btn ghost" ${repBtn(r.pid)}>Report</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn ${mode == 'remove' ? 'red' : mode == 'add' ? 'green' : ''}" data-act="ieSave">${B}</button>`}</div>`,
     'xl'
   );
@@ -453,7 +478,8 @@ function rmLock() {
     if (on) {
       if (e.readOnly || e.disabled) return;
       e.dataset.rmlock = '1';
-      if (e.tagName == 'TEXTAREA' || (e.tagName == 'INPUT' && !/^(checkbox|radio|file)$/.test(e.type))) e.readOnly = true;
+      if (e.tagName == 'TEXTAREA' || (e.tagName == 'INPUT' && !/^(checkbox|radio|file)$/.test(e.type)))
+        e.readOnly = true;
       else e.disabled = true;
     } else if (e.dataset.rmlock) {
       delete e.dataset.rmlock;
@@ -463,10 +489,24 @@ function rmLock() {
   });
   $('#mbox').classList.toggle('rm-locked', on);
 }
+/** (v19.18.37) Request: the paint charge tick follows the product's own setting when it has one (locked) */
+function paintSync() {
+  const t = $('#f_paint');
+  if (ieMode != 'request' || !t) return;
+  const p = ieKey && prod(ieKey),
+    set = p && (p.paintCharge == 'Yes' || p.paintCharge == 'No');
+  if (set) t.checked = p.paintCharge == 'Yes';
+  t.disabled = !!set;
+  t.title = set
+    ? 'Set on the product: ' +
+      (p.paintCharge == 'Yes' ? 'it is sprayed, so there is a paint charge' : 'no paint charge')
+    : '';
+}
 export function ieStats() {
   const el = $('#ieStats');
   if (!el) return;
   rmLock();
+  paintSync();
   const r = ieKey && prod(ieKey);
   el.innerHTML = r
     ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
@@ -523,6 +563,25 @@ export function ieSave() {
       fieldErr($('#f_' + miss), 'Pick the colour (or No Colour): it is needed when a length in metres is given');
       return;
     }
+    /* (v19.18.37, the owner's rules) a product in metres must have its profile type (material); an aluminium profile
+       is at least 1 metre long */
+    const mat = $('#f_material');
+    if (o.unit == BAR_UNIT && mat && !mat.value) {
+      fieldErr(mat, 'Pick the profile type: it is needed for a product in metres');
+      return;
+    }
+    const metres = +String(o.length || '').replace(/m$/i, '');
+    /* an empty length on a bar is asked for by the full bar check below */
+    if (
+      o.unit == BAR_UNIT &&
+      mat &&
+      mat.value == 'Aluminium' &&
+      !(metres >= 1) &&
+      (String(o.length || '').trim() || o.isBar != 'Yes')
+    ) {
+      fieldErr($('#f_length'), 'An aluminium profile must be at least 1 metre long');
+      return;
+    }
   }
   /* (v19.18.26) cost each = the regular cost less the supplier's discount, worked out only when the regular cost or
      the discount was typed (an older product with no regular cost keeps its cost as it is) */
@@ -536,8 +595,13 @@ export function ieSave() {
   }
   /* the regular cost is kept only once someone has used it, so a discount never changes an older cost unasked */
   if (!costTyped || o.listCost === '' || o.listCost == null) delete o.listCost;
-  if (o.supplier && $('#f_disc') && $('#f_disc').dataset.t && can('money'))
-    supDiscSet(o.supplier, +o.disc || 0, formKind());
+  /* (v19.18.37) the supplier's discounts are set on the supplier; a special % picked here stays with this product */
+  if ($('#f_disc') && o.disc !== undefined) {
+    const d = Math.min(100, Math.max(0, +o.disc || 0)),
+      std = discChoices(o.supplier).some(([v]) => +v == d);
+    if (std) o.discSpecial = null;
+    else o.discSpecial = d;
+  }
   delete o.disc;
   delete o.netCost;
   /* (v19.18.24) the number box holds a number; it is kept as before ("6.5M" for metres) */
@@ -606,6 +670,9 @@ export function ieSave() {
       supplier: o.supplier,
       barcode: bc,
       notes: o.notes,
+      /* (v19.18.37) paint charge and a special discount belong to the product */
+      paintCharge: o.paintCharge || '',
+      ...(o.discSpecial !== undefined ? { discSpecial: o.discSpecial } : {}),
       ...qcFields(o, r),
       ...(Ad && o.cost != null ? { cost: o.cost } : {}),
       ...(Ad && o.listCost != null ? { listCost: +o.listCost || 0 } : {}),
@@ -698,6 +765,8 @@ export function ieSave() {
     lead: o.lead || (ex ? ex.lead : undefined),
     reorderQty: o.reorderQty || (ex && ex.reorderQty),
     notes: o.notes || (ex && ex.notes),
+    paintCharge: o.paintCharge || (ex && ex.paintCharge) || '',
+    discSpecial: o.discSpecial !== undefined ? o.discSpecial : ex ? ex.discSpecial : null,
     ...mergeQc(o, ex),
   };
   if (kind == 'add')
@@ -712,6 +781,8 @@ export function ieSave() {
         if (o.listCost != null) x.listCost = +o.listCost || 0;
       }
       if (bc) x.barcode = bc;
+      if (o.paintCharge) x.paintCharge = o.paintCharge;
+      if (o.discSpecial !== undefined) x.discSpecial = o.discSpecial;
     });
   const row = moveRow(
     base,
@@ -1076,23 +1147,32 @@ const lkey = (x) => ikey({ ...x, length: lenShow(x.length) });
 const netOf = (lc, d) => Math.round(lc * (1 - d / 100) * 100) / 100;
 /** a supplier's discount (%), kept on the supplier */
 const supDisc = (name, kind) => supDiscOf(name && state.suppliers.find((s) => s.name == name), kind);
+/** (v19.18.37) the discount choices for a supplier: its Profile, Component and General discounts, None, and a special %
+    kept on the product. Values are the percentages */
+export function discChoices(name, special) {
+  const x = name && state.suppliers.find((s) => s.name == name),
+    pc = (n) => +(+n || 0).toFixed(2) + '%',
+    L = [];
+  const add = (v, t) => {
+    const k = String(+(+v || 0).toFixed(2));
+    if (!L.some(([a]) => a == k)) L.push([k, t]);
+  };
+  if (x) {
+    if (+x.discProfile > 0) add(x.discProfile, 'Profile discount ' + pc(x.discProfile));
+    if (+x.discComp > 0) add(x.discComp, 'Component discount ' + pc(x.discComp));
+    const g = +(x.disc ?? x.discount) || 0;
+    if (g > 0) add(g, 'General discount ' + pc(g));
+  }
+  add(0, 'No discount 0%');
+  if (special != null && special !== '') add(special, 'Special ' + pc(special));
+  return L;
+}
 /** (v19.18.28) profile or component, from what the window shows now (Product Group, or a bar length) */
 const formKind = () =>
   discKind({
     group: ($('#f_group') || {}).value,
     bar: barLenOf(lenStore(($('#f_unit') || {}).value, ($('#f_length') || {}).value)),
   });
-/** a discount typed in the product window is kept in the supplier's Profile or Component box */
-function supDiscSet(name, d, kind) {
-  const x = state.suppliers.find((s) => s.name == name),
-    k = kind == 'profile' ? 'discProfile' : 'discComp';
-  if (!x || (supDiscOf(x, kind) === d && x.discount == null)) return;
-  x[k] = d;
-  if (x.disc == null && x.discount != null) x.disc = +x.discount || 0;
-  delete x.discount;
-  repos.suppliers.changed(x);
-  audit('Supplier discount', name, (kind == 'profile' ? 'Profiles ' : 'Components ') + d + '%');
-}
 /** the cost boxes: "Our cost each" follows the regular cost and the discount; picking a supplier fills in theirs */
 function costWire() {
   const lc = $('#f_listCost'),
@@ -1112,10 +1192,25 @@ function costWire() {
   );
   /* picking a supplier, or changing the group or length (profile or component), fills in their discount */
   const fill = () => {
-    if (dc.dataset.t || !sp) return;
-    dc.value = String(supDisc(sp.value, formKind()) || 0);
+    if (!sp) return;
+    /* the drop-down shows this supplier's discounts */
+    if (dc.tagName == 'SELECT') {
+      const keep = dc.dataset.t ? dc.value : '';
+      const L = discChoices(sp.value, keep && !discChoices(sp.value).some(([v]) => v == keep) ? keep : null);
+      dc.innerHTML = L.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+      dc.value = keep || String(supDisc(sp.value, formKind()) || 0);
+      if (dc.value === '' && dc.options.length) dc.selectedIndex = 0;
+    } else if (!dc.dataset.t) dc.value = String(supDisc(sp.value, formKind()) || 0);
     upd();
   };
+  /* a special % made from the search box reads as one */
+  dc.addEventListener('change', () => {
+    dc.dataset.t = '1';
+    [...dc.options].forEach((o) => {
+      if (o.textContent == o.value) o.textContent = 'Special ' + o.value + '%';
+    });
+    upd();
+  });
   ['f_supplier', 'f_group', 'f_unit', 'f_length'].forEach((id) => {
     const e = $('#' + id);
     if (e) e.addEventListener('change', fill);
@@ -1201,6 +1296,15 @@ function colStars() {
     if (on && !st) lab.insertAdjacentHTML('beforeend', '<span class="rq col-rq" aria-hidden="true">*</span>');
     if (!on && st) st.remove();
   });
+  /* (v19.18.37) in metres the profile type (material) is needed too */
+  const ml = $('label[for=f_material]'),
+    u = $('#f_unit');
+  if (ml && u) {
+    const on = (ieMode == 'add' || ieMode == 'edit') && u.value == BAR_UNIT,
+      st = ml.querySelector('.rq.col-rq');
+    if (on && !st) ml.insertAdjacentHTML('beforeend', '<span class="rq col-rq" aria-hidden="true">*</span>');
+    if (!on && st) st.remove();
+  }
 }
 export function lenSync() {
   const u = $('#f_unit'),
@@ -1254,6 +1358,18 @@ export function plugInStockCreators() {
       store();
       toast('Location ' + v + ' added');
       return L.locs.find((x) => x.toLowerCase() == v.toLowerCase());
+    },
+  });
+  /* (v19.18.37) a special discount: type the % and Enter */
+  plugInCreate('discPct', {
+    label: 'special discount',
+    make(t) {
+      const n = parseFloat(String(t).replace(/[^\d.]/g, ''));
+      if (!(n >= 0 && n <= 100)) {
+        toast('Type the discount as a number from 0 to 100');
+        return '';
+      }
+      return String(+n.toFixed(2));
     },
   });
   plugInCreate('stockArea', {

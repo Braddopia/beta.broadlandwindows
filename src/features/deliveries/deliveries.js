@@ -370,7 +370,8 @@ export function editDel(id, supName, con, due) {
 export function delShow() {
   const v = (k) => ($('#f_' + k) || {}).value || '',
     rec = v('status') == 'Received',
-    prob = rec && (v('complete') == 'Some missing' || v('damaged') == 'Yes' || v('qc') == 'Failed' || !!v('damage').trim());
+    prob =
+      rec && (v('complete') == 'Some missing' || v('damaged') == 'Yes' || v('qc') == 'Failed' || !!v('damage').trim());
   if (rec && $('#f_recvDate') && !v('recvDate')) $('#f_recvDate').value = today();
   const box = (k, on) => {
     const e = $('#f_' + k),

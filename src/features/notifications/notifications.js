@@ -102,9 +102,13 @@ export function ncData() {
       t: d.supplier + ': ' + d.items,
       s:
         'To sort out: ' +
-        [d.complete == 'Some missing' ? 'some missing' : '', d.damaged == 'Yes' ? 'damaged' : '', d.qc == 'Failed' ? 'failed QC' : '']
-          .filter(Boolean)
-          .join(', ') || 'To sort out',
+          [
+            d.complete == 'Some missing' ? 'some missing' : '',
+            d.damaged == 'Yes' ? 'damaged' : '',
+            d.qc == 'Failed' ? 'failed QC' : '',
+          ]
+            .filter(Boolean)
+            .join(', ') || 'To sort out',
       go: 'deliveries',
       key: 'delsort:' + d.id,
     })

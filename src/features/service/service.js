@@ -155,7 +155,12 @@ export function engReveal() {
   const unique = () => {
     const boxes = ENG_KEYS.map((k) => $('#f_' + k)).filter(Boolean);
     boxes.forEach((b) => {
-      const taken = new Set(boxes.filter((o) => o != b).map((o) => o.value).filter(Boolean));
+      const taken = new Set(
+        boxes
+          .filter((o) => o != b)
+          .map((o) => o.value)
+          .filter(Boolean)
+      );
       [...b.options].forEach((o) => {
         const off = !!o.value && taken.has(o.value);
         o.hidden = off;
@@ -165,10 +170,11 @@ export function engReveal() {
   };
   ENG_KEYS.forEach((k) => {
     const e = $('#f_' + k);
-    if (e) e.addEventListener('change', () => {
-      sync();
-      unique();
-    });
+    if (e)
+      e.addEventListener('change', () => {
+        sync();
+        unique();
+      });
   });
   sync();
   unique();

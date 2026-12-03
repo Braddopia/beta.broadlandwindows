@@ -41,7 +41,8 @@ test('Lead Details and the Address window use the same cards', async ({ app }) =
   await app.call('recTab', 'customer');
   await expect(app.page.locator('#mbox .abh2 .abg-plain .abg-t b').first()).toHaveText('Customer');
   const cols = await app.run(
-    () => getComputedStyle(document.querySelector('#mbox .abh2 .abg-plain .abg-b')).gridTemplateColumns.split(' ').length
+    () =>
+      getComputedStyle(document.querySelector('#mbox .abh2 .abg-plain .abg-b')).gridTemplateColumns.split(' ').length
   );
   expect(cols).toBeGreaterThanOrEqual(2);
   expect(app.errors).toEqual([]);

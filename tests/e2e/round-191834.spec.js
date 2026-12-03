@@ -10,14 +10,23 @@ test('phone: the warehouse screen has a check-stock box and four big buttons, on
   await expect(p.locator('#main .pda-b b')).toHaveText(['Scan Barcode', 'Add Stock', 'Remove Stock', 'Request Stock']);
   const r = await app.run(() => {
     const B = [...document.querySelectorAll('#main .pda-b')].map((b) => b.getBoundingClientRect());
-    return { w: Math.min(...B.map((b) => b.width)), h: Math.min(...B.map((b) => b.height)), col: B.every((b, i) => !i || b.top > B[i - 1].bottom - 1), sw: document.documentElement.scrollWidth };
+    return {
+      w: Math.min(...B.map((b) => b.width)),
+      h: Math.min(...B.map((b) => b.height)),
+      col: B.every((b, i) => !i || b.top > B[i - 1].bottom - 1),
+      sw: document.documentElement.scrollWidth,
+    };
   });
   expect(r.w).toBeGreaterThan(320);
   expect(r.h).toBeGreaterThanOrEqual(80);
   expect(r.col).toBe(true);
   expect(r.sw).toBeLessThanOrEqual(375);
   /* the top bar keeps only the menu and the bell */
-  expect(await app.run(() => ['#mnb', '#bell', '#sb', '#thb', '#helpBtn'].map((s) => !!document.querySelector(s).offsetParent))).toEqual([true, true, false, false, false]);
+  expect(
+    await app.run(() =>
+      ['#mnb', '#bell', '#sb', '#thb', '#helpBtn'].map((s) => !!document.querySelector(s).offsetParent)
+    )
+  ).toEqual([true, true, false, false, false]);
 });
 
 test('phone: typing a code shows its stock big, with Add and Remove for that item', async ({ app }) => {

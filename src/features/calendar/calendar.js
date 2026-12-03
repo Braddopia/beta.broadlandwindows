@@ -253,7 +253,11 @@ export function calNewDay(k) {
   setUI('cal.sd', k);
   /* (v19.18.36, the owner's request) the day's details are under the calendar: bring them into view */
   const d = document.querySelector('#main .cal-day');
-  if (d) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (d)
+    d.scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
 }
 /* (v19.18.36, the owner's rule) a holiday booked from the calendar is always your own: the name is locked */
 export function calNewHol(k) {
@@ -275,7 +279,14 @@ export function calNewAppt(k) {
   const L = state.leads.filter(open);
   if (!L.length) return toast('There are no open leads to book a visit for');
   const F = [
-    { k: 'lead', l: 'Lead', t: 'select', o: [['', '-'], ...L.map((l) => [l.id, l.id + ' · ' + l.name])], req: 1, w: 'full' },
+    {
+      k: 'lead',
+      l: 'Lead',
+      t: 'select',
+      o: [['', '-'], ...L.map((l) => [l.id, l.id + ' · ' + l.name])],
+      req: 1,
+      w: 'full',
+    },
     { k: 'ty', l: 'What', t: 'select', o: ATYPES, req: 1 },
     { k: 'd', l: 'Date', t: 'date', req: 1 },
     { k: 'tm', l: 'Time', t: 'time' },
@@ -297,7 +308,14 @@ export function calNewFit(k) {
   const C = state.contracts.filter((c) => c.stage != 'Complete');
   if (!C.length) return toast('There are no open contracts to fit');
   const F = [
-    { k: 'cid', l: 'Contract', t: 'select', o: [['', '-'], ...C.map((c) => [c.id, jobTitle(c.id, c.name)])], req: 1, w: 'full' },
+    {
+      k: 'cid',
+      l: 'Contract',
+      t: 'select',
+      o: [['', '-'], ...C.map((c) => [c.id, jobTitle(c.id, c.name)])],
+      req: 1,
+      w: 'full',
+    },
     { k: 'fit', l: 'Fit date', t: 'date', req: 1 },
     { k: 'fitter', l: 'Fitter', t: 'select', o: ['', ...FITL()] },
   ];

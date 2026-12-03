@@ -60,6 +60,8 @@ test('a length in metres needs both colours before the product can be saved', as
   await expect(p.locator('#toast')).toContainText('Pick the colour');
   await p.locator('#mbox .ff:has(#f_cInName) .sws .sw').first().click();
   await p.locator('#mbox .ff:has(#f_cOutName) .sws .mini').click();
+  /* (v19.18.37) and its profile type */
+  await p.selectOption('#f_material', 'Aluminium');
   await p.click('#mbox [data-act=ieSave]');
   await expect(p.locator('#modal')).not.toHaveClass(/open/);
   expect(await app.run(() => products().some((r) => r.item == 'SAMPLE-PROF'))).toBe(true);

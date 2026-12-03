@@ -24,7 +24,17 @@ test('Add People: pictures in each person’s colour; Add says Invited; the invi
   await app.go('messages');
   const me = await app.run(() => USER);
   await app.run(() => {
-    (state.groups = state.groups || []).push({ id: 'G1', name: 'Yard', desc: '', open: false, owner: USER, admins: [], members: [USER], muted: [], timeouts: {} });
+    (state.groups = state.groups || []).push({
+      id: 'G1',
+      name: 'Yard',
+      desc: '',
+      open: false,
+      owner: USER,
+      admins: [],
+      members: [USER],
+      muted: [],
+      timeouts: {},
+    });
     setUI('msg.to', 'g:G1');
   });
   await app.call('grpAdd', 'G1');
@@ -73,7 +83,10 @@ test('Calendar: the day menu closes when the day is scrolled away', async ({ app
   const p = app.page;
   await p.setViewportSize({ width: 1280, height: 700 });
   await app.go('fitting');
-  await p.locator('#main .cm .dc2').nth(10).click({ position: { x: 20, y: 60 } });
+  await p
+    .locator('#main .cm .dc2')
+    .nth(10)
+    .click({ position: { x: 20, y: 60 } });
   await expect(p.locator('#fpop')).toHaveClass(/open/);
   await p.mouse.wheel(0, 400);
   await expect(p.locator('#fpop')).not.toHaveClass(/open/);

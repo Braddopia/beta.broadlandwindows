@@ -203,7 +203,10 @@ test('v19.18.20: two versions behind, the window lists everything missed, newest
   await app.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   const win = app.page.locator('#updWin');
   await expect(win.locator('.updw-m')).toHaveText('2 updates since your version, newest first.');
-  await expect(win.locator('.updw-rel h4')).toHaveText(['Version 99.3.0 · 2 December 2026', 'Version 99.2.0 · 1 December 2026']);
+  await expect(win.locator('.updw-rel h4')).toHaveText([
+    'Version 99.3.0 · 2 December 2026',
+    'Version 99.2.0 · 1 December 2026',
+  ]);
   await expect(win.locator('.updw-s h3')).toHaveText(['Newest', 'Missed']);
   expect(app.errors).toEqual([]);
 });

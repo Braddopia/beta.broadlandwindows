@@ -340,11 +340,7 @@ export function cutAdd(kind) {
   const D = cutData();
   cutAt = '';
   if (!D[kind] || D[kind].length >= 200) return;
-  D[kind].push(
-    kind == 'sheets'
-      ? { label: 'Board', L: 2400, W: 1200, qty: 0 }
-      : BLANK_PIECE(D.parts.length + 1)
-  );
+  D[kind].push(kind == 'sheets' ? { label: 'Board', L: 2400, W: 1200, qty: 0 } : BLANK_PIECE(D.parts.length + 1));
   store();
   render(true);
 }

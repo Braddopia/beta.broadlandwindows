@@ -37,7 +37,9 @@ test('Movements: In green with +, Out red with -, the stock before -> after; Pro
   await expect(add.locator('.m-ba')).toHaveText(/^\d+→\d+$/);
   await expect(app.page.locator('#main .t-mov tr.m-out .m-pill.out').first()).toHaveText(/^Out −\d+/);
   /* the rows are not played in again on a redraw of the same page (that was the flash) */
-  expect(await app.run(() => getComputedStyle(document.querySelector('#main .t-mov tbody tr')).animationName)).toBe('none');
+  expect(await app.run(() => getComputedStyle(document.querySelector('#main .t-mov tbody tr')).animationName)).toBe(
+    'none'
+  );
 });
 
 test('item window: own list of codes, our cost from the supplier discount (kept on the supplier), notes save as you type', async ({
@@ -52,7 +54,11 @@ test('item window: own list of codes, our cost from the supplier discount (kept 
   await expect(p.locator('#f_cInName')).toHaveAttribute('autocomplete', 'off');
   await app.closeAll();
   await app.call('itemWindow', 'edit', '0002');
-  await p.fill('#f_disc', '10');
+  /* (v19.18.37) the discount is a drop-down of the supplier's discounts; a special % is typed and kept on the product */
+  await p.click('#f_disc');
+  await p.locator('#pkpop .pk-s input').fill('10');
+  await p.locator('#pkpop .pk-s input').press('Enter');
+  await expect(p.locator('#f_disc')).toHaveValue('10');
   await p.fill('#f_listCost', '20');
   await expect(p.locator('#f_netCost')).toHaveValue('£18.00');
   await p.fill('#f_notes', 'Keep off the floor');
@@ -60,7 +66,7 @@ test('item window: own list of codes, our cost from the supplier discount (kept 
   expect(await app.run(() => prod('0002').notes)).toBe('Keep off the floor');
   await p.click('#mbox [data-act=ieSave]');
   expect(await app.run(() => [prod('0002').cost, prod('0002').listCost])).toEqual([18, 20]);
-  expect(await app.run(() => state.suppliers.find((s) => s.name == prod('0002').supplier).discProfile)).toBe(10);
+  expect(await app.run(() => prod('0002').discSpecial)).toBe(10);
 });
 
 test('Remove starts empty with its unit; a request keeps the colours and can ask for a paint charge', async ({
