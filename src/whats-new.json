@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.48",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "No More Band Behind the Clock",
+          "d": "On iPhones the page's colour now runs right up behind the clock and battery, just as the start screen does, instead of stopping below them and leaving a flat dark (or pale) strip. This works for every Page Background choice (Aurora, Soft Glow and Plain), in day and night mode."
+        }
+      ]
+    },
+    {
       "version": "19.18.47",
       "date": "2026-12-03",
       "notes": [

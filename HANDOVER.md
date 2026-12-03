@@ -14,7 +14,16 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.47
+## Added in v19.18.48
+
+- **iPhone band behind the clock** (owner's screenshots: the start screen ran under the clock, the site had a flat band):
+  iOS stops a `background-attachment:fixed` page background below the status bar. The Soft Glow gradient is now
+  `body::before` (fixed, `inset:0`, `z-index:-1`) like Aurora's, and `body` keeps a plain colour that becomes the
+  canvas. Never put a background on `html` (it stops `body`'s colour reaching the canvas and puts `body`'s background
+  over the `::before` layers). Rules in `05b-records-popups-glass.css` (Soft Glow) and `07-looks.css` (Aurora, Plain).
+- Tests: `tests/e2e/round-191848.spec.js`.
+
+## Also from v19.18.47 (same fix, first half)
 
 - **Full screen on phones/tablets** (owner, iPhone 18 Pro: "top half goes dark ... fit and fix this for all devices"):
   `apple-mobile-web-app-capable` + `apple-mobile-web-app-status-bar-style: black-translucent` in `src/index.html`, so
@@ -24,7 +33,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - **theme-color** follows the theme: `setTh()` sets `#e9eef7` (light) / `#0b0f16` (dark); manifests use `#e9eef7` and a
   navy `background_color` (the launch screen).
 - Tests: `tests/e2e/round-191847.spec.js` (sets `--safe-t` to 62px, as a Dynamic Island phone reports).
-- v19.18.46 (just before): Batch Add rules, tab order, Change Log and colour picker; see git history.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,
