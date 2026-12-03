@@ -287,3 +287,17 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .mb .rw-h>.rw-hk,.mb.ab .rw-h>.rw-hk{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:.55rem 1.2rem}
   .mb .rw-hk>span{min-width:0}.mb .rw-hk b{font-size:1.05rem;overflow-wrap:anywhere}
 }
+/* (v19.18.47, the owner's request) every phone and tablet: the page fills the whole screen, under the status bar, like
+   the start screen; the notch, Dynamic Island, rounded corners and home bar get room so nothing sits under them */
+.app{padding:var(--safe-t) var(--safe-r) 0 var(--safe-l)}
+html{background:#e9eef7}html:has(body[data-theme=dark]){background:#0b0f16}
+.nc{padding-top:var(--safe-t)}
+@media(max-width:700px){
+  .side{padding-top:calc(.8rem + var(--safe-t))}
+  .toast{max-width:calc(100vw - 2rem - var(--safe-l) - var(--safe-r))}
+}
+.wrap{height:calc(100dvh - var(--safe-t))}
+.mb.full.ab.fp{padding-top:var(--safe-t)}
+@media(max-width:700px){.mb.full,.mb.full.ab,.mb.full.ab:not(.fp){padding-top:var(--safe-t)}}
+@media(max-width:900px){.mb.full.ab:not(.fp){padding-top:var(--safe-t)}}
+

@@ -21,6 +21,7 @@
   --gap:clamp(.6rem,1.2vw,1.1rem);       /* page gutters */
   --edge:calc(var(--gap)*1.6);           /* left/right edge shared by the top bar, every page and Report A Problem */
   --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
   color-scheme:light;
 }
 body[data-theme=dark]{

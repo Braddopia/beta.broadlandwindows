@@ -14,20 +14,17 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.46
+## Added in v19.18.47
 
-- **Batch Add** (`invNew`/`invNewRun` in `features/stock/stock.js`), owner's choice: columns Item Code, Qty, Cost,
-  Supplier, Description, Unit, Location, Length, Colour In, Colour Out. A line matching a product in Inventory needs
-  only code + qty (blank cost/supplier/unit keep the product's). A new product needs cost, supplier, description and a
-  unit from `UNITS`, and both colours when the length ends in M; refused lines are named in the toast.
-- Inventory tabs: Products, Damaged, Movements, Stock Take.
-- `code.sid` (Stock ID under the product window title) uses `var(--body)`; `#f_pid` lost its monospace in v19.18.45.
-- **Change Log** (`changeLog()` in `ui/shell/update-card.js`): title, then `h4` "Version x · date" in grey, then the
-  notes, like What's New; no `.chl-v` badge.
-- **Colour picker** (`cpOpen`): the Window And Door Finishes section and `FINISH`/`FIN_RAL` are gone; `codesH()` lists
-  the codes under sticky `.cp-rg` range headings in one `.cp-codes` scroll box. The swatch read-out (`.sws-h`,
-  `listenForSwatchHover`) is removed.
-- Tests: `tests/e2e/round-191846.spec.js`.
+- **Full screen on phones/tablets** (owner, iPhone 18 Pro: "top half goes dark ... fit and fix this for all devices"):
+  `apple-mobile-web-app-capable` + `apple-mobile-web-app-status-bar-style: black-translucent` in `src/index.html`, so
+  the home-screen app draws under the status bar (the viewport already had `viewport-fit=cover`). Tokens `--safe-t`,
+  `--safe-l`, `--safe-r` in `01-tokens.css`; `.app` is padded by them and `.wrap` is `100dvh - --safe-t`; the phone
+  side menu, `.nc` and full-screen record windows (`.mb.full`, `.mb.full.ab`) pad the top too (`06-responsive.css`, end).
+- **theme-color** follows the theme: `setTh()` sets `#e9eef7` (light) / `#0b0f16` (dark); manifests use `#e9eef7` and a
+  navy `background_color` (the launch screen).
+- Tests: `tests/e2e/round-191847.spec.js` (sets `--safe-t` to 62px, as a Dynamic Island phone reports).
+- v19.18.46 (just before): Batch Add rules, tab order, Change Log and colour picker; see git history.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,

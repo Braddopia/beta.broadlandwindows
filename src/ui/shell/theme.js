@@ -5,6 +5,9 @@ import { ICONS, svg } from '../../core/icons.js';
 
 export function setTh(t) {
   document.body.dataset.theme = t;
+  /* (v19.18.47, the owner's request) the phone's status bar takes the page's own colour, light or dark, so the top of
+     the screen is part of the page rather than a dark band */
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', t == 'dark' ? '#0b0f16' : '#e9eef7');
   try {
     localStorage.setItem('bb_theme', t);
   } catch (e) {}

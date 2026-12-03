@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.47",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Full Screen on Every Phone",
+          "d": "On iPhones (including the newest Pro models), Android phones and tablets, the CRM now fills the whole screen like the start screen, rather than leaving a dark band at the top. The top bar and full-screen windows sit just below the notch or Dynamic Island, and the side menu and alerts panel make room for it too."
+        },
+        {
+          "t": "Status Bar Matches the Page",
+          "d": "The phone's status bar takes the page's own colour: light in day mode and dark in night mode, changing when you switch."
+        }
+      ]
+    },
+    {
       "version": "19.18.46",
       "date": "2026-12-03",
       "notes": [
