@@ -251,10 +251,14 @@ export function calNew(k, el) {
 export function calNewDay(k) {
   closeFpop();
   setUI('cal.sd', k);
+  /* (v19.18.36, the owner's request) the day's details are under the calendar: bring them into view */
+  const d = document.querySelector('#main .cal-day');
+  if (d) d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
+/* (v19.18.36, the owner's rule) a holiday booked from the calendar is always your own: the name is locked */
 export function calNewHol(k) {
   closeFpop();
-  holBook('', k);
+  holBook('', k, true);
 }
 export function calNewDel(k) {
   closeFpop();
@@ -427,7 +431,7 @@ export function vCalendar() {
     un = state.contracts.filter((c) => !c.fit && c.stage != 'Complete'),
     sd = C.sd;
   const day = sd
-    ? `<div class="panel cal-day" style="margin-top:1rem"><h2><span>${new Date(sd + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span class="acts"><button class="mini pri" ${onClick('holBook', '', sd)}>Book holiday</button><button class="mini" ${onClick('setUI', 'cal.sd', null)}>Close</button></span></h2>${BH[sd] ? `<span class="tag y">${esc(BH[sd])}</span>` : ''}${
+    ? `<div class="panel cal-day" style="margin-top:1rem"><h2><span>${new Date(sd + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span class="acts"><button class="mini pri" ${onClick('holBook', '', sd, true)}>Book holiday</button><button class="mini" ${onClick('setUI', 'cal.sd', null)}>Close</button></span></h2>${BH[sd] ? `<span class="tag y">${esc(BH[sd])}</span>` : ''}${
         evs(sd)
           .map(
             (e) =>

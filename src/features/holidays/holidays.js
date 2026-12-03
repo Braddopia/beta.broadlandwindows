@@ -34,6 +34,7 @@ import { html, raw } from '../../core/html.js';
 import { MARK } from '../../ui/forms/form.js';
 import { closeModal, openModal } from '../../ui/modal.js';
 import { render } from '../../ui/shell/router.js';
+import { ICONS, svg } from '../../core/icons.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import * as repos from '../../data/repository.js';
@@ -399,8 +400,17 @@ export const toWeekday = (k) => {
   while (!isWk(iso(d))) d.setDate(d.getDate() + 1);
   return iso(d);
 };
-export function holBook(sid, day) {
+/* (v19.18.36) the booking form was opened from the calendar: only for yourself */
+let ownOnly = false;
+export function holBook(sid, day, own) {
   const d = toWeekday(day || today());
+  /* own: only yourself (booking from the calendar), the name locked */
+  if (own) {
+    const m = me();
+    if (!m) return toast('Your name is not on the staff list, so a holiday cannot be booked for you');
+    sid = m.id;
+  }
+  ownOnly = !!own;
   if (!sid && !can('manage')) {
     const m = me();
     if (m) sid = m.id;
@@ -410,7 +420,7 @@ export function holBook(sid, day) {
   openModal(
     String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Book Holiday</h2>
     <div class="grid hbk">
-      <div class="ff full"><label for="hs">Staff member</label><select id="hs" data-onchange="holChk">${state.staff.map((s) => html`<option value="${s.id}"${raw(s.id == sid ? ' selected' : '')}>${s.name}</option>`)}</select></div>
+      <div class="ff full"><label for="hs">Staff member${raw(own ? ' <span class="lockd" title="Booking from the calendar is for yourself" aria-label="Booking from the calendar is for yourself">' + svg(ICONS.lock) + '</span>' : '')}</label><select id="hs" data-onchange="holChk"${raw(own ? ' disabled' : '')}>${state.staff.map((s) => html`<option value="${s.id}"${raw(s.id == sid ? ' selected' : '')}>${s.name}</option>`)}</select></div>
       <fieldset class="ff full"><legend>How long?</legend><div class="chq">${choice('hlen', 'full', 'Full days', 'One day or more', 1)}${choice('hlen', 'half', 'Half day', 'A morning or an afternoon', 0)}</div></fieldset>
       <div class="ff" id="hfW"><label for="hf">First day off</label><input type="date" id="hf" value="${d}" data-weekdays="1" data-onchange="holChk"></div>
       <div class="ff" id="htW"><label for="ht">Last day off</label><input type="date" id="ht" value="${d}" data-weekdays="1" data-onchange="holChk"></div>
@@ -506,7 +516,7 @@ export function holSave() {
     return;
   }
   const { s, f, t, n } = r;
-  if (!can('manage') && me() && s.id != me().id) {
+  if ((ownOnly || !can('manage')) && me() && s.id != me().id) {
     toast('You can only request your own holiday');
     return;
   }

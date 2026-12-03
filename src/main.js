@@ -35,6 +35,7 @@ import * as dataState from './data/state.js';
 import * as domainChecklists from './domain/checklists.js';
 import * as domainCustomers from './domain/customers.js';
 import * as domainDeliveries from './domain/deliveries.js';
+import * as domainGroups from './domain/groups.js';
 import * as domainHolidays from './domain/holidays.js';
 import * as domainLeads from './domain/leads.js';
 import * as domainNumbering from './domain/numbering.js';
@@ -190,6 +191,7 @@ const modules = {
   domainPeople,
   domainPermissions,
   domainService,
+  domainGroups,
   domainPostcode,
   domainStock,
   domainStockTake,

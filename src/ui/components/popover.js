@@ -8,6 +8,8 @@ export function openFpop(btn, html) {
     closeFpop();
     return;
   }
+  /* (v19.18.36) a button without an id (a day on the calendar) gets one, so scrolling it away closes the pop-over */
+  if (!btn.id) btn.id = 'fpb' + ++fpN;
   p.innerHTML = html;
   p.dataset.for = btn.id;
   p.classList.add('open');
@@ -19,7 +21,8 @@ export function openFpop(btn, html) {
   at = { x: r.left, y: r.top };
 }
 /* where the pop-over's button was when it opened */
-let at = null;
+let at = null,
+  fpN = 0;
 export function closeFpop() {
   const p = $('#fpop');
   if (p) p.classList.remove('open');

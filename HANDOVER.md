@@ -15,6 +15,20 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.36
+
+- **Group invites** (`features/messages/groups.js` `grpAddOne` / `grpAnswer`, `domain/groups.js` `isInvited`,
+  `invitesFor`, `answerInvite`): Add puts the person in `g.invites[name] = { by, at }` (button shows Invited, disabled);
+  `notifications.js` shows a Group Invites section (`d.inv`, counted on the bell, untouched by Mark/Clear All) with
+  Accept / Decline (`ncInvite`). Pending people show in the group panel as Invited. `domain/groups.js` is now in
+  `main.js` modules (so tests can reach it).
+- **Messages**: `msgNewChat` resets the New Chat select; New Group fields full width; Add People rows have `.mav`
+  pictures (`avColour`) and the list runs to the window edges (`scrollbar-gutter: stable both-edges`).
+- **Calendar**: `calNewDay` scrolls `.cal-day` into view; `openFpop` gives an id-less button an id so scrolling it away
+  closes the pop-over; `holBook(sid, day, own)` with `own` locks the name to `me()` (calendar menu and day panel), also
+  checked in `holSave`.
+- Tests: `tests/e2e/round-191836.spec.js`; `groups.spec.js` accepts the invites.
+
 ## Added in v19.18.35
 
 - **Remove Stock locks** (`features/stock/item-window.js` `rmLock`, run from `ieStats` and at the end of `itemWindow`):
@@ -54,31 +68,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
     without subgrid.
   - Checked at 375 x 667: no page is wider than the screen.
 - Tests: `tests/e2e/round-191833.spec.js`.
-
-## Added in v19.18.32
-
-- **No data lost between copies** (the owner's "major one"): `data/persistence.js` `store()` now queues saves one after
-  another; each save reads the copy on disk, merges it in if another window (another tab, the desktop app, an older
-  version still open) saved since this window last loaded, and writes, in one IndexedDB transaction
-  (`indexeddb-source.js` `saveWith`). The merge (`data/merge.js`, unit-tested in `tests/unit/merge.test.mjs`) works
-  record by record: in both copies the later `_meta.updatedAt` wins (a tie keeps this window's); in one copy only it is
-  kept unless the other copy's `_deleted` list says it was deleted there (`repository.remove()` now records deletions,
-  kept 60 days). Settings keep this window's value. `state._rev` counts saves (last key), and `state.js` `savedBase` /
-  `savedStamp` remember what this window last saw (an older version does not count saves but does stamp `_saved`, so
-  either changing means another window saved). `sync.js` does not swap in another copy while a save is on its way.
-  `whenSaved()` resolves once saves are on disk; `holdSaves()` stops saves (backup restore); `store({ replace: true })`
-  writes without merging (Start Again With Fresh Sample Data). Restart (`updRestart`) waits for saves and refuses while
-  a window with boxes is open. Tests: `tests/e2e/round-191832.spec.js` (two windows; an older version's save).
-- **Change Log** (`changeLog`, CSS in `09-consistency.css`): version badge + date, sticky headings, list to the window's
-  edge. `data-events.js` redraws Settings only once per new version (it redrew every 30s, replaying the entrance).
-- **Notes inside boxes**: `ui/forms/form.js` `inField` turns a field's `hint` into its placeholder for text, number,
-  email, tel and textarea boxes that are not read-only (both `form()` and `fieldH`); selects, dates and read-only boxes
-  keep the note underneath. `fields.js` textareas take a placeholder. `.in-note` puts a short note at the right inside a
-  box (Job Stock Tags colours). Cutting Optimiser colours use `SIDE.B` / `SIDE.A` as placeholders.
-- **Sample stock colours with RAL**: `config/colours.js` `withRal`; new samples use it, `sampleRal` migration updates
-  sample rows nobody changed.
-- **Side-menu picture** takes the Messages colour (`avColour`) for the signed-in name.
-- **Tags magnet**: 150px reach, smoothstep easing.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

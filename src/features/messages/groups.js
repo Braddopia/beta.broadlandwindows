@@ -14,7 +14,9 @@ import {
   canActOn,
   canManage,
   dropMember,
+  answerInvite,
   groupKey,
+  isInvited,
   isMember,
   isMuted,
   leaveGroup,
@@ -28,6 +30,8 @@ import { render } from '../../ui/shell/router.js';
 import { setUI } from '../../ui/ui-state.js';
 import { toast } from '../../ui/toast.js';
 import { celebrate } from '../../ui/success.js';
+import { avColour } from './messages.js';
+import { initials } from '../../core/format.js';
 
 const grp = (id) => repos.groups.get(id);
 const hhmm = (t) =>
@@ -59,8 +63,9 @@ const refuse = (msg) => {
   return false;
 };
 
+/* (v19.18.36, the owner's request) every box full width, so the note under Who Can Join is not squeezed */
 const FIELDS = [
-  { k: 'name', l: 'Group name', req: 1, max: 40 },
+  { k: 'name', l: 'Group name', req: 1, max: 40, w: 'full' },
   {
     k: 'desc',
     l: 'Description',
@@ -74,6 +79,7 @@ const FIELDS = [
     l: 'Who can join',
     t: 'select',
     o: ['Invite only', 'Open'],
+    w: 'full',
     hint: 'Invite only: just the people added. Open: anyone can find it and join.',
   },
 ];
@@ -112,33 +118,50 @@ export function grpEdit(id) {
     audit('Group changed', 'Group ' + g.name, '');
   });
 }
-/** the people who can be added: everyone on the staff list not in the group yet, each with an Add button */
+/** the people who can be added: everyone on the staff list not in the group yet, each with their picture (the same
+    colour as in Messages) and an Add button; (v19.18.36, the owner's rule) Add sends an invite, and the button then
+    says Invited until they answer */
 export function grpAdd(id) {
   const g = grp(id);
   if (!g || !canManage(g, USER)) return refuse('Only the owner or a group admin can add people');
-  const out = state.staff.map((s) => s.name).filter((n) => n && !isMember(g, n));
+  const out = state.staff.map((s) => s.name).filter((n) => n && !isMember(g, n)),
+    keep = document.querySelector('#mbox .grp-add'),
+    top = keep ? keep.scrollTop : 0;
   openModal(
-    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Add People</h2><p class="muted">${esc(g.name)}</p><div class="grp-add">${
+    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Add People</h2><p class="muted">${esc(g.name)}: each person gets an invite to accept or decline</p><div class="grp-add">${
       out
         .map(
           (n) =>
-            `<div class="grp-ar"><b>${esc(n)}</b><small>${esc((state.staff.find((s) => s.name == n) || {}).role || '')}</small><button class="mini pri" ${onClick('grpAddOne', id, n)}>Add</button></div>`
+            `<div class="grp-ar"><span class="mav ${esc(avColour(n))}" aria-hidden="true">${esc(initials(n))}</span><b>${esc(n)}</b><small>${esc((state.staff.find((s) => s.name == n) || {}).role || '')}</small>${isInvited(g, n) ? '<button class="mini grp-inv" disabled>Invited</button>' : `<button class="mini pri" ${onClick('grpAddOne', id, n)}>Add</button>`}</div>`
         )
         .join('') || '<p class="muted">Everyone is already in this group.</p>'
     }</div><div class="mact"><button class="btn" data-act="closeModal">Done</button></div>`,
     'sm'
   );
+  const L = document.querySelector('#mbox .grp-add');
+  if (L) L.scrollTop = top;
 }
+/** invite someone to the group: they join once they accept it from their notifications */
 export function grpAddOne(id, name, quiet) {
   const g = grp(id);
   if (!g || !canManage(g, USER)) return refuse('Only the owner or a group admin can add people');
   if (!state.staff.some((s) => s.name == name)) return;
   if (isMember(g, name)) return refuse(name + ' is already in the group');
-  g.members.push(name);
-  grpNote(g, USER + ' added ' + name);
-  save(g, 'Added to group', name);
-  toast(name + ' added');
+  if (isInvited(g, name)) return refuse(name + ' has already been invited');
+  g.invites = { ...(g.invites || {}), [name]: { by: USER, at: Date.now() } };
+  grpNote(g, USER + ' invited ' + name);
+  save(g, 'Invited to group', name);
+  toast(name + ' invited: waiting for them to accept');
   if (!quiet) grpAdd(id);
+}
+/** (v19.18.36) accept or decline an invite (only the person invited, from their notifications) */
+export function grpAnswer(id, yes) {
+  const g = grp(id);
+  if (!g || !answerInvite(g, USER, !!yes)) return refuse('That invite has gone');
+  grpNote(g, yes ? USER + ' accepted the invite and joined' : USER + ' declined the invite');
+  if (yes) setUI('msg.to', groupKey(g));
+  save(g, yes ? 'Joined group' : 'Declined group invite', USER);
+  toast(yes ? 'You joined ' + g.name : 'Invite to ' + g.name + ' declined');
 }
 /** join an open group */
 export function grpJoin(id) {
@@ -269,7 +292,10 @@ export function groupPanelH(g, av) {
       `<div class="msn-c msn-pp grp-m ${n == me ? 'you' : ''}">${av(n)}<span class="msn-ct"><b>${esc((g.nicks || {})[n] || n)}${n == me ? ' <i class="msn-you">You</i>' : ''}</b><small>${tag(n) || esc([(g.nicks || {})[n] ? n : '', (state.staff.find((s) => s.name == n) || {}).role || ''].filter(Boolean).join(' · '))}</small></span>${canActOn(g, me, n) ? `<button type="button" class="grp-mb" id="gm_${esc(g.id)}_${esc(n.replace(/\W/g, ''))}" aria-haspopup="true" aria-label="Options for ${esc(n)}" data-act="grpMenu" data-args="${actJson([g.id, n, 'this'], 2)}">⋯</button>` : ''}</div>`;
   return `<aside class="msn-p" aria-label="This group"><div class="msn-lh"><h1>Group</h1><span class="msn-pn" title="People in this group">${g.members.length}</span></div>
     <div class="grp-card"><b>${esc(g.name)}</b><span class="tag ${g.open ? 'g' : ''}">${g.open ? 'Open group' : 'Invite only'}</span>${g.desc ? `<p>${esc(g.desc)}</p>` : '<p class="muted">No description yet.</p>'}<div class="grp-tools">${mgr ? `<button class="mini pri" ${onClick('grpAdd', g.id)}>Add people</button><button class="mini" ${onClick('grpEdit', g.id)}>Edit Group</button>` : ''}${isMember(g, me) ? `<button class="mini" ${onClick('grpLeave', g.id)}>Leave</button>` : ''}${g.owner == me ? `<button class="mini del" ${onClick('grpDelete', g.id)}>Delete</button>` : ''}</div></div>
-    <p class="msn-ph">In This Group</p><div class="msn-pl">${g.members.slice().sort(order).map(row).join('')}</div>
+    <p class="msn-ph">In This Group</p><div class="msn-pl">${g.members.slice().sort(order).map(row).join('')}${Object.keys(g.invites || {})
+      .filter((n) => isInvited(g, n))
+      .map((n) => `<div class="msn-c msn-pp grp-m grp-wait">${av(n)}<span class="msn-ct"><b>${esc(n)}</b><small><i class="grp-t inv">Invited</i> waiting for them to accept</small></span></div>`)
+      .join('')}</div>
     <div class="msn-rp"><button type="button" class="btn ghost sm" data-act="bugHere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Report A Problem</button></div>
   </aside>`;
 }

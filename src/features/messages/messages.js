@@ -270,6 +270,10 @@ export function msgKey(e) {
   }
 }
 export function msgNewChat(v) {
+  /* (v19.18.36, the owner's report) the list goes back to "+ New chat" straight away, so closing New Group without
+     saving and picking it again opens it again */
+  const s = document.querySelector('.msn-lh select');
+  if (s) s.value = '';
   if (v == '__group') grpNew();
   else if (v) setUI('msg.to', v);
 }

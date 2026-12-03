@@ -21,6 +21,14 @@ test('start a group, add people, run it, and delete it', async ({ app }) => {
   await app.page.locator('.grp-ar', { hasText: 'Fitter A' }).locator('button').click();
   await app.page.locator('.grp-ar', { hasText: 'Fitter B' }).locator('button').click();
   await app.call('closeModal');
+  /* (v19.18.36) Add sends an invite: they join once they accept it */
+  expect(await app.run(() => state.groups[0].members)).toEqual([me]);
+  expect(await app.run(() => Object.keys(state.groups[0].invites))).toEqual(['Fitter A', 'Fitter B']);
+  await app.run(() => {
+    answerInvite(state.groups[0], 'Fitter A', true);
+    answerInvite(state.groups[0], 'Fitter B', true);
+    render();
+  });
   expect(await app.run(() => state.groups[0].members)).toEqual([me, 'Fitter A', 'Fitter B']);
   // the menu beside a person: make admin, mute, time out
   const menu = async (who, item) => {
@@ -37,7 +45,7 @@ test('start a group, add people, run it, and delete it', async ({ app }) => {
   expect(await app.run(() => state.groups[0].timeouts['Fitter B'] - Date.now())).toBeGreaterThan(3590e3);
   // every change shows as a line in the chat
   await expect(app.page.locator('.msn-ev')).toContainText([
-    `${me} added Fitter A`,
+    `${me} invited Fitter A`,
     'Fitter A is now a group admin',
     `${me} muted Fitter B`,
   ]);
