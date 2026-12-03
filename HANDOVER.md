@@ -15,6 +15,21 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.40
+
+- **Optimisers** (the owner's choices): Saw Settings is a button again (`cutSettings`, `barSettings`: `form()` windows,
+  audited). The on-page settings panels, the take-from-stock ticks (`cutTake`, `boardStock`, `barBookGo`, `bookPlan`,
+  `bookSig`) and the Panel Optimiser's 10-minute / after-print clear (`CUT_IDLE`, `cutIdle`, `cutTouched`) are removed:
+  boards are never kept in stock. `cutPrint` / `barPrint` only print.
+- **Phone**: `go()` / `draw()` no longer force the Warehouse screen; `HOME()` still opens it on a phone, and the side menu
+  lists every page. `vProducts` shows the Warehouse screen unless `uiState.inv.full` (Full List button `.pda-full`;
+  Warehouse Screen button goes back). No scrolling: under `body.pda-on` `#main` is a flex column with `overflow:hidden`,
+  its `::after` spacer is hidden and `.pda-w` takes `flex:1` (no fixed height sum). Tiles: one even 1px border, colour
+  band as `::before` (`--pda-c`); the damage tile an even 2px red border.
+- Tests: `round-191838` rewritten for the above; smoke, inv-products, cutting-map, 191813 and 191839 updated.
+- Still open: should Report Damaged Item For Job take items out of stock (it does)? Glow skipping optional boxes?
+  Stock take: apply counts straight away?
+
 ## Added in v19.18.39
 
 - **Phone = Warehouse only** (the owner's choice): `isPhone()` (<= 700px) makes `go()` and `draw()` in `ui/shell/router.js`
@@ -56,20 +71,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - **Metres**: Unit Meters (M) needs `material` (labelled Material (profile type), starred by `colStars`); Aluminium in
   metres must be >= 1 (checked in `ieSave`).
 - Tests: `tests/e2e/round-191837.spec.js`; 191826 and 191831 updated.
-
-## Added in v19.18.36
-
-- **Group invites** (`features/messages/groups.js` `grpAddOne` / `grpAnswer`, `domain/groups.js` `isInvited`,
-  `invitesFor`, `answerInvite`): Add puts the person in `g.invites[name] = { by, at }` (button shows Invited, disabled);
-  `notifications.js` shows a Group Invites section (`d.inv`, counted on the bell, untouched by Mark/Clear All) with
-  Accept / Decline (`ncInvite`). Pending people show in the group panel as Invited. `domain/groups.js` is now in
-  `main.js` modules (so tests can reach it).
-- **Messages**: `msgNewChat` resets the New Chat select; New Group fields full width; Add People rows have `.mav`
-  pictures (`avColour`) and the list runs to the window edges (`scrollbar-gutter: stable both-edges`).
-- **Calendar**: `calNewDay` scrolls `.cal-day` into view; `openFpop` gives an id-less button an id so scrolling it away
-  closes the pop-over; `holBook(sid, day, own)` with `own` locks the name to `me()` (calendar menu and day panel), also
-  checked in `holSave`.
-- Tests: `tests/e2e/round-191836.spec.js`; `groups.spec.js` accepts the invites.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

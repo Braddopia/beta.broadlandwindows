@@ -2,7 +2,7 @@
    (v19.18.34, the owner's request) "a really basic PDA for the warehouse": on a phone the CRM opens here, with one
    big box to check stock and four big buttons, one under the other: Scan, Add, Remove, Request. Big text, nothing
    else to get lost in.
-   (v19.18.39, the owner's choices) a phone is for the warehouse only: it always opens here and never leaves, the page
+   (v19.18.39, the owner's choices) a phone opens here (v19.18.40: the side menu still reaches every page), the page
    fits the screen with no scrolling (four big buttons and a full-width Report Damaged Item For Job), and the check-stock
    results take the buttons' place while something is typed. */
 import { onClick, onEvent, rowClick } from '../../core/actions.js';
@@ -91,7 +91,7 @@ export function vPDA() {
     last = state.items.find((r) => r.user == USER && isMove(r) && !r.undoOf);
   const b = (ic, t, s, act, cls) =>
     `<button type="button" class="pda-b ${cls}" ${act}><span class="pda-i">${svg(ic)}</span><span class="pda-t"><b>${t}</b><small>${s}</small></span></button>`;
-  return `<div class="pda-w ${pq.trim() ? 'pda-finding' : ''}"><div class="pda-head"><h1>Warehouse</h1><span>${P.length} products · <b class="${low.length ? 'y' : ''}">${low.length} low</b> · <b class="${out.length ? 'r' : ''}">${out.length} out</b></span></div>
+  return `<div class="pda-w ${pq.trim() ? 'pda-finding' : ''}"><div class="pda-head"><h1>Warehouse</h1><span><b class="${low.length ? 'y' : ''}">${low.length} low</b> · <b class="${out.length ? 'r' : ''}">${out.length} out</b></span><button type="button" class="mini pda-full" ${onClick('setUI', 'inv.full', 1)}>Full List</button></div>
   <div class="pda-q">${svg(ICONS.search)}<input id="pdaQ" type="search" inputmode="search" autocomplete="off" maxlength="60" placeholder="Check Stock: code or ID" aria-label="Check stock: type a code, Stock ID or description" value="${String(html`${pq}`)}" ${onEvent('oninput', 'pdaFind', 'this.value')}><button type="button" class="pda-x" aria-label="Clear" ${onClick('pdaClear')}>&times;</button></div>
   <div class="pda-res" id="pdaRes" aria-live="polite">${pdaResults()}</div>
   <div class="pda">${b(ICONS.scan, 'Scan', 'Barcode label', onClick('scanFound'), 'y')}${b(ICONS.plus, 'Add', 'Goods in', onClick('stockForm', 'add'), 'g')}${b('M5 12h14', 'Remove', 'Used on a job', onClick('stockForm', 'remove'), 'r')}${b(ICONS.stock, 'Request', 'Ask for an order', onClick('stockForm', 'request'), 'b')}${b('M12 3 2 21h20L12 3zM12 10v5M12 18h.01', 'Report Damaged Item For Job', 'Broken or faulty: the office is told', onClick('pdaDamage'), 'd')}</div>

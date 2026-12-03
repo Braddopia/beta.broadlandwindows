@@ -106,6 +106,7 @@ body.pda-on header.top .ib{width:3.2rem;height:3.2rem}body.pda-on header.top .ib
 .pda-head{display:flex;flex-direction:column;gap:.15rem;margin:.2rem 0 .8rem}
 .pda-head h1{margin:0;font-size:1.9rem}
 .pda-head span{color:var(--muted);font-size:1rem}
+.pda-full{flex:none}
 .pda-q{display:flex;align-items:center;gap:.6rem;min-height:4rem;padding:0 1rem;border-radius:18px;border:2px solid var(--line);background:var(--card,#fff);margin-bottom:.7rem}
 .pda-q:focus-within{border-color:var(--blue)}
 .pda-q svg{width:1.5rem;height:1.5rem;flex:none;color:var(--muted)}
@@ -147,21 +148,30 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
 @media(max-width:700px){
   #rpb{display:none!important}
   html:has(body.pda-on),body.pda-on{overflow:hidden;overscroll-behavior:none}
-  body.pda-on #main{padding-bottom:0}
-  body.pda-on .pda-w{display:flex;flex-direction:column;height:calc(100dvh - var(--pda-top,5.6rem));min-height:0;padding-bottom:max(.7rem,env(safe-area-inset-bottom))}
+  /* (v19.18.40) the Warehouse screen fills the space under the top bar exactly and nothing scrolls, not even by a
+     finger's drag: the page area is a column with no scrolling, and the screen takes the rest of it */
+  body.pda-on #main{padding-bottom:0;overflow:hidden;overscroll-behavior:none;display:flex;flex-direction:column}
+  body.pda-on #main>*:not(.pda-w){flex:none}
+  body.pda-on #main::after{display:none}
+  body.pda-on .pda-w{display:flex;flex-direction:column;flex:1 1 auto;width:100%;height:auto;min-height:0;padding-bottom:max(.7rem,env(safe-area-inset-bottom))}
   .pda-w .pda-head{flex-direction:row;align-items:baseline;justify-content:space-between;gap:.6rem;margin:0 0 .6rem}
   .pda-w .pda-head h1{font-size:1.6rem}
-  .pda-w .pda-head span{font-size:.92rem;white-space:nowrap}
+  .pda-w .pda-head span{font-size:.92rem;white-space:nowrap;margin-left:auto}
+  .pda-w .pda-head{align-items:center}
   .pda-w .pda-head b.y{color:#8a6100}.pda-w .pda-head b.r{color:var(--red)}
   .pda-w .pda-q{min-height:3.6rem;margin-bottom:.7rem;flex:none}
   .pda-x{flex:none;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer}
   .pda-w:not(.pda-finding) .pda-x{visibility:hidden}
   .pda-w .pda{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr minmax(4.4rem,.62fr);gap:.65rem;margin:0}
-  .pda-w .pda-b{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:0;padding:.9rem;border-left-width:0!important;border-top:6px solid transparent}
-  .pda-w .pda-b.g{border-top-color:var(--green)}.pda-w .pda-b.r{border-top-color:var(--red)}.pda-w .pda-b.y{border-top-color:var(--yellow)}.pda-w .pda-b.b{border-top-color:var(--blue)}
+  /* (v19.18.40) each tile has one even border all round; its colour is a straight band inside the top edge, clipped by
+     the rounded corners, so no colour runs down the sides */
+  .pda-w .pda-b{position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:0;padding:.9rem;border:1px solid var(--line)!important}
+  .pda-w .pda-b::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--pda-c,transparent)}
+  .pda-w .pda-b.g{--pda-c:var(--green)}.pda-w .pda-b.r{--pda-c:var(--red)}.pda-w .pda-b.y{--pda-c:var(--yellow)}.pda-w .pda-b.b{--pda-c:var(--blue)}
   .pda-w .pda-b b{font-size:1.5rem}
   .pda-w .pda-b small{font-size:.88rem}
-  .pda-w .pda-b.d{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;border-top:0;border:2px solid var(--red);background:var(--red-bg)}
+  .pda-w .pda-b.d{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;border:2px solid var(--red)!important;background:var(--red-bg);box-shadow:none}
+  .pda-w .pda-b.d::before{content:none}
   .pda-w .pda-b.d b{font-size:1.15rem;color:var(--red)}
   .pda-w .pda-b.d .pda-i{background:var(--red);color:#fff;width:2.8rem;height:2.8rem}
   .pda-w.pda-finding .pda{display:none}
@@ -178,7 +188,6 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
 }
 @media(max-width:700px) and (max-height:600px){.pda-w .pda-head span{display:none}.pda-w .pda-b small{display:none}}
 @media(max-width:700px){
-  body.pda-on #nav{display:none}
   .pda-w .pda-b:not(.d){align-items:center;justify-content:center;text-align:center;gap:.7rem}
   .pda-w .pda-b:not(.d) .pda-t{align-items:center}
   .pda-w .pda-b:not(.d) .pda-i{width:4rem;height:4rem;border-radius:20px}

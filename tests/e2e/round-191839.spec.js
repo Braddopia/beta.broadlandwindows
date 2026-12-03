@@ -16,7 +16,7 @@ for (const [name, w, h] of [
     await p.reload();
     await p.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
     await app.role('staff');
-    await app.go('calendar');
+    await app.go('stock');
     await expect(p.locator('#main .pda-w')).toBeVisible();
     const r = await app.run(() => {
       const B = [...document.querySelectorAll('#main .pda-b')].map((b) => b.getBoundingClientRect());

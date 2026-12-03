@@ -210,61 +210,6 @@ test('a supplier window brought back is its own: not the contract opened before 
   await expect(page.locator('#mbox .rw-p[data-t=deliveries]')).not.toContainText('for this job');
 });
 
-test('printing a cutting list: full bars out, offcuts back as their own lines worth their share of a bar', async ({
-  app,
-}) => {
-  const page = app.page;
-  await app.role('staff');
-  const p = await app.run(() => {
-    const r = products().find((r) => (state.cutProf || {})[r.pid] && r.stock >= 3);
-    return {
-      pid: r.pid,
-      item: r.item,
-      stock: r.stock,
-      cost: r.cost,
-      bar: state.cutProf[r.pid].bar,
-      had: products().map((x) => x.pid),
-    };
-  });
-  await app.go('bars');
-  await page.fill('#bar_p_0_code', p.item);
-  await page.locator('#bar_p_0_code').dispatchEvent('input');
-  await expect(page.locator('#bar_p_0_bar')).toHaveValue(String(p.bar));
-  await page.fill('#bar_c_0_0_len', '2400');
-  await page.locator('#bar_c_0_0_len').dispatchEvent('input');
-  await page.fill('#bar_c_0_0_qty', '2');
-  await page.locator('#bar_c_0_0_qty').dispatchEvent('input');
-  await expect(page.locator('#barOut_0 .bar-sum')).toContainText('× ');
-  /* (v19.18.38) what the plan shows: bars needed; printing takes them out and puts the offcuts back */
-  const plan = {
-    bars: +(await page.locator('#barOut_0 .bar-sum').innerText()).match(/(\d+) bars?/)[1],
-    offs: await app.run(() =>
-      [...document.querySelectorAll('#barOut_0 .bar-s .bw')]
-        .map((t) => +t.textContent.replace(/[^\d]/g, ''))
-        .filter((n) => n >= state.bars.keep)
-    ),
-  };
-  expect(plan.offs.length).toBeGreaterThan(0);
-  const [w] = await Promise.all([app.nextPopup(), page.click('#main >> text=Print Cutting List')]);
-  await w.close();
-  await expect(page.locator('#toast')).toContainText(plan.bars + ' bar');
-  expect((await prodOf(app, p.pid)).stock).toBe(p.stock - plan.bars);
-  const offs = await app.run(
-    (a) =>
-      products()
-        .filter((r) => !a.had.includes(r.pid))
-        .map((r) => ({ len: r.length, stock: r.stock, cost: r.cost, linked: !!(state.cutProf || {})[r.pid] })),
-    p
-  );
-  expect(offs.length).toBe(new Set(plan.offs).size);
-  for (const o of offs) {
-    const mm = parseInt(o.len, 10);
-    expect(plan.offs).toContain(mm);
-    expect(o.linked).toBe(false);
-    expect(o.cost).toBeCloseTo((p.cost * mm) / p.bar, 2);
-  }
-});
-
 test('the bell: an out of stock line says so and Open shows the product', async ({ app }) => {
   const page = app.page;
   await app.role('staff');

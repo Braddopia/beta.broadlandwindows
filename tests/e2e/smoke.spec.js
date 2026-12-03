@@ -21,8 +21,7 @@ for (const role of ['staff', 'admin', 'beta']) {
           broken: document.querySelector('#main').innerText.includes('Something Went Wrong'),
           overflow: document.documentElement.scrollWidth - innerWidth,
         }));
-        /* (v19.18.39, the owner's choice) a phone is for the warehouse only: every page opens the Warehouse screen */
-        expect(r.view, `opened ${v}`).toBe(size == 'phone' ? 'stock' : v);
+        expect(r.view, `opened ${v}`).toBe(v);
         expect(r.html, `${v} has content`).toBeGreaterThan(200);
         expect(r.broken, `${v} has no error panel`).toBe(false);
         expect(r.overflow, `${v} does not scroll sideways`).toBeLessThanOrEqual(1);
@@ -88,12 +87,22 @@ test('Overview: every card links to its page, and each line opens its own record
   expect(app.errors).toEqual([]);
 });
 
-test('a phone never leaves the Warehouse screen, whichever page is asked for (v19.18.39)', async ({ app }) => {
+test('(v19.18.40) a phone opens on the Warehouse screen, and the side menu still reaches every page', async ({
+  app,
+}) => {
   await app.page.setViewportSize({ width: 390, height: 844 });
-  await app.role('beta');
-  await app.go('home');
+  await app.page.reload();
+  await app.page.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
+  await app.role('staff');
+  expect(await app.run(() => HOME())).toBe('stock');
+  await app.go('stock');
   await expect(app.page.locator('#main .pda-w')).toBeVisible();
-  expect(await app.run(() => view)).toBe('stock');
+  await app.page.click('#mnb');
+  await expect(app.page.locator('#nav')).toBeVisible();
+  expect(await app.page.locator('#nav [data-act=go]:visible').count()).toBeGreaterThan(5);
+  await app.go('home');
+  expect(await app.run(() => view)).toBe('home');
+  await expect(app.page.locator('#main .pda-w')).toHaveCount(0);
 });
 
 test('Inventory columns (v19.13): ID, Item, Stock with its unit, Location, Colours, Cost, Value, Status; no Unit or Supplier column', async ({

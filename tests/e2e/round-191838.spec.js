@@ -1,6 +1,5 @@
-// v19.18.38: the optimisers: Start Again and Print only (like Job Stock Tags), the settings on the page, printing takes
-// the stock used (tick, on), the Panel Optimiser clears after printing or 10 minutes, pieces pick their board, the
-// same name always has the same colour, and a plan with boards in different colours says so clearly.
+// v19.18.38: pieces pick their board, the same name always has the same colour, and a plan with boards in different
+// colours says so clearly. (v19.18.40: Saw Settings is a button again; printing never touches stock or clears the list.)
 const { test, expect } = require('../helpers');
 
 const SHEETS = [
@@ -8,24 +7,31 @@ const SHEETS = [
   { id: 'B-b', label: 'Oak Board', L: 2440, W: 1220, T: 18, cIn: 'Oak', cOut: 'Oak', qty: 0 },
 ];
 
-test('Panel Optimiser: Start Again and Print Plan only, the settings on the page with the take-from-stock tick on', async ({
+test('(v19.18.40) both optimisers: Start Again, Saw Settings and Print; the saw settings in their own window, no stock tick', async ({
   app,
 }) => {
   await app.role('staff');
+  const tools = () =>
+    app.run(() =>
+      [...document.querySelectorAll('#main .head .tools button')]
+        .filter((b) => !b.hidden)
+        .map((b) => b.textContent.trim())
+    );
   await app.go('cutting');
-  const shown = await app.run(() =>
-    [...document.querySelectorAll('#main .head .tools button')]
-      .filter((b) => !b.hidden)
-      .map((b) => b.textContent.trim())
-  );
-  expect(shown).toEqual(['Start Again', 'Print Plan']);
-  await expect(app.page.locator('#main .cut-set h2')).toContainText('Cutting Settings');
-  await expect(app.page.locator('#cut_opt_kerf')).toBeVisible();
-  await expect(app.page.locator('#cut_take')).toBeChecked();
-  await app.page.fill('#cut_opt_kerf', '4');
+  expect(await tools()).toEqual(['Start Again', 'Saw Settings', 'Print Plan']);
+  expect(await app.page.locator('#main .cut-set, #cut_take, #cut_opt_kerf').count()).toBe(0);
+  await app.page.click('#cutSet');
+  await expect(app.page.locator('#mbox h2')).toHaveText('Saw Settings');
+  await app.page.fill('#f_kerf', '4');
+  await app.page.click('#saveBtn');
   expect(await app.run(() => state.cut.kerf)).toBe(4);
-  await app.page.click('#cut_take');
-  expect(await app.run(() => state.cut.take)).toBe(false);
+  await app.go('bars');
+  expect(await tools()).toEqual(['Start Again', 'Saw Settings', 'Print Cutting List']);
+  expect(await app.page.locator('#main .cut-set, #bar_take, #bar_set_kerf').count()).toBe(0);
+  await app.page.click('#barSet');
+  await app.page.fill('#f_keep', '500');
+  await app.page.click('#saveBtn');
+  expect(await app.run(() => state.bars.keep)).toBe(1000);
   expect(app.errors).toEqual([]);
 });
 
@@ -76,7 +82,6 @@ test('Panel Optimiser: a piece picks its board, and a plan with boards in differ
   // change a piece's board from the drop-down
   await app.page.selectOption('#cut_parts_1_on', 'B-a');
   expect(await app.run(() => state.cut.parts[1].on)).toBe('B-a');
-  await app.run(() => (state.cut.take = false));
   const [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);
   await w.waitForLoadState();
   await expect(w.locator('.cbwarn')).toContainText('2 different colours');
@@ -87,64 +92,27 @@ test('Panel Optimiser: a piece picks its board, and a plan with boards in differ
   expect(app.errors).toEqual([]);
 });
 
-test('Panel Optimiser: printing takes the boards off stock and clears the list; 10 minutes untouched clears it too', async ({
-  app,
-}) => {
+test('(v19.18.40) printing only prints: no stock is taken, and the list stays on screen', async ({ app }) => {
   await app.role('staff');
   const p = await app.run(() => {
     const r = products().find((x) => x.stock >= 5);
     const D = cutData();
     D.sheets = [{ id: 'B-s', label: r.item, L: 2440, W: 1220, T: 18, cIn: '', cOut: '', qty: 0 }];
     D.parts = [{ label: 'Panel', L: 1000, W: 1000, qty: 3, turn: true, on: '' }];
-    D.jobNo = '1023421';
-    return { pid: r.pid, stock: r.stock };
+    const b = products().find((r) => (state.cutProf || {})[r.pid] && r.stock >= 5);
+    return { pid: r.pid, stock: r.stock, bpid: b.pid, bitem: b.item, bstock: b.stock };
   });
   await app.go('cutting');
-  const used = await app.run(() => planOf(cutData()).stats.boards);
-  expect(used).toBeGreaterThan(0);
-  const [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);
+  let [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Plan')]);
   await w.close();
-  expect(await app.run((pid) => prod(pid).stock, p.pid)).toBe(p.stock - used);
-  await expect(app.page.locator('#toast')).toContainText('Taken off stock');
-  // the list is clear for the next one; the settings stay
-  expect(await app.run(() => [state.cut.parts.length, state.cut.jobNo || '', state.cut.take])).toEqual([1, '', true]);
-  await expect(app.page.locator('#cut_parts_0_L')).toHaveValue('');
-  // 10 minutes with nothing typed: cleared
-  await app.run(() => {
-    state.cut.parts[0].label = 'Left Over';
-    state.cut.touched = Date.now() - 11 * 60 * 1000;
-    cutIdle();
-  });
-  expect(await app.run(() => state.cut.parts[0].label)).toBe('Piece 1');
-  expect(app.errors).toEqual([]);
-});
-
-test('Cutting Optimiser: the same list printed twice is only taken off stock once; unticked takes nothing', async ({
-  app,
-}) => {
-  const page = app.page;
-  await app.role('staff');
-  const p = await app.run(() => {
-    const r = products().find((r) => (state.cutProf || {})[r.pid] && r.stock >= 5);
-    return { pid: r.pid, item: r.item, stock: r.stock };
-  });
+  expect(await app.run((pid) => prod(pid).stock, p.pid)).toBe(p.stock);
+  expect(await app.run(() => state.cut.parts[0].label)).toBe('Panel');
   await app.go('bars');
-  await expect(page.locator('#bar_take')).toBeChecked();
-  await page.fill('#bar_p_0_code', p.item);
-  await page.fill('#bar_c_0_0_len', '2400');
-  await page.fill('#bar_c_0_0_qty', '2');
-  for (let i = 0; i < 2; i++) {
-    const [w] = await Promise.all([app.nextPopup(), page.click('#main >> text=Print Cutting List')]);
-    await w.close();
-  }
-  const after = await app.run((pid) => prod(pid).stock, p.pid);
-  expect(after).toBeLessThan(p.stock);
-  await expect(page.locator('#toast')).toContainText('already taken off stock');
-  // a new list, unticked: nothing taken
-  await page.fill('#bar_c_0_0_qty', '3');
-  await page.click('#bar_take');
-  const [w] = await Promise.all([app.nextPopup(), page.click('#main >> text=Print Cutting List')]);
+  await app.page.fill('#bar_p_0_code', p.bitem);
+  await app.page.fill('#bar_c_0_0_len', '2400');
+  await app.page.fill('#bar_c_0_0_qty', '2');
+  [w] = await Promise.all([app.nextPopup(), app.page.click('#main >> text=Print Cutting List')]);
   await w.close();
-  expect(await app.run((pid) => prod(pid).stock, p.pid)).toBe(after);
+  expect(await app.run((pid) => prod(pid).stock, p.bpid)).toBe(p.bstock);
   expect(app.errors).toEqual([]);
 });

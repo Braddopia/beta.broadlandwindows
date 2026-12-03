@@ -150,8 +150,8 @@ const invMain = () =>
 export const invNav = (tog, tools = '') =>
   `<div class="subbar inv-nav">${tog}<span class="inv-nav-gap"></span>${tools ? `<div class="inv-nav-tools">${tools}</div>` : ''}</div>`;
 export function vProducts(tog) {
-  /* (v19.18.39, the owner's choice) a phone only ever shows the Warehouse screen */
-  if (isPhone()) return vPDA();
+  /* (v19.18.40) a phone opens the Warehouse screen; Full List shows this page, and Warehouse Screen goes back */
+  if (isPhone() && !uiState.inv.full) return vPDA();
   const Ad = can('money'),
     I = uiState.inv,
     P = products(),
@@ -201,7 +201,7 @@ export function vProducts(tog) {
     })
     .join('');
 
-  return `<div class="head"><div><h1>Inventory</h1><span class="muted">${P.length} products, ${sum(P, (r) => r.stock)} units${Ad ? ', ' + m0(sum(P, (r) => r.stock * r.cost)) : ''}</span></div><div class="tools">${invMain()}</div></div>
+  return `<div class="head"><div><h1>Inventory</h1><span class="muted">${P.length} products, ${sum(P, (r) => r.stock)} units${Ad ? ', ' + m0(sum(P, (r) => r.stock * r.cost)) : ''}</span></div><div class="tools">${isPhone() ? `<button class="btn ghost" ${onClick('setUI', 'inv.full', 0)}>Warehouse Screen</button>` : ''}${invMain()}</div></div>
   ${invNav(tog, `<button class="mini" data-act="invNew">Batch Add</button><button class="mini" ${repBtn('')}>Reports</button><button class="mini" data-act="invCsv">Export CSV</button>${can('manage') ? '<button class="mini" data-act="invLists">Stock Lists</button>' : ''}`)}
   <div class="kpis">${K.map(kpi).join('')}</div>
   <div class="invbar"><label class="invq">${svg(ICONS.search)}<input id="invQ" type="search" autocomplete="off" maxlength="80" placeholder="Search: Stock ID, code, description, location, supplier" aria-label="Search inventory" value="${esc(I.q || '')}" ${onEvent('oninput', 'invSearch', 'this.value')} ${onEvent('onkeydown', 'invSearchKey', 'event')}></label><button class="inv-fb ${filtersOn ? 'on' : ''}" id="invF" aria-haspopup="true" title="Sort and filter" data-act="invFilter" data-args="[{&quot;$&quot;:&quot;this&quot;}]">${svg(ICONS.filter)}<span>Sort &amp; Filter</span>${filtersOn ? '<i>On</i>' : ''}</button>${ex ? `<button class="btn sm" ${onClick('viewItem', ex.pid)}>Open ${esc(ex.item)}</button>` : ''}<div class="inv-chips">${ch('all', 'All <i>' + P.length + '</i>')}${ch('low', 'Low <i>' + cnt((r) => isLow(r) && r.stock > 0) + '</i>')}${ch('out', 'Out <i>' + cnt((r) => r.stock <= 0) + '</i>')}${ch('noloc', 'No Location <i>' + cnt((r) => !hasLoc(r)) + '</i>')}${ch('nosup', 'No Supplier <i>' + cnt((r) => !r.supplier) + '</i>')}${ch('qc', 'QC Issues <i>' + cnt((r) => qcIssue(r, td)) + '</i>')}${filtersOn ? `<button class="chip on" data-act="invReset">Clear filters &times;</button>` : ''}</div></div>

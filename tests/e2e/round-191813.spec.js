@@ -39,9 +39,8 @@ test('Cutting Optimiser: Reset, More and Print showing (no Save, v19.18.30); the
       .filter((b) => !b.hidden)
       .map((b) => b.textContent.trim())
   );
-  /* (v19.18.38) like Job Stock Tags: Start Again and Print, the saw settings on the page */
-  expect(shown).toEqual(['Start Again', 'Print Cutting List']);
-  await expect(app.page.locator('#bar_set_kerf')).toBeVisible();
+  /* (v19.18.40) Start Again, Saw Settings (a window) and Print */
+  expect(shown).toEqual(['Start Again', 'Saw Settings', 'Print Cutting List']);
   await app.page.fill('#bar_c_0_0_label', 'Kitchen');
   await app.page.fill('#bar_c_0_0_len', '1200');
   await app.call('barCutAdd', 0);

@@ -14,8 +14,6 @@ import { optimise } from '../../domain/cutlist.js';
 import { SIDE } from '../../config/colours.js';
 import { jobTitle } from '../../domain/job-title.js';
 import { canSee } from '../../domain/permissions.js';
-import { moveRow, normCode, prod, products, stockText } from '../../domain/stock.js';
-import { view } from '../../ui/shell/router.js';
 import { printDoc } from '../../print/print.js';
 import { fieldControl } from '../../ui/forms/fields.js';
 import { form } from '../../ui/forms/form.js';
@@ -248,18 +246,6 @@ function boardChoices() {
     ...S.map((s, i) => [s.id, (s.label || 'Board ' + (i + 1)) + (bCols(s) ? ' · ' + bCols(s) : '')]),
   ];
 }
-/** the Inventory product a board is, by its name or stock code (the one with its colours when there are several) */
-export function boardStock(s) {
-  const c = normCode(s && s.label);
-  if (!c) return null;
-  const L = products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c);
-  const col = (a, b) =>
-    !b ||
-    String(a || '')
-      .toLowerCase()
-      .startsWith(String(b).toLowerCase());
-  return L.find((p) => col(p.cInName, s.cIn) && col(p.cOutName, s.cOut)) || L[0] || null;
-}
 /** the plan side: totals, warnings and every board. Redrawn on its own as you type */
 export function cutResults() {
   const D = cutData(),
@@ -289,22 +275,16 @@ export const cutContract = (D = cutData()) => {
 /** "1023456 - JOB NAME", or the page name when no job is given */
 const cutTitle = (D) => jobTitle(D.jobNo, D.jobName) || 'Panel Optimiser';
 export function vCutting() {
-  cutIdle();
   cutGuide();
   const D = cutData(),
     S = planOf(D).stats,
     k = cutContract(D);
   return String(html`<div class="head"><div><h1 id="cutTitle">${cutTitle(D)}</h1><span class="muted">${D.jobNo || D.jobName ? 'Panel Optimiser · p' : 'P'}lan how to cut pieces from whole boards with the least waste</span></div>
-    <div class="tools"><button class="mini" ${raw(onClick('cutNew'))}>Start Again</button><button class="btn" id="cutGo" ${raw(onClick('cutPrint'))}>Print Plan</button></div></div>
+    <div class="tools"><button class="mini" ${raw(onClick('cutNew'))}>Start Again</button><button class="mini" id="cutSet" ${raw(onClick('cutSettings'))}>Saw Settings</button><button class="btn" id="cutGo" ${raw(onClick('cutPrint'))}>Print Plan</button></div></div>
   <div class="cut-in" ${raw(onEvent('oninput', 'cutEdit', 'event'))} ${raw(onEvent('onchange', 'cutEdit', 'event'))}>
     <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="cutJobHint">${k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the plan to it'}</small></h2><div class="cut-og cut-eq">
       <div class="ff"><label for="cut_job_no">Job Number</label>${raw(fieldControl({ k: '', max: 30, combo: 'jobs' }, D.jobNo || '', { id: 'cut_job_no' }))}</div>
       <div class="ff"><label for="cut_job_name">Job Name</label>${raw(fieldControl({ k: '', max: 80 }, D.jobName || '', { id: 'cut_job_name' }))}</div>
-    </div></div>
-    <div class="panel cut-job cut-set"><h2><span>Cutting Settings</span><small class="muted nocap">The list clears itself after printing, or after 10 minutes untouched</small></h2><div class="cut-og cut-set-g">
-      <div class="ff"><label for="cut_opt_kerf">Saw Blade <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', max: 20, ph: 'Lost on every cut' }, D.kerf, { id: 'cut_opt_kerf' }))}</div>
-      <div class="ff"><label for="cut_opt_trim">Edge Trim Each Side <i class="nocap">(mm)</i></label>${raw(fieldControl({ k: '', t: 'number', max: 100, ph: 'Off every edge' }, D.trim, { id: 'cut_opt_trim' }))}</div>
-      <div class="ff ff-tick cut-take"><input type="checkbox" class="tick" id="cut_take" ${raw(D.take !== false ? 'checked' : '')} ${raw(canSee('stock') ? '' : 'disabled')}><label for="cut_take">Take the boards used off stock when printed</label></div>
     </div></div>
     <div class="panel cut-card"><h2><span>Boards In Stock</span><small class="muted nocap" title="How Many 0 means as many boards as needed">Width × Height · How Many 0 = ∞</small></h2>${table('sheets', D.sheets)}
       <div class="cut-add"><button class="mini" ${raw(onClick('cutAdd', 'sheets'))}>+ Add Board</button>${PRESETS.map(
@@ -369,51 +349,41 @@ function jobBits() {
   if (h) h.textContent = k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the plan to it';
   if (b) b.hidden = !(k && canSee('contracts'));
 }
-/* (v19.18.38, the owner's choice) 10 minutes with nothing typed and the list clears, ready for the next one */
-export const CUT_IDLE = 10 * 60 * 1000;
-let idleT = 0;
-function cutTouched() {
-  cutData().touched = Date.now();
-  clearTimeout(idleT);
-  idleT = setTimeout(cutIdle, CUT_IDLE);
-}
-/** clear the list if it has sat untouched for 10 minutes (checked by a timer, and when the page opens) */
-export function cutIdle() {
+/** (v19.18.40, the owner's choice) saw blade width and edge trim, in a small window behind Saw Settings */
+export function cutSettings() {
   const D = cutData();
-  if (!D.touched || Date.now() - D.touched < CUT_IDLE - 1000) return;
-  if (
-    view == 'cutting' &&
-    document.activeElement &&
-    document.activeElement.closest &&
-    document.activeElement.closest('.cut-in')
-  ) {
-    cutTouched();
-    return;
-  }
-  cutClear();
-  if (view == 'cutting') {
-    render();
-    toast('The Panel Optimiser was left for 10 minutes, so it has cleared for a new cutting list');
-  }
+  form(
+    'Saw Settings',
+    [
+      { k: 'kerf', l: 'Saw blade width', t: 'number', max: 20, hint: 'In millimetres: lost on every cut' },
+      {
+        k: 'trim',
+        l: 'Edge trim each side',
+        t: 'number',
+        max: 100,
+        hint: 'In millimetres: taken off every edge of a board',
+      },
+    ],
+    { kerf: D.kerf, trim: D.trim },
+    (o) => {
+      D.kerf = SAFE.num(o.kerf, { min: 0, max: 20, dp: 1 }) ?? 0;
+      D.trim = SAFE.num(o.trim, { min: 0, max: 100, dp: 1 }) ?? 0;
+      audit('Saw settings changed', 'Panel Optimiser', D.kerf + 'mm blade, ' + D.trim + 'mm trim');
+    }
+  );
 }
-/** a fresh list, keeping the saw settings, the take-from-stock choice and the boards' names */
+/** a fresh list, keeping the saw settings and the boards' names */
 function cutClear() {
   const D = cutData();
-  state.cut = { ...BLANK(), kerf: D.kerf, trim: D.trim, take: D.take, jobs: D.jobs, v195: 1, v19129: 1 };
+  state.cut = { ...BLANK(), kerf: D.kerf, trim: D.trim, jobs: D.jobs, v195: 1, v19129: 1 };
   store();
 }
 /* a box changed: read it back into the list (ids are cut_<kind>_<row>_<field>) */
 export function cutEdit(e) {
   const t = e && e.target,
-    m = t && /^cut_(sheets|parts|opt|job)_(\w+?)(?:_(\w+))?$/.exec(t.id);
-  if (t && t.id == 'cut_take') {
-    cutData().take = !!t.checked;
-    store();
-    return;
-  }
+    m = t && /^cut_(sheets|parts|job)_(\w+?)(?:_(\w+))?$/.exec(t.id);
   if (!m) return;
   const D = cutData();
-  cutTouched();
   if (m[1] == 'job') {
     if (m[2] == 'no') {
       D.jobNo = SAFE.text(t.value, 30);
@@ -427,8 +397,7 @@ export function cutEdit(e) {
     } else D.jobName = SAFE.text(t.value, 80);
     jobBits();
     cutAt = t.id;
-  } else if (m[1] == 'opt') D[m[2]] = SAFE.num(t.value, { min: 0, max: m[2] == 'kerf' ? 20 : 100, dp: 1 }) ?? 0;
-  else {
+  } else {
     const r = D[m[1]][+m[2]],
       k = m[3];
     if (!r) return;
@@ -689,30 +658,6 @@ function planDoc(asHtml) {
 export function cutPrint() {
   const D = cutData();
   if (!planOf(D).boards.length) return planDoc(false);
+  /* (v19.18.40, the owner's choice) printing only prints: boards are never kept in stock, and the list stays */
   planDoc(false);
-  /* (v19.18.38, the owner's choices) the boards used come off stock (when ticked), then the list clears */
-  if (D.take !== false) cutTake(D);
-  cutClear();
-  render();
-}
-/** take the boards the plan uses off stock: each board that is an Inventory product (by its name or stock code) */
-function cutTake(D) {
-  if (!canSee('stock')) return;
-  const R = planOf(D),
-    note = 'Panel Optimiser' + (jobTitle(D.jobNo, D.jobName) ? ' ' + jobTitle(D.jobNo, D.jobName) : ''),
-    took = [],
-    none = [];
-  R.stats.byType.forEach((t) => {
-    const s = sheetOf(D, t.label),
-      p = s && boardStock(s),
-      r = p && prod(p.pid);
-    if (!r) return none.push(t.label);
-    state.items.unshift(moveRow(r, 'remove', t.used, Math.max(0, (+r.stock || 0) - t.used), { note }));
-    took.push(t.used + ' × ' + r.item + ' (' + stockText(prod(r.pid)) + ' left)');
-  });
-  if (took.length) audit('Boards taken off stock', jobTitle(D.jobNo, D.jobName) || 'Panel Optimiser', took.join(', '));
-  toast(
-    (took.length ? 'Taken off stock: ' + took.join(', ') + '. ' : '') +
-      (none.length ? 'Not in Inventory, so not taken: ' + none.join(', ') : '')
-  );
 }

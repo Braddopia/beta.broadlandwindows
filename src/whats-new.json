@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.40",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Saw Settings Is A Button Again",
+          "d": "On the Panel Optimiser and the Cutting Optimiser, the saw settings are back behind a Saw Settings button (Start Again, Saw Settings, Print), instead of sitting on the page."
+        },
+        {
+          "t": "Printing Only Prints",
+          "d": "The take-off-stock tick is gone from both optimisers: boards and bars are never kept in stock, so printing never touches Inventory. The Panel Optimiser no longer clears itself after printing or after 10 minutes; Start Again clears it when you want."
+        },
+        {
+          "t": "Phone: No Scrolling, Clean Buttons",
+          "d": "The Warehouse screen now fits the phone exactly with nothing to drag up or down. Each big button has one even border with a straight colour band along the top (no colour running into the corners), and Report Damaged Item For Job has an even red border all the way round."
+        },
+        {
+          "t": "Phone: The Menu Reaches Every Page",
+          "d": "A phone still opens on the Warehouse screen, but the side menu now lists every page again and opens them as normal. Full List (top right of the Warehouse screen) shows the whole Inventory; Warehouse Screen goes back."
+        }
+      ]
+    },
+    {
       "version": "19.18.39",
       "date": "2026-12-03",
       "notes": [

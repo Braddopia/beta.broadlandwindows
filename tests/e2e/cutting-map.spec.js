@@ -263,8 +263,8 @@ test('Panel Optimiser: job number and name lead everywhere, and the plan can be 
   await expect(w.locator('h1')).toHaveText('1023421 - SAMPLE CUSTOMER E');
   await expect(w.locator('.pg')).toContainText('Job Number');
   await w.close();
-  // (v19.18.38) printing clears the list for the next one
-  await expect(app.page.locator('#cut_job_no')).toHaveValue('');
+  // (v19.18.40, the owner's choice) printing leaves the list as it is
+  await expect(app.page.locator('#cut_job_no')).toHaveValue('1023421');
   expect(app.errors).toEqual([]);
 });
 
@@ -302,14 +302,17 @@ test('Cutting Optimiser: cuts with angles plan into bars as you type, print as a
   await expect(app.page.locator('#main h1')).toHaveText('Cutting Optimiser');
   // a new list: 10mm saw blade, 50mm off each end, offcuts kept only from 1M; the saw sheet this test copies used 4 and 10
   expect(await app.run(() => [state.bars.kerf, state.bars.trim, state.bars.keep])).toEqual([10, 50, 1000]);
-  // (v19.18.38) the saw settings sit on the page
-  await expect(app.page.locator('#bar_set_kerf')).toHaveValue('10');
-  await app.page.fill('#bar_set_kerf', '4');
-  await app.page.fill('#bar_set_trim', '10');
+  // (v19.18.40) the saw settings are in their own window again
+  await app.page.click('#barSet');
+  await expect(app.page.locator('#f_kerf')).toHaveValue('10');
+  await app.page.fill('#f_kerf', '4');
+  await app.page.fill('#f_trim', '10');
   // shorter offcuts than 1M are never kept: 500 goes back up to 1000
-  await app.page.fill('#bar_set_keep', '500');
-  await app.page.locator('#bar_set_keep').dispatchEvent('change');
-  await expect(app.page.locator('#bar_set_keep')).toHaveValue('1000');
+  await app.page.fill('#f_keep', '500');
+  await app.page.click('#saveBtn');
+  await expect(app.page.locator('#mbox .ferr')).toBeVisible();
+  await app.page.fill('#f_keep', '1000');
+  await app.page.click('#saveBtn');
   expect(await app.run(() => [state.bars.kerf, state.bars.trim, state.bars.keep])).toEqual([4, 10, 1000]);
   // a list saved with one bar colour opens with it split into inside and outside
   expect(
@@ -356,11 +359,8 @@ test('Cutting Optimiser: cuts with angles plan into bars as you type, print as a
   await expect(w.locator('table').first()).toContainText('Outside (A)');
   expect(await colsLineUp(w)).toBe(true);
   await w.close();
-  // (v19.18.38) printing took it off stock: the 2 full bars came out, and the 1,624mm offcut went back in as its own line
-  expect(await app.run((p) => prod(p).stock, pid)).toBe(before - 2);
-  const off = await app.run((it) => products().find((r) => r.item == it && r.length == '1624MM'), item);
-  expect(off.stock).toBe(1);
-  expect(off.pid).not.toBe(pid);
-  expect(await app.run(() => state.bars.bookedAt)).toBeTruthy();
+  // (v19.18.40, the owner's choice) printing never touches stock
+  expect(await app.run((p) => prod(p).stock, pid)).toBe(before);
+  expect(await app.run((it) => products().some((r) => r.item == it && r.length == '1624MM'), item)).toBe(false);
   expect(app.errors).toEqual([]);
 });

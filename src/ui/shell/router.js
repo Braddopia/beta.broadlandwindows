@@ -15,7 +15,6 @@ import { ICONS, svg } from '../../core/icons.js';
 import { state } from '../../data/state.js';
 import { me } from '../../domain/people.js';
 import { products } from '../../domain/stock.js';
-import { isPhone } from '../../features/stock/phone-mode.js';
 import { vAdmin } from '../../features/admin/admin.js';
 import { ROLE } from '../../data/session.js';
 import { can, canSee } from '../../domain/permissions.js';
@@ -240,8 +239,6 @@ export function go(v) {
   document.body.classList.remove('sopen');
   closeFpop();
   if (!VIEWS[v]) return;
-  /* (v19.18.39, the owner's choice) a phone is for the warehouse only: every page opens the Warehouse screen */
-  if (isPhone() && canSee('stock')) v = 'stock';
   if (!canSee(v) || (v == 'admin' && !can('manage'))) {
     setPendView(v);
     swRole();
@@ -275,7 +272,6 @@ export function render(soft) {
 function draw(soft) {
   hitFn = null;
   if (!canSee(view) || (view == 'admin' && !can('manage'))) view = HOME();
-  if (isPhone() && canSee('stock')) view = 'stock';
   const V = VIEWS[view];
   $('#nav').innerHTML = navHtml(badges());
   let h;
