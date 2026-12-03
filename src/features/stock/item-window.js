@@ -464,7 +464,7 @@ export function itemWindow(mode, k, pre) {
 function ieSub(r, s) {
   const n = prodRows(r.pid).filter((x) => x.type != 'import').length;
   return String(
-    html`Stock ID ${r.pid} · ${n} movement${n == 1 ? '' : 's'} · <span class="tag ${s[1]}">${s[0] == 'OK' ? 'In Stock' : s[0]}</span>`
+    html`Stock ID <code class="sid">${r.pid}</code> · ${n} movement${n == 1 ? '' : 's'} · <span class="tag ${s[1]}">${s[0] == 'OK' ? 'In Stock' : s[0]}</span>`
   );
 }
 /** (v19.18.35, the owner's rule) Remove Stock: once the product is picked it is known (code, unit, size, colours,

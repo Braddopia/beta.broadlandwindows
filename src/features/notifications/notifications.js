@@ -95,6 +95,26 @@ export function ncData() {
         stock: 1,
       })
     );
+  /* (v19.18.41) a damaged item reported from the phone stays on the office's list until it is cleared */
+  (state.damage || []).forEach((d) =>
+    alr.push({
+      k: 'Damaged',
+      t: d.qty + ' × ' + d.code + (d.cIn || d.cOut ? ' (' + [d.cIn, d.cOut].filter(Boolean).join(' / ') + ')' : ''),
+      s:
+        'Job ' +
+        d.job +
+        ': ' +
+        d.why +
+        '. ' +
+        d.by +
+        ', ' +
+        fd(new Date(d.at).toISOString().slice(0, 10)) +
+        ' ' +
+        d.time,
+      key: 'dmg:' + d.id,
+      stock: 1,
+    })
+  );
   /* (v19.18.27) a delivery with something missing or damaged stays on the list until it is sorted out */
   state.deliveries.filter(dToSort).forEach((d) =>
     alr.push({
@@ -116,7 +136,9 @@ export function ncData() {
   return {
     req,
     mov: Ad ? mov.slice(0, 20) : [],
-    alr: alr.filter((x) => (Ad || !['FENSA', 'Alert'].includes(x.k)) && !(x.stock === 1 && state.dis[x.key] === 1)),
+    alr: alr.filter(
+      (x) => (Ad || !['FENSA', 'Alert', 'Damaged'].includes(x.k)) && !(x.stock === 1 && state.dis[x.key] === 1)
+    ),
     men: [],
     /* (v19.18.36, the owner's rule) group invites stay until they are accepted or declined: never cleared or read */
     inv: invitesFor(state.groups, USER),

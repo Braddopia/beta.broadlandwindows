@@ -162,7 +162,7 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .pda-w .pda-q{min-height:3.6rem;margin-bottom:.7rem;flex:none}
   .pda-x{flex:none;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer}
   .pda-w:not(.pda-finding) .pda-x{visibility:hidden}
-  .pda-w .pda{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr minmax(4.4rem,.62fr);gap:.65rem;margin:0}
+  .pda-w .pda{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr minmax(4.4rem,.62fr);gap:.9rem;margin:0}
   /* (v19.18.40) each tile has one even border all round; its colour is a straight band inside the top edge, clipped by
      the rounded corners, so no colour runs down the sides */
   .pda-w .pda-b{position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:0;padding:.9rem;border:1px solid var(--line)!important}
@@ -209,3 +209,20 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
 }
 @media(max-width:700px){.mb:not(.xl):not(.full) .mact{margin-left:-1.25rem;margin-right:-1.25rem;padding-left:1.25rem;padding-right:1.25rem}}
 @media(max-width:700px){.mb.xl .ie-main{height:7.5rem!important;min-height:0!important;max-height:7.5rem}.mb.xl .ie-main>*{max-height:100%}}
+/* (v19.18.41, the owner's requests) phone: a little more room between the Warehouse screen's parts; the damage tile's
+   warning sign centred by eye (a triangle's weight sits low, so it is lifted a touch); form boxes further apart; the
+   colour presets on one line, never wrapped */
+@media(max-width:700px){
+  .pda-w .pda-head{margin-bottom:.85rem}
+  .pda-w .pda-q{margin-bottom:.9rem}
+  .pda-w .pda-b.d{padding:1rem 1.1rem;gap:1rem}
+  .pda-w .pda-b.d .pda-i{display:grid;place-items:center}
+  .pda-w .pda-b.d .pda-i svg{width:1.6rem;height:1.6rem;transform:translateY(-1.5px)}
+  .pda-w .pda-b.d .pda-t{gap:.2rem}
+  .mb .ff+.ff,.mb .grid,.mb .ie-prod,.mb .ie-three{row-gap:1.15rem}
+  .mb .grid{gap:1.15rem .9rem}
+  .mb .ff label{margin-bottom:.45rem}
+  .mb .sws{flex-wrap:nowrap;gap:5px;align-items:center}
+  .mb .sws .sw{flex:1 1 0;min-width:0;width:auto;height:auto;max-width:28px;aspect-ratio:1;border-width:2px}
+  .mb .sws .mini{flex:none;height:auto;min-height:1.9rem;padding:0 .55rem;font-size:.78rem;white-space:nowrap}
+}

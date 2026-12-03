@@ -87,4 +87,6 @@ export const leads = repo('leads'),
   messages = repo('notes'),
   groups = repo('groups'),
   problems = repo('bugs'),
+  /* (v19.18.41) damaged items reported from the phone: not stock movements, so not in items */
+  damage = repo('damage'),
   stockRows = repo('items');

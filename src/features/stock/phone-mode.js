@@ -11,22 +11,15 @@ import { html, raw } from '../../core/html.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { state } from '../../data/state.js';
-import {
-  canUndo,
-  hasLoc,
-  isLow,
-  isMove,
-  key,
-  moveRow,
-  normCode,
-  prod,
-  products,
-  unitLabel,
-} from '../../domain/stock.js';
+import { canUndo, hasLoc, isLow, isMove, key, products, unitLabel } from '../../domain/stock.js';
 import { canSee } from '../../domain/permissions.js';
+import { damage as damageRepo } from '../../data/repository.js';
+import { SIDE } from '../../config/colours.js';
+import { shortId } from '../../core/ids.js';
+import { nowT } from '../../core/dates.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
-import { fieldErr, form } from '../../ui/forms/form.js';
+import { form } from '../../ui/forms/form.js';
 import { toast } from '../../ui/toast.js';
 import { closeModal } from '../../ui/modal.js';
 import { scan } from '../scanner/scanner.js';
@@ -103,51 +96,52 @@ export function vPDA() {
       : ''
   }</div>`;
 }
-/** (v19.18.39, the owner's request) Report Damaged Item For Job: which item, which job, how many and what is wrong.
-    The damaged ones come out of stock (they cannot be used) and the line is raised as an alert for the office. */
+/** (v19.18.39, the owner's request) Report Damaged Item For Job: which product, its colours, which job, how many and
+    what is wrong. (v19.18.41, the owner's choice) damaged items are usually not Inventory stock, so the product code is
+    typed as it is (nothing is looked up or taken off stock), with its inside and outside colours; the report goes to
+    the office as an alert on the bell until it is dealt with. */
 export function pdaDamage() {
-  if (!canSee('stock')) return toast('Your account cannot change stock');
+  if (!canSee('stock')) return toast('Your account cannot report stock');
   form(
     'Report Damaged Item For Job',
     [
-      {
-        k: 'item',
-        l: 'Item code or Stock ID',
-        req: 1,
-        max: 40,
-        combo: 'stockCodes',
-        ph: 'Scan or type the code',
-        scan: 1,
-      },
+      { k: 'code', l: 'Product code', req: 1, max: 40, combo: 'stockCodes', ph: 'e.g. CYL-4050', scan: 1 },
+      { k: 'cInName', l: 'Colour inside (B)', t: 'colour', w: 'full', ph: SIDE.B + ': name, code or RAL' },
+      { k: 'cOutName', l: 'Colour outside (A)', t: 'colour', w: 'full', ph: SIDE.A + ': name, code or RAL' },
       { k: 'job', l: 'Job number', req: 1, max: 30, combo: 'jobs' },
       { k: 'qty', l: 'How many are damaged', t: 'number', req: 1, min: 1, max: 1000, dp: 0 },
       { k: 'why', l: 'What is wrong', t: 'area', req: 1, max: 300, ph: 'e.g. glass cracked, frame scratched' },
     ],
     { qty: 1, photos: [] },
     (o) => {
-      const c = normCode(o.item),
-        r = prod(o.item) || products().find((x) => normCode(x.item) == c || normCode(x.barcode) == c);
-      if (!r) {
-        fieldErr($('#f_item'), 'That code is not in Inventory: check it or scan the label');
-        return false;
-      }
-      const qty = Math.max(1, Math.round(+o.qty || 1)),
+      const code = SAFE.text(o.code, 40).toUpperCase(),
+        qty = Math.max(1, Math.round(+o.qty || 1)),
         job = SAFE.text(o.job, 30),
         why = SAFE.text(o.why, 300),
-        row = moveRow(r, 'remove', qty, Math.max(0, (+r.stock || 0) - qty), {
-          note: 'Damaged for job ' + job + ': ' + why,
+        cIn = SAFE.text(o.cInName, 40),
+        cOut = SAFE.text(o.cOutName, 40);
+      damageRepo.add(
+        {
+          id: shortId('D'),
+          code,
+          cIn,
+          cOut,
           job,
-        });
-      row.flag = true;
-      row.why = 'Damaged for job ' + job;
-      row.damaged = true;
-      if (o.photos && o.photos.length) row.photos = o.photos;
-      state.items.unshift(row);
-      audit('Damaged item reported', r.item, qty + ' for job ' + job + ': ' + why);
+          qty,
+          why,
+          by: USER,
+          at: Date.now(),
+          time: nowT(),
+          photos: o.photos && o.photos.length ? o.photos : [],
+          done: false,
+        },
+        { first: true }
+      );
+      audit('Damaged item reported', code, qty + ' for job ' + job + ': ' + why);
       store();
       closeModal();
       render();
-      toast('Reported: ' + qty + ' × ' + r.item + ' damaged for job ' + job + '. The office is alerted');
+      toast('Reported: ' + qty + ' × ' + code + ' damaged for job ' + job + '. The office is alerted');
     },
     'A photo of the damage helps the office'
   );
@@ -156,6 +150,8 @@ export function pdaDamage() {
     sb.textContent = 'Report Damage';
     sb.classList.add('red');
   }
+  const m = $('#mbox');
+  if (m) m.classList.add('dmg-f');
 }
 export let pdaWas = null;
 export function scanFound() {

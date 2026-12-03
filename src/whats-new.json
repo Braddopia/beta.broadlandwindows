@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.41",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Report Damaged Item For Job, Simpler",
+          "d": "Damaged items are usually not Inventory stock, so the report now just asks for the product code (typed or scanned, it does not have to be in Inventory), its inside and outside colours, the job, how many and what is wrong. Nothing is taken off stock. The report goes on the office's bell under Alerts until it is cleared."
+        },
+        {
+          "t": "Colours On One Line",
+          "d": "On a phone the colour choices under a colour box (No Colour and the preset colours) fit on one line instead of wrapping."
+        },
+        {
+          "t": "Stock ID Reads As A Code",
+          "d": "In the stock windows the Stock ID (like 0014) is shown in bold, evenly spaced code lettering, in its box and next to the title, so it is not mistaken for a number."
+        },
+        {
+          "t": "Phone: More Room",
+          "d": "The Warehouse screen's buttons are spaced a little further apart, the warning sign on Report Damaged Item For Job is centred by eye, and the boxes in phone pop-ups have more space between them."
+        }
+      ]
+    },
+    {
       "version": "19.18.40",
       "date": "2026-12-03",
       "notes": [

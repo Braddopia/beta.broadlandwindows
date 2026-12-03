@@ -15,6 +15,19 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.41
+
+- **Damage reports** (the owner's choice: damaged items are usually not in Inventory): `pdaDamage()` asks for a typed
+  product code (`f_code`, combo + Scan, not looked up), `cInName` / `cOutName` colour boxes, job, qty, what is wrong and
+  photos. Saved with `repos.damage` (`state.damage`, `data/repository.js`), never in `state.items` (every row there is a
+  product). Photos go through `phLists()`. The office sees each on the bell (`ncData`, `k: 'Damaged'`, dismiss key
+  `dmg:<id>`; managers only).
+- **Phone CSS** (`06-responsive.css`, last block): more space on the Warehouse screen, the warning icon lifted 1.5px
+  (optical centre), 1.15rem between form boxes, `.sws` colour presets `nowrap` with shrinking swatches.
+- **Stock ID as a code**: `#f_pid` monospace and spaced; `code.sid` in the item window's subtitle (`05f-inventory.css`).
+- Tests: `round-191839` damage test rewritten.
+- Open: should cleared damage reports be kept somewhere to look back on (they only leave the bell now)?
+
 ## Added in v19.18.40
 
 - **Optimisers** (the owner's choices): Saw Settings is a button again (`cutSettings`, `barSettings`: `form()` windows,
@@ -59,18 +72,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   (`bar_set_kerf/trim/keep`, `bar_take`). `barPrint` runs `barBookGo` when ticked; `bookedSig` stops the same list being
   taken twice. More menu, `barSettings`, `barBook` and `barToContract` removed.
 - Tests: `tests/e2e/round-191838.spec.js`; cutting-map, inv-movements, 191813, 191830 and top-half updated.
-
-## Added in v19.18.37
-
-- **Product window** (`features/stock/item-window.js`): sections now run Location And Supplier, then Stock And
-  Ordering. `disc` is a select of `discChoices(supplier, special)` (Profile / Component / General / None / Special),
-  creatable via `plugInCreate('discPct')`; `costWire` rebuilds it when the supplier changes. The supplier's discounts are
-  no longer written back from here (`supDiscSet` removed); a non-standard % is saved on the product as `discSpecial`.
-- **Paint charge** is a product field `paintCharge` ('' / No / Yes, in Stock And Ordering); `paintSync` ticks and locks
-  the request's `paint` tick to match. `fieldH` draws tick fields as `.ff.ff-tick` (box and words on one line).
-- **Metres**: Unit Meters (M) needs `material` (labelled Material (profile type), starred by `colStars`); Aluminium in
-  metres must be >= 1 (checked in `ieSave`).
-- Tests: `tests/e2e/round-191837.spec.js`; 191826 and 191831 updated.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

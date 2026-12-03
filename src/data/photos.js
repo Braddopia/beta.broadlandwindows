@@ -59,7 +59,7 @@ export function phRefresh() {
 /* every list of photos in the data, so they can be moved out, put back or gathered */
 export function phLists() {
   const L = [];
-  ['leads', 'contracts', 'calls', 'deliveries', 'bugs', 'leadArchive'].forEach((k) =>
+  ['leads', 'contracts', 'calls', 'deliveries', 'bugs', 'leadArchive', 'damage'].forEach((k) =>
     (state[k] || []).forEach((r) => {
       if (r && Array.isArray(r.photos)) L.push(r.photos);
     })

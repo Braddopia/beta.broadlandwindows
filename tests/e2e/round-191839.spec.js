@@ -72,43 +72,53 @@ for (const [name, w, h] of [
   });
 }
 
-test('phone: Report Damaged Item For Job takes them out of stock and raises an alert for the office', async ({
+test('(v19.18.41) phone: Report Damaged Item For Job takes a typed product code and its colours, never touches stock, and tells the office', async ({
   app,
 }) => {
   const p = app.page;
   await p.setViewportSize({ width: 393, height: 852 });
   await app.role('staff');
   await app.go('stock');
-  const r = await app.run(() => {
-    const x = products().find((x) => x.stock >= 3);
-    return { pid: x.pid, item: x.item, stock: x.stock };
-  });
+  const before = await app.run(() =>
+    products()
+      .map((r) => r.pid + ':' + r.stock)
+      .join()
+  );
   await p.click('#main .pda-b.d');
   await expect(p.locator('#mbox h2')).toHaveText('Report Damaged Item For Job');
   await expect(p.locator('#saveBtn')).toHaveText('Report Damage');
-  // an unknown code is refused
-  await p.fill('#f_item', 'NOT-A-CODE');
+  // the colour presets sit on one line
+  const rows = await app.run(() =>
+    [...document.querySelectorAll('#mbox .sws')].map(
+      (w) =>
+        new Set(
+          [...w.children].map((c) => Math.round(c.getBoundingClientRect().top + c.getBoundingClientRect().height / 2))
+        ).size
+    )
+  );
+  expect(rows).toEqual([1, 1]);
+  // a code that is not in Inventory is fine
+  await p.fill('#f_code', 'sash-horn-99');
+  await p.locator('#mbox .sws').first().locator('.sw').nth(3).click();
   await p.fill('#f_job', '1023421');
   await p.fill('#f_qty', '2');
   await p.fill('#f_why', 'Glass cracked');
   await p.click('#saveBtn');
-  await expect(p.locator('#mbox .ferr')).toContainText('not in Inventory');
-  await p.fill('#f_item', r.pid);
-  await p.click('#saveBtn');
   await expect(p.locator('#toast')).toContainText('damaged for job 1023421');
-  const row = await app.run(() => state.items[0]);
-  expect([row.pid, row.type, row.qty, row.flag, row.why, row.job]).toEqual([
-    r.pid,
-    'remove',
-    2,
-    true,
-    'Damaged for job 1023421',
-    '1023421',
-  ]);
-  expect(await app.run((pid) => prod(pid).stock, r.pid)).toBe(r.stock - 2);
+  const d = await app.run(() => state.damage[0]);
+  expect([d.code, d.job, d.qty, d.why, d.by]).toEqual(['SASH-HORN-99', '1023421', 2, 'Glass cracked', 'Demo User']);
+  expect(d.cIn).toContain('White');
+  expect(
+    await app.run(() =>
+      products()
+        .map((r) => r.pid + ':' + r.stock)
+        .join()
+    )
+  ).toBe(before);
   expect(await app.run(() => state.audit[0].a)).toBe('Damaged item reported');
-  // the last move shows under the buttons, with Undo
-  await expect(p.locator('#main .pda-last')).toContainText(r.item);
+  // the office sees it on the bell
+  await app.role('beta');
+  expect(await app.run(() => ncData().alr.some((x) => x.k == 'Damaged' && /SASH-HORN-99/.test(x.t)))).toBe(true);
   expect(app.errors).toEqual([]);
 });
 
