@@ -150,7 +150,8 @@ const invMain = () =>
 export const invNav = (tog, tools = '') =>
   `<div class="subbar inv-nav">${tog}<span class="inv-nav-gap"></span>${tools ? `<div class="inv-nav-tools">${tools}</div>` : ''}</div>`;
 export function vProducts(tog) {
-  if (isPhone() && !uiState.inv.full) return vPDA();
+  /* (v19.18.39, the owner's choice) a phone only ever shows the Warehouse screen */
+  if (isPhone()) return vPDA();
   const Ad = can('money'),
     I = uiState.inv,
     P = products(),

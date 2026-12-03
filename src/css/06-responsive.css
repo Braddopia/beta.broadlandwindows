@@ -140,3 +140,63 @@ body.pda-on header.top .ib{width:3.2rem;height:3.2rem}body.pda-on header.top .ib
 .pda-more .btn{min-height:3.2rem;font-size:1.05rem}
 body[data-theme=dark] .pda-hit,body[data-theme=dark] .pda-q{background:rgba(255,255,255,.05)}
 body[data-theme=dark] .pda-hit-t b{color:#fff}
+
+/* (v19.18.39, the owner's request) the phone is a simple warehouse handheld: one screen, no scrolling. The four big
+   buttons share the height left, the full-width Report Damaged Item For Job under them; typing in Check Stock swaps the
+   buttons for the best three matches. No Report A Problem button on a phone (it sat over the buttons). */
+@media(max-width:700px){
+  #rpb{display:none!important}
+  html:has(body.pda-on),body.pda-on{overflow:hidden;overscroll-behavior:none}
+  body.pda-on #main{padding-bottom:0}
+  body.pda-on .pda-w{display:flex;flex-direction:column;height:calc(100dvh - var(--pda-top,5.6rem));min-height:0;padding-bottom:max(.7rem,env(safe-area-inset-bottom))}
+  .pda-w .pda-head{flex-direction:row;align-items:baseline;justify-content:space-between;gap:.6rem;margin:0 0 .6rem}
+  .pda-w .pda-head h1{font-size:1.6rem}
+  .pda-w .pda-head span{font-size:.92rem;white-space:nowrap}
+  .pda-w .pda-head b.y{color:#8a6100}.pda-w .pda-head b.r{color:var(--red)}
+  .pda-w .pda-q{min-height:3.6rem;margin-bottom:.7rem;flex:none}
+  .pda-x{flex:none;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer}
+  .pda-w:not(.pda-finding) .pda-x{visibility:hidden}
+  .pda-w .pda{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr minmax(4.4rem,.62fr);gap:.65rem;margin:0}
+  .pda-w .pda-b{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:0;padding:.9rem;border-left-width:0!important;border-top:6px solid transparent}
+  .pda-w .pda-b.g{border-top-color:var(--green)}.pda-w .pda-b.r{border-top-color:var(--red)}.pda-w .pda-b.y{border-top-color:var(--yellow)}.pda-w .pda-b.b{border-top-color:var(--blue)}
+  .pda-w .pda-b b{font-size:1.5rem}
+  .pda-w .pda-b small{font-size:.88rem}
+  .pda-w .pda-b.d{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;border-top:0;border:2px solid var(--red);background:var(--red-bg)}
+  .pda-w .pda-b.d b{font-size:1.15rem;color:var(--red)}
+  .pda-w .pda-b.d .pda-i{background:var(--red);color:#fff;width:2.8rem;height:2.8rem}
+  .pda-w.pda-finding .pda{display:none}
+  .pda-w .pda-res{flex:1;min-height:0;overflow:hidden;align-content:start;margin:0}
+  .pda-w:not(.pda-finding) .pda-res{display:none}
+  .pda-w .pda-hit-t{padding:.7rem .9rem}
+  .pda-w .pda-hit-t b{font-size:1.15rem}
+  .pda-w .pda-s{min-height:3.1rem}
+  .pda-tip{margin:0;text-align:center;color:var(--muted);font-size:.85rem}
+  .pda-last{flex:none;display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem;padding:.45rem .8rem;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line);font-size:.92rem;min-height:2.9rem}
+  .pda-last>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pda-last b.g{color:var(--green)}.pda-last b.r{color:var(--red)}
+  .pda-w.pda-finding .pda-last{display:none}
+}
+@media(max-width:700px) and (max-height:600px){.pda-w .pda-head span{display:none}.pda-w .pda-b small{display:none}}
+@media(max-width:700px){
+  body.pda-on #nav{display:none}
+  .pda-w .pda-b:not(.d){align-items:center;justify-content:center;text-align:center;gap:.7rem}
+  .pda-w .pda-b:not(.d) .pda-t{align-items:center}
+  .pda-w .pda-b:not(.d) .pda-i{width:4rem;height:4rem;border-radius:20px}
+  .pda-w .pda-b:not(.d) .pda-i svg{width:2rem;height:2rem}
+  .pda-w .pda-b.d{justify-content:flex-start;text-align:left}
+}
+/* (v19.18.39, the owner's request) iPhone 7 to iPhone 18: every pop-up is the same full-width sheet from the bottom,
+   with the same 1.25rem padding inside, so nothing hangs over an edge and the words line up from window to window.
+   The product photo is smaller on a phone so the boxes come first. */
+@media(max-width:700px){
+  .ov{padding:0!important;align-items:flex-end}
+  .mb,.mb.md,.mb.lg,.mb.xl,.mb.sm{width:100%!important;max-width:100%;max-height:calc(100dvh - max(1.25rem,env(safe-area-inset-top)));border-radius:20px 20px 0 0}
+  .mb:not(.xl):not(.full){padding:1.25rem 1.25rem 0}
+  .mb .mact{padding-bottom:max(.9rem,env(safe-area-inset-bottom))}
+  .mb.xl .ie-ph,.mb.xl .ie-f,.mb.xl .ie-h,.mb.xl .mact{padding-left:1.25rem;padding-right:1.25rem}
+  .ie-main{min-height:0!important;height:9rem}
+  .mact .btn{min-height:2.9rem}
+  input[type=search]::-webkit-search-cancel-button{display:none}
+}
+@media(max-width:700px){.mb:not(.xl):not(.full) .mact{margin-left:-1.25rem;margin-right:-1.25rem;padding-left:1.25rem;padding-right:1.25rem}}
+@media(max-width:700px){.mb.xl .ie-main{height:7.5rem!important;min-height:0!important;max-height:7.5rem}.mb.xl .ie-main>*{max-height:100%}}

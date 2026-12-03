@@ -142,10 +142,12 @@ test('Batch Add: a line with only the code adds to the one product with it; a co
   expect([g2.stock, g2.unit]).toEqual([gasket.stock + 5, 'Meters (M)']);
 });
 
-test('on a phone the full inventory list scrolls inside its box, never the whole page sideways', async ({ app }) => {
+test('on a phone the stock page is the Warehouse screen (even with the full list asked for), never wider than the screen', async ({
+  app,
+}) => {
   await app.page.setViewportSize({ width: 390, height: 844 });
   await app.run(() => setUI('inv.full', 1));
-  await expect(app.page.locator('#main .t-inv')).toBeVisible();
+  await expect(app.page.locator('#main .pda-w')).toBeVisible();
   expect(await app.run(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 

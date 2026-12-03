@@ -1,14 +1,34 @@
 /* features/stock/phone-mode: On a phone the stock page works like a handheld warehouse scanner (a PDA).
    (v19.18.34, the owner's request) "a really basic PDA for the warehouse": on a phone the CRM opens here, with one
    big box to check stock and four big buttons, one under the other: Scan, Add, Remove, Request. Big text, nothing
-   else to get lost in. The side menu (top left) still reaches the rest of the CRM. */
+   else to get lost in.
+   (v19.18.39, the owner's choices) a phone is for the warehouse only: it always opens here and never leaves, the page
+   fits the screen with no scrolling (four big buttons and a full-width Report Damaged Item For Job), and the check-stock
+   results take the buttons' place while something is typed. */
 import { onClick, onEvent, rowClick } from '../../core/actions.js';
 import { $ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { state } from '../../data/state.js';
-import { canUndo, hasLoc, isLow, isMove, key, products, unitLabel } from '../../domain/stock.js';
+import {
+  canUndo,
+  hasLoc,
+  isLow,
+  isMove,
+  key,
+  moveRow,
+  normCode,
+  prod,
+  products,
+  unitLabel,
+} from '../../domain/stock.js';
+import { canSee } from '../../domain/permissions.js';
+import { audit } from '../../data/audit.js';
+import { store } from '../../data/persistence.js';
+import { fieldErr, form } from '../../ui/forms/form.js';
+import { toast } from '../../ui/toast.js';
+import { closeModal } from '../../ui/modal.js';
 import { scan } from '../scanner/scanner.js';
 import { found } from './item-window.js';
 import { render, view } from '../../ui/shell/router.js';
@@ -32,61 +52,110 @@ function pdaHits(q) {
     .map((r) => [score(r), r])
     .filter(([n]) => n >= 0)
     .sort((a, b) => a[0] - b[0])
-    .slice(0, 8)
+    .slice(0, 3)
     .map(([, r]) => r);
 }
 function pdaResults() {
   if (!pq.trim()) return '';
   const R = pdaHits(pq);
   if (!R.length) return String(html`<p class="pda-none">Nothing in stock matches "${pq}"</p>`);
-  return R.map((r) => {
-    const st = r.stock <= 0 ? 'r' : isLow(r) ? 'y' : 'g';
-    return String(
-      html`<div class="pda-hit"><div class="pda-hit-t" ${raw(rowClick('viewItem', key(r)))}><span><b>${r.item}</b><small>${r.pid}${r.desc ? ' · ' + r.desc : ''}</small><small>${hasLoc(r) ? r.location : 'No location'}</small></span><span class="pda-n ${st}"><b>${r.stock}</b><small>${unitLabel(r)}</small></span></div><div class="pda-hit-a"><button type="button" class="pda-s g" ${raw(onClick('stockForm', 'add', key(r)))}>+ Add</button><button type="button" class="pda-s r" ${raw(onClick('stockForm', 'remove', key(r)))}>− Remove</button></div></div>`
-    );
-  }).join('');
+  const more =
+    pdaHits(pq).length >= 3 ? String(html`<p class="pda-tip">The best 3 matches: type more to narrow it down</p>`) : '';
+  return (
+    R.map((r) => {
+      const st = r.stock <= 0 ? 'r' : isLow(r) ? 'y' : 'g';
+      return String(
+        html`<div class="pda-hit"><div class="pda-hit-t" ${raw(rowClick('viewItem', key(r)))}><span><b>${r.item}</b><small>${r.pid}${r.desc ? ' · ' + r.desc : ''}</small><small>${hasLoc(r) ? r.location : 'No location'}</small></span><span class="pda-n ${st}"><b>${r.stock}</b><small>${unitLabel(r)}</small></span></div><div class="pda-hit-a"><button type="button" class="pda-s g" ${raw(onClick('stockForm', 'add', key(r)))}>+ Add</button><button type="button" class="pda-s r" ${raw(onClick('stockForm', 'remove', key(r)))}>− Remove</button></div></div>`
+      );
+    }).join('') + more
+  );
 }
 /** typing in the check-stock box: only the results redraw, so the box keeps the keyboard */
 export function pdaFind(v) {
   pq = SAFE.text(v, 60);
-  const o = $('#pdaRes');
+  const o = $('#pdaRes'),
+    w = $('#main .pda-w');
   if (o) o.innerHTML = pdaResults();
+  if (w) w.classList.toggle('pda-finding', !!pq.trim());
+}
+/** clear the check-stock box: the big buttons come back */
+export function pdaClear() {
+  const q = $('#pdaQ');
+  if (q) q.value = '';
+  pdaFind('');
 }
 export function vPDA() {
   const P = products(),
     low = P.filter((r) => isLow(r) && r.stock > 0),
     out = P.filter((r) => r.stock <= 0),
-    mine = state.items.filter((r) => r.user == USER && isMove(r) && !r.undoOf).slice(0, 5);
+    last = state.items.find((r) => r.user == USER && isMove(r) && !r.undoOf);
   const b = (ic, t, s, act, cls) =>
     `<button type="button" class="pda-b ${cls}" ${act}><span class="pda-i">${svg(ic)}</span><span class="pda-t"><b>${t}</b><small>${s}</small></span></button>`;
-  return `<div class="pda-w"><div class="pda-head"><h1>Warehouse</h1><span>${P.length} products · ${low.length} low · ${out.length} out</span></div>
-  <label class="pda-q">${svg(ICONS.search)}<input id="pdaQ" type="search" inputmode="search" autocomplete="off" maxlength="60" placeholder="Check Stock: code or ID" aria-label="Check stock: type a code, Stock ID or description" value="${String(html`${pq}`)}" ${onEvent('oninput', 'pdaFind', 'this.value')}></label>
+  return `<div class="pda-w ${pq.trim() ? 'pda-finding' : ''}"><div class="pda-head"><h1>Warehouse</h1><span>${P.length} products · <b class="${low.length ? 'y' : ''}">${low.length} low</b> · <b class="${out.length ? 'r' : ''}">${out.length} out</b></span></div>
+  <div class="pda-q">${svg(ICONS.search)}<input id="pdaQ" type="search" inputmode="search" autocomplete="off" maxlength="60" placeholder="Check Stock: code or ID" aria-label="Check stock: type a code, Stock ID or description" value="${String(html`${pq}`)}" ${onEvent('oninput', 'pdaFind', 'this.value')}><button type="button" class="pda-x" aria-label="Clear" ${onClick('pdaClear')}>&times;</button></div>
   <div class="pda-res" id="pdaRes" aria-live="polite">${pdaResults()}</div>
-  <div class="pda">${b(ICONS.scan, 'Scan Barcode', 'Point the camera at a label', onClick('scanFound'), 'y')}${b(ICONS.plus, 'Add Stock', 'Goods in', onClick('stockForm', 'add'), 'g')}${b('M5 12h14', 'Remove Stock', 'Used on a job', onClick('stockForm', 'remove'), 'r')}${b(ICONS.stock, 'Request Stock', 'Ask for an order', onClick('stockForm', 'request'), 'b')}</div>
+  <div class="pda">${b(ICONS.scan, 'Scan', 'Barcode label', onClick('scanFound'), 'y')}${b(ICONS.plus, 'Add', 'Goods in', onClick('stockForm', 'add'), 'g')}${b('M5 12h14', 'Remove', 'Used on a job', onClick('stockForm', 'remove'), 'r')}${b(ICONS.stock, 'Request', 'Ask for an order', onClick('stockForm', 'request'), 'b')}${b('M12 3 2 21h20L12 3zM12 10v5M12 18h.01', 'Report Damaged Item For Job', 'Broken or faulty: the office is told', onClick('pdaDamage'), 'd')}</div>
   ${
-    low.length || out.length
-      ? `<div class="panel pda-p"><h2>Running Low</h2>${[...out, ...low]
-          .slice(0, 8)
-          .map((r) =>
-            String(
-              html`<div class="row clk-r" ${raw(rowClick('viewItem', key(r)))}><span><b>${r.item}</b><br><span class="muted">${hasLoc(r) ? r.location : 'No location'}</span></span><span class="tag ${r.stock <= 0 ? 'r' : 'y'}">${r.stock} left</span></div>`
-            )
-          )
-          .join('')}</div>`
+    last
+      ? String(
+          html`<div class="pda-last"><span>Last: <b class="${last.type == 'add' ? 'g' : 'r'}">${last.type == 'add' ? '+' : '−'}${last.qty}</b> ${last.item}</span>${raw(canUndo(last) ? `<button class="mini" ${onClick('moveUndo', last.uid)}>Undo</button>` : '')}</div>`
+        )
       : ''
+  }</div>`;
+}
+/** (v19.18.39, the owner's request) Report Damaged Item For Job: which item, which job, how many and what is wrong.
+    The damaged ones come out of stock (they cannot be used) and the line is raised as an alert for the office. */
+export function pdaDamage() {
+  if (!canSee('stock')) return toast('Your account cannot change stock');
+  form(
+    'Report Damaged Item For Job',
+    [
+      {
+        k: 'item',
+        l: 'Item code or Stock ID',
+        req: 1,
+        max: 40,
+        combo: 'stockCodes',
+        ph: 'Scan or type the code',
+        scan: 1,
+      },
+      { k: 'job', l: 'Job number', req: 1, max: 30, combo: 'jobs' },
+      { k: 'qty', l: 'How many are damaged', t: 'number', req: 1, min: 1, max: 1000, dp: 0 },
+      { k: 'why', l: 'What is wrong', t: 'area', req: 1, max: 300, ph: 'e.g. glass cracked, frame scratched' },
+    ],
+    { qty: 1, photos: [] },
+    (o) => {
+      const c = normCode(o.item),
+        r = prod(o.item) || products().find((x) => normCode(x.item) == c || normCode(x.barcode) == c);
+      if (!r) {
+        fieldErr($('#f_item'), 'That code is not in Inventory: check it or scan the label');
+        return false;
+      }
+      const qty = Math.max(1, Math.round(+o.qty || 1)),
+        job = SAFE.text(o.job, 30),
+        why = SAFE.text(o.why, 300),
+        row = moveRow(r, 'remove', qty, Math.max(0, (+r.stock || 0) - qty), {
+          note: 'Damaged for job ' + job + ': ' + why,
+          job,
+        });
+      row.flag = true;
+      row.why = 'Damaged for job ' + job;
+      row.damaged = true;
+      if (o.photos && o.photos.length) row.photos = o.photos;
+      state.items.unshift(row);
+      audit('Damaged item reported', r.item, qty + ' for job ' + job + ': ' + why);
+      store();
+      closeModal();
+      render();
+      toast('Reported: ' + qty + ' × ' + r.item + ' damaged for job ' + job + '. The office is alerted');
+    },
+    'A photo of the damage helps the office'
+  );
+  const sb = $('#saveBtn');
+  if (sb) {
+    sb.textContent = 'Report Damage';
+    sb.classList.add('red');
   }
-  ${
-    mine.length
-      ? `<div class="panel pda-p"><h2>My Last Moves</h2>${mine
-          .map((r) =>
-            String(
-              html`<div class="row"><span><b>${r.item}</b><br><span class="muted">${r.time || ''}</span></span><span class="acts"><span class="tag ${r.type == 'add' ? 'g' : 'r'}">${r.type == 'add' ? '+' : '-'}${r.qty}</span>${raw(canUndo(r) ? `<button class="mini" ${onClick('moveUndo', r.uid)}>Undo</button>` : '')}</span></div>`
-            )
-          )
-          .join('')}</div>`
-      : ''
-  }
-  <p class="pda-more"><button class="btn ghost" ${onClick('setUI', 'inv.full', 1)}>Show The Full Inventory</button></p></div>`;
 }
 export let pdaWas = null;
 export function scanFound() {

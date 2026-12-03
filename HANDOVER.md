@@ -15,6 +15,22 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   version's section, delete the oldest so there are never more than 4. Everything older is in git history and in the
   Change Log (`src/whats-new.json`, shown in Settings).
 
+## Added in v19.18.39
+
+- **Phone = Warehouse only** (the owner's choice): `isPhone()` (<= 700px) makes `go()` and `draw()` in `ui/shell/router.js`
+  open `stock`, and `vStock` always returns `vPDA()` on a phone. The side menu's page list is hidden under `body.pda-on`.
+- **Warehouse screen** (`features/stock/phone-mode.js`): one screen, no scrolling (`06-responsive.css`, `.pda-w` is a
+  flex column the height of the screen; `html`/`body` do not scroll). 2x2 tiles plus a full-width `.pda-b.d`; typing adds
+  `.pda-finding` (results replace the tiles, best 3); `pdaClear`; `.pda-last` shows the last move with Undo.
+- **`pdaDamage()`**: a `form()` (item with Scan, job, qty, what is wrong, photos). Saves a `remove` movement with `flag`,
+  `why: 'Damaged for job N'`, `job`, `damaged: true` and any photos; audits 'Damaged item reported'.
+- **Phone pop-ups**: every `.mb` is a full-width bottom sheet with 1.25rem padding; `#rpb` hidden on phones.
+- Tests: `tests/e2e/round-191839.spec.js`; smoke (phone pages open the Warehouse), 191834, operations, inv-products and
+  service-more (now 720px, the smallest non-phone width) updated. The Overview-on-a-phone test was replaced, as a phone no
+  longer shows Overview.
+- Questions for the owner: should Report Damaged Item For Job take the items out of stock (it does now)? Should admins on
+  a phone also be Warehouse only (they are now)?
+
 ## Added in v19.18.38
 
 - **Panel Optimiser** (`features/cutting/cutting.js`): toolbar Start Again / Print Plan only; a Cutting Settings panel
@@ -54,17 +70,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   closes the pop-over; `holBook(sid, day, own)` with `own` locks the name to `me()` (calendar menu and day panel), also
   checked in `holSave`.
 - Tests: `tests/e2e/round-191836.spec.js`; `groups.spec.js` accepts the invites.
-
-## Added in v19.18.35
-
-- **Remove Stock locks** (`features/stock/item-window.js` `rmLock`, run from `ieStats` and at the end of `itemWindow`):
-  in Remove mode, while a product is picked (`ieKey`), every box in `.ie-f` but `f_pid` and `f_qty` (and the Stock ID's
-  scan button) is made read-only or disabled and marked `data-rmlock`; when nothing is picked they are unlocked.
-- **Glow walks every window** (`ui/forms/form.js` `guideNext`): the "every box in turn" order (next empty box below the
-  last one used, then any required box) is now the default in every popup; `data-guide="req"` keeps a window to its
-  required boxes only. Search boxes never glow.
-- **My Details picture** (`features/profile/profile.js`) takes `avColour` like the side menu (`.av2.mav` CSS in `05e`).
-- Tests: `tests/e2e/round-191835.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - Contract Reports still marked "Coming Soon": which contract printouts do they use in AdminBase (job sheet, fitting sheet, invoice…)?

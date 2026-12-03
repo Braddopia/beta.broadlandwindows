@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.39",
+      "date": "2026-12-03",
+      "notes": [
+        {
+          "t": "Phone: Warehouse Only",
+          "d": "On a phone the CRM is now a simple warehouse handheld. It always opens the Warehouse screen and stays there, whichever page is asked for. Computers and tablets are unchanged."
+        },
+        {
+          "t": "Phone: One Screen, Big Buttons",
+          "d": "The Warehouse screen fits the phone with no scrolling: Check Stock at the top, then four big buttons (Scan, Add, Remove, Request) and a full-width Report Damaged Item For Job. Typing in Check Stock swaps the buttons for the best three matches, each with Add and Remove; the × brings the buttons back. Your last move shows at the bottom with Undo."
+        },
+        {
+          "t": "Report Damaged Item For Job",
+          "d": "Scan or type the item, give the job number, how many and what is wrong, and add a photo if you can. The damaged items come out of stock and the line shows under Alerts in Inventory for the office."
+        },
+        {
+          "t": "Phone Pop-Ups",
+          "d": "On phones from the iPhone 7 to the newest, every pop-up is the same full-width sheet from the bottom with the same padding, so nothing hangs over an edge. The product photo is smaller so the boxes come first. The Report A Problem button is hidden on phones (it sat over the buttons)."
+        }
+      ]
+    },
+    {
       "version": "19.18.38",
       "date": "2026-12-03",
       "notes": [
@@ -120,7 +142,10 @@
           "t": "Inventory And Pictures",
           "d": "Sample stock colours show their RAL, as the colour boxes write them (White (RAL 9016)). Your picture in the side menu now has the same colour as your picture in Messages."
         },
-        { "t": "Job Stock Tags", "d": "The preview's pull reaches further (150px) and eases in more smoothly." }
+        {
+          "t": "Job Stock Tags",
+          "d": "The preview's pull reaches further (150px) and eases in more smoothly."
+        }
       ]
     },
     {
@@ -135,7 +160,10 @@
           "t": "Inventory",
           "d": "No Colour, when picked, is marked with a soft blue outline instead of filling solid. New products start with the reorder level, reorder quantity and supplier discount at 0. A product with a length in metres must have both colours picked (No Colour counts) before it can be saved."
         },
-        { "t": "Suppliers", "d": "A new supplier's Profile, Component and General discounts start at 0." },
+        {
+          "t": "Suppliers",
+          "d": "A new supplier's Profile, Component and General discounts start at 0."
+        },
         {
           "t": "Drop-Downs You Can Add To",
           "d": "Location, area and supplier lists no longer say a new one can be made; search, and if it is not there press Enter (or + Create) to add it."
@@ -494,7 +522,10 @@
           "t": "Fewer Cards",
           "d": "The main details of a lead or contract are in one card at the top, and Supply Only, On Hold and Cancelled share one line."
         },
-        { "t": "Address Window", "d": "Customer, phone numbers, email and the addresses use the same cards." }
+        {
+          "t": "Address Window",
+          "d": "Customer, phone numbers, email and the addresses use the same cards."
+        }
       ]
     },
     {
@@ -513,7 +544,10 @@
           "t": "Reset",
           "d": "A new Reset button clears the cutting list on screen so you can start again. Your saved lists are kept."
         },
-        { "t": "Settings", "d": "The buttons in Settings are now the same size as the buttons on every other page." }
+        {
+          "t": "Settings",
+          "d": "The buttons in Settings are now the same size as the buttons on every other page."
+        }
       ]
     },
     {
@@ -528,7 +562,10 @@
           "t": "Calendar",
           "d": "Every day in the month has its dividing line again, so no two days look joined together."
         },
-        { "t": "Deliveries Calendar", "d": "The month now ends exactly level with the bottom of the side menu." },
+        {
+          "t": "Deliveries Calendar",
+          "d": "The month now ends exactly level with the bottom of the side menu."
+        },
         {
           "t": "Messages",
           "d": "In dark mode the chat area is a softer dark blue instead of almost black, so it sits better between the panels either side."
@@ -551,7 +588,10 @@
           "t": "Floor Boards",
           "d": "Pointing at a delivery shades the whole row instead of drawing a blue line under it."
         },
-        { "t": "Settings", "d": "Each button is as wide as its words again." }
+        {
+          "t": "Settings",
+          "d": "Each button is as wide as its words again."
+        }
       ]
     },
     {

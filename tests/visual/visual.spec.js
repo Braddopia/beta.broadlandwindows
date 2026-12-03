@@ -58,19 +58,33 @@ test.describe('desktop, dark', () => {
   }
 });
 
+/* (v19.18.39, the owner's choice) a phone is Warehouse only: its screens are the Warehouse handheld and its pop-ups */
 test.describe('phone', () => {
-  for (const v of ['home', 'leads', 'contracts', 'service', 'stock', 'settings']) {
-    test(v, async ({ app }) => {
-      await app.page.setViewportSize({ width: 390, height: 844 });
-      await app.role('beta');
-      await app.go(v);
-      await shot(app, `phone-${v}`);
-    });
-  }
-  test('standard user home', async ({ app }) => {
+  const phone = async (app) => {
     await app.page.setViewportSize({ width: 390, height: 844 });
-    await app.go('home');
-    await shot(app, 'phone-staff-home');
+    await app.page.reload();
+    await app.page.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
+    await app.role('staff');
+    await app.go('stock');
+  };
+  test('warehouse', async ({ app }) => {
+    await phone(app);
+    await shot(app, 'phone-warehouse');
+  });
+  test('check stock', async ({ app }) => {
+    await phone(app);
+    await app.page.fill('#pdaQ', 'kl0');
+    await shot(app, 'phone-check-stock');
+  });
+  test('report damaged item', async ({ app }) => {
+    await phone(app);
+    await app.call('pdaDamage');
+    await shot(app, 'phone-damage');
+  });
+  test('remove stock', async ({ app }) => {
+    await phone(app);
+    await app.call('stockForm', 'remove', '0001');
+    await shot(app, 'phone-remove');
   });
 });
 
@@ -121,13 +135,13 @@ test.describe('windows and popups', () => {
     await app.page.locator('#main .svc-more').first().click();
     await shot(app, 'popup-service-more');
   });
-  test('service call More menu, phone', async ({ app }) => {
-    await app.page.setViewportSize({ width: 390, height: 844 });
+  test('service call More menu, small screen', async ({ app }) => {
+    await app.page.setViewportSize({ width: 720, height: 844 });
     await app.go('service');
     const more = app.page.locator('#main .svc-more').first();
     await more.scrollIntoViewIfNeeded();
     await more.click();
-    await shot(app, 'phone-service-more');
+    await shot(app, 'small-service-more');
   });
   test('search box', async ({ app }) => {
     await app.call('cmdk', true);

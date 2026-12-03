@@ -1,23 +1,32 @@
 // v19.18.34: on a phone (iPhone 7 size) the CRM is a basic warehouse PDA: one big check-stock box and four big buttons.
 const { test, expect } = require('../helpers');
 
-test('phone: the warehouse screen has a check-stock box and four big buttons, one under the other', async ({ app }) => {
+test('phone: the warehouse screen has a check-stock box, four big buttons two by two and Report Damaged Item For Job', async ({
+  app,
+}) => {
   const p = app.page;
   await p.setViewportSize({ width: 375, height: 667 });
   await app.role('staff');
   await app.go('stock');
   await expect(p.locator('#main .pda-head h1')).toHaveText('Warehouse');
-  await expect(p.locator('#main .pda-b b')).toHaveText(['Scan Barcode', 'Add Stock', 'Remove Stock', 'Request Stock']);
+  /* (v19.18.39) two by two, the damage report full width under them */
+  await expect(p.locator('#main .pda-b b')).toHaveText([
+    'Scan',
+    'Add',
+    'Remove',
+    'Request',
+    'Report Damaged Item For Job',
+  ]);
   const r = await app.run(() => {
     const B = [...document.querySelectorAll('#main .pda-b')].map((b) => b.getBoundingClientRect());
     return {
       w: Math.min(...B.map((b) => b.width)),
       h: Math.min(...B.map((b) => b.height)),
-      col: B.every((b, i) => !i || b.top > B[i - 1].bottom - 1),
+      col: B[1].top == B[0].top && B[2].top > B[0].bottom - 1 && B[4].width > B[0].width * 1.8,
       sw: document.documentElement.scrollWidth,
     };
   });
-  expect(r.w).toBeGreaterThan(320);
+  expect(r.w).toBeGreaterThan(150);
   expect(r.h).toBeGreaterThanOrEqual(80);
   expect(r.col).toBe(true);
   expect(r.sw).toBeLessThanOrEqual(375);

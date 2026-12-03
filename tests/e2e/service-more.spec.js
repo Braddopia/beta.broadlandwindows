@@ -28,7 +28,7 @@ const look = (app) =>
     };
   });
 
-for (const w of [390, 900, 1000, 1280, 1366, 1600, 1920]) {
+for (const w of [720, 900, 1000, 1280, 1366, 1600, 1920]) {
   test(`More button and menu at ${w}px`, async ({ app }) => {
     await app.page.setViewportSize({ width: w, height: 900 });
     await app.role('beta');
@@ -56,14 +56,23 @@ for (const w of [390, 900, 1000, 1280, 1366, 1600, 1920]) {
 }
 
 test('the More menu closes when its button scrolls away', async ({ app }) => {
-  await app.page.setViewportSize({ width: 390, height: 844 });
+  /* (v19.18.39) the smallest screen that still shows Service Calls: a phone is Warehouse only */
+  await app.page.setViewportSize({ width: 720, height: 420 });
   await app.role('beta');
   await app.go('service');
   const more = app.page.locator('#main .svc-more').first();
   await more.scrollIntoViewIfNeeded();
   await more.click();
   await expect(app.page.locator('#fpop.open')).toHaveCount(1);
-  await app.run(() => document.querySelector('#main .tw').scrollBy(-200, 0));
+  await app.run(() => {
+    const t = document.querySelector('#main .tw');
+    if (t.scrollLeft > 10) return t.scrollBy(-200, 0);
+    /* otherwise whatever holds the list scrolls up and down */
+    let e = document.querySelector('#main .svc-more');
+    while (e && !(e.scrollHeight > e.clientHeight + 10 && /auto|scroll/.test(getComputedStyle(e).overflowY)))
+      e = e.parentElement;
+    (e || document.scrollingElement).scrollBy(0, 200);
+  });
   await expect(app.page.locator('#fpop.open')).toHaveCount(0);
 });
 

@@ -21,7 +21,8 @@ for (const role of ['staff', 'admin', 'beta']) {
           broken: document.querySelector('#main').innerText.includes('Something Went Wrong'),
           overflow: document.documentElement.scrollWidth - innerWidth,
         }));
-        expect(r.view, `opened ${v}`).toBe(v);
+        /* (v19.18.39, the owner's choice) a phone is for the warehouse only: every page opens the Warehouse screen */
+        expect(r.view, `opened ${v}`).toBe(size == 'phone' ? 'stock' : v);
         expect(r.html, `${v} has content`).toBeGreaterThan(200);
         expect(r.broken, `${v} has no error panel`).toBe(false);
         expect(r.overflow, `${v} does not scroll sideways`).toBeLessThanOrEqual(1);
@@ -87,13 +88,12 @@ test('Overview: every card links to its page, and each line opens its own record
   expect(app.errors).toEqual([]);
 });
 
-test('Overview on a phone: the greeting shows the stars per platform, not the review numbers', async ({ app }) => {
+test('a phone never leaves the Warehouse screen, whichever page is asked for (v19.18.39)', async ({ app }) => {
   await app.page.setViewportSize({ width: 390, height: 844 });
   await app.role('beta');
   await app.go('home');
-  await expect(app.page.locator('.hero .rate .rt-c').first()).toBeHidden();
-  await expect(app.page.locator('.hero .rate .rt-n').first()).toBeHidden();
-  await expect(app.page.locator('.hero .rate')).toContainText('Google');
+  await expect(app.page.locator('#main .pda-w')).toBeVisible();
+  expect(await app.run(() => view)).toBe('stock');
 });
 
 test('Inventory columns (v19.13): ID, Item, Stock with its unit, Location, Colours, Cost, Value, Status; no Unit or Supplier column', async ({
