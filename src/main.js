@@ -332,6 +332,7 @@ featuresDeliveriesDeliveries.watchDelCalSize();
 featuresCalendarCalendar.watchCalSize();
 uiModal.listenForBackdropClicks();
 uiComponentsPopover.listenForOutsideClicks();
+uiFormsColourPicker.listenForSwatchScroll();
 uiShellShell.shell();
 uiShellShell.watchPageScroll();
 featuresLiveBoardsLiveBoards.listenForTvKeys();

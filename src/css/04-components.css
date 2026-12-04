@@ -170,7 +170,7 @@ input[type=color]{width:48px!important;padding:2px!important;cursor:pointer}
 .sgt+.sgt{border-left:1px solid var(--line)}
 .sgt:hover{color:var(--ink)}.sgt.on{background:var(--blue);color:#fff}
 .sws-r{display:flex;flex-wrap:wrap;gap:.5rem}
-.sws[data-g=KL] .sw:not([data-g=KL]),.sws[data-g=SEN] .sw:not([data-g=SEN]),.sws[data-g=CWD] .sw:not([data-g=CWD]){display:none}
+/* (v19.18.50) every range shows, one after another in one scrolling list (05f-inventory.css) */
 .sw{position:relative;width:26px;height:26px;padding:0;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .sw:hover,.sw:focus-visible{transform:scale(1.25);z-index:1;box-shadow:0 0 0 2px var(--blue),0 4px 10px rgba(1,30,70,.25);outline:0}
 .sw.on{box-shadow:0 0 0 2px var(--ink)}

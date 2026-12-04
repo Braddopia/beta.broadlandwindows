@@ -50,21 +50,72 @@ export function colourField(f, v) {
         `<button type="button" class="sgt${r == on ? ' on' : ''}" aria-pressed="${r == on}" ${onClick('swRange', f.k, r)}>${esc(t)}</button>`
     ).join(''),
     sw = CODES.map(
-      (c) =>
+      (c, i) =>
+        (i == 0 || rangeOf(CODES[i - 1]) != rangeOf(c)
+          ? `<b class="sws-rh" data-r="${esc(rangeOf(c))}">${esc((RANGES.find(([r]) => r == rangeOf(c)) || ['', rangeOf(c)])[1])}</b>`
+          : '') +
         `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}><i style="background:${c[4]}"></i><b>${esc(c[0])}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
     ).join('');
   return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div></div>`;
 }
-/** (v19.18.43) a colour box's range buttons: KL, SEN or CWD swatches */
-export function swRange(k, r) {
-  const w = $('#sws_' + k);
-  if (!w || !RANGES.some(([x]) => x == r)) return;
+/** (v19.18.43) a colour box's range buttons. (v19.18.50, the owner's request) every range is in one list that scrolls:
+    KL, then SEN, then CWD; a range button jumps to its range, and the button lights up for the range in view */
+function swMark(w, r) {
+  if (!w || w.dataset.g == r) return;
   w.dataset.g = r;
   w.querySelectorAll('.sgt').forEach((b) => {
     const is = b.textContent == (RANGES.find(([x]) => x == r) || [])[1];
     b.classList.toggle('on', is);
     b.setAttribute('aria-pressed', is);
   });
+}
+const swTop = (w, r) => {
+  /* measured from each range's first card: the range names stick to the top, so their own position moves */
+  const row = w && w.querySelector('.sws-r'),
+    a = row && row.querySelector('.sw'),
+    b = row && row.querySelector('.sw[data-g="' + r + '"]');
+  return a && b ? b.offsetTop - a.offsetTop : 0;
+};
+export function swRange(k, r, smooth = true) {
+  const w = $('#sws_' + k);
+  if (!w || !RANGES.some(([x]) => x == r)) return;
+  swMark(w, r);
+  const row = w.querySelector('.sws-r');
+  if (!row) return;
+  w.dataset.jump = '1';
+  row.scrollTo({ top: swTop(w, r), behavior: smooth ? 'smooth' : 'auto' });
+  clearTimeout(row._j);
+  row._j = setTimeout(() => delete w.dataset.jump, 600);
+}
+/** the range in view as the list scrolls */
+function swSpy(row) {
+  const w = row.closest('.sws');
+  if (!w || w.dataset.jump) return;
+  let cur = RANGES[0][0];
+  RANGES.forEach(([r]) => {
+    if (swTop(w, r) <= row.scrollTop + 24) cur = r;
+  });
+  if (row.scrollTop + row.clientHeight >= row.scrollHeight - 2) cur = RANGES[RANGES.length - 1][0];
+  swMark(w, cur);
+}
+/** a colour box drawn on a range other than KL opens scrolled to that range */
+function swOpen(root) {
+  root.querySelectorAll('.sws:not([data-opened])').forEach((w) => {
+    w.dataset.opened = '1';
+    if (w.dataset.g && w.dataset.g != RANGES[0][0]) {
+      const row = w.querySelector('.sws-r');
+      if (row) row.scrollTop = swTop(w, w.dataset.g);
+    }
+  });
+}
+/* start-up step (run once by main.js) */
+export function listenForSwatchScroll() {
+  document.addEventListener(
+    'scroll',
+    (e) => e.target instanceof Element && e.target.matches('.sws-r') && swSpy(e.target),
+    true
+  );
+  new MutationObserver(() => swOpen(document)).observe(document.body, { childList: true, subtree: true });
 }
 /** (v19.18.44) the office's Stock Lists entry for a code, when it is linked to a RAL colour the sheet does not give it
     (the sheet's own links read as the sheet writes them: "KL005 (RAL 7016M)") */

@@ -14,24 +14,21 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.50
+## Added in v19.18.51
 
-- **Top of the screen** (owner: still a harsh break on iPhone 18 Pro and the Mac app): the status bar (iPhone) and the
-  web-app title bar (Mac) are painted by the OS in one flat colour (`theme-color`), not the page. So the page's top edge
-  is exactly that colour, `--pgc` on `body`, and fades into the glow over 6rem below the safe area (`--pgfade`, used
-  first in every `body::before` layer). `syncBar()` (`ui/shell/theme.js`) copies `--pgc` into `theme-color` on every
-  theme or background change. Never put a background on `html`. Rules: `05b-records-popups-glass.css`, `07-looks.css`.
-- **Report Damaged Item For Job** (`features/stock/phone-mode.js`): Stock ID box (`0009` or `9`) fills code and colours;
-  a code that is one product fills the ID; a code not in Inventory shows the `.dmg-new` boxes (description and unit
-  required, both colours for a length in metres) and makes the product with no stock (`moveRow(..., 'add', 0, 0)`,
-  audit "Product created"). The report keeps `pid`. Warehouse tile "Read A Barcode"; the damage tile has no icon.
-- **Add/Remove/Request only show what applies**: `IE_HIDE` + `ieTrim()` in `item-window.js` hide boxes (kept in the
-  page, so length, colours and area still match the product) and empty sections; Remove/Request hide colour swatches.
-- **Flicker**: the product window gets `.ie-win`: solid background (no backdrop blur), no fieldset slide-in, and the
-  next-box glow only changes the outline colour. Not reproducible in Chromium; ask the owner if it is gone on Safari.
-- **Colour swatches** are cards (colour block, code, name) in a scrolling grid (`colour-picker.js`, CSS in `05f`).
-- Inventory button sweep: `scratchpad/sweep-inv.js`-style click-through of every tab, desktop and phone, staff and beta:
-  no errors. Tests: `tests/e2e/round-191850.spec.js`.
+- **Top strip lagging behind the start screen** (owner: "the main screen transitions in and the top part just appears
+  after"): `splashBar()` in `start/boot.js` sets `theme-color` to the start screen's navy (#012b59) while it shows,
+  switches it to the page colour (`syncBar()`) as the fade begins (2.25s, `#splash` in `03-shell.css`), and removes
+  `#splash` when the fade ends (2.72s) so iOS redraws the strip straight away. Not testable without an iPhone.
+- **Colour codes in one scrolling list** (owner: scroll KL into SEN then CWD instead of using the tabs): `colourField()`
+  puts a sticky `.sws-rh` heading before each range; no range is hidden any more. `swRange()` scrolls to a range;
+  `listenForSwatchScroll()` (start-up, `main.js`) lights the range in view and opens a box holding a SEN/CWD code on
+  that range. Positions are measured from each range's first `.sw` card (a sticky heading's `offsetTop` moves).
+  `data-g` on `.sws` is still the range shown. CSS at the end of `05f-inventory.css`.
+- `.dmg-note` (Report Damaged) has no negative margin, so it sits evenly between Stock ID and Product Code.
+- From v19.18.50 (still current): top fade `--pgfade`/`--pgc`; Report Damaged Stock ID and new products
+  (`phone-mode.js`); `IE_HIDE`/`ieTrim()` in `item-window.js`; `.ie-win` solid product window; colour cards.
+- Tests: `tests/e2e/round-191850.spec.js`, `round-191851.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - (v19.18.50) Is the product window flicker gone on the iPhone and Mac app? If not, which part moves (whole window,

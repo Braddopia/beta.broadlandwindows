@@ -158,7 +158,7 @@ body[data-theme=dark] code.sid{color:#fff}
 .t-dmg tr.m-faded td{opacity:.6}
 .t-dmg .i-item small{display:block;color:var(--muted);font-size:.76rem}
 /* (v19.18.50) Report Damaged: what the Stock ID or code matched, or that the code is a new product */
-.dmg-note{grid-column:1/-1;margin:-.3rem 0 0;padding:.55rem .8rem;border-radius:12px;background:var(--blue-bg,rgba(1,43,89,.06));color:var(--ink);font-size:.9rem}
+.dmg-note{grid-column:1/-1;margin:0;align-self:center;padding:.55rem .8rem;border-radius:12px;background:var(--blue-bg,rgba(1,43,89,.06));color:var(--ink);font-size:.9rem}
 .mb .ff.dmg-new[hidden]{display:none}
 .ie-f fieldset[hidden],.ie-f .ff[hidden]{display:none!important}
 /* (v19.18.50, the owner's request: "our colour options ... it gets mixed") each colour code is a card: a block of the
@@ -183,3 +183,8 @@ body[data-theme=dark] code.sid{color:#fff}
 @keyframes nxGlowO{0%,100%{outline-color:#ff6ec4}20%{outline-color:#ffc46b}40%{outline-color:#9cf59a}60%{outline-color:#5ab8ff}80%{outline-color:#b67cf0}}
 .mb.ie-win .nx-glow:not(.err) :is(input,select,textarea):not([type=checkbox]):not([type=radio]){animation-name:nxGlowO!important;box-shadow:0 0 10px rgba(90,184,255,.35)}
 .ie-f .sws[hidden]{display:none!important}
+/* (v19.18.50, the owner's request) KL, SEN and CWD in one list: scroll down through KL into SEN, then CWD; each range's
+   name stays at the top of the list while its colours pass */
+.sws .sws-r{position:relative}
+.sws-rh{grid-column:1/-1;position:sticky;top:-2px;z-index:1;margin:0 -2px;padding:.3rem .45rem;background:var(--card2);font:700 .72rem var(--body);letter-spacing:.06em;color:var(--muted)}
+.sws-rh:not(:first-child){margin-top:.35rem}

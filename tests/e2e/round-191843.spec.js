@@ -19,10 +19,10 @@ test('colour boxes offer the KL, SEN and CWD codes; picking one writes its code 
   expect(tips).toContain('(WP) KL009 · SA018E');
   expect(tips.filter((t) => /^SEN/.test(t)).length).toBe(24);
   expect(tips.filter((t) => /^CWD/.test(t)).length).toBe(15);
-  // only one range shows at a time
-  await expect(w.locator('.sw:visible')).toHaveCount(17);
+  // (v19.18.51) every range is in one scrolling list; a range button jumps to its range
+  await expect(w.locator('.sw')).toHaveCount(56);
   await w.locator('.sgt', { hasText: 'CWD' }).click();
-  await expect(w.locator('.sw:visible')).toHaveCount(15);
+  await expect(w).toHaveAttribute('data-g', 'CWD');
   // picking a swatch writes the code with its RAL (v19.18.46: no read-out when one is pointed at)
   await w.locator('.sgt', { hasText: 'KL' }).click();
   await w.locator('.sw[data-tip^=KL005]').click();

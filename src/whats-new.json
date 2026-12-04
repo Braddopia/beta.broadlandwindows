@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.51",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "Top of the Screen Keeps Up",
+          "d": "On iPhones the strip behind the clock now changes colour as the start screen begins to fade, not after the page has appeared, and the start screen is cleared away the moment it has faded."
+        },
+        {
+          "t": "Scroll Through Every Colour",
+          "d": "Our colour codes are now one list: scroll down through KL straight into SEN and then CWD, with each range's name staying at the top as you go. The KL, SEN and CWD buttons light up for the range you are looking at, and still jump straight to it."
+        },
+        {
+          "t": "Report Damaged Item Tidied",
+          "d": "The note under Stock ID (what it matched, or that the code is a new product) now sits evenly between the Stock ID and Product Code boxes."
+        }
+      ]
+    },
+    {
       "version": "19.18.50",
       "date": "2026-12-03",
       "notes": [
