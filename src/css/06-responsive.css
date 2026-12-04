@@ -16,7 +16,7 @@
 /* tablet & below: sidebar becomes an off-canvas drawer */
 @media(max-width:900px){
   .app{display:block}
-  .side{position:fixed;inset:0 auto 0 0;z-index:70;width:min(300px,86vw);height:100dvh;margin:0;border-radius:0 20px 20px 0;transform:translateX(-104%);transition:transform .25s;padding-bottom:calc(.8rem + var(--safe-b))}
+  .side{position:fixed;inset:0 auto 0 0;z-index:70;width:min(300px,86vw);height:var(--vh);margin:0;border-radius:0 20px 20px 0;transform:translateX(-104%);transition:transform .25s;padding-bottom:calc(.8rem + var(--safe-b))}
   body.sopen .side{transform:none}
   body.sopen .scrim{display:block}
   #mnb{display:grid}
@@ -199,7 +199,7 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
    The product photo is smaller on a phone so the boxes come first. */
 @media(max-width:700px){
   .ov{padding:0!important;align-items:flex-end}
-  .mb,.mb.md,.mb.lg,.mb.xl,.mb.sm{width:100%!important;max-width:100%;max-height:calc(100dvh - max(1.25rem,env(safe-area-inset-top)));border-radius:20px 20px 0 0}
+  .mb,.mb.md,.mb.lg,.mb.xl,.mb.sm{width:100%!important;max-width:100%;max-height:calc(var(--vh) - max(1.25rem,env(safe-area-inset-top)));border-radius:20px 20px 0 0}
   .mb:not(.xl):not(.full){padding:1.25rem 1.25rem 0}
   .mb .mact{padding-bottom:max(.9rem,env(safe-area-inset-bottom))}
   .mb.xl .ie-ph,.mb.xl .ie-f,.mb.xl .ie-h,.mb.xl .mact{padding-left:1.25rem;padding-right:1.25rem}
@@ -295,7 +295,7 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .side{padding-top:calc(.8rem + var(--safe-t))}
   .toast{max-width:calc(100vw - 2rem - var(--safe-l) - var(--safe-r))}
 }
-.wrap{height:calc(100dvh - var(--safe-t))}
+.wrap{height:calc(var(--vh) - var(--safe-t))}
 .mb.full.ab.fp{padding-top:var(--safe-t)}
 @media(max-width:700px){.mb.full,.mb.full.ab,.mb.full.ab:not(.fp){padding-top:var(--safe-t)}}
 @media(max-width:900px){.mb.full.ab:not(.fp){padding-top:var(--safe-t)}}
@@ -307,3 +307,9 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
 }
 .pda-w .pda-b.d{justify-content:center;text-align:center}
 .pda-w .pda-b.d .pda-t{align-items:center}
+
+/* (v19.18.56) opened from the iPhone Home Screen, iOS 26 measures "the whole screen" short by the clock area (WebKit bug
+   301108), so every full-screen layer stopped above the bottom. There they are sized to the real height (--vh, 02-base). */
+@media(display-mode:standalone){
+  #splash,.scrim,#ncbg,.ov,#tour,#gate,#cmdk,.aski,#pvn,#saver,.updw,body::before{bottom:auto;height:var(--vh)}
+}

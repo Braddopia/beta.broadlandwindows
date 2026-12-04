@@ -5,6 +5,11 @@
 html{font-size:clamp(13px,.22vw + 10.4px,16.5px);-webkit-text-size-adjust:100%}
 @media(min-width:2200px){html{font-size:clamp(16.5px,.45vw + 6px,22px)}}
 html,body{height:100%;margin:0}
+/* (v19.18.56) the app's full screen height. In a browser tab it is the visible height (100dvh). Opened from the iPhone
+   Home Screen (display-mode: standalone) iOS 26 reports a screen that is short by the height of the clock area
+   (WebKit bug 301108), so the app stopped above the bottom of the screen; there only 100lvh is the real full height. */
+:root{--vh:100vh}
+@supports(width:1dvw){:root{--vh:100dvh}@media(display-mode:standalone){:root{--vh:100lvh}html,body{height:100lvh}}}
 body{background:var(--bg);color:var(--ink);font:400 1rem/1.45 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:1px}

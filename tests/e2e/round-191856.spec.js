@@ -1,14 +1,13 @@
-// v19.18.55 (measured frame by frame from the owner's iPhone recordings): the iPhone paints the strip behind its clock
-// in a colour copied from the layer at the very top (#tcap) and does not follow it while it animates, so v19.18.54's
-// fading strip stayed navy until the start screen had gone. Now the strip is the page colour from the first frame and
-// never changes, and the theme, Page Background and Mac title bar colour are fixed before the first paint.
+// v19.18.55-56: the theme, Page Background and Mac title bar colour are fixed before the first paint (early-look.js),
+// and opened from the iPhone Home Screen the app is sized to the real screen height (100lvh): iOS 26 measures the
+// screen short by the clock area there (WebKit bug 301108), so the app stopped above the bottom of the screen.
 const { test, expect } = require('../helpers');
 const fs = require('fs');
 const path = require('path');
 
 test.use({ reducedMotion: 'no-preference' });
 
-/* records every colour the strip and the title bar setting have, from the first frame until the start screen has gone */
+/* records every value the page colour and the title bar setting have, from the first frame until the start screen has gone */
 const watch = (p, saved) =>
   p.addInitScript((saved) => {
     try {
@@ -17,16 +16,12 @@ const watch = (p, saved) =>
         Object.entries(saved || {}).forEach(([k, v]) => localStorage.setItem(k, v));
       }
     } catch (e) {}
-    window.__seen = { cap: [], bar: [] };
+    window.__seen = { page: [], bar: [] };
     const add = (a, v) => v && a[a.length - 1] != v && a.push(v);
     const tick = () => {
-      const c = document.getElementById('tcap');
-      if (c) {
-        document.documentElement.style.setProperty('--safe-t', '62px');
-        add(window.__seen.cap, getComputedStyle(c).backgroundColor);
-      }
+      if (document.getElementById('splash')) add(window.__seen.page, getComputedStyle(document.body).backgroundColor);
       const m = document.querySelector('meta[name=theme-color]');
-      if (m && document.body && document.body.dataset.theme) add(window.__seen.bar, m.content);
+      if (m && document.getElementById('splash')) add(window.__seen.bar, m.content);
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -38,10 +33,15 @@ const cases = [
   { name: 'dark phone, no saved choice', scheme: 'dark', saved: {}, pgc: '#0c1422' },
   { name: 'light phone, no saved choice', scheme: 'light', saved: {}, pgc: '#e4ebf6' },
   { name: 'light phone, dark chosen in the CRM', scheme: 'light', saved: { bb_theme: 'dark' }, pgc: '#0c1422' },
-  { name: 'dark phone, light chosen, Plain background', scheme: 'dark', saved: { bb_theme: 'light', bb_bg: 'plain' }, pgc: '#eef2f8' },
+  {
+    name: 'dark phone, light chosen, Plain background',
+    scheme: 'dark',
+    saved: { bb_theme: 'light', bb_bg: 'plain' },
+    pgc: '#eef2f8',
+  },
 ];
 for (const k of cases) {
-  test(`${k.name}: the strip behind the clock and the title bar are the page colour from the first frame and never change`, async ({
+  test(`${k.name}: the page and the title bar are the right colour from the first frame and never change`, async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: k.scheme });
@@ -51,21 +51,45 @@ for (const k of cases) {
       timeout: 15000,
     });
     const seen = await page.evaluate(() => window.__seen);
-    expect(seen.cap).toEqual([rgb(k.pgc)]);
+    expect(seen.page).toEqual([rgb(k.pgc)]);
     expect(seen.bar).toEqual([k.pgc]);
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(rgb(k.pgc));
-    expect(await page.locator('#tcap').evaluate((e) => e.getBoundingClientRect().height)).toBe(62);
-    // the start screen's top fades out of the page colour, so the strip sits on it without a hard line
-    expect(await page.evaluate(() => getComputedStyle(document.getElementById('splash')).backgroundImage)).toContain(
-      rgb(k.pgc)
-    );
+    // nothing sits over the top of the start screen: it fades away to show the page behind the clock
+    expect(await page.locator('#tcap').count()).toBe(0);
   });
 }
 
-test('on a computer the strip takes no room; changing the theme or Page Background sets the Mac title bar to the page colour', async ({
+test('the app is sized by --vh: the visible height in a tab, the real screen height (100lvh) from the Home Screen', async ({
   app,
 }) => {
-  expect(await app.run(() => document.getElementById('tcap').getBoundingClientRect().height)).toBe(0);
+  const r = await app.run(() => {
+    const css = [...document.styleSheets].flatMap((s) => {
+      try {
+        return [...s.cssRules];
+      } catch (e) {
+        return [];
+      }
+    });
+    const sa = css
+      .map((c) => c.cssText)
+      .filter((t) => /display-mode:\s*standalone/.test(t))
+      .join(' ');
+    return {
+      vh: getComputedStyle(document.documentElement).getPropertyValue('--vh').trim(),
+      app: document.querySelector('.app').getBoundingClientRect().height,
+      inner: innerHeight,
+      sa,
+      dvh: css.some((c) => c.cssText && c.cssText.includes('100dvh') && !c.cssText.includes('--vh')),
+    };
+  });
+  expect(r.vh).toBe('100dvh');
+  expect(r.app).toBe(r.inner);
+  expect(r.sa).toMatch(/--vh:\s*100lvh/);
+  expect(r.sa).toContain('.ov');
+  expect(r.sa).toContain('#splash');
+  expect(r.dvh).toBe(false);
+});
+
+test('changing the theme or Page Background sets the Mac title bar to the page colour', async ({ app }) => {
   const bar = app.page.locator('meta[name=theme-color]').first();
   await app.call('setLook', 'bg', 'aurora');
   await app.call('setTh', 'dark');

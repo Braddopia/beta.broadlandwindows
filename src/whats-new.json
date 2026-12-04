@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.56",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "The App Reaches the Bottom of the Screen Again",
+          "d": "Opened from the iPhone Home Screen, iOS 26 tells web apps the screen is shorter than it is (a known Apple bug), so the app stopped above the bottom of the screen. The app now uses the real full screen height there, and every pop-up and cover reaches the bottom too."
+        },
+        {
+          "t": "No Band Across the Top of the Start Screen",
+          "d": "The strip added in the last update sat over the top of the start screen. It is gone: the start screen covers the whole screen, behind the clock too, and fades away to show the page underneath."
+        }
+      ]
+    },
+    {
       "version": "19.18.55",
       "date": "2026-12-04",
       "notes": [

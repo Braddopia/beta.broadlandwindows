@@ -1,6 +1,6 @@
 /* Record windows, popups, glass surfaces and search (kept after the page styles: order matters) */
 /* ---------- full-screen record window (leads, contracts) ---------- */
-.mb.full{width:calc(100vw - 1.5rem);height:calc(100dvh - 1.5rem);max-height:none;padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:20px}
+.mb.full{width:calc(100vw - 1.5rem);height:calc(var(--vh) - 1.5rem);max-height:none;padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:20px}
 .rw{display:flex;flex-direction:column;height:100%;min-height:0}
 .rw-bar{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;padding:.55rem .8rem;background:linear-gradient(90deg,#012b59,#034ea2 60%,#0a63c9)}
 .rb1{border:0;background:rgba(255,255,255,.12);color:#fff;font:600 .84rem var(--body);padding:.5rem .9rem;border-radius:9px;cursor:pointer;transition:background .15s}
@@ -34,7 +34,7 @@
 .rckl input{width:1.15rem;height:1.15rem;accent-color:#034ea2}
 .plt input{width:100%;min-width:3.5rem;padding:.35rem .45rem;border:1px solid var(--line);border-radius:7px;background:var(--card)}
 .plt td{white-space:nowrap}.plt tfoot td{border-top:2px solid var(--line);padding-top:.7rem}
-@media(max-width:700px){.mb.full{width:100vw;height:100dvh;border-radius:0}.rf{grid-template-columns:1fr;gap:.1rem}.rw-h h2{font-size:1.1rem;white-space:normal}.rw-b{padding:.9rem}}
+@media(max-width:700px){.mb.full{width:100vw;height:var(--vh);border-radius:0}.rf{grid-template-columns:1fr;gap:.1rem}.rw-h h2{font-size:1.1rem;white-space:normal}.rw-b{padding:.9rem}}
 /* list views (AdminBase-style) */
 .views{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
 .views .chip i{font-style:normal;font-size:.68rem;margin-left:.15rem;padding:0 .35rem;border-radius:10px;background:var(--blue-bg);color:var(--blue)}
@@ -328,7 +328,7 @@ body[data-theme=dark] .tcard{background:rgba(22,27,38,.97);border-color:rgba(255
 .xl-ct tbody tr{cursor:default}
 
 /* messages, chat style */
-.msn{display:grid;grid-template-columns:20rem minmax(0,1fr);height:calc(100dvh - 9.5rem);min-height:26rem;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.msn{display:grid;grid-template-columns:20rem minmax(0,1fr);height:calc(var(--vh) - 9.5rem);min-height:26rem;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .msn-l{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0}
 .msn-lh{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:1rem 1rem .6rem}.msn-lh h1{margin:0;font-size:1.4rem}
 .msn-lh select{border:1px solid var(--line);border-radius:20px;padding:.35rem .6rem;background:var(--card);color:var(--blue);font-weight:600;font-size:.8rem;max-width:9rem}
@@ -594,7 +594,7 @@ body[data-theme=dark] .mb .ff input,body[data-theme=dark] .mb .ff select,body[da
 .main>.head+.subbar,.main>.head+.sg2,.main>.head+.chips{margin-top:0}
 
 /* tour on phones: a panel across the screen, never off the edge */
-.tcard{max-height:calc(100dvh - 24px);overflow:auto}
+.tcard{max-height:calc(var(--vh) - 24px);overflow:auto}
 .tcard.sheet{left:12px!important;right:12px;width:auto!important;transform:none!important}
 .tcard.mid{max-width:calc(100vw - 24px)}
 @media(max-width:640px){.tcard.mid .tban{height:5rem}.tcard .tbtn{flex-wrap:wrap}.tcard h3{font-size:1.05rem}}

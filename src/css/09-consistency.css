@@ -286,7 +286,7 @@ body.upd-going .updw-card{opacity:.7}
 
 /* New Version window as a What's New (v19.18.10, like Discord's, in the app's colours): a header with the date, then
    sections with a coloured heading and a line running after it, a paragraph each, no ticks; Restart Now underneath */
-.updw-card{width:min(31rem,100%);max-height:min(44rem,calc(100dvh - 2rem));display:flex;flex-direction:column;padding:0;text-align:left;overflow:hidden}
+.updw-card{width:min(31rem,100%);max-height:min(44rem,calc(var(--vh) - 2rem));display:flex;flex-direction:column;padding:0;text-align:left;overflow:hidden}
 .updw-card::before{height:5.5rem}
 .updw-x{position:absolute;top:.8rem;right:.8rem;z-index:1;width:2.2rem;height:2.2rem;border:0;border-radius:10px;background:none;color:var(--muted);font-size:1.5rem;line-height:1;cursor:pointer}
 .updw-x:hover{background:var(--card2);color:var(--ink)}

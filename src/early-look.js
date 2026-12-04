@@ -1,8 +1,7 @@
 /* Runs first thing inside <body>, before anything is painted (scripts/build.mjs puts it there and allows it by its
    hash). (v19.18.55) the page colour is fixed BEFORE the first paint, from this device's saved theme and Page Background,
-   so the iPhone's strip behind the clock (it copies #tcap, the layer at the very top, and does not follow later
-   changes straight away) and the Mac app's title bar (theme-color) are the right colour from the first frame and
-   never change during start-up. ui/shell/theme.js and looks.js set the same things again when the app starts. */
+   so the first frame is already the right light or dark page, with no flash, and the Mac app's title bar
+   (theme-color) is the page colour from launch. ui/shell/theme.js and looks.js set the same things again when the app starts. */
 (function () {
   try {
     var b = document.body,

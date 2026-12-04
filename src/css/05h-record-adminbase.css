@@ -2,7 +2,7 @@
    A large centred window (full page with one button), the record toolbar, the title line, a row of tabs, and
    label / value lists with groups that fold. Everything is scoped to .mb.ab so the other full windows are untouched. */
 .mb.full.ab{width:min(94vw,1720px);height:92dvh;border-radius:18px;transition:width .25s var(--ease-out,ease),height .25s var(--ease-out,ease),border-radius .25s}
-.mb.full.ab.fp{width:100vw;height:100dvh;border-radius:0}
+.mb.full.ab.fp{width:100vw;height:var(--vh);border-radius:0}
 .mb.ab .rw{position:relative}
 
 /* toolbar */
@@ -141,7 +141,7 @@
   .mb.ab .rw-next{display:none}
 }
 @media(max-width:760px){
-  .mb.full.ab{width:100vw;height:100dvh;border-radius:0}
+  .mb.full.ab{width:100vw;height:var(--vh);border-radius:0}
   .mb.ab .rw-bar{flex-wrap:wrap;row-gap:.35rem}
   .mb.ab .rw-find{order:9;flex:1 1 100%;margin:0}.mb.ab .rw-find input,.mb.ab .rw-find input:focus{width:100%}
   .mb.ab .rw-fp,.mb.ab .rw-div,.mb.ab .rb1.sv2{display:none}
@@ -225,7 +225,7 @@ body[data-theme=dark] .mb.ab .cr-p{background:#0b0f15}
 .ov:has(>.mb.ab){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;padding:0}
 .ov:has(>.mb.ab.fp){background:var(--bg)!important;pointer-events:auto}
 .mb.ab{pointer-events:auto}
-.mb.full.ab:not(.fp){position:fixed;left:var(--mx,0);top:var(--my,0);width:var(--mw,100vw);height:var(--mh,100dvh);max-width:none;border-radius:0;border:0!important;box-shadow:none!important;background:transparent!important;animation:none}
+.mb.full.ab:not(.fp){position:fixed;left:var(--mx,0);top:var(--my,0);width:var(--mw,100vw);height:var(--mh,var(--vh));max-width:none;border-radius:0;border:0!important;box-shadow:none!important;background:transparent!important;animation:none}
 .mb.full.ab.fp{background:var(--bg)!important;box-shadow:none!important}
 body:has(#modal.open .mb.ab:not(.fp)) #main{visibility:hidden}
 .mb.ab .rw{padding:var(--gap,1rem) max(0px,calc(var(--edge,1.4rem) - 2px)) 0 var(--edge,1.4rem)}
@@ -259,7 +259,7 @@ body:has(#modal.open .mb.ab:not(.fp)) #main{visibility:hidden}
 .mb.ab:not(.fp) .ab-addr{border-radius:16px}
 .mb.ab:not(.fp) .ab-rep{border-radius:16px;border:1px solid var(--line);overflow:hidden}
 @media(max-width:760px){
-  .mb.full.ab:not(.fp){left:0;top:0;width:100vw;height:100dvh;background:var(--bg)!important}
+  .mb.full.ab:not(.fp){left:0;top:0;width:100vw;height:var(--vh);background:var(--bg)!important}
   .ov:has(>.mb.ab){pointer-events:auto;background:var(--bg)!important}
   .mb.ab .rw{padding:.7rem .8rem 0}
 }

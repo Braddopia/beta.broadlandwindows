@@ -14,33 +14,31 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.55 (latest)
+## Added in v19.18.56 (latest)
 
-- **The strip behind the iPhone's clock lagging the page** (owner's second recording, measured frame by frame): the
-  strip (rows 0-186 px at 3x = exactly `--safe-t`, 62pt) stayed `#00244e` - v19.18.54's `#tcap` START colour - for
-  the whole start-screen fade (3.57-3.97s) and switched to the page colour only at 4.0-4.13s. So iOS paints that strip
-  itself in a colour copied from the top layer and does NOT follow the layer while a CSS animation runs; it re-reads it
-  only on a real change (the splash ending). Opacity fades (v19.18.53) and colour animations (v19.18.54) both lag.
-- Fix: `#tcap` (end of `03-shell.css`) is now a plain, never-animated `var(--pgc)` - the page colour from the first
-  frame, above the start screen too. The start screen's top fades out of it (`#splash{--sptop}`, `--safe-t` long, so
-  nothing on a computer). For the first frame to be right, the theme and Page Background are now set before the first
-  paint by **`src/early-look.js`**: a tiny script placed first in `<body>` by `scripts/build.mjs` (marker
-  `<!-- @@EARLY@@ -->` in `src/index.html`, allowed by its own CSP hash, ES5, linted like `boot-loader.js`). It also
-  sets the `theme-color` metas to `--pgc`, so the Mac app's title bar is the page colour from launch.
-  (Before, the theme was only set once IndexedDB had loaded, after the 1.7 MB app text was parsed, so a first paint
-  could be light then turn dark.)
-- `barColour()` (`ui/shell/theme.js`) now takes no argument and reads `--pgc` from the body, and `setLook('bg')` calls
-  it too, so Plain background (`#eef2f8` / `#0d1117`) also matches the title bar.
-- **Colours slipping through a gap** in the scrolling colour cards: the sticky range heading (`.sws-rh`,
-  `05f-inventory.css`) has a 6px solid shadow upwards in its own background, covering the strip above it.
-- If the strip still lags on a real iPhone: get another recording and measure it the same way (ffmpeg frames at 30fps,
-  sample (300,40) in the strip and (300,200) just below it on the 1206 px wide frames).
-- Tests: `tests/e2e/round-191855.spec.js` (strip and title bar are one colour from the first frame to the end of the
-  start screen, for system dark/light, a CRM choice that differs, and Plain; swatches never show above the heading).
+- **What the owner's phone was really doing:** until they deleted and re-added the Home Screen icon after v19.18.55,
+  their installed app still had the settings from an older install, without `black-translucent`. So the iPhone
+  painted the strip behind the clock itself and ignored the CSS changes in v19.18.47-55. The fresh install picked up
+  `apple-mobile-web-app-capable` + `black-translucent`, so the page is now drawn behind the clock for real. iOS only
+  reads these settings when the icon is added, so changes to them need the owner to delete and re-add the icon.
+- **Bottom of the screen stopped short** after that reinstall: iOS 26 standalone + `viewport-fit=cover` +
+  `black-translucent` reports a viewport short by the top inset (WebKit bug 301108; many projects report it). Only
+  `100lvh` is the real height there. Fix: `--vh` in `02-base.css` (`100dvh`; `100lvh` under
+  `@media(display-mode:standalone)`, where `html,body` are `100lvh` too); every `100dvh` in `src/css` is now
+  `var(--vh)`. Full-screen fixed layers (`#splash`, `.ov`, `.scrim`, `#tour`, `#gate`, `#cmdk`, `#saver`, `.updw`,
+  `body::before`, ...) get `bottom:auto;height:var(--vh)` in standalone (end of `06-responsive.css`). Chromium cannot
+  emulate `display-mode` or this bug, so the test only checks the rules are there; it needs checking on the iPhone.
+- **Top:** v19.18.55's `#tcap` strip and the `#splash` top fade (`--sptop`) are removed. With the page really behind
+  the clock, the start screen covers the clock area and fades (opacity, which runs smoothly even while the app is
+  starting) to show the page, whose top is `--pgc` fading into the glow (`--pgfade`).
+- Kept from v19.18.55: `src/early-look.js` (first thing in `<body>`, own CSP hash) sets the theme, Page Background
+  and `theme-color` (= `--pgc`) before the first paint; `barColour()` reads `--pgc`; `.sws-rh` shadow so no swatches
+  show above the range heading.
+- Tests: `tests/e2e/round-191856.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
-- (v19.18.55) On the iPhone home-screen app and Mac app: is the strip behind the clock / title bar now the page
-  colour from the very start, with no change after the start screen? (Delete and re-add the Home Screen icon first.)
+- (v19.18.56) On the iPhone Home Screen app: does the app now reach the bottom, and does the start screen fade into
+  the page behind the clock with no lag? If not, a screenshot or recording of the fresh install.
 - (v19.18.50) Is the product window flicker gone on the iPhone and Mac app? If not, which part moves (whole window,
   the boxes, or the colours)?
 - (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,

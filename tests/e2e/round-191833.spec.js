@@ -75,8 +75,8 @@ test('iPhone 7 (Safari 15): nothing in the app code that Safari 15 cannot read, 
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
   /* a look-behind in a pattern stops the whole app starting on Safari before 16.4 */
   expect(/\(\?<[=!]/.test(html)).toBe(false);
-  /* every dvh height has a vh one before it, and colour blends a plain colour */
-  expect(html).toContain('height:100vh;height:100dvh');
+  /* the screen height (--vh) is 100vh unless the browser knows dvh (Safari 15.4+), and colour blends a plain colour */
+  expect(html).toMatch(/:root\{--vh:100vh\}@supports \(width:1dvw\)\{:root\{--vh:100vh;--vh:100dvh\}/);
   expect(html).toMatch(/background:var\(--blue-bg\);background:color-mix/);
   /* iPhone Safari does not zoom in on boxes */
   expect(html).toMatch(/@supports \(-webkit-touch-callout:\s?none\)/);
