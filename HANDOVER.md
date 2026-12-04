@@ -14,30 +14,33 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.54 (latest)
+## Added in v19.18.55 (latest)
 
-- **The top of the screen catching up after the page** (iPhone home-screen app; owner's recording, measured frame by
-  frame): the start screen fades 3.93-4.37s; the strip behind the clock stayed the start screen's navy (0,36,78) for
-  the WHOLE fade and turned to the page colour 4.37-4.47s, when the start screen was fully gone. So iOS colours that
-  strip from the layer at the top of the screen, ignores opacity, and changes only when the layer goes. Changing
-  `theme-color` (v19.18.51-52) or fixing it (v19.18.53) made no difference.
-- Fix: `#tcap` (`src/index.html`, after `#splash`; CSS at the end of `03-shell.css`): fixed, top, `height:var(--safe-t)`
-  (0 on a computer), `z-index` above the splash, navy, animating to `var(--pgc)` with the splash's own timing
-  (.45s from 2.25s). Page top fades from `--pgc` (`--pgfade`, `05b`/`07-looks.css` as in v19.18.50-52).
-- `theme-color`: two metas in `index.html` by system light/dark (`#e4ebf6` / `#0c1422`); `barColour()` in
-  `ui/shell/theme.js` changes them only when the CRM's theme differs from the system's. Manifests: `theme_color`
-  `#0c1422`, `background_color` `#012b59` (Mac app title bar dark from launch; light-mode Macs switch once on load).
-  `apple-mobile-web-app-capable` + `black-translucent` are back (the page must sit under the clock for `#tcap`).
-- Not testable on a real iPhone here: if the strip still lags, get another screen recording and measure it the same
-  way (ffmpeg frames, sample a pixel in the strip and one below it).
-- Kept from v19.18.47: `--safe-t/l/r` padding (`06-responsive.css`, end): zero with an opaque status bar, and keeps
-  content clear of a notch if one is reported.
-- Kept from v19.18.50-51: Report Damaged Stock ID and new products (`phone-mode.js`); `IE_HIDE`/`ieTrim()` in
-  `item-window.js`; solid `.ie-win` product window; colour cards in one KL, SEN, CWD scrolling list
-  (`colour-picker.js`, `listenForSwatchScroll()`; positions measured from each range's first card).
-- Tests: `tests/e2e/round-191853.spec.js` (bar is navy and never changes), `round-191850`, `round-191851`.
+- **The strip behind the iPhone's clock lagging the page** (owner's second recording, measured frame by frame): the
+  strip (rows 0-186 px at 3x = exactly `--safe-t`, 62pt) stayed `#00244e` - v19.18.54's `#tcap` START colour - for
+  the whole start-screen fade (3.57-3.97s) and switched to the page colour only at 4.0-4.13s. So iOS paints that strip
+  itself in a colour copied from the top layer and does NOT follow the layer while a CSS animation runs; it re-reads it
+  only on a real change (the splash ending). Opacity fades (v19.18.53) and colour animations (v19.18.54) both lag.
+- Fix: `#tcap` (end of `03-shell.css`) is now a plain, never-animated `var(--pgc)` - the page colour from the first
+  frame, above the start screen too. The start screen's top fades out of it (`#splash{--sptop}`, `--safe-t` long, so
+  nothing on a computer). For the first frame to be right, the theme and Page Background are now set before the first
+  paint by **`src/early-look.js`**: a tiny script placed first in `<body>` by `scripts/build.mjs` (marker
+  `<!-- @@EARLY@@ -->` in `src/index.html`, allowed by its own CSP hash, ES5, linted like `boot-loader.js`). It also
+  sets the `theme-color` metas to `--pgc`, so the Mac app's title bar is the page colour from launch.
+  (Before, the theme was only set once IndexedDB had loaded, after the 1.7 MB app text was parsed, so a first paint
+  could be light then turn dark.)
+- `barColour()` (`ui/shell/theme.js`) now takes no argument and reads `--pgc` from the body, and `setLook('bg')` calls
+  it too, so Plain background (`#eef2f8` / `#0d1117`) also matches the title bar.
+- **Colours slipping through a gap** in the scrolling colour cards: the sticky range heading (`.sws-rh`,
+  `05f-inventory.css`) has a 6px solid shadow upwards in its own background, covering the strip above it.
+- If the strip still lags on a real iPhone: get another recording and measure it the same way (ffmpeg frames at 30fps,
+  sample (300,40) in the strip and (300,200) just below it on the 1206 px wide frames).
+- Tests: `tests/e2e/round-191855.spec.js` (strip and title bar are one colour from the first frame to the end of the
+  start screen, for system dark/light, a CRM choice that differs, and Plain; swatches never show above the heading).
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
+- (v19.18.55) On the iPhone home-screen app and Mac app: is the strip behind the clock / title bar now the page
+  colour from the very start, with no change after the start screen? (Delete and re-add the Home Screen icon first.)
 - (v19.18.50) Is the product window flicker gone on the iPhone and Mac app? If not, which part moves (whole window,
   the boxes, or the colours)?
 - (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,

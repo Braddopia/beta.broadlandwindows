@@ -186,5 +186,6 @@ body[data-theme=dark] code.sid{color:#fff}
 /* (v19.18.50, the owner's request) KL, SEN and CWD in one list: scroll down through KL into SEN, then CWD; each range's
    name stays at the top of the list while its colours pass */
 .sws .sws-r{position:relative}
-.sws-rh{grid-column:1/-1;position:sticky;top:-2px;z-index:1;margin:0 -2px;padding:.3rem .45rem;background:var(--card2);font:700 .72rem var(--body);letter-spacing:.06em;color:var(--muted)}
-.sws-rh:not(:first-child){margin-top:.35rem}
+.sws-rh{grid-column:1/-1;position:sticky;top:-2px;z-index:1;margin:0 -2px;padding:.3rem .45rem;background:var(--card2);box-shadow:0 -6px 0 var(--card2);font:700 .72rem var(--body);letter-spacing:.06em;color:var(--muted)}
+.sws-rh:not(:first-child){margin-top:.55rem}
+/* (v19.18.55) the heading's shadow covers the thin gap above it where scrolled swatches showed through on iPhone */

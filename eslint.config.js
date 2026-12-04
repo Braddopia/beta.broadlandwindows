@@ -7,7 +7,7 @@ module.exports = [
   { ignores: ['dist/**', 'index.html', 'sw.js', 'node_modules/**', 'test-results/**'] },
   {
     files: ['src/**/*.js'],
-    ignores: ['src/boot-loader.js', 'src/app/sw.js'],
+    ignores: ['src/boot-loader.js', 'src/early-look.js', 'src/app/sw.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -38,7 +38,7 @@ module.exports = [
     },
   },
   {
-    files: ['src/boot-loader.js'],
+    files: ['src/boot-loader.js', 'src/early-look.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser } },
     rules: {
       ...js.configs.recommended.rules,

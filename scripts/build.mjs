@@ -10,6 +10,7 @@
  *   src/main.js          app entry point; esbuild bundles it and every module it imports
  *   src/assets/*.txt     base64 image data URIs, exposed to the app as ASSETS.<camelCaseName>
  *   src/boot-loader.js   start-up script: loads saved data from IndexedDB, then runs the app
+ *   src/early-look.js    first thing in <body>: sets the theme and page colour before the first paint
  *
  * The app code sits in <script type="text/plain" id="appjs"> so it doesn't run until the loader
  * has the saved data ready.
@@ -172,6 +173,10 @@ checkInline(js, 'the bundled app code');
 checkSyntax(js, 'the bundled app code');
 
 const loader = read(join(SRC, 'boot-loader.js'));
+/* (v19.18.55) the tiny script at the top of <body> that sets the theme and page colour before the first paint */
+const early = read(join(SRC, 'early-look.js'));
+checkInline(early, 'src/early-look.js');
+checkSyntax(early, 'src/early-look.js');
 checkInline(loader, 'src/boot-loader.js');
 checkSyntax(loader, 'src/boot-loader.js');
 
@@ -179,9 +184,11 @@ checkSyntax(loader, 'src/boot-loader.js');
 let html = read(join(SRC, 'index.html'));
 html = place(html, '<!-- @@CSS@@ -->', `<style>\n/* Broadland Windows CRM ${VERSION} */\n${css}</style>`);
 const appText = `\n${js}\n`,
-  loaderText = `\n${loader}\n`;
+  loaderText = `\n${loader}\n`,
+  earlyText = `\n${early}\n`;
 const sha = (s) => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`;
-html = place(html, '@@SCRIPT_HASHES@@', `${sha(loaderText)} ${sha(appText)}`);
+html = place(html, '@@SCRIPT_HASHES@@', `${sha(earlyText)} ${sha(loaderText)} ${sha(appText)}`);
+html = place(html, '<!-- @@EARLY@@ -->', `<script>${earlyText}</script>`);
 html = place(
   html,
   '<!-- @@JS@@ -->',

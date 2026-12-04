@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.55",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "The Top of the Screen Is the Page Colour From the First Moment",
+          "d": "Your new recording showed the real cause: the iPhone paints the strip behind its clock itself, copying the colour of the top of the app, and it does not follow that colour while it changes. It kept the start screen's navy until the start screen had gone. So that strip is now the page colour from the very first moment and never changes: the start screen fades softly out of it at the top, and your light or dark choice is set before anything is drawn. The Mac app's title bar is the page colour from launch too."
+        },
+        {
+          "t": "No Colours Peeking Above the Range Headings",
+          "d": "When scrolling the colour cards, a thin strip of the cards could show above the KL, SEN or CWD heading. The heading now covers it."
+        }
+      ]
+    },
+    {
       "version": "19.18.54",
       "date": "2026-12-04",
       "notes": [

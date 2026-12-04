@@ -99,11 +99,12 @@ body.tv .main::after{content:"Press Esc Or Double-Click To Exit Full Screen";pos
 /* top bar: a thin divider between the main actions and the small icon buttons */
 .tsep{width:1px;height:1.6rem;background:var(--line);margin:0 .15rem;flex:0 0 auto}
 @media(max-width:800px){.tsep{display:none}}
-/* (v19.18.54, measured from the owner's iPhone screen recording) the iPhone colours the strip behind its clock from the
-   layer at the top of the screen. It read the start screen's navy for the whole of the start screen's fade (it ignores
-   a fading layer) and only turned to the page colour once the start screen had gone, so the top caught up after the
-   page. This strip sits on top of everything at the very top: navy like the start screen, turning to the page colour
-   as the fade BEGINS (the same 2.25s and .45s as #splash), then staying the page colour, which the page's top fades
-   from (--pgfade). It is the height of the clock area only, so it is nothing at all on a computer. */
-#tcap{position:fixed;top:0;left:0;right:0;height:var(--safe-t);z-index:5001;pointer-events:none;background-color:var(--pgc,#0c1422);animation:tcapIn .45s 2.25s ease-in backwards}
-@keyframes tcapIn{from{background-color:#00244e}}
+/* (v19.18.55, measured frame by frame from the owner's iPhone recordings) the iPhone paints the strip behind its
+   clock itself, in a colour it copies from the layer at the very top of the screen, and it does NOT follow that layer
+   while it animates: v19.18.54's strip faded navy to page colour, but the iPhone kept the navy for the whole fade and
+   only switched once the start screen had gone (about 0.4s after the page). So this strip never changes: it is the
+   page colour (--pgc, fixed before the first paint by boot-loader.js) from the very first frame, above the start
+   screen too, and the start screen's top fades out of it (--sptop below). It is the height of the clock area only,
+   so it is nothing at all on a computer. */
+#tcap{position:fixed;top:0;left:0;right:0;height:var(--safe-t);z-index:5001;pointer-events:none;background-color:var(--pgc,#0c1422)}
+#splash{--sptop:linear-gradient(to bottom,var(--pgc,#0c1422) 0,var(--pgc,#0c1422) var(--safe-t),calc(var(--safe-t) * 1.7),rgba(1,43,89,0) calc(var(--safe-t) * 4));background:var(--sptop),radial-gradient(circle at 50% 47%,#034ea2,#012b59 70%)}

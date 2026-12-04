@@ -2,6 +2,7 @@
 import { onClick } from '../../core/actions.js';
 import { $, $$, esc } from '../../core/dom.js';
 import { svg } from '../../core/icons.js';
+import { barColour } from './theme.js';
 
 /* ==========================================================================
    18 · Looks, picked from the top bar (palette button), saved per device
@@ -53,6 +54,7 @@ export function setLook(kind, k) {
   const L = kind == 'bg' ? LOOK_BG : LOOK_HERO;
   if (!L.some((l) => l[0] == k)) return;
   document.body.dataset[kind] = k;
+  if (kind == 'bg') barColour();
   lsSet(kind == 'bg' ? 'bb_bg' : 'bb_hero', k);
   $$(`#lookPop .lkb[data-kind="${kind}"]`).forEach((b) => {
     const on = b.dataset.k == k;
