@@ -14,28 +14,21 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.51 and v19.18.52
+## Added in v19.18.53 (latest)
 
-- **v19.18.52, the owner's screen recording** (iPhone, home-screen app, night mode): the strip behind the clock IS the
-  theme colour (iOS paints it flat), and it stayed navy about 0.4s after the page faded in, because v19.18.51 switched
-  it on a `setTimeout(2250)` counted from when `boot()` ran, not from first paint. `splashBar()` (`start/boot.js`) now
-  switches on the start screen's own `spOut` `animationstart` (and removes `#splash` on `animationend`; a 3s fallback).
-  `src/index.html` starts `theme-color` on the start screen's navy `#012b59`. Tests: `round-191852.spec.js` (uses
-  `reducedMotion: 'no-preference'`, since the test config reduces motion, which hides the start screen).
-
-- **Top strip lagging behind the start screen** (owner: "the main screen transitions in and the top part just appears
-  after"): `splashBar()` in `start/boot.js` sets `theme-color` to the start screen's navy (#012b59) while it shows,
-  switches it to the page colour (`syncBar()`) as the fade begins (2.25s, `#splash` in `03-shell.css`), and removes
-  `#splash` when the fade ends (2.72s) so iOS redraws the strip straight away. Not testable without an iPhone.
-- **Colour codes in one scrolling list** (owner: scroll KL into SEN then CWD instead of using the tabs): `colourField()`
-  puts a sticky `.sws-rh` heading before each range; no range is hidden any more. `swRange()` scrolls to a range;
-  `listenForSwatchScroll()` (start-up, `main.js`) lights the range in view and opens a box holding a SEN/CWD code on
-  that range. Positions are measured from each range's first `.sw` card (a sticky heading's `offsetTop` moves).
-  `data-g` on `.sws` is still the range shown. CSS at the end of `05f-inventory.css`.
-- `.dmg-note` (Report Damaged) has no negative margin, so it sits evenly between Stock ID and Product Code.
-- From v19.18.50 (still current): top fade `--pgfade`/`--pgc`; Report Damaged Stock ID and new products
-  (`phone-mode.js`); `IE_HIDE`/`ieTrim()` in `item-window.js`; `.ie-win` solid product window; colour cards.
-- Tests: `tests/e2e/round-191850.spec.js`, `round-191851.spec.js`.
+- **Top of the screen reverted to v19.18.46** (owner, after v19.18.47-52: "something that was right ages ago ... undo
+  it"; also the Mac app's title bar "is different and has a delay"). Do not try again to make the page run behind the
+  iPhone clock or to change the bar colour at run time: iOS and the Mac app paint the status/title bar in the
+  theme colour and repaint it late after any change, so the top visibly caught up after the page (owner's screen
+  recording). Now, as up to v19.18.46: `theme-color` `#012b59` in `src/index.html`, manifests `theme_color` `#012b59`
+  and `background_color` `#ffffff`, no `apple-mobile-web-app-capable` / `-status-bar-style` metas, nothing in JS
+  touches `theme-color` (`syncBar`/`splashBar` removed), page backgrounds as v19.18.46 (`05b`, `07-looks.css`).
+- Kept from v19.18.47: `--safe-t/l/r` padding (`06-responsive.css`, end): zero with an opaque status bar, and keeps
+  content clear of a notch if one is reported.
+- Kept from v19.18.50-51: Report Damaged Stock ID and new products (`phone-mode.js`); `IE_HIDE`/`ieTrim()` in
+  `item-window.js`; solid `.ie-win` product window; colour cards in one KL, SEN, CWD scrolling list
+  (`colour-picker.js`, `listenForSwatchScroll()`; positions measured from each range's first card).
+- Tests: `tests/e2e/round-191853.spec.js` (bar is navy and never changes), `round-191850`, `round-191851`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - (v19.18.50) Is the product window flicker gone on the iPhone and Mac app? If not, which part moves (whole window,

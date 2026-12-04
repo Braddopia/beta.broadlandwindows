@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#012b59",
-  "theme_color": "#e4ebf6",
+  "background_color": "#ffffff",
+  "theme_color": "#012b59",
   "icons": [
     {
       "src": "app-sun-192.png",

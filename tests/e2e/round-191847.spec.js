@@ -1,5 +1,5 @@
-// v19.18.47: phones and tablets: the page fills the whole screen under the status bar (as the start screen does), with
-// room for the notch / Dynamic Island and the side insets; the status bar takes the page's colour, light or dark.
+// v19.18.47: phones and tablets: nothing sits under the notch / Dynamic Island or the side insets.
+// (v19.18.53: the status bar itself is back to how it was up to v19.18.46: see round-191853.spec.js)
 const { test, expect } = require('../helpers');
 
 // the test browser has no notch: give it the insets an iPhone with a Dynamic Island reports
@@ -9,21 +9,6 @@ const island = (app) =>
     r.setProperty('--safe-t', '62px');
     r.setProperty('--safe-b', '34px');
   });
-
-test('the home-screen app draws under the status bar; the status bar is the page colour, light and dark', async ({
-  app,
-}) => {
-  const p = app.page;
-  await expect(p.locator('meta[name=apple-mobile-web-app-status-bar-style]')).toHaveAttribute(
-    'content',
-    'black-translucent'
-  );
-  await expect(p.locator('meta[name=viewport]')).toHaveAttribute('content', /viewport-fit=cover/);
-  await app.call('setTh', 'light');
-  await expect(p.locator('meta[name=theme-color]')).toHaveAttribute('content', '#e4ebf6');
-  await app.call('setTh', 'dark');
-  await expect(p.locator('meta[name=theme-color]')).toHaveAttribute('content', '#0c1422');
-});
 
 for (const [w, h] of [
   [402, 874],

@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.53",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "Top of the Screen Back to How It Was",
+          "d": "The top of the screen is back to how it was before version 19.18.47, on iPhones and in the Mac app. The bar at the top is navy from the moment the app opens and never changes, so it no longer appears after the page has loaded. Everything else from the last few updates (Report Damaged, the colour cards and scrolling, the shorter stock windows) stays."
+        }
+      ]
+    },
+    {
       "version": "19.18.52",
       "date": "2026-12-04",
       "notes": [
