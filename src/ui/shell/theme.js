@@ -12,7 +12,7 @@ export function setTh(t) {
   $('#thb').innerHTML = svg(t == 'dark' ? ICONS.sun : ICONS.moon);
   $$('.lg-auto').forEach((i) => (i.src = t == 'dark' ? LOGO_SRC.textWhite : LOGO_SRC.textBlue));
 }
-/** (v19.18.55) the Mac app's title bar (and a phone's, where it uses one) is exactly the page colour: it reads
+/** (v19.18.55) the Mac app's title bar is exactly the page colour: it reads
     --pgc, the colour the page itself is painted with for the theme and Page Background in use. early-look.js sets
     the theme and the bar before the first paint, so on start-up this changes nothing; it only runs again when the
     theme or the Page Background is changed. */

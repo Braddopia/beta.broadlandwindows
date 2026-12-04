@@ -1,5 +1,5 @@
 // v19.18.47: phones and tablets: nothing sits under the notch / Dynamic Island or the side insets.
-// (v19.18.53: the status bar itself is back to how it was up to v19.18.46: see round-191853.spec.js)
+// (start-up colours and the Home Screen screen height: see round-191856.spec.js)
 const { test, expect } = require('../helpers');
 
 // the test browser has no notch: give it the insets an iPhone with a Dynamic Island reports

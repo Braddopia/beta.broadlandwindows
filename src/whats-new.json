@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.57",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "Tidy-Up Behind the Scenes",
+          "d": "Notes in the code left over from the earlier attempts at the top of the screen are cleared up. Nothing you see or use changes."
+        }
+      ]
+    },
+    {
       "version": "19.18.56",
       "date": "2026-12-04",
       "notes": [

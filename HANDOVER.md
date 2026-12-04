@@ -14,7 +14,11 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.56 (latest)
+## Added in v19.18.56-57 (latest)
+
+- **Confirmed by the owner on their iPhone (v19.18.56): this is how they want it.** Full screen behind the clock, the
+  start screen fading into the page, and the app reaching the bottom. Do not change the top or bottom of the screen
+  without being asked. v19.18.57 only tidied comments left from the earlier attempts.
 
 - **What the owner's phone was really doing:** until they deleted and re-added the Home Screen icon after v19.18.55,
   their installed app still had the settings from an older install, without `black-translucent`. So the iPhone
@@ -37,8 +41,6 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - Tests: `tests/e2e/round-191856.spec.js`.
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
-- (v19.18.56) On the iPhone Home Screen app: does the app now reach the bottom, and does the start screen fade into
-  the page behind the clock with no lag? If not, a screenshot or recording of the fresh install.
 - (v19.18.50) Is the product window flicker gone on the iPhone and Mac app? If not, which part moves (whole window,
   the boxes, or the colours)?
 - (v19.18.44) Microsoft 365: once the online backend is built, should account types come from Entra (Azure AD) groups,
