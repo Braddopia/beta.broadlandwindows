@@ -14,15 +14,22 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.53 (latest)
+## Added in v19.18.54 (latest)
 
-- **Top of the screen reverted to v19.18.46** (owner, after v19.18.47-52: "something that was right ages ago ... undo
-  it"; also the Mac app's title bar "is different and has a delay"). Do not try again to make the page run behind the
-  iPhone clock or to change the bar colour at run time: iOS and the Mac app paint the status/title bar in the
-  theme colour and repaint it late after any change, so the top visibly caught up after the page (owner's screen
-  recording). Now, as up to v19.18.46: `theme-color` `#012b59` in `src/index.html`, manifests `theme_color` `#012b59`
-  and `background_color` `#ffffff`, no `apple-mobile-web-app-capable` / `-status-bar-style` metas, nothing in JS
-  touches `theme-color` (`syncBar`/`splashBar` removed), page backgrounds as v19.18.46 (`05b`, `07-looks.css`).
+- **The top of the screen catching up after the page** (iPhone home-screen app; owner's recording, measured frame by
+  frame): the start screen fades 3.93-4.37s; the strip behind the clock stayed the start screen's navy (0,36,78) for
+  the WHOLE fade and turned to the page colour 4.37-4.47s, when the start screen was fully gone. So iOS colours that
+  strip from the layer at the top of the screen, ignores opacity, and changes only when the layer goes. Changing
+  `theme-color` (v19.18.51-52) or fixing it (v19.18.53) made no difference.
+- Fix: `#tcap` (`src/index.html`, after `#splash`; CSS at the end of `03-shell.css`): fixed, top, `height:var(--safe-t)`
+  (0 on a computer), `z-index` above the splash, navy, animating to `var(--pgc)` with the splash's own timing
+  (.45s from 2.25s). Page top fades from `--pgc` (`--pgfade`, `05b`/`07-looks.css` as in v19.18.50-52).
+- `theme-color`: two metas in `index.html` by system light/dark (`#e4ebf6` / `#0c1422`); `barColour()` in
+  `ui/shell/theme.js` changes them only when the CRM's theme differs from the system's. Manifests: `theme_color`
+  `#0c1422`, `background_color` `#012b59` (Mac app title bar dark from launch; light-mode Macs switch once on load).
+  `apple-mobile-web-app-capable` + `black-translucent` are back (the page must sit under the clock for `#tcap`).
+- Not testable on a real iPhone here: if the strip still lags, get another screen recording and measure it the same
+  way (ffmpeg frames, sample a pixel in the strip and one below it).
 - Kept from v19.18.47: `--safe-t/l/r` padding (`06-responsive.css`, end): zero with an opaque status bar, and keeps
   content clear of a notch if one is reported.
 - Kept from v19.18.50-51: Report Damaged Stock ID and new products (`phone-mode.js`); `IE_HIDE`/`ieTrim()` in

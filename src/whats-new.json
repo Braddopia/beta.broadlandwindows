@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.54",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "The Top of the Screen No Longer Lags Behind",
+          "d": "Your screen recording showed the cause: the iPhone colours the strip behind its clock from the start screen, keeps that navy for the whole of the start screen's fade, and only changes once the start screen has gone, so the top caught up after the page. A thin strip now sits at the very top that turns from the start screen's navy to the page colour in step with the fade. In the Mac app the title bar is the page colour from the start, for light or dark."
+        }
+      ]
+    },
+    {
       "version": "19.18.53",
       "date": "2026-12-04",
       "notes": [

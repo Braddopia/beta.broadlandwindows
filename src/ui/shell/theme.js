@@ -5,12 +5,19 @@ import { ICONS, svg } from '../../core/icons.js';
 
 export function setTh(t) {
   document.body.dataset.theme = t;
+  barColour(t);
   try {
     localStorage.setItem('bb_theme', t);
   } catch (e) {}
   $('#thb').innerHTML = svg(t == 'dark' ? ICONS.sun : ICONS.moon);
   $$('.lg-auto').forEach((i) => (i.src = t == 'dark' ? LOGO_SRC.textWhite : LOGO_SRC.textBlue));
 }
-/* (v19.18.53, the owner's decision after v19.18.47-52) the phone's status bar and the Mac app's title bar are the
-   navy set once in index.html and the app manifests, as they were up to v19.18.46. They are never changed while the
-   app runs: a phone or the Mac app repaints them late, so any change showed the top catching up after the page. */
+/** (v19.18.54) the Mac app's title bar (and a phone's, where it uses one) is the page colour for the theme in use:
+    index.html already gives the system's light or dark one, so this changes nothing unless the theme chosen in the
+    CRM differs from the system's. The iPhone's strip behind the clock follows #tcap (03-shell.css). */
+export function barColour(t) {
+  const c = t == 'dark' ? '#0c1422' : '#e4ebf6';
+  document.querySelectorAll('meta[name=theme-color]').forEach((m) => {
+    if (m.getAttribute('content') != c) m.setAttribute('content', c);
+  });
+}
