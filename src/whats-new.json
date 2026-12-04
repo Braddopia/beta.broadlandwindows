@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.52",
+      "date": "2026-12-04",
+      "notes": [
+        {
+          "t": "Top of the Screen in Step With the Start Screen",
+          "d": "Thanks to your screen recording: on iPhones the strip behind the clock stayed navy for a moment after the page had faded in. It now changes at the exact moment the start screen begins to fade, rather than on a timer that ran late on phones."
+        }
+      ]
+    },
+    {
       "version": "19.18.51",
       "date": "2026-12-04",
       "notes": [

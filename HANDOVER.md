@@ -14,7 +14,14 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.51
+## Added in v19.18.51 and v19.18.52
+
+- **v19.18.52, the owner's screen recording** (iPhone, home-screen app, night mode): the strip behind the clock IS the
+  theme colour (iOS paints it flat), and it stayed navy about 0.4s after the page faded in, because v19.18.51 switched
+  it on a `setTimeout(2250)` counted from when `boot()` ran, not from first paint. `splashBar()` (`start/boot.js`) now
+  switches on the start screen's own `spOut` `animationstart` (and removes `#splash` on `animationend`; a 3s fallback).
+  `src/index.html` starts `theme-color` on the start screen's navy `#012b59`. Tests: `round-191852.spec.js` (uses
+  `reducedMotion: 'no-preference'`, since the test config reduces motion, which hides the start screen).
 
 - **Top strip lagging behind the start screen** (owner: "the main screen transitions in and the top part just appears
   after"): `splashBar()` in `start/boot.js` sets `theme-color` to the start screen's navy (#012b59) while it shows,
