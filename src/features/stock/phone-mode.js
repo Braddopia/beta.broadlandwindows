@@ -17,7 +17,7 @@ import { hex } from '../../config/colours.js';
 import { listChoices, stockLists } from '../../domain/stock-lists.js';
 import { SUPN } from '../suppliers/suppliers.js';
 import { canSee } from '../../domain/permissions.js';
-import { damage as damageRepo } from '../../data/repository.js';
+import { damage as damageRepo, stockRows } from '../../data/repository.js';
 import { shortId } from '../../core/ids.js';
 import { nowT } from '../../core/dates.js';
 import { audit } from '../../data/audit.js';
@@ -247,7 +247,7 @@ export function pdaDamage() {
           0,
           0
         );
-        state.items.unshift(made);
+        stockRows.first(made);
         audit('Product created', code, 'From a damage report: ' + desc + ', ' + unit);
         r = made;
       }

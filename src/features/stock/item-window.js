@@ -721,7 +721,7 @@ export function ieSave() {
     prodRows(k).forEach((x) => Object.assign(x, upd));
     linkBar(np, o, k);
     if (changed)
-      state.items.unshift(
+      repos.stockRows.first(
         moveRow(prod(np), o.stock > r.stock ? 'add' : 'remove', Math.abs(o.stock - r.stock), o.stock, {
           note: 'Stock adjusted in editor',
         })
@@ -839,7 +839,7 @@ export function ieSave() {
     row.flag = true;
     row.why = st <= 0 ? 'Now out of stock' : 'Now below its reorder level of ' + ro(ex);
   }
-  state.items.unshift(row);
+  repos.stockRows.first(row);
   if (kind == 'add') linkBar(pid, o);
   iePhotos(pid);
   if (iePre.fromReq) {

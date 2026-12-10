@@ -13,7 +13,7 @@ import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
 import { PHONES, addrOf, custCompat, siteOf } from '../../domain/customers.js';
-import { nid } from '../../domain/numbering.js';
+import { numNext } from '../../domain/numbering.js';
 import { OWNERS, RANDOM_SP, spResolve } from '../../domain/people.js';
 import { can, canSee } from '../../domain/permissions.js';
 import { fitSync } from './finance-step.js';
@@ -75,7 +75,7 @@ export function contractWizard() {
     toast('Your account cannot create contracts');
     return;
   }
-  const nx = nid('C', state.contracts);
+  const nx = numNext('contract');
   wizard({
     title: 'New Contract ' + nx,
     saveLabel: 'Create contract',
@@ -128,7 +128,7 @@ export function contractWizard() {
       const c = {
         ...RECORDS.contract.blank(),
         ...v,
-        id: nid('C', state.contracts),
+        id: numNext('contract'),
         createdBy: USER,
         addrType: v.company ? 'Business' : 'Home',
         vatRate: String(company.vat ?? '20'),

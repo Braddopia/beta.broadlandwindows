@@ -36,6 +36,9 @@ const DIST = join(ROOT, 'dist');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
 const VERSION = 'v' + pkg.version.split('.').slice(0, 2).join('.');
 const NAME = 'Broadland-Windows-CRM';
+/* (v19.18.58, production plan step 1) `npm run build:production` makes the copy for real use: no sample data at all.
+   It is written to dist/production/ only; index.html and the desktop-app files stay the demo build. */
+const PROD = process.argv.includes('--production');
 
 const fail = (msg) => {
   console.error('Build failed: ' + msg);
@@ -94,7 +97,11 @@ const cssRaw = filesIn('css', '.css')
    which Safari 15 uses and newer browsers then replace */
 const COL = String.raw`(var\(--[\w-]+(?:,[^)]*)?\)|#[0-9a-fA-F]{3,8}|[a-zA-Z]+)`;
 const MIX = new RegExp(
-  String.raw`([\w-]+):\s*color-mix\(in srgb,\s*` + COL + String.raw`(?:\s+(\d+)%)?\s*,\s*` + COL + String.raw`(?:\s+(\d+)%)?\s*\)(\s*!important)?`,
+  String.raw`([\w-]+):\s*color-mix\(in srgb,\s*` +
+    COL +
+    String.raw`(?:\s+(\d+)%)?\s*,\s*` +
+    COL +
+    String.raw`(?:\s+(\d+)%)?\s*\)(\s*!important)?`,
   'g'
 );
 const cssMixed = cssRaw.replace(MIX, (all, prop, a, pa, b, pb, imp) => {
@@ -102,7 +109,10 @@ const cssMixed = cssRaw.replace(MIX, (all, prop, a, pa, b, pb, imp) => {
   return `${prop}:${wa >= 50 ? a : b}${imp || ''};${all}`;
 });
 /* the same for dvh (Safari 15.4 and later): vh first for older Safari */
-const cssDvh = cssMixed.replace(/([\w-]+):([^;{}]*dvh\b[^;{}]*)/g, (all, prop, val) => `${prop}:${val.replace(/dvh\b/g, 'vh')};${all}`);
+const cssDvh = cssMixed.replace(
+  /([\w-]+):([^;{}]*dvh\b[^;{}]*)/g,
+  (all, prop, val) => `${prop}:${val.replace(/dvh\b/g, 'vh')};${all}`
+);
 let css;
 try {
   css = transformSync(cssDvh, { loader: 'css', target: BROWSERS, minifyWhitespace: true, logLevel: 'silent' }).code;
@@ -159,6 +169,8 @@ try {
         JSON.stringify(assets) +
         ';\n/* the version being built: the desktop app compares it with version.json to offer Reload */\nconst APP_BUILD=' +
         JSON.stringify(pkg.version) +
+        ';\n/* sample data (demo build) or none (production build) */\nconst APP_SAMPLE=' +
+        JSON.stringify(!PROD) +
         ';\n/* every release and what changed in it, newest first (Settings, Change Log) */\nconst APP_NOTES=' +
         JSON.stringify(appNotes).replace(/</g, '\\u003c') +
         ';',
@@ -195,6 +207,14 @@ html = place(
   `<script type="text/plain" id="appjs">${appText}</script>\n<script>${loaderText}</script>`
 );
 
+if (PROD) {
+  const dir = join(DIST, 'production');
+  mkdirSync(dir, { recursive: true });
+  const prodOut = join(dir, `${NAME}-${VERSION}.html`);
+  writeFileSync(prodOut, html);
+  console.log(`Built ${relative(ROOT, prodOut)} (production: no sample data)`);
+  process.exit(0);
+}
 mkdirSync(DIST, { recursive: true });
 const out = join(DIST, `${NAME}-${VERSION}.html`);
 for (const old of readdirSync(DIST)) {

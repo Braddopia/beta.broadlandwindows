@@ -5,6 +5,7 @@
    open) has saved since this window last loaded, the two are merged record by record (domain/merge.js) and this
    window takes in the other's records too. Saves run one after another, and a restart waits for them (whenSaved). */
 import { emit } from '../core/events.js';
+import { takeChanges, noteSeen } from './changes.js';
 import { mergeState } from './merge.js';
 import { phBack, phOut, phPutMany, photosOff } from './photos.js';
 import { source } from './sources/data-source.js';
@@ -73,15 +74,21 @@ export function store(opt) {
           if (held) return;
           /* read what is on disk, merge it in and write, all in one step where the source can (no other window can
              save in between) */
-          if (source.saveWith)
-            return source.saveWith((raw) => {
-              if (!replace) mergeFrom(raw);
-              return nextCopy();
-            });
-          return source.readAll().then((raw) => {
+          /* (v19.18.58) what this window changed since its last save, record by record: records the page changed
+             without stamping are stamped, and deletes are noted, before another window's copy is merged in. A
+             backend source takes just these changes (saveChanges); the browser database still saves the whole copy */
+          const who = { who: typeof USER == 'string' ? USER : 'Unknown' };
+          if (source.saveChanges) return source.saveChanges(takeChanges(state, who), state);
+          /* all in one go, with nothing able to run in between: this window's changes, then the other window's
+             records merged in and taken as seen (they are not this window's changes) */
+          const merged = (raw) => {
+            takeChanges(state, who);
             if (!replace) mergeFrom(raw);
-            return source.saveAll(nextCopy());
-          });
+            noteSeen(state);
+            return nextCopy();
+          };
+          if (source.saveWith) return source.saveWith(merged);
+          return source.readAll().then((raw) => source.saveAll(merged(raw)));
         })
         .catch((e) => emit('notice', 'Could not save: ' + (e && e.message)))
         .finally(() => {

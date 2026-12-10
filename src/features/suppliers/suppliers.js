@@ -137,7 +137,7 @@ export function supReorder(i) {
 export function supReorderGo(x, need) {
   need.forEach((r) => {
     const q = reorderQty(r);
-    state.items.unshift(
+    repos.stockRows.first(
       moveRow(r, 'request', q, r.stock, { reqStatus: 'Pending', ord: nextOrd('P'), note: 'Reorder from ' + x.name })
     );
   });

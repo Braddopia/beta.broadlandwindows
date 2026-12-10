@@ -12,7 +12,7 @@ import { CK } from '../../domain/checklists.js';
 import { PHONES, custCompat } from '../../domain/customers.js';
 import { pcNorm } from '../../domain/postcode.js';
 import { custToBook } from '../contacts/customer-book.js';
-import { nid } from '../../domain/numbering.js';
+import { numNext } from '../../domain/numbering.js';
 import { RANDOM_SP, spResolve } from '../../domain/people.js';
 import { can } from '../../domain/permissions.js';
 import { ctrList } from './contracts.js';
@@ -44,7 +44,7 @@ export function defineContractRecord() {
     get: (id) => state.contracts.find((c) => c.id == id),
     order: () => ctrList().map((c) => c.id),
     blank: () => ({
-      id: nid('C', state.contracts),
+      id: numNext('contract'),
       cdate: today(),
       stage: 'Deposit due',
       value: 0,
@@ -195,7 +195,7 @@ export function defineContractRecord() {
       if (!isNew && a0 && c.stage && a0 != c.stage)
         (c.log = c.log || []).unshift({ t: 'Stage', n: a0 + ' to ' + c.stage, by: USER, at: today() });
       if (isNew) {
-        if (state.contracts.some((x) => x.id == c.id)) c.id = nid('C', state.contracts);
+        if (state.contracts.some((x) => x.id == c.id)) c.id = numNext('contract');
         repos.contracts.add(c, { first: true });
       } else repos.contracts.changed(c);
       custCompat(c);
@@ -222,7 +222,7 @@ export function ctrDuplicate() {
       const c = JSON.parse(JSON.stringify(src));
       delete c._meta;
       Object.assign(c, {
-        id: nid('C', state.contracts),
+        id: numNext('contract'),
         cdate: today(),
         stage: 'Deposit due',
         paid: 0,

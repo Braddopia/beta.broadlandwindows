@@ -17,6 +17,9 @@ import { conOf } from '../features/suppliers/suppliers.js';
 import { custToBook } from '../features/contacts/customer-book.js';
 import { DEF_COLOURS, DEF_GROUPS, DEF_LOCS, OLD_SHEET_CODES } from '../domain/stock-lists.js';
 
+/** (v19.18.58) false in the production build (scripts/build.mjs --production): no sample people, suppliers or stock */
+const SAMPLE = typeof APP_SAMPLE == 'undefined' || APP_SAMPLE;
+
 export function migrate() {
   const s0 = seed();
   ['items', 'leads', 'contracts', 'calls', 'contacts', 'deliveries', 'staff', 'hols', 'fin'].forEach((k) => {
@@ -29,7 +32,7 @@ export function migrate() {
   state.seen = state.seen || {};
   state.dis = state.dis || {};
   state.seq = state.seq || {};
-  if (!state.suppliers.length)
+  if (SAMPLE && !state.suppliers.length)
     state.suppliers = [
       {
         name: 'Example Profiles Ltd',
@@ -244,6 +247,10 @@ export function staffCats() {
 }
 export function salesABC() {
   if (state.salesABC) return;
+  if (!SAMPLE) {
+    state.salesABC = 1;
+    return;
+  }
   ['Sales B', 'Sales C'].forEach((n, i) => {
     if (!state.staff.some((s) => s.name == n))
       state.staff.push({
@@ -526,4 +533,19 @@ export function barsToMetres() {
       r.unit = 'Meters (M)';
   });
   store();
+}
+
+/** (v19.18.58, production plan step 1) every stock line gets its own id (uid), as movements made since v19.13 already
+    have, so each line can be saved, merged and later sent to the backend on its own. Opening lines from the sample
+    data and older imports had none. Runs every start-up; does nothing once every line has one. */
+export function itemUids() {
+  if (!Array.isArray(state.items)) return;
+  let n = 0;
+  state.items.forEach((r) => {
+    if (r && typeof r == 'object' && r.uid == null && r.id == null) {
+      r.uid = uuid();
+      n++;
+    }
+  });
+  if (n) store();
 }

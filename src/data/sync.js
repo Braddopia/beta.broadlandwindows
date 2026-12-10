@@ -2,6 +2,7 @@
    A newer copy is never swapped in while a popup is open; it waits until the popup closes. */
 import { emit, on } from '../core/events.js';
 import { source } from './sources/data-source.js';
+import { noteSeen } from './changes.js';
 import { replaceState, setBase } from './state.js';
 import { saving } from './persistence.js';
 
@@ -24,6 +25,7 @@ const apply = (json) => {
     }
     setBase(n._rev, n._saved);
     replaceState(n);
+    noteSeen(n);
     emit('data-replaced');
   } catch (x) {}
 };
@@ -41,6 +43,7 @@ export function syncPull() {
       pending = false;
       setBase(n._rev, n._saved);
       replaceState(n);
+      noteSeen(n);
       emit('data-replaced');
     } catch (x) {}
   });

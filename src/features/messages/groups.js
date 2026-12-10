@@ -40,7 +40,7 @@ const hhmm = (t) =>
 /** a small line in the group's chat ("Ann added Bob"); not counted as unread */
 export function grpNote(g, text) {
   state.notes = state.notes || [];
-  state.notes.push({
+  repos.messages.add({
     id: shortId('N'),
     to: groupKey(g),
     by: USER,
@@ -49,7 +49,7 @@ export function grpNote(g, text) {
     at: Date.now(),
     readBy: [USER],
   });
-  if (state.notes.length > 800) state.notes.splice(0, state.notes.length - 800);
+  repos.messages.trimTo(800);
 }
 const save = (g, what, detail) => {
   repos.groups.changed(g);

@@ -17,6 +17,7 @@ module.exports = [
         ...globals.browser,
         ASSETS: 'readonly',
         APP_BUILD: 'readonly',
+        APP_SAMPLE: 'readonly',
         APP_NOTES: 'readonly',
         USER: 'readonly',
         SSO: 'readonly',
@@ -71,6 +72,23 @@ module.exports = [
       ],
     },
   })),
+  /* (v19.18.58, production plan step 1) record lists are added to through data/repository.js (stamps, ids, the
+     backend later), never pushed to directly. Start-up migrations (src/start) and the data layer itself may. */
+  {
+    files: ['src/**/*.js'],
+    ignores: ['src/data/**', 'src/start/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.property.name=/^(push|unshift|splice)$/][callee.object.object.name='state'][callee.object.property.name=/^(leads|leadArchive|contracts|calls|deliveries|contacts|staff|hols|fin|notes|groups|bugs|damage|items)$/]",
+          message:
+            'Add to a record list through data/repository.js (e.g. repos.stockRows.first(row)), not state.<list>.push.',
+        },
+      ],
+    },
+  },
   {
     files: ['tests/unit/**/*.mjs'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node } },

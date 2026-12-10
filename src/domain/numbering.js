@@ -22,6 +22,9 @@ export function nextLeadId() {
   while (used.has('L' + String(n).padStart(4, '0'))) n++;
   return 'L' + String(n).padStart(4, '0');
 }
+/** (v19.18.58, production plan step 1) the ONE way the app gets a new lead, contract or service call number
+    ('lead' | 'contract' | 'call'). With the backend, the server issues the number: this stays as the number shown
+    while a record is being made, and a clash on saving is renumbered as contract-record.js already does. */
 export function numNext(k) {
   return k == 'lead' ? nextLeadId() : k == 'contract' ? nid('C', state.contracts) : nid('S', state.calls);
 }

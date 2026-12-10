@@ -26,6 +26,7 @@ import {
 } from '../../domain/groups.js';
 import { groupPanelH, grpNew } from './groups.js';
 import { cmdHints, cmdKey, nickOf, runCommand } from './commands.js';
+import * as repos from '../../data/repository.js';
 
 /* ---------------- messages: their own page, open to every account ---------------- */
 /** each person's picture colour: one of ten, picked from their name, so it is the same everywhere and every visit */
@@ -40,7 +41,7 @@ export const SYSTEM = 'System';
 export function msgSystem(to, text) {
   if (!to) return;
   state.notes = state.notes || [];
-  state.notes.push({
+  repos.messages.add({
     id: shortId('N'),
     to,
     by: SYSTEM,
@@ -49,7 +50,7 @@ export function msgSystem(to, text) {
     read: false,
     readBy: [],
   });
-  if (state.notes.length > 800) state.notes.splice(0, state.notes.length - 800);
+  repos.messages.trimTo(800);
 }
 /* group chats: their messages go to 'g:' + the group's id, for the people in the group (features/messages/groups.js) */
 const inGroup = (key) => isMember(groupOf(state.groups, key), USER);
@@ -223,8 +224,8 @@ export function msgSend() {
   }
   state.notes = state.notes || [];
   const id = shortId('N');
-  state.notes.push({ id, to, by: USER, t, at: Date.now(), read: false, readBy: [], ...(me ? { me } : {}) });
-  if (state.notes.length > 800) state.notes.splice(0, state.notes.length - 800);
+  repos.messages.add({ id, to, by: USER, t, at: Date.now(), read: false, readBy: [], ...(me ? { me } : {}) });
+  repos.messages.trimTo(800);
   audit('Message sent', to, '');
   store();
   JUST_SENT = id;
@@ -251,7 +252,7 @@ export function msgDel(id) {
           label: 'Undo',
           run: () => {
             if (state.notes.some((x) => x.id == n.id)) return;
-            state.notes.splice(Math.max(0, at), 0, n);
+            repos.messages.add(n, { at, keepMeta: true });
             store();
             render();
           },

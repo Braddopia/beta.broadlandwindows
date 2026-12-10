@@ -9,6 +9,7 @@ import { ORDDONE } from '../domain/deliveries.js';
 import { askYes, closeModal, openModal } from '../ui/modal.js';
 import { render } from '../ui/shell/router.js';
 import { toast } from '../ui/toast.js';
+import * as repos from '../data/repository.js';
 
 /* ---------------- Smart Orders import (CSV with column mapping) ---------------- */
 export const OF = [
@@ -174,7 +175,7 @@ export function ordSync() {
     if (seen.has(id)) id += '-' + (i + 1);
     seen.add(id);
     const p = old.get(id);
-    state.deliveries.push({
+    repos.deliveries.add({
       id,
       supplier: o.supplier || 'Smart Systems',
       items: (o.desc || 'Smart order') + (o.customer ? ', ' + o.customer : ''),

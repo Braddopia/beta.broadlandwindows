@@ -10,7 +10,7 @@ import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
 import { addrOf, mailOf, telOf } from '../../domain/customers.js';
-import { nid } from '../../domain/numbering.js';
+import { numNext } from '../../domain/numbering.js';
 import { FITL, callTeam, staffNames } from '../../domain/people.js';
 import { SVCV, svcOpen } from '../../domain/service.js';
 import {
@@ -522,7 +522,7 @@ export function callWizard(cid, id, pre) {
   ];
   const at = (t) => steps.findIndex((x) => x.t == t);
   wizard({
-    title: c ? 'Service Call ' + c.id : 'New Service Call ' + nid('S', state.calls),
+    title: c ? 'Service Call ' + c.id : 'New Service Call ' + numNext('call'),
     saveLabel: c ? 'Save changes' : 'Create service call',
     done: c ? 'Service call saved.' : 'Service call created.',
     edit: !!c,
@@ -584,7 +584,7 @@ export function callWizard(cid, id, pre) {
         audit('Service call edited', c.id, v.status);
         return;
       }
-      const n = { id: nid('S', state.calls), ...v, status: v.visit ? 'Booked' : 'Open', photos };
+      const n = { id: numNext('call'), ...v, status: v.visit ? 'Booked' : 'Open', photos };
       repos.calls.add(n, { first: true });
       celebrate('Service Call Created', [n.id, n.name].filter(Boolean).join(' - '));
       audit('Service call added', n.id, n.name);

@@ -1,10 +1,11 @@
 {
   "name": "broadland-crm",
-  "version": "19.18.57",
+  "version": "19.18.58",
   "private": true,
   "description": "Broadland Windows CRM: single-file web app built from src/",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:production": "node scripts/build.mjs --production",
     "lint": "eslint .",
     "test": "npm run test:unit && playwright test",
     "test:unit": "node --test tests/unit/*.test.mjs",

@@ -30,6 +30,7 @@ import * as dataLoad from './data/load.js';
 import * as dataRepository from './data/repository.js';
 import * as dataSession from './data/session.js';
 import * as dataSync from './data/sync.js';
+import * as dataChanges from './data/changes.js';
 import * as dataSourcesDataSource from './data/sources/data-source.js';
 import * as dataState from './data/state.js';
 import * as domainChecklists from './domain/checklists.js';
@@ -182,6 +183,7 @@ const modules = {
   dataRepository,
   dataSession,
   dataSync,
+  dataChanges,
   dataSourcesDataSource,
   dataState,
   domainChecklists,
@@ -356,6 +358,8 @@ startMigrations.sampleStockRefresh();
 startMigrations.sampleRoll();
 startMigrations.barsToMetres();
 startMigrations.sampleRal();
+startMigrations.itemUids();
+dataChanges.startTrackingNow();
 featuresLeadsLeadRecord.defineLeadRecord();
 featuresContractsContractRecord.defineContractRecord();
 featuresTourTour.listenForTourKeys();

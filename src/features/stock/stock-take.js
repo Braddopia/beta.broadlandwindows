@@ -58,6 +58,7 @@ import { render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import { celebrate } from '../../ui/success.js';
+import * as repos from '../../data/repository.js';
 
 const UPLOAD = 'M12 16V4M6 10l6-6 6 6M4 20h16',
   PRINT = 'M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z';
@@ -311,7 +312,7 @@ export function takeApply() {
           q = to(r);
         prodRows(r.pid).forEach((x) => Object.assign(x, { lastCount: c.q, countedAt: td, countedBy: c.by }));
         if (q != was)
-          state.items.unshift(
+          repos.stockRows.first(
             moveRow(prodRows(r.pid)[0], q > was ? 'add' : 'remove', +Math.abs(q - was).toFixed(3), q, {
               note:
                 T.name +
@@ -465,7 +466,7 @@ export function takeImportRun() {
       if (!T.snap[r.pid]) T.snap[r.pid] = { q: +r.stock || 0, c: +r.cost || 0 };
       counts++;
     } else if (setNow && q != r.stock) {
-      state.items.unshift(
+      repos.stockRows.first(
         moveRow(r, q > r.stock ? 'add' : 'remove', Math.abs(q - r.stock), q, { note: 'Set from ' + file })
       );
       changed++;
@@ -516,7 +517,7 @@ export function takeImportRun() {
         reorder: 0,
         notes: SAFE.text(l.notes, 500),
       };
-    state.items.unshift(row);
+    repos.stockRows.first(row);
     fresh.push([row, l.qty]);
   });
   fresh.forEach(([r, q]) => count(r, q));

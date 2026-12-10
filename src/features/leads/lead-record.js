@@ -8,7 +8,7 @@ import { LEAD_CK } from '../../domain/checklists.js';
 import { PHONES, custCompat } from '../../domain/customers.js';
 import { pcNorm } from '../../domain/postcode.js';
 import { custToBook } from '../contacts/customer-book.js';
-import { nextLeadId } from '../../domain/numbering.js';
+import { numNext } from '../../domain/numbering.js';
 import { RANDOM_SP, spResolve } from '../../domain/people.js';
 import { can, canSee } from '../../domain/permissions.js';
 import { delLead, leadList } from './leads.js';
@@ -32,7 +32,7 @@ export function defineLeadRecord() {
     get: (id) => state.leads.find((l) => l.id == id),
     order: () => leadList().map((l) => l.id),
     blank: () => ({
-      id: nextLeadId(),
+      id: numNext('lead'),
       created: today(),
       stage: 'New',
       source: 'Website',
@@ -100,7 +100,7 @@ export function defineLeadRecord() {
       }
       const isNew = W.isNew,
         l = isNew
-          ? { id: nextLeadId(), log: [{ d: today(), t: 'Lead created', by: USER }] }
+          ? { id: numNext('lead'), log: [{ d: today(), t: 'Lead created', by: USER }] }
           : state.leads.find((x) => x.id == W.id);
       if (!l) return;
       const a = l.stage;

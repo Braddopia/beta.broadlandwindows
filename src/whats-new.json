@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.58",
+      "date": "2026-12-10",
+      "notes": [
+        {
+          "t": "Groundwork for the Shared Online Database",
+          "d": "Behind the scenes, the app now keeps track of exactly which records change each time it saves, and gives every stock row its own ID. This is the first step towards everyone sharing one database on Microsoft Azure. Nothing you see or use changes."
+        },
+        {
+          "t": "Undo After Deleting Is Safer",
+          "d": "If you delete something and press Undo while another window is open, the record now stays put back instead of being removed again."
+        }
+      ]
+    },
+    {
       "version": "19.18.57",
       "date": "2026-12-04",
       "notes": [

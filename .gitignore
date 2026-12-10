@@ -5,3 +5,4 @@ test-results/
 playwright-report/
 tests/visual/baselines/
 .claude/worktrees/
+dist/production/

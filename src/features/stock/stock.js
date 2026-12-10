@@ -57,6 +57,7 @@ import { goAsk, hit, q, render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import { stockLists } from '../../domain/stock-lists.js';
+import * as repos from '../../data/repository.js';
 
 export const SEL = new Set();
 /* a product's photos that can still be shown */
@@ -369,7 +370,7 @@ export function invBatch(kind) {
           q = kind == 'add' ? o.qty : Math.min(have, o.qty);
         if (kind == 'remove' && q < o.qty) short++;
         if (!q) return;
-        state.items.unshift(moveRow(b, kind, q, kind == 'add' ? have + q : have - q));
+        repos.stockRows.first(moveRow(b, kind, q, kind == 'add' ? have + q : have - q));
         n++;
       });
       audit('Batch ' + kind, n + ' products', 'Qty ' + o.qty + ' each');
@@ -568,7 +569,7 @@ export function invNewRun() {
           barcode: '',
           supplier: o.supplier,
         };
-    state.items.unshift(moveRow(base, 'add', o.qty, st));
+    repos.stockRows.first(moveRow(base, 'add', o.qty, st));
   });
   audit('Batch add', ok.length + ' products', added.length ? 'New locations: ' + added.join(', ') : '');
   store();
@@ -849,7 +850,7 @@ export function moveDel(u) {
                 Object.keys(nx).forEach((k) => delete nx[k]);
                 Object.assign(nx, nxWas);
               }
-              if (!state.items.includes(r)) state.items.splice(Math.max(0, at), 0, r);
+              if (!state.items.includes(r)) repos.stockRows.add(r, { at, keepMeta: true });
             }
             audit('Movement put back', keep.item, keep.type + ' ' + keep.qty);
             store();
@@ -887,7 +888,7 @@ export function moveUndo(u) {
           cur = p ? +p.stock || 0 : 0,
           back = r.type == 'add' ? 'remove' : 'add',
           st = back == 'add' ? cur + r.qty : Math.max(0, cur - r.qty);
-        state.items.unshift(
+        repos.stockRows.first(
           moveRow(p || r, back, r.qty, st, {
             note: 'Undo of ' + r.type + ' by ' + r.user + ' at ' + r.time,
             undoOf: r.uid,

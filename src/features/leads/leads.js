@@ -10,7 +10,7 @@ import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
 import { PHONES, addrOf, custCompat, mailOf, siteOf, telOf } from '../../domain/customers.js';
 import { allLeads, leadProb } from '../../domain/leads.js';
-import { nextLeadId, nid } from '../../domain/numbering.js';
+import { numNext } from '../../domain/numbering.js';
 import { FITL, OWNERS, RANDOM_SP, spResolve } from '../../domain/people.js';
 import { canSee } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
@@ -72,7 +72,7 @@ export function convertLead(id) {
     toast('Your account cannot create contracts');
     return;
   }
-  const cn = nid('C', state.contracts);
+  const cn = numNext('contract');
   form(
     'Convert ' + l.id + ' to Contract ' + cn,
     [
@@ -104,7 +104,7 @@ export function convertLead(id) {
         if (l[k] != null && l[k] !== '') cust[k] = l[k];
       });
       const c = {
-        id: nid('C', state.contracts),
+        id: numNext('contract'),
         ...cust,
         ...o,
         email1: o.email || cust.email1,
@@ -195,7 +195,7 @@ export function editLead(id) {
   else leadWizard();
 }
 export function leadWizard() {
-  const id = nextLeadId();
+  const id = numNext('lead');
   wizard({
     title: 'New Lead ' + id,
     saveLabel: 'Create lead',
@@ -267,7 +267,7 @@ export function leadWizard() {
       if (st == 0 && !PHONES.some((k) => v[k])) return 'Add at least one phone number';
     },
     save: (v) => {
-      const lid = nextLeadId(),
+      const lid = numNext('lead'),
         l = {
           ...v,
           id: lid,

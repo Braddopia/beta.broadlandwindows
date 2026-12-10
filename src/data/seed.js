@@ -662,3 +662,15 @@ export function seed() {
   D0.deliveries.forEach((x, i) => (x.ref = 'PO-' + (5120 + i)));
   return D0;
 }
+
+/** (v19.18.58, production plan step 1) the empty starting data for the production build: every list the app expects,
+    with nothing in it. sampleDay false says the data is not the sample, so nothing sample-only ever runs on it. */
+export function blank() {
+  const s = seed(),
+    out = { sampleDay: false };
+  Object.keys(s).forEach((k) => {
+    if (k == 'sampleDay') return;
+    out[k] = Array.isArray(s[k]) ? [] : s[k] && typeof s[k] == 'object' ? {} : s[k];
+  });
+  return out;
+}

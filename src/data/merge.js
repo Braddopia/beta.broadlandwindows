@@ -5,16 +5,16 @@
 
    For each list of records (objects with an id or uid):
    - in both copies: the one changed last wins (record._meta.updatedAt; a tie keeps this window's);
-   - in one copy only: kept, unless the other copy's deletion list (_deleted, written by repository remove()) says it
-     was deleted there. When in doubt, keep.
+   - in one copy only: kept, unless the other copy's deletion list (_deleted, written by repository remove() and
+     data/changes.js) says it was deleted there after its last change. When in doubt, keep.
    Anything that is not a list of records (settings, counters) keeps this window's value, as a save always did; keys
    only in the saved copy are kept. The two deletion lists are joined. */
 
-const idOf = (r) => (r && typeof r == 'object' ? (r.id ?? r.uid ?? null) : null);
+export const idOf = (r) => (r && typeof r == 'object' ? (r.id ?? r.uid ?? null) : null);
 const changedAt = (r) => (r && r._meta ? +r._meta.updatedAt || +r._meta.createdAt || 0 : 0);
 
 /** a list whose items are all records with an id */
-const isRecords = (L) => Array.isArray(L) && L.every((r) => idOf(r) != null);
+export const isRecords = (L) => Array.isArray(L) && L.every((r) => idOf(r) != null);
 
 /** merge one list: `saved` is the copy on disk, `mine` this window's; `goneSaved` / `goneMine` the ids each copy
     deleted from this list */
@@ -27,11 +27,15 @@ export function mergeList(saved, mine, goneSaved = {}, goneMine = {}) {
     const k = String(idOf(a)),
       b = M.get(k);
     if (b) out.push(changedAt(a) > changedAt(b) ? a : b);
-    else if (!(k in goneMine)) out.push(a);
+    /* (v19.18.58) a record changed after it was deleted (put back with Undo) is kept */ else if (
+      !(k in goneMine) ||
+      changedAt(a) > +goneMine[k]
+    )
+      out.push(a);
   });
   mine.forEach((b, i) => {
     const k = String(idOf(b));
-    if (S.has(k) || k in goneSaved) return;
+    if (S.has(k) || (k in goneSaved && changedAt(b) <= +goneSaved[k])) return;
     /* newest-first lists put a new record at the top; keep it there */
     if (i == 0) out.unshift(b);
     else out.push(b);

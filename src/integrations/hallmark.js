@@ -7,6 +7,7 @@ import { state } from '../data/state.js';
 import { closeModal, openModal } from '../ui/modal.js';
 import { render } from '../ui/shell/router.js';
 import { toast } from '../ui/toast.js';
+import * as repos from '../data/repository.js';
 
 /* ==========================================================================
    06 · Operations: factory floor, deliveries, suppliers,
@@ -23,7 +24,7 @@ export function seedHM() {
   const td = today(),
     nm = hmS().name;
   HMSNAP.forEach(([j, ref, desc, due, qc, pod]) =>
-    state.deliveries.push({
+    repos.deliveries.add({
       id: 'H-' + j,
       supplier: nm,
       items: desc + ', ' + j,
@@ -100,7 +101,7 @@ export function importHM(txt, quiet, src) {
         hm: 1,
       };
     if (ex) Object.assign(ex, o);
-    else state.deliveries.push(o);
+    else repos.deliveries.add(o);
   });
   state.hmSync = Date.now();
   state.hmInfo = { t: Date.now(), src: src || 'paste', n: J.length, total: J.pageTotal };

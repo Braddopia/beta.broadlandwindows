@@ -1,7 +1,7 @@
 /* core/ids: Unique ids. */
 
 export const uuid = () =>
-  window.crypto && crypto.randomUUID
+  typeof crypto != 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
         const r = (Math.random() * 16) | 0;

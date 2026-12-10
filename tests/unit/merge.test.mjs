@@ -51,3 +51,10 @@ test('whole data: record lists merge, settings keep this window, keys only on di
   assert.equal(data.newKey, 1);
   assert.equal(theirs, 1);
 });
+
+test('(v19.18.58) a record changed after it was deleted elsewhere (put back with Undo) is kept', () => {
+  /* the other window deleted S1 at 9; this window put it back at 20 */
+  assert.deepEqual(ids(mergeList([rec('S2', 5)], [rec('S1', 20), rec('S2', 5)], { S1: 9 }, {})), ['S1', 'S2']);
+  /* and the other way round */
+  assert.deepEqual(ids(mergeList([rec('S1', 20), rec('S2', 5)], [rec('S2', 5)], {}, { S1: 9 })), ['S1', 'S2']);
+});

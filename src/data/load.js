@@ -1,8 +1,9 @@
 /* data/load: reads the saved copy of the app data at start-up (or demo data when there is none). */
 import { KEY } from '../config/constants.js';
-import { seed } from './seed.js';
+import { blank, seed } from './seed.js';
 import { replaceState, setBase, state } from './state.js';
 import { emit } from '../core/events.js';
+import { noteSeen } from './changes.js';
 
 export function load() {
   /* two copies may exist (browser database and localStorage): use the most recently saved one */
@@ -28,9 +29,12 @@ export function load() {
       setTimeout(() => emit('notice', 'Saved data could not be read. A copy was kept and demo data loaded.'), 1800);
     }
   }
-  if (!state || typeof state != 'object' || !Array.isArray(state.items)) replaceState(seed());
+  /* nothing saved yet: the sample records (demo build), or nothing at all (production build, data/seed.js blank) */
+  if (!state || typeof state != 'object' || !Array.isArray(state.items))
+    replaceState(typeof APP_SAMPLE == 'undefined' || APP_SAMPLE ? seed() : blank());
   window.__BOOT_AT = +state._saved || 0;
   setBase(state._rev, state._saved);
+  noteSeen(state);
 }
 /* start-up step (run once by main.js) */
 export function defineCurrentUser() {
