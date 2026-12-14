@@ -37,7 +37,10 @@ export function tagData() {
     T.note = T.cur.note;
   }
   delete T.cur;
-  T.list = Array.isArray(T.list) && T.list.length ? T.list.map((t) => ({ ...blank(), ...t })) : [blank()];
+  T.list =
+    Array.isArray(T.list) && T.list.length
+      ? T.list.map((t) => ({ ...blank(), ...t, jobName: caps(t.jobName), cIn: caps(t.cIn), cOut: caps(t.cOut) }))
+      : [blank()];
   T.warn = caps(T.warn ?? TAG_WARN);
   T.note = caps(T.note ?? TAG_NOTE);
   T.recent = Array.isArray(T.recent) ? T.recent : [];
@@ -211,8 +214,8 @@ export function vTags() {
         <div class="ff jt-f-no"><label for="tag_${i}_jobNo">Job Number</label>${
           i
             ? /* (v19.18.43) tag 2 onwards: a tick inside the box takes the tag before's job number and name */
-              html`<div class="jt-same-w ${t.same ? 'on' : ''}">${box('tag_' + i + '_jobNo', { max: 30, combo: t.same ? '' : 'jobs', ro: !!t.same }, t.jobNo)}<label class="cbl jt-same"><input type="checkbox" id="tag_${i}_same" ${raw(t.same ? 'checked' : '')}> Same As Tag ${i}</label></div>`
-            : box('tag_' + i + '_jobNo', { max: 30, combo: 'jobs' }, t.jobNo)
+              html`<div class="jt-same-w ${t.same ? 'on' : ''}">${box('tag_' + i + '_jobNo', { max: 30, digits: 1, combo: t.same ? '' : 'jobs', ro: !!t.same }, t.jobNo)}<label class="cbl jt-same"><input type="checkbox" id="tag_${i}_same" tabindex="-1" ${raw(t.same ? 'checked' : '')}> Same As Tag ${i}</label></div>`
+            : box('tag_' + i + '_jobNo', { max: 30, digits: 1, combo: 'jobs' }, t.jobNo)
         }</div>
         <div class="ff jt-f-name"><label for="tag_${i}_jobName">Job Name</label>${box('tag_' + i + '_jobName', { max: 80, ro: !!(i && t.same) }, t.jobName)}</div>
         <div class="ff"><label for="tag_${i}_cIn">Colour Inside (B)</label><span class="in-note">${box('tag_' + i + '_cIn', { max: 40, ph: 'e.g. WP', combo: 'colours' }, t.cIn)}<span aria-hidden="true">${SIDE.B}</span></span></div>
@@ -238,6 +241,15 @@ export function vTags() {
 
 /* typing: read the box back and redraw only that tag's preview, so the box keeps its place */
 let saveT = 0;
+/* put a cleaned value back in the box, keeping the cursor where it was (less any characters taken out) */
+function keepCursor(el, v) {
+  if (v != el.value) {
+    const at = el.selectionStart == null ? null : Math.max(0, el.selectionStart - (el.value.length - v.length));
+    el.value = v;
+    if (at != null) el.setSelectionRange(at, at);
+  }
+  return v;
+}
 const redrawAll = (T) =>
   T.list.forEach((t, i) => {
     const pv = $('#tagPv_' + i);
@@ -253,12 +265,7 @@ export function tagEdit(e) {
     /* the wording every tag carries */
     if (k == 'warn' || k == 'note') {
       /* capitals as you type, keeping the cursor where it was */
-      const up = caps(el.value);
-      if (up != el.value) {
-        const at = el.selectionStart;
-        el.value = up;
-        if (at != null) el.setSelectionRange(at, at);
-      }
+      const up = keepCursor(el, caps(el.value));
       T[k] = SAFE.text(up, 90);
     }
     redrawAll(T);
@@ -276,6 +283,10 @@ export function tagEdit(e) {
       return;
     }
     if (i && t.same && (k == 'jobNo' || k == 'jobName')) return;
+    /* (v19.18.59, the owner's request) the job number takes numbers only; the name and colours show in capitals
+       as they are typed, as they print */
+    if (k == 'jobNo') keepCursor(el, el.value.replace(/\D+/g, ''));
+    else if (k == 'jobName' || k == 'cIn' || k == 'cOut') keepCursor(el, caps(el.value));
     if (k == 'copies') t.copies = Math.min(10, Math.max(1, Math.round(+el.value || 1)));
     else if (k in t) t[k] = SAFE.text(el.value, k == 'jobName' ? 80 : k == 'jobNo' ? 30 : 40);
     if (k == 'jobNo') {

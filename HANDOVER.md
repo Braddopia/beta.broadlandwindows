@@ -14,38 +14,25 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.58 (latest): production backend, phase 1
+## Added in v19.18.59 (latest)
 
-- **The plan:** `docs/production-backend-plan.md`, approved by the owner. It covers Azure Static Web Apps, an Azure SQL
-  API in `server/`, Entra ID sign-in with app roles, and read-only offline use, starting with no data. The decisions
-  are in `docs/adr/0006-azure-backend-and-change-tracking.md`.
-- **Phase 1 (this version, client only, nothing visible):**
-  - `src/data/changes.js` works out what changed at save time, by comparing each record with the copy last
-    saved/loaded/synced. `noteSeen()` is called in `load()`, after each sync `replaceState()`, and inside the save's
-    `merged()` step. Keep that step synchronous: an await between `takeChanges` and `noteSeen` loses edits made during
-    the save. It stamps `_meta` when the repository did not, records deletes in `_deleted`, and gives a source with
-    `saveChanges()` a list of changes. IndexedDB has no `saveChanges` and still saves the whole copy.
-  - Lists change only through `data/repository.js`. `add()` now takes `{first, at, keepMeta}`, gives a `uid` to a
-    record with neither `id` nor `uid`, and clears its `_deleted` entry; there are also `first()` and `trimTo(n)`.
-    Lint (`no-restricted-syntax` in `eslint.config.js`) blocks `state.<list>.push/unshift/splice` outside
-    `src/data/` and `src/start/`.
-  - Stock rows all have a `uid` (`itemUids()` start-up step), so they now merge row by row between windows.
-  - A record changed after its deletion beats the deletion in `merge.js`, so Undo is not lost.
-  - Lead, contract and call numbers come only from `numNext()` in `domain/numbering.js`.
-  - `npm run build:production` writes `dist/production/` (git-ignored) with `APP_SAMPLE=false`, which means no seed
-    data and no sample suppliers or sales figures. The normal build and the demo are unchanged.
-  - Not yet ids: suppliers (`state.suppliers`) and review quotes (`state.brand.quotes`). They are saved whole, as
-    settings.
-  - Tests: `tests/unit/changes.test.mjs`, `tests/e2e/round-191858.spec.js`.
-- **Next: phase 2 is the owner's job.** Give them a step-by-step checklist:
-  - an Azure subscription, with a resource group in UK South;
-  - a Static Web App, Azure SQL (serverless), a Storage account and Application Insights;
-  - two Entra app registrations (SPA and API), with app roles Administrator, Staff and Beta assigned to people.
-  - Keys and connection strings go into GitHub Secrets or Azure configuration, never in chat.
-- **Then phases 3 to 6:** the API in `server/`, connecting `apiSource` with a 409 conflict message, Entra sign-in in
-  the production build, then hardening and go-live.
+- **Job Stock Tags (the owner's request):**
+  - The job name and colours are put into capitals as they are typed, and saved tags are shown in capitals too.
+  - The job number keeps digits only. Contract numbers are all digits; a saved job number with letters is left as it
+    is until it is edited.
+  - The "Same As Tag" tick has `tabindex="-1"`, so Tab goes from the job number to the job name. The tick still
+    works with a click.
+  - `keepCursor()` in `tags.js` keeps the cursor in place when a value is cleaned.
+  - New `digits` option in `fieldControl()` gives `inputmode="numeric"`.
+  - Tests: `tests/e2e/round-191859.spec.js`.
+- **Production backend (v19.18.58):** phase 1 (client groundwork) is done. Read `docs/production-backend-plan.md` and
+  `docs/adr/0006-azure-backend-and-change-tracking.md` first. Two rules from it:
+  - in the save's `merged()` step, keep `takeChanges` and `noteSeen` together with no await between them;
+  - lists change only through `data/repository.js`.
+  - Next is phase 2, the owner's Azure setup: give them a checklist. Keys go in GitHub Secrets or Azure, never chat.
 - **Still true from v19.18.56:** the owner confirmed the iPhone top and bottom of the screen are right. Do not change
-  them without being asked. iOS only reads the Home Screen settings when the icon is added.
+  them without being asked.
+
 
 ## Questions to ask the owner later (they asked: "remember and ask me at a later date")
 - (v19.18.50) Is the product window flicker gone on the iPhone and Mac app? If not, which part moves (whole window,

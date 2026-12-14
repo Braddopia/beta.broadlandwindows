@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.59",
+      "date": "2026-12-14",
+      "notes": [
+        {
+          "t": "Job Stock Tags Type in Capitals",
+          "d": "The job name and both colours now show in capitals as you type them, the same as they print."
+        },
+        {
+          "t": "Job Number Takes Numbers Only",
+          "d": "Letters and other characters can't be typed into the job number, and phones show the number pad."
+        },
+        {
+          "t": "Tab Goes Straight to the Job Name",
+          "d": "On a second or later tag, pressing Tab in the job number now skips the Same As Tag tick and goes straight to the job name. The tick still works with a click or tap."
+        }
+      ]
+    },
+    {
       "version": "19.18.58",
       "date": "2026-12-10",
       "notes": [
