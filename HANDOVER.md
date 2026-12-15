@@ -14,7 +14,17 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-69 (latest)
+## Added in v19.18.63-70 (latest)
+
+- **v19.18.70 (the owner's requests):** cost boxes show in View/Edit for everyone (`ro` unless `can('money')`; ieSave
+  ignores them for staff); `listOf`/`discOf` work the regular cost back when it was never saved. **Full-bar pricing**
+  (`domain/bar-price.js`, unit-tested): aluminium in Meters (M) has `fullLen` (box "Full Bar Length (M)", default the
+  code's longest length); our cost = regular × length/fullLen × (1 − discount). Start-up `barShareCosts()` cut shorter
+  lengths that carried the full bar's cost (ETC452 3M/4M/5M/5.5M) once and stamps `fullLen`. Inventory has Colour A /
+  Colour B columns via `colShort()` and the header "Our Cost". `openModal` now focuses the first *visible* box (it
+  aimed at the hidden file input) but never steals focus from an open picker; auto-focus opens no combo list
+  (`data-qf`), a click on the focused box does. Paint charge defaults to Yes when A and B differ (`paintWire`).
+  Testing Tools has Download/Restore Backup. `real-stock.json` v3 (12 lines, from the 15 Dec backup).
 
 - **v19.18.69 (the owner's reports):** Add Stock did not save `listCost` on a new product (only `cost`), so `codeFill`
   used our cost as the regular cost and the discount came off twice. The add record now keeps `listCost`; `codeFill`

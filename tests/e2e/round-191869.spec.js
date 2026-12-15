@@ -37,7 +37,8 @@ test('Add Stock from a code: regular cost before the discount, same Location and
   await P.fill('#f_length', '3');
   await P.locator('#f_length').dispatchEvent('input');
   await P.locator('#f_length').dispatchEvent('change');
-  await expect(P.locator('#f_netCost')).toHaveValue(/121\.19/);
+  // (v19.18.70, the owner's rule) 3M of a 6.5M aluminium bar costs 3/6.5 of the bar, less the discount
+  await expect(P.locator('#f_netCost')).toHaveValue(/55\.94/);
   await P.click('#mbox [data-act=ieSave]');
   await expect(P.locator('.toast')).toContainText('Added 1');
   const made = await app.run(
@@ -47,7 +48,7 @@ test('Add Stock from a code: regular cost before the discount, same Location and
         .map((y) => [y.cost, y.listCost, y.area, y.location]),
     ex.item
   );
-  expect(made).toEqual([[121.19, 210.77, 'Red Container', 'R13']]);
+  expect(made).toEqual([[55.94, 210.77, 'Red Container', 'R13']]);
 });
 
 test('the search hint stays still while a window is open', async ({ app }) => {

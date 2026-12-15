@@ -192,3 +192,7 @@ body[data-theme=dark] code.sid{color:#fff}
 /* (v19.18.66) a colour search hides the cards that do not match */
 .sws .sw[hidden],.sws .sws-rh[hidden],.sws .sws-no[hidden]{display:none!important}
 .sws .sws-no{margin:0;font-size:.8rem}
+/* (v19.18.70, the owner's report: it still flickered while the product window scrolled) the dimmed page behind it is
+   no longer blurred (Safari redrew the blur under the scrolling window), and the window scrolls on its own layer */
+.ov:has(> .mb.ie-win){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(1,30,60,.5)}
+.mb.ie-win{transform:translateZ(0)}

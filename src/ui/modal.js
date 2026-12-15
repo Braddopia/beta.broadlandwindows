@@ -55,11 +55,22 @@ export function openModal(h, size) {
   b.scrollTop = 0;
   if (size != 'full')
     setTimeout(() => {
-      const f = b.querySelector('input:not([readonly]):not([type=hidden]):not([type=checkbox]),select,textarea');
+      /* (v19.18.70, the owner's report) the first box that can be seen: a hidden photo upload box was picked, so
+         typing straight away went to the page behind */
+      const f = [
+        ...b.querySelectorAll(
+          'input:not([readonly]):not([disabled]):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),select:not([disabled]),textarea:not([readonly])'
+        ),
+      ].find((e) => e.offsetParent !== null);
       /* never pull the cursor out of a box the person has already clicked into and started typing in */
       const a = document.activeElement;
-      if (a && a != f && b.contains(a) && a.matches('input,select,textarea')) return;
-      if (f && f.isConnected && matchMedia('(pointer:fine)').matches) f.focus({ preventScroll: true });
+      if (a && a != f && (a.matches('input,select,textarea') || a.closest('#pkpop,#cpop,#fpop'))) return;
+      if (document.querySelector('#pkpop.open,#cpop.open,#fpop.open')) return;
+      if (f && f.isConnected && matchMedia('(pointer:fine)').matches) {
+        f.dataset.qf = '1';
+        f.focus({ preventScroll: true });
+        delete f.dataset.qf;
+      }
     }, 60);
 }
 /* styled confirmation instead of the browser's own box */

@@ -18,7 +18,7 @@ test('add product: Location And Supplier comes before Stock And Ordering; the di
   expect(L.indexOf('Location And Supplier')).toBeLessThan(L.indexOf('Stock And Ordering'));
   await p.selectOption('#f_supplier', sup);
   const opts = await app.run(() => [...document.querySelectorAll('#f_disc option')].map((o) => o.textContent));
-  expect(opts).toEqual(['Profile discount 42.5%', 'Component discount 30%', 'No discount 0%']);
+  expect(opts).toEqual(['Profile 42.5%', 'Component 30%', 'None 0%']);
   /* a component (not in metres): the component discount is picked */
   await expect(p.locator('#f_disc')).toHaveValue('30');
 });

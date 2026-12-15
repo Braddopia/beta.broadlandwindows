@@ -1,6 +1,44 @@
 {
   "releases": [
     {
+      "version": "19.18.70",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Costs In Every Product Window",
+          "d": "View and Edit now always show the regular cost, the supplier discount and our cost. Staff see them locked; only admin can change them."
+        },
+        {
+          "t": "Priced By The Full Bar",
+          "d": "Aluminium in metres is now priced from the full bar: the regular cost is the full bar's price, so a 3M length of a 6M bar costs half, less the discount. A new Full Bar Length box shows for aluminium in metres; left empty it uses the longest length of that code. Shorter lengths already saved with the full bar's price have been corrected."
+        },
+        {
+          "t": "Colour A And Colour B Columns",
+          "d": "Inventory shows each side's colour in its own column, in short form such as (WP) KL009 with no RAL number. The Cost column is now called Our Cost."
+        },
+        {
+          "t": "Type Straight Away",
+          "d": "After clicking Add Stock you can start typing the item code at once; it no longer goes into the page behind."
+        },
+        {
+          "t": "Paint Charge From The Colours",
+          "d": "The paint option is now just 'Yes, Paint Charge'. When Colour A and Colour B are different it is set to Yes for you, unless you change it."
+        },
+        {
+          "t": "Backup In Testing Tools",
+          "d": "Admin Console's Testing Tools box now has Download Backup and Restore Backup."
+        },
+        {
+          "t": "Smoother Product Window",
+          "d": "Shorter discount names (Profile 42.5%, None 0%) fit their box, and the glass behind the product window no longer blurs, which made scrolling flicker."
+        },
+        {
+          "t": "Your Latest Stock",
+          "d": "The built-in stock is updated from your backup of 15 December: 12 stock lines."
+        }
+      ]
+    },
+    {
       "version": "19.18.69",
       "date": "2026-12-15",
       "notes": [

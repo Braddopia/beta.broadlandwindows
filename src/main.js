@@ -359,6 +359,7 @@ startMigrations.sampleRoll();
 startMigrations.barsToMetres();
 startMigrations.sampleRal();
 startMigrations.realStock();
+startMigrations.barShareCosts();
 startMigrations.itemUids();
 dataChanges.startTrackingNow();
 featuresLeadsLeadRecord.defineLeadRecord();

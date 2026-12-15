@@ -52,7 +52,8 @@ test('Add Stock: an existing code copies its details, not its colours, length or
         .map((y) => [y.supplier, y.cost, y.notes]),
     ex.item
   );
-  expect(made).toEqual([[ex.sup, 17, 'Sample note']]);
+  // (v19.18.70, the owner's rule) aluminium in metres is priced by the full bar: 3M of a 6.5M bar is 3/6.5 of it
+  expect(made).toEqual([[ex.sup, ex.mat == 'Aluminium' ? 7.85 : 17, 'Sample note']]);
 });
 
 test('a colour box searches its cards; one card left is picked; KL008 and KL009 show as BL and WP', async ({ app }) => {

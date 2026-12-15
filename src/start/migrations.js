@@ -15,6 +15,7 @@ import { pinMake } from '../features/auth/pins.js';
 import { fitSync } from '../features/contracts/finance-step.js';
 import REAL from '../data/real-stock.json';
 import { mergeStock } from '../domain/real-stock.js';
+import { shareCosts } from '../domain/bar-price.js';
 import { conOf } from '../features/suppliers/suppliers.js';
 import { custToBook } from '../features/contacts/customer-book.js';
 import { DEF_COLOURS, DEF_GROUPS, DEF_LOCS, OLD_SHEET_CODES } from '../domain/stock-lists.js';
@@ -569,6 +570,14 @@ export function realStock(R = REAL) {
   state.sample1915 = state.sample1916 = state.sampleRal = state.bars19 = 1;
   store();
   return true;
+}
+
+/** (v19.18.70, the owner's rule) aluminium in metres is priced by the full bar: a shorter length saved with the full
+    bar's cost gets its share of it. Runs every start-up; a product is done once it has its full bar length. */
+export function barShareCosts() {
+  if (!Array.isArray(state.items)) return;
+  const mat = (pid) => (state.prodMat || {})[pid] || ((state.cutProf || {})[pid] ? 'Aluminium' : '');
+  if (shareCosts(state.items, mat)) store();
 }
 
 /** a device set to keep the sample stock (the automated tests) */

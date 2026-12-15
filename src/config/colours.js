@@ -96,6 +96,16 @@ export const codeLabel = (c) => codeName(c) + ' (' + (c[3] ? 'RAL ' + c[3] : c[2
 /** shown when a swatch is pointed at: "KL005 · Anthracite Grey · RAL 7016M" */
 export const codeTip = (c) =>
   [codeName(c), c[2] != c[3] ? c[2] : '', c[3] ? 'RAL ' + c[3] : ''].filter(Boolean).join(' · ');
+/** (v19.18.70, the owner's choice) a colour as the Products list shows it, short: "(WP) KL009", "KL005", or a
+    colour's own name without its RAL ("White"); '' for none */
+export function colShort(n) {
+  const t = String(n ?? '').trim();
+  if (!t || t == '-') return '';
+  const c = codeIn(t);
+  if (c) return codeName(c);
+  const m = /^((?:\([A-Z]{1,4}\)\s*)?[A-Z]{1,5}\d{2,4}[A-Z]{0,3})\b/i.exec(t);
+  return m ? m[1].toUpperCase() : colBase(t);
+}
 /** the colour code in a colour as written ("kl005", "KL005 (RAL 7016M)", "(BL) KL008", "BL"), or null */
 export function codeIn(n) {
   const t = String(n ?? '')

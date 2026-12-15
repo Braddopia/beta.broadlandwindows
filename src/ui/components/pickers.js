@@ -297,11 +297,29 @@ function openCal(el) {
 
 /* start-up step (run once by main.js) */
 export function listenForPickers() {
-  document.addEventListener('pointerdown', (e) => (lastPt = { x: e.clientX, y: e.clientY, t: Date.now() }), true);
   const isCombo = (t) => t && t.matches && t.matches('input[data-combo]:not([readonly]):not([disabled])');
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      lastPt = { x: e.clientX, y: e.clientY, t: Date.now() };
+      const t = e.target;
+      if (
+        isCombo(t) &&
+        t == document.activeElement &&
+        !(forEl == t && kind == 'combo' && pop && pop.classList.contains('open'))
+      ) {
+        forEl = t;
+        kind = 'combo';
+        at = 0;
+        drawCombo();
+      }
+    },
+    true
+  );
   const isDate = (t) => t && t.matches && t.matches('input[type=date]:not([readonly]):not([disabled])');
   document.addEventListener('focusin', (e) => {
-    if (!isCombo(e.target)) return;
+    /* a window putting the cursor in its first box opens no list: it opens on typing or a click */
+    if (!isCombo(e.target) || e.target.dataset.qf) return;
     forEl = e.target;
     kind = 'combo';
     at = 0;

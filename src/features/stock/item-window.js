@@ -1,6 +1,7 @@
 /* features/stock/item-window: The product window: adding, removing, requesting and editing stock. */
 import { SIDE } from '../../config/colours.js';
 import { barLenOf } from '../../domain/barcut.js';
+import { barPriced, barShare, longestOf, metresOf } from '../../domain/bar-price.js';
 import { MAX_PHOTOS, UNITS } from '../../config/constants.js';
 import { today } from '../../core/dates.js';
 import { onClick } from '../../core/actions.js';
@@ -172,13 +173,15 @@ export function ieFields() {
             o: [
               ['', '-'],
               ['No', 'No paint charge'],
-              ['Yes', 'Yes, it is sprayed (paint charge)'],
+              ['Yes', 'Yes, Paint Charge'],
             ],
             sec: 'o',
           },
         ]
       : []),
-    ...(ieMode == 'add' || (ed && Ad)
+    /* (v19.18.70, the owner's rule) the cost boxes show in every window, View and Edit too; an account that cannot
+       change costs sees them locked */
+    ...(!pickOnly()
       ? [
           /* (v19.18.26, the owner's choice) the regular price, the supplier's discount (kept on the supplier), and what we
              pay worked out from them: that is the cost each used for stock value */
@@ -186,9 +189,20 @@ export function ieFields() {
             k: 'listCost',
             l: 'Regular cost each (£)',
             t: 'number',
+            ro: ed && !Ad,
             max: 1e6,
             sec: 'o',
             ph: ieMode == 'add' && r.pid ? 'Empty keeps the current cost' : '',
+          },
+          /* (v19.18.70, the owner's rule) aluminium in metres is priced by the full bar: the regular cost is the full
+             bar's, and a shorter length costs its share. Shows only for aluminium in metres. */
+          {
+            k: 'fullLen',
+            l: 'Full bar length (M)',
+            t: 'number',
+            ro: ed && !Ad,
+            max: 20,
+            sec: 'o',
           },
           /* (v19.18.37, the owner's request) the supplier's own discounts to pick from (Profile, Component,
              General), or type a special % for this product */
@@ -196,6 +210,7 @@ export function ieFields() {
             k: 'disc',
             l: 'Supplier discount',
             t: 'select',
+            ro: ed && !Ad,
             o: discChoices(r.supplier, r.discSpecial),
             create: 'discPct',
             sec: 'o',
@@ -324,10 +339,10 @@ export function itemWindow(mode, k, pre) {
         reorderQty: String(r.reorderQty || 0),
         qty: iePre.qty || (mode == 'remove' ? '' : 1),
         cost: ed ? r.cost : '',
-        listCost: ed ? (r.listCost ?? r.cost) : '',
-        disc: String(
-          r.discSpecial != null ? +r.discSpecial : supDisc(r.supplier, discKind({ ...r, bar: barLenOf(r.length) })) || 0
-        ),
+        /* (v19.18.70) a product saved without its regular cost has it worked back from what we pay */
+        listCost: ed ? listOf(r) || '' : '',
+        disc: String(discOf(r)),
+        fullLen: r.fullLen ? String(r.fullLen) : '',
         netCost: ed ? money(+r.cost || 0) : '',
         barcode: r.barcode || r.item,
         notes: r.notes || '',
@@ -349,6 +364,7 @@ export function itemWindow(mode, k, pre) {
         cost: '',
         listCost: '',
         disc: '0',
+        fullLen: '',
         netCost: '',
         location: '',
         supplier: '',
@@ -390,6 +406,8 @@ export function itemWindow(mode, k, pre) {
   });
   colStars();
   costWire();
+  fullWire();
+  paintWire();
   const nc = $('#f_netCost');
   if (nc) {
     nc.tabIndex = -1;
@@ -547,6 +565,33 @@ function rmLock() {
   });
   $('#mbox').classList.toggle('rm-locked', !!open);
 }
+/** (v19.18.70, the owner's rule) A and B in different colours means it is sprayed: the paint charge reads Yes until
+    someone picks otherwise */
+const twoColours = (a, b) => {
+  const c = (x) => String(x || '').trim();
+  return !!c(a) && c(a) != '-' && !!c(b) && c(b) != '-' && c(a).toLowerCase() != c(b).toLowerCase();
+};
+function paintWire() {
+  const pc = $('#f_paintCharge');
+  if (!pc || pc.disabled) return;
+  pc.addEventListener('change', () => (pc.dataset.t = '1'));
+  const set = () => {
+    if (pc.dataset.t) return;
+    const two = twoColours(($('#f_cOutName') || {}).value, ($('#f_cInName') || {}).value);
+    if (two && pc.value == '') {
+      pc.value = 'Yes';
+      pc.dataset.auto = '1';
+    } else if (!two && pc.dataset.auto) {
+      pc.value = '';
+      delete pc.dataset.auto;
+    }
+  };
+  ['f_cOutName', 'f_cInName'].forEach((id) => {
+    const e = $('#' + id);
+    if (e) ['input', 'change', 'colour-picked'].forEach((t) => e.addEventListener(t, set));
+  });
+  set();
+}
 /** (v19.18.37) Request: the paint charge tick follows the product's own setting when it has one (locked) */
 function paintSync() {
   const t = $('#f_paint');
@@ -554,6 +599,11 @@ function paintSync() {
   const p = ieKey && prod(ieKey),
     set = p && (p.paintCharge == 'Yes' || p.paintCharge == 'No');
   if (set) t.checked = p.paintCharge == 'Yes';
+  else if (p && !t.dataset.t) t.checked = twoColours(p.cOutName, p.cInName);
+  if (!t.dataset.w) {
+    t.dataset.w = '1';
+    t.addEventListener('change', () => (t.dataset.t = '1'));
+  }
   t.disabled = !!set;
   t.title = set
     ? 'Set on the product: ' +
@@ -649,13 +699,24 @@ export function ieSave() {
   }
   /* (v19.18.26) cost each = the regular cost less the supplier's discount, worked out only when the regular cost or
      the discount was typed (an older product with no regular cost keeps its cost as it is) */
+  /* (v19.18.70) the locked cost boxes of an account that cannot change costs are never read back */
+  if (mode == 'edit' && !can('money')) {
+    delete o.listCost;
+    delete o.disc;
+    delete o.fullLen;
+  }
+  /* (v19.18.70) the full bar a length of aluminium in metres is priced from; empty means the code's longest length */
+  if (o.fullLen !== undefined) {
+    if (barPriced(o.unit, o.material)) o.fullLen = metresOf(o.fullLen) || fullDefault(o.item, o.length) || null;
+    else o.fullLen = null;
+  }
   const costTyped =
     $('#f_listCost') && ($('#f_listCost').dataset.t || $('#f_disc').dataset.t || (was0 && was0.listCost != null));
   delete o.cost;
   if (costTyped) {
     const lc = +o.listCost || 0,
       d = Math.min(100, Math.max(0, +o.disc || 0));
-    if (lc > 0) o.cost = netOf(lc, d);
+    if (lc > 0) o.cost = netOf(lc * (o.fullLen ? barShare(o.length, o.fullLen) : 1), d);
   }
   /* the regular cost is kept only once someone has used it, so a discount never changes an older cost unasked */
   if (!costTyped || o.listCost === '' || o.listCost == null) delete o.listCost;
@@ -738,6 +799,7 @@ export function ieSave() {
       ...qcFields(o, r),
       ...(Ad && o.cost != null ? { cost: o.cost } : {}),
       ...(Ad && o.listCost != null ? { listCost: +o.listCost || 0 } : {}),
+      ...(Ad && o.fullLen !== undefined ? { fullLen: o.fullLen } : {}),
     };
     prodRows(k).forEach((x) => Object.assign(x, upd));
     linkBar(np, o, k);
@@ -831,6 +893,7 @@ export function ieSave() {
       : ex && ex.listCost != null
         ? { listCost: ex.listCost }
         : {}),
+    ...(o.fullLen !== undefined ? { fullLen: o.fullLen } : ex && ex.fullLen != null ? { fullLen: ex.fullLen } : {}),
     location: o.location || (ex ? ex.location : '-'),
     group: o.group || (ex ? ex.group || '' : ''),
     barcode: bc || (ex ? ex.barcode : ''),
@@ -853,6 +916,7 @@ export function ieSave() {
         x.reorder = base.reorder;
         if (o.cost) x.cost = o.cost;
         if (o.listCost != null) x.listCost = +o.listCost || 0;
+        if (o.fullLen !== undefined) x.fullLen = o.fullLen;
       }
       if (bc) x.barcode = bc;
       if (o.paintCharge) x.paintCharge = o.paintCharge;
@@ -1097,6 +1161,7 @@ const CODE_FILL = {
   /* (v19.18.69, the owner's rule) it is usually kept in the same place */
   area: (x) => (x.area && x.area != '-' ? x.area : ''),
   location: FILL.location,
+  fullLen: (x) => (x.fullLen ? String(x.fullLen) : ''),
 };
 /** the product a code's details are taken from: the one saved last */
 const codeSource = (L) =>
@@ -1114,15 +1179,9 @@ function codeFill(x) {
     dc = $('#f_disc');
   /* (v19.18.69, the owner's report) the regular cost, before the discount: a product saved without it (Add Stock did
      not keep it until now) has it worked back from what we pay and the discount it had */
-  const was =
-    x.discSpecial != null ? +x.discSpecial : supDisc(x.supplier, discKind({ ...x, bar: barLenOf(x.length) })) || 0;
+  const was = discOf(x);
   if (lc && (lc.value === '' || lc.value === lc.dataset.fill)) {
-    const v =
-      x.listCost != null && x.listCost !== ''
-        ? +x.listCost
-        : +x.cost > 0 && was < 100
-          ? Math.round((+x.cost / (1 - was / 100)) * 100) / 100
-          : 0;
+    const v = listOf(x);
     lc.value = v ? String(v) : '';
     lc.dataset.fill = lc.value;
     if (lc.value) lc.dataset.t = '1';
@@ -1345,14 +1404,24 @@ export function discChoices(name, special) {
     if (!L.some(([a]) => a == k)) L.push([k, t]);
   };
   if (x) {
-    if (+x.discProfile > 0) add(x.discProfile, 'Profile discount ' + pc(x.discProfile));
-    if (+x.discComp > 0) add(x.discComp, 'Component discount ' + pc(x.discComp));
+    if (+x.discProfile > 0) add(x.discProfile, 'Profile ' + pc(x.discProfile));
+    if (+x.discComp > 0) add(x.discComp, 'Component ' + pc(x.discComp));
     const g = +(x.disc ?? x.discount) || 0;
-    if (g > 0) add(g, 'General discount ' + pc(g));
+    if (g > 0) add(g, 'General ' + pc(g));
   }
-  add(0, 'No discount 0%');
+  add(0, 'None 0%');
   if (special != null && special !== '') add(special, 'Special ' + pc(special));
   return L;
+}
+/** the discount a product has: its own special %, or its supplier's for its kind (profile or component) */
+const discOf = (x) =>
+  x.discSpecial != null ? +x.discSpecial : supDisc(x.supplier, discKind({ ...x, bar: barLenOf(x.length) })) || 0;
+/** (v19.18.69) a product's regular cost before the discount: as saved, or worked back from what we pay */
+function listOf(x) {
+  if (x.listCost != null && x.listCost !== '') return +x.listCost;
+  const d = discOf(x),
+    sh = barPriced(unitOf(x), matOf(x.pid)) && x.fullLen ? barShare(x.length, x.fullLen) : 1;
+  return +x.cost > 0 && d < 100 ? Math.round((+x.cost / (1 - d / 100) / sh) * 100) / 100 : 0;
 }
 /** (v19.18.28) profile or component, from what the window shows now (Product Group, or a bar length) */
 const formKind = () =>
@@ -1360,6 +1429,39 @@ const formKind = () =>
     group: ($('#f_group') || {}).value,
     bar: barLenOf(lenStore(($('#f_unit') || {}).value, ($('#f_length') || {}).value)),
   });
+let costUpd = () => {};
+/** (v19.18.70) the full bar a code comes in: its longest length in Inventory, or this one's own if longer */
+function fullDefault(code, len) {
+  const c = normCode(code || '');
+  const L = c ? products().filter((p) => normCode(p.item || '') == c && barPriced(unitOf(p), matOf(p.pid))) : [];
+  return Math.max(longestOf(L), metresOf(len)) || 0;
+}
+/** whether the window shows a product priced by the full bar (aluminium in metres) */
+const barOn = () => barPriced(($('#f_unit') || {}).value, ($('#f_material') || {}).value);
+/** how much of a full bar the length in the window is (1 for anything not priced by the bar) */
+function shareNow() {
+  const fl = $('#f_fullLen');
+  if (!fl || !barOn()) return 1;
+  const len = ($('#f_length') || {}).value;
+  return barShare(len, fl.value || fullDefault(($('#f_item') || {}).value, len));
+}
+/** the full bar length box shows only for aluminium in metres; empty, it reads as the code's longest length */
+function fullWire() {
+  const fl = $('#f_fullLen');
+  if (!fl) return;
+  const show = () => {
+    const w = fl.closest('.ff');
+    if (w) w.hidden = !barOn();
+    const d = fullDefault(($('#f_item') || {}).value, ($('#f_length') || {}).value);
+    fl.placeholder = d ? 'Full bar ' + d + 'M' : 'Same as its length';
+    costUpd();
+  };
+  ['f_unit', 'f_material', 'f_length', 'f_item', 'f_fullLen'].forEach((id) => {
+    const e = $('#' + id);
+    if (e) ['input', 'change'].forEach((t) => e.addEventListener(t, show));
+  });
+  show();
+}
 /** the cost boxes: "Our cost each" follows the regular cost and the discount; picking a supplier fills in theirs */
 function costWire() {
   const lc = $('#f_listCost'),
@@ -1369,8 +1471,9 @@ function costWire() {
   if (!lc || !dc || !nc) return;
   const upd = () => {
     const v = +lc.value || 0;
-    nc.value = v ? money(netOf(v, Math.min(100, Math.max(0, +dc.value || 0)))) : '';
+    nc.value = v ? money(netOf(v * shareNow(), Math.min(100, Math.max(0, +dc.value || 0)))) : '';
   };
+  costUpd = upd;
   [lc, dc].forEach((e) =>
     e.addEventListener('input', () => {
       e.dataset.t = '1';
