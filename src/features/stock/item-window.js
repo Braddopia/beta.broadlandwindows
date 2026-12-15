@@ -447,7 +447,26 @@ export function itemWindow(mode, k, pre) {
     );
   }
   if (!ed) {
+    /* a check that starts another (a product picked fills the boxes) runs it straight after, never inside itself */
+    let busy = false,
+      again = false;
     const sync = () => {
+      if (busy) {
+        again = true;
+        return;
+      }
+      busy = true;
+      try {
+        let n = 0;
+        do {
+          again = false;
+          syncNow();
+        } while (again && ++n < 5);
+      } finally {
+        busy = false;
+      }
+    };
+    const syncNow = () => {
       const g = (i) => ($('#f_' + i) || {}).value || '',
         /* (v19.18.24) the number box holds just the number, so lengths are compared as numbers ("6.5M" = "6.5",
            and a word such as "EA" is no length) */
@@ -484,6 +503,9 @@ export function itemWindow(mode, k, pre) {
       e && ['input', 'change'].forEach((t) => e.addEventListener(t, sync));
     });
     $$('#mbox .sws button').forEach((b) => b.addEventListener('click', () => setTimeout(sync)));
+    /* (v19.18.63, the owner's report) a colour picked in the colour window (or written out from a code) was not
+       heard, so the window stayed on the product it had found and saving added to it instead of making a new one */
+    if (mode == 'add') $('#mbox').addEventListener('colour-picked', () => setTimeout(sync));
   }
   /* boxes added after the first lock (the barcode tick) are locked too */
   rmLock();
@@ -1103,7 +1125,13 @@ function removePick(ex, code, msg) {
     html`<button type="button" class="mini" ${raw(onClick('iePickProd', p.pid))}>${p.item}${p.desc ? ' · ' + p.desc : ''}${p.length && p.length != '-' ? ' · ' + p.length : ''}${colTxt(p) != '-' ? ' · ' + colTxt(p) : ''}${p.area ? ' · ' + p.area : ''} (${p.stock})</button>`;
   const h = String(
     ex
-      ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${stockText(ex)} in stock</span>`
+      ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${stockText(ex)} in stock</span>${raw(
+          ieMode == 'add'
+            ? String(
+                html`<button type="button" class="mini" ${raw(onClick('ieNewSame'))}>New Product With This Code</button>`
+              )
+            : ''
+        )}`
       : L.length
         ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one, or give a new length, colour or area'}</b>${L.slice(0, 12).map(btn)}`
         : rm && ((msg && msg.trim()) || c)
@@ -1115,6 +1143,32 @@ function removePick(ex, code, msg) {
     el.dataset.h = h;
     el.innerHTML = h;
   }
+}
+/** (v19.18.63, the owner's request) Add Stock: the code typed is already in Inventory, but this is a different product
+    with it (another colour, length or area). The code, description, unit, group and supplier stay; the length,
+    colours and area are cleared for the new one, and it gets a new Stock ID. */
+export function ieNewSame() {
+  if (ieMode != 'add') return;
+  const el = $('#iePick');
+  ['length', 'area'].forEach((k) => {
+    const e = $('#f_' + k);
+    if (e) e.value = '';
+  });
+  ieKey = null;
+  /* the new line was asked for here, so saving does not ask again */
+  ieNewOk = true;
+  pickC('cInName', '', '#8a8a8a');
+  pickC('cOutName', '', '#8a8a8a');
+  $('#f_pid').value = stkId();
+  if (el) {
+    el.dataset.h = 'new';
+    el.innerHTML = String(
+      html`<span class="tag">New product with code ${($('#f_item') || {}).value || ''}: give its length, colours or area</span>`
+    );
+  }
+  ieStats();
+  const ln = $('#f_length');
+  if (ln) ln.focus();
 }
 export function iePickProd(pid) {
   const r = prod(pid);

@@ -157,6 +157,18 @@ export function scanInto(id) {
 /* Pages plug in here at start-up, so ui/ never imports a page: the record window (open the step a
    box is on), the barcode scanner, and the supplier list's "add a new company" choice. */
 const HOOKS = { showStep: null, scan: null, newCompany: null };
+/** (v19.18.63) a day button in a days box: picked or not, and the box's value follows (in Monday to Sunday order) */
+export function dayToggle(id, d) {
+  const e = $('#' + id),
+    w = e && e.closest('.days');
+  if (!w) return;
+  const b = [...w.querySelectorAll('.day')].find((x) => x.textContent == d);
+  if (!b || b.disabled) return;
+  b.classList.toggle('on');
+  b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false');
+  e.value = [...w.querySelectorAll('.day.on')].map((x) => x.textContent).join(', ');
+  e.dispatchEvent(new Event('change', { bubbles: true }));
+}
 export function plugInForms(h) {
   Object.assign(HOOKS, h);
 }

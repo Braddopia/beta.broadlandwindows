@@ -14,7 +14,21 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.62 (latest)
+## Added in v19.18.63 (latest)
+
+- **Same code, different product (the owner's report):**
+  - `pickC()` (colour picker) now sends a `colour-picked` event, and Add Stock's matching (`sync` in `itemWindow`)
+    listens for it.
+  - Before this, a colour picked in the colour window was never heard. The window kept the found product's Stock ID,
+    and saving added stock to that product.
+  - New `ieNewSame()`: a **New Product With This Code** button beside "found, adding to it". It clears the length,
+    colours and area, gives a new Stock ID, and sets `ieNewOk`, so the "Make a new product line?" box is skipped.
+- **Supplier Delivery Days:** new box type `t: 'days'` in `fieldControl()`. It shows Mon to Sun buttons (`dayToggle()`
+  in `form.js`) and is saved as "Mon, Thu, Sat". `daysText()` reads the old choices ("Any weekday", "Tue and Thu",
+  ...).
+- Tests: `tests/e2e/round-191863.spec.js`.
+
+## Added in v19.18.62
 
 - **Product window (the owner's requests):**
   - The item code and description are put into capitals as they are typed, in Add and Edit, and saved in capitals.

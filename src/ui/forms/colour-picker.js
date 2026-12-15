@@ -169,6 +169,8 @@ export function pickC(k, n, h, none) {
       .querySelectorAll('.sws .sw')
       .forEach((b) => b.classList.toggle('on', !!tip && b.dataset.tip == tip));
   e.dispatchEvent(new Event('guide-used', { bubbles: true }));
+  /* (v19.18.63) a window that matches products by colour (Add Stock) hears every colour picked, typed or cleared */
+  e.dispatchEvent(new Event('colour-picked', { bubbles: true }));
 }
 /* ---- colour picker: our colour codes first, then any colour (v19.18.46: the window and door finishes are gone) ---- */
 /* RAL Classic: [number, name, screen colour] (screen colours are close, not exact: always check a real swatch) */

@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.63",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Same Code, New Product",
+          "d": "Adding stock with a code already in Inventory (for example ETC451 in KL005) and then picking a different colour from the colour window now makes a new product with its own Stock ID. Before, the window stayed on the first product and added to it."
+        },
+        {
+          "t": "New Product With This Code",
+          "d": "When the code you type is found, a New Product With This Code button sits beside it. It keeps the code, description, unit and supplier, clears the length and colours, and gives a new Stock ID."
+        },
+        {
+          "t": "Delivery Days Monday to Sunday",
+          "d": "A supplier's Delivery Days are now seven day buttons, Monday to Sunday: pick as many as apply. Days already saved are carried over."
+        }
+      ]
+    },
+    {
       "version": "19.18.62",
       "date": "2026-12-15",
       "notes": [
