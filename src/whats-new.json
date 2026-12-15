@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.71",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Stock Value Card",
+          "d": "Inventory's Stock Value card now shows in place of Out Of Stock. The Out button under the cards still lists anything out of stock."
+        },
+        {
+          "t": "Which Side Is Which",
+          "d": "Hover over Colour A or Colour B in Inventory to see Typically Outside or Typically Inside, with the full colour name."
+        },
+        {
+          "t": "Clearer Stock In Search",
+          "d": "Searching for stock in the top bar now shows each product's length, Colour A and Colour B with a swatch, how many are in stock, where it is kept and its Stock ID. Up to 8 products show at once."
+        },
+        {
+          "t": "Steady Search Glow",
+          "d": "The colours around the search bar now flow at one steady speed. Before, they jumped when you clicked in and stopped while you moved over the results."
+        }
+      ]
+    },
+    {
       "version": "19.18.70",
       "date": "2026-12-15",
       "notes": [

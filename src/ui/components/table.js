@@ -29,9 +29,9 @@ export function pagerH(key, p, label) {
    <select class="fsel" aria-label="Rows per page" ${onEvent('onchange', 'setUI', key + '.per', 'this.value')}>${[25, 50, 100, 0].map((n) => `<option value="${n}" ${+st.per == n ? 'selected' : ''}>${n || 'All'} per page</option>`).join('')}</select></span></div>`;
 }
 /* sortable header cell */
-export const thS = (key, col, label, cls = '') => {
+export const thS = (key, col, label, cls = '', tip = '') => {
   const st = uiState[key];
-  return `<th class="srt ${cls}" data-col="${esc(col)}" ${onClick('sortBy', key, col)} aria-sort="${st.sort == col ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(label)}${st.sort == col ? `<span class="ar">${st.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
+  return `<th class="srt ${cls}" data-col="${esc(col)}"${tip ? ` title="${esc(tip)}"` : ''} ${onClick('sortBy', key, col)} aria-sort="${st.sort == col ? (st.dir > 0 ? 'ascending' : 'descending') : 'none'}">${esc(label)}${st.sort == col ? `<span class="ar">${st.dir > 0 ? '▲' : '▼'}</span>` : ''}</th>`;
 };
 export function sortBy(key, col) {
   const st = uiState[key];

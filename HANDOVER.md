@@ -14,7 +14,13 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-70 (latest)
+## Added in v19.18.63-71 (latest)
+
+- **v19.18.71 (the owner is finishing Standard mode; stay on the staff account until they say otherwise):** Inventory
+  KPIs show Stock Value for everyone, and Out Of Stock only for `can('money')`. Colour A/B headers and cells have
+  "Typically Outside/Inside" titles (`thS` takes an optional tip). Inventory search results use `prodHtml()` in
+  `search.js` (length chip, A/B colour chips with swatches, stock, `whereOf`, Stock ID; up to 8). The search bar's RGB
+  runs at one 6s speed and keeps running while `#sres` is open (`10-performance.css`).
 
 - **v19.18.70 (the owner's requests):** cost boxes show in View/Edit for everyone (`ro` unless `can('money')`; ieSave
   ignores them for staff); `listOf`/`discOf` work the regular cost back when it was never saved. **Full-bar pricing**

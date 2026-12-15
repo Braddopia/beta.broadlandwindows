@@ -9,7 +9,9 @@ import { state } from '../../data/state.js';
 import { allLeads } from '../../domain/leads.js';
 import { isExact } from '../../domain/exact.js';
 import { nlq } from './questions.js';
-import { exactProduct, products, unitOf } from '../../domain/stock.js';
+import { barMm, exactProduct, mLabel, products, sizeNote, stockText, whereOf } from '../../domain/stock.js';
+import { html, raw } from '../../core/html.js';
+import { colShort } from '../../config/colours.js';
 import { chPin } from '../auth/pins.js';
 import { ROLE } from '../../data/session.js';
 import { can, canSee } from '../../domain/permissions.js';
@@ -292,6 +294,22 @@ export function srchFiles() {
       .catch(() => {});
   } catch (e) {}
 }
+/** (v19.18.71, the owner's request) an Inventory result says which one it is: the code with its length, both colours
+    with a swatch, how many are in stock, where it is kept and its Stock ID */
+const PROD_IC = 'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10';
+function prodHtml(r) {
+  const mm = barMm(r),
+    size = mm ? mLabel(mm) : sizeNote(r);
+  const col = (side, name, hex) => {
+    const t = colShort(name);
+    return t
+      ? html`<span class="sri-c" title="${side == 'A' ? 'Colour A, typically outside' : 'Colour B, typically inside'}"><i style="background:${/^#[0-9a-f]{3,8}$/i.test(hex || '') ? hex : 'transparent'}"></i>${side} ${t}</span>`
+      : '';
+  };
+  const cols = [col('A', r.cOutName, r.cOut), col('B', r.cInName, r.cIn)].filter(Boolean);
+  const more = [stockText(r) + ' in stock', whereOf(r), 'Stock ID ' + r.pid].filter(Boolean).join(' · ');
+  return html`<span class="sri-t sri-p"><b>${r.item || r.pid}${size ? raw(html`<span class="sri-len">${size}</span>`) : ''}${r.desc ? raw(html`<em>${r.desc}</em>`) : ''}</b>${cols.length ? raw(html`<span class="sri-cs">${raw(cols.join(''))}</span>`) : ''}<small>${more}</small></span>`;
+}
 export let NLQ = null;
 /* one search engine for the top bar list and the big Ctrl+K box */
 export function srchBuild(raw, big) {
@@ -307,21 +325,17 @@ export function srchBuild(raw, big) {
     RUN.push(fn);
     return `<button type="button" class="sri" data-i="${i}" role="option">${ic ? `<span class="sri-ic">${svg(ic)}</span>` : ''}<span class="sri-t"><b>${esc(tc(String(t || '')))}</b>${s ? `<small>${esc(s)}</small>` : ''}</span></button>`;
   };
+  /* a product: its own fuller layout (prodHtml) */
+  const prow = (r) => {
+    const i = RUN.length;
+    RUN.push(() => viewItem(r.pid));
+    return `<button type="button" class="sri" data-i="${i}" role="option"><span class="sri-ic">${svg(PROD_IC)}</span>${prodHtml(r)}</button>`;
+  };
   /* exact matches win: a Stock ID, item code or barcode, or a record's number, name, phone, email or
      postcode. They come first, highlighted, and Enter opens the first one */
   const X = !cmdOnly && canSee('stock') ? exactProduct(query) : null,
     XR = [];
-  if (X)
-    XR.push(
-      row(
-        X.item + (X.desc ? ' · ' + X.desc : ''),
-        ['Stock ID ' + X.pid, X.stock + ' ' + unitOf(X) + ' in stock', X.location, X.area]
-          .filter((v) => v && v != '-')
-          .join(' · '),
-        () => viewItem(X.pid),
-        'M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10'
-      )
-    );
+  if (X) XR.push(prow(X));
   const exactIds = new Set();
   if (!cmdOnly && query.length >= 3)
     SRCH.forEach(([v, label, list, show, open]) => {
@@ -410,8 +424,9 @@ export function srchBuild(raw, big) {
       if (!L.length) return;
       grp.push(
         `<div class="srg">${esc(label)}<span>${L.length}</span></div>` +
-          L.slice(0, big ? 6 : 5)
+          L.slice(0, v == 'stock' ? (big ? 10 : 8) : big ? 6 : 5)
             .map((o) => {
+              if (v == 'stock') return prow(o);
               const [t, s] = show(o);
               return row(t, s, () => open(o));
             })

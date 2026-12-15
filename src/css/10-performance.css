@@ -22,3 +22,7 @@ body[data-theme=dark] .side,body[data-theme=dark] .top{background:linear-gradien
 /* the search box's rainbow glow: still unless the box is in use */
 .top .sb:not(:hover):not(:focus-within)::before,.top .sb:not(:hover):not(:focus-within)::after{animation-play-state:paused!important}
 
+/* (v19.18.71, the owner's report) the search bar's colours flow at one steady speed: changing the speed on focus made
+   them jump, and they kept running while the results list is open (the pointer is on the list, not the bar) */
+.top .sb::before,.top .sb::after,.top .sb:focus-within::before,.top .sb:focus-within::after{animation-duration:6s!important}
+body:has(#sres.open) .top .sb::before,body:has(#sres.open) .top .sb::after{animation-play-state:running!important}
