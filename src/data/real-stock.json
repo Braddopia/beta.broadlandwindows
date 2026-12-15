@@ -1,1 +1,703 @@
-{ "ver": 0 }
+{
+ "ver": 2,
+ "at": "2026-12-15",
+ "items": [
+  {
+   "pid": "0007",
+   "item": "ETC452",
+   "unit": "Meters (M)",
+   "length": "4M",
+   "cInName": "(WP) KL009 (SA018E)",
+   "cIn": "#f3f1ea",
+   "cOutName": "(WP) KL009 (SA018E)",
+   "cOut": "#f3f1ea",
+   "cost": 121.19,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET452\nuPVC END CAPS = ACET152",
+   "paintCharge": "No",
+   "discSpecial": null,
+   "desc": "135MM CILL",
+   "area": "Red Container",
+   "cond": "Good",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "at": 1797350019832,
+   "time": "15:53",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "b2f7d7ac-a39c-406c-8a23-1f24c3d1cf2c",
+   "user": "Office",
+   "qty": 1,
+   "stock": 1,
+   "_meta": {
+    "createdAt": 1797350019832,
+    "createdBy": "Office",
+    "updatedAt": 1797350019832,
+    "updatedBy": "Office",
+    "version": 1
+   }
+  },
+  {
+   "pid": "0006",
+   "item": "ETC452",
+   "unit": "Meters (M)",
+   "length": "5M",
+   "cInName": "KL15ST (RAL 9005MST)",
+   "cIn": "#141414",
+   "cOutName": "KL15ST (RAL 9005MST)",
+   "cOut": "#141414",
+   "cost": 121.19,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET452\nuPVC END CAPS = ACET152",
+   "paintCharge": "",
+   "discSpecial": null,
+   "desc": "135MM CILL",
+   "area": "Red Container",
+   "cond": "Good",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "at": 1797349895309,
+   "time": "15:51",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "f942abe9-aa3e-4930-8b92-5975eeb020a1",
+   "user": "Office",
+   "qty": 1,
+   "stock": 1,
+   "_meta": {
+    "createdAt": 1797349895309,
+    "createdBy": "Office",
+    "updatedAt": 1797349895309,
+    "updatedBy": "Office",
+    "version": 1
+   }
+  },
+  {
+   "pid": "0005",
+   "item": "ETC452",
+   "unit": "Meters (M)",
+   "length": "5M",
+   "cInName": "KL005 (RAL 7016M)",
+   "cIn": "#293133",
+   "cOutName": "KL005 (RAL 7016M)",
+   "cOut": "#293133",
+   "cost": 121.19,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET452\nuPVC END CAPS = ACET152",
+   "paintCharge": "No",
+   "discSpecial": null,
+   "desc": "135MM CILL",
+   "area": "Red Container",
+   "cond": "Good",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "at": 1797349843108,
+   "time": "15:50",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "43f90f74-82b5-4656-b306-af4d949cbeab",
+   "user": "Office",
+   "qty": 1,
+   "stock": 1,
+   "_meta": {
+    "createdAt": 1797349843108,
+    "createdBy": "Office",
+    "updatedAt": 1797349843108,
+    "updatedBy": "Office",
+    "version": 1
+   }
+  },
+  {
+   "pid": "0004",
+   "item": "ETC452",
+   "unit": "Meters (M)",
+   "length": "6.5M",
+   "cInName": "KL005 (RAL 7016M)",
+   "cIn": "#293133",
+   "cOutName": "KL005 (RAL 7016M)",
+   "cOut": "#293133",
+   "cost": 121.19,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET452\nuPVC END CAPS = ACET152",
+   "paintCharge": "No",
+   "discSpecial": null,
+   "desc": "135MM CILL",
+   "area": "Red Container",
+   "cond": "New",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "at": 1797349790772,
+   "time": "15:49",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "91fb3c6d-82c5-46e8-b396-178d6f77a045",
+   "user": "Office",
+   "qty": 3,
+   "stock": 3,
+   "_meta": {
+    "createdAt": 1797349790772,
+    "createdBy": "Office",
+    "updatedAt": 1797349790772,
+    "updatedBy": "Office",
+    "version": 1
+   }
+  },
+  {
+   "pid": "0003",
+   "item": "ETC451",
+   "unit": "Meters (M)",
+   "length": "6.5M",
+   "cInName": "(WP) KL009 (SA018E)",
+   "cIn": "#f3f1ea",
+   "cOutName": "KL005 (RAL 7016M)",
+   "cOut": "#293133",
+   "cost": 73.08,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET451\nuPVC END CAPS = ACET178",
+   "paintCharge": "Yes",
+   "discSpecial": null,
+   "desc": "85MM CILL",
+   "area": "Red Container",
+   "cond": "New",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "at": 1797349659360,
+   "time": "15:47",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "b31e71b9-4678-4312-af91-8628cc43abb8",
+   "user": "Office",
+   "qty": 1,
+   "stock": 1,
+   "_meta": {
+    "createdAt": 1797349659360,
+    "createdBy": "Office",
+    "updatedAt": 1797349659360,
+    "updatedBy": "Office",
+    "version": 1
+   }
+  },
+  {
+   "pid": "0002",
+   "item": "ETC451",
+   "unit": "Meters (M)",
+   "length": "6.5M",
+   "cInName": "(WP) KL009 (SA018E)",
+   "cIn": "#f3f1ea",
+   "cOutName": "(WP) KL009 (SA018E)",
+   "cOut": "#f3f1ea",
+   "cost": 73.08,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET451\nuPVC END CAPS = ACET178",
+   "paintCharge": "No",
+   "discSpecial": null,
+   "desc": "85MM CILL",
+   "area": "Red Container",
+   "cond": "New",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "at": 1797349596231,
+   "time": "15:46",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "4c63b9f0-96a6-4457-8b56-febf0dea0d59",
+   "user": "Office",
+   "qty": 2,
+   "stock": 2,
+   "_meta": {
+    "createdAt": 1797349596231,
+    "createdBy": "Office",
+    "updatedAt": 1797349596231,
+    "updatedBy": "Office",
+    "version": 1
+   }
+  },
+  {
+   "pid": "0001",
+   "item": "ETC451",
+   "unit": "Meters (M)",
+   "length": "6.5M",
+   "cInName": "KL005 (RAL 7016M)",
+   "cIn": "#293133",
+   "cOutName": "KL005 (RAL 7016M)",
+   "cOut": "#293133",
+   "cost": 73.08,
+   "location": "-",
+   "group": "Profiles",
+   "barcode": "",
+   "supplier": "Smart Systems",
+   "reorder": 0,
+   "notes": "CAST END CAPS = ACET451\nuPVC END CAPS = ACET178",
+   "paintCharge": "No",
+   "discSpecial": 42.5,
+   "desc": "85MM CILL",
+   "area": "Red Container",
+   "at": 1797339295150,
+   "time": "12:54",
+   "type": "add",
+   "flag": false,
+   "cleared": false,
+   "uid": "2cb35a44-4f2a-46e0-af76-d58f65366e46",
+   "user": "Office",
+   "qty": 1,
+   "stock": 1,
+   "_meta": {
+    "createdAt": 1797339295150,
+    "createdBy": "Office",
+    "updatedAt": 1797347811891,
+    "updatedBy": "Office",
+    "version": 15
+   },
+   "qc": "",
+   "cond": "New",
+   "damaged": 0,
+   "batch": "",
+   "expiry": "",
+   "coshh": "",
+   "qcNote": "",
+   "qcBy": "Office",
+   "qcAt": "2026-12-15",
+   "notesAt": 1797347811881
+  }
+ ],
+ "stockLists": {
+  "locs": [
+   "Door Locks",
+   "Solar",
+   "Window Handles",
+   "Tilt & Turn",
+   "T/V",
+   "Bay 3, Shelf B",
+   "Bay 1, Shelf A",
+   "Bay 1, Shelf C",
+   "Bay 2, Shelf A",
+   "Profile Rack 1",
+   "Bay 4, Shelf A",
+   "Profile Rack 2",
+   "Profile Rack 3",
+   "Bay 2, Shelf B",
+   "Bay 3, Shelf A",
+   "Bay 4, Shelf B",
+   "Van 2"
+  ],
+  "groups": [
+   "Window Accessories",
+   "Door Accessories",
+   "Window Hardware",
+   "Door Hardware",
+   "Window Locks",
+   "Door Locks",
+   "Door Cylinders",
+   "Profiles"
+  ],
+  "colours": [
+   {
+    "code": "KL001",
+    "ral": "1015",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL002",
+    "ral": "3004",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL003",
+    "ral": "5011",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL004",
+    "ral": "6009",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL005",
+    "ral": "7016",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL006",
+    "ral": "8014",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL007",
+    "ral": "8019",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL008",
+    "ral": "9005",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL009",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "KL010",
+    "ral": "9010",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL011",
+    "ral": "9001",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL012",
+    "ral": "9006",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL013",
+    "ral": "9007",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL14ST",
+    "ral": "7016",
+    "fin": "Matt Structured"
+   },
+   {
+    "code": "KL15ST",
+    "ral": "9005",
+    "fin": "Matt Structured"
+   },
+   {
+    "code": "KL016",
+    "ral": "7032",
+    "fin": "Matt"
+   },
+   {
+    "code": "KL017",
+    "ral": "7038",
+    "fin": "Matt"
+   },
+   {
+    "code": "SEN001",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN022",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN002",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN003",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN005",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN032",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN031",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN004",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN021",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN024",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN017",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN026",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN016",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN025",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN015",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN014",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN013",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN010",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN018",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN012",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN011",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN028",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN007",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "SEN009",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD001",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD002",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD003",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD004",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD006",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD015",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD005",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD008",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD007",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD012",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD009",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD010",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD013",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD014",
+    "ral": "",
+    "fin": ""
+   },
+   {
+    "code": "CWD011",
+    "ral": "",
+    "fin": ""
+   }
+  ]
+ },
+ "cutProf": {
+  "0001": {
+   "bar": 6500
+  },
+  "0002": {
+   "bar": 6500
+  },
+  "0003": {
+   "bar": 6500
+  },
+  "0004": {
+   "bar": 6500
+  },
+  "0005": {
+   "bar": 5000
+  },
+  "0023": {
+   "bar": 4000
+  },
+  "0006": {
+   "bar": 5000
+  },
+  "0007": {
+   "bar": 4000
+  }
+ },
+ "prodMat": {
+  "0023": "Aluminium",
+  "0001": "Aluminium",
+  "0002": "Aluminium",
+  "0003": "Aluminium",
+  "0004": "Aluminium",
+  "0005": "Aluminium",
+  "0006": "Aluminium",
+  "0007": "Aluminium"
+ },
+ "suppliers": [
+  {
+   "name": "Smart Systems",
+   "uid": "0a268045-7ae4-4932-b2c9-d664c19777da",
+   "_meta": {
+    "createdAt": 1797339198017,
+    "createdBy": "Office",
+    "updatedAt": 1797347533609,
+    "updatedBy": "Office",
+    "version": 3
+   },
+   "cat": "Aluminium systems",
+   "brands": "",
+   "vat": "",
+   "coNo": "",
+   "url": "",
+   "account": "",
+   "terms": "",
+   "payBy": "",
+   "credit": 0,
+   "disc": 0,
+   "discProfile": 42.5,
+   "discComp": 30,
+   "minOrder": 0,
+   "carFree": 0,
+   "carCost": 0,
+   "orderBy": "Office",
+   "portal": "https://beta.smartorders.co.uk/",
+   "cutoff": "",
+   "lead": 0,
+   "days": "Mon, Wed",
+   "role": "Customer Sales",
+   "orderEmail": "orders@smartsystems.co.uk",
+   "rep": "",
+   "repTel": "",
+   "altContact": "",
+   "emails": "",
+   "certs": "",
+   "insExp": "",
+   "rating": "",
+   "notes": "",
+   "feed": ""
+  }
+ ],
+ "supContacts": [
+  {
+   "id": "K-mxotou492pd",
+   "co": "Smart Systems",
+   "type": "Supplier",
+   "_meta": {
+    "createdAt": 1797346483066,
+    "createdBy": "Office",
+    "updatedAt": 1797346483066,
+    "updatedBy": "Office",
+    "version": 1
+   },
+   "cat": "Aluminium systems",
+   "role": "Customer Sales",
+   "email2": "orders@smartsystems.co.uk"
+  }
+ ]
+}

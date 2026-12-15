@@ -774,7 +774,7 @@ export function ieSave() {
   }
   /* the code is in stock but nothing matches this length, colours and area: a second line is made only when meant */
   const same = ex ? [] : products().filter((p) => normCode(p.item) == normCode(o.item));
-  /* (v19.18.65) Add Stock lists the products with this code at the top, so saving a new one does not ask again */
+  /* (v19.18.65) Add Stock makes a new product with a code already in Inventory without asking */
   if (!ex && same.length && !ieNewOk && kind != 'add') {
     askIn(
       'Make a new product line?',
@@ -1068,8 +1068,51 @@ const FILL = {
 };
 /* what a box holds before anyone types in it */
 const UNTOUCHED = { reorder: '0', reorderQty: '0', isBar: 'No' };
-/* what a code already in Inventory gives a new product in Add Stock */
-const CODE_FILL = { desc: FILL.desc, notes: (x) => x.notes || '' };
+/* what a code already in Inventory gives a new product in Add Stock. (v19.18.66, the owner's rule) its description
+   and notes, and what the code itself sets: unit, product group, profile type, supplier, cost and discount. Its
+   colours, length, area, location and Stock ID are the new product's own. */
+const CODE_FILL = {
+  desc: FILL.desc,
+  notes: (x) => x.notes || '',
+  unit: (x) => unitOf(x),
+  group: FILL.group,
+  material: FILL.material,
+  supplier: FILL.supplier,
+};
+/** the product a code's details are taken from: the one saved last */
+const codeSource = (L) =>
+  L.reduce((a, b) => (((b._meta || {}).updatedAt || b.at || 0) > ((a._meta || {}).updatedAt || a.at || 0) ? b : a));
+/** a code already in Inventory fills in a new product's details (each box only while nobody has typed in it) */
+function codeFill(x) {
+  const un = $('#f_unit'),
+    u0 = un && un.value;
+  fillBoxes(x, CODE_FILL);
+  /* the unit and supplier redraw what hangs on them (the length box, the supplier's discounts) */
+  if (un && un.value != u0) un.dispatchEvent(new Event('change'));
+  const sp = $('#f_supplier');
+  if (sp && sp.dataset.fill !== undefined) sp.dispatchEvent(new Event('change'));
+  const lc = $('#f_listCost'),
+    dc = $('#f_disc');
+  if (lc && (lc.value === '' || lc.value === lc.dataset.fill)) {
+    const v = x.listCost != null && x.listCost !== '' ? +x.listCost : +x.cost || 0;
+    lc.value = v ? String(v) : '';
+    lc.dataset.fill = lc.value;
+    if (lc.value) lc.dataset.t = '1';
+  }
+  if (dc && !dc.dataset.t && x.listCost != null && x.listCost !== '') {
+    const d = x.discSpecial != null ? String(+x.discSpecial) : String(supDisc(x.supplier, formKind()) || 0);
+    if (![...dc.options].some((o) => o.value == d) && dc.tagName == 'SELECT')
+      dc.insertAdjacentHTML('beforeend', `<option value="${esc(d)}">Special ${esc(d)}%</option>`);
+    dc.value = d;
+    /* a special % stays when the length or group changes (the supplier's own follow the product's kind) */
+    if (x.discSpecial != null) dc.dataset.t = '1';
+  } else if (dc && !dc.dataset.t && x.listCost == null && lc && lc.value) {
+    /* an older product kept only what we pay: that is its cost, with no discount on top */
+    if ([...dc.options].some((o) => o.value == '0')) dc.value = '0';
+  }
+  if (lc) lc.dispatchEvent(new Event('input'));
+  if (lc && !lc.value) delete lc.dataset.t;
+}
 function fillFrom(ex) {
   if (ieMode != 'add' && ieMode != 'request') return;
   fillBoxes(ex, FILL);
@@ -1080,7 +1123,7 @@ function unfill() {
   if (ieMode != 'add') return;
   Object.keys(FILL).forEach((k) => {
     const e = $('#f_' + k);
-    if (!e || k == 'desc' || e.dataset.fill === undefined || e.value !== e.dataset.fill) return;
+    if (!e || k in CODE_FILL || e.dataset.fill === undefined || e.value !== e.dataset.fill) return;
     e.value = UNTOUCHED[k] || '';
     delete e.dataset.fill;
   });
@@ -1134,7 +1177,7 @@ function removePick(ex, code, msg) {
      or one of the products listed is picked to add stock to it */
   if (!rm && !ex && L.length && el.dataset.auto != c) {
     el.dataset.auto = c;
-    fillBoxes(L[0], CODE_FILL);
+    codeFill(codeSource(L));
   }
   if (ex && rm) {
     ['desc', 'location'].forEach((k) => {
@@ -1162,8 +1205,9 @@ function removePick(ex, code, msg) {
               )
             : ''
         )}`
-      : L.length
-        ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one to add stock to it, or fill in the rest for a new product'}</b>${L.slice(0, 12).map(btn)}`
+      : /* (v19.18.66, the owner's rule) Add Stock lists no matches: the code fills in the new product's details */
+        L.length && rm
+        ? html`<b>Pick the product</b>${L.slice(0, 12).map(btn)}`
         : rm && ((msg && msg.trim()) || c)
           ? html`<span class="muted">${msg && msg.trim() ? msg : 'No product has this code'}</span>`
           : ''

@@ -557,6 +557,11 @@ export function itemUids() {
     device keeps its own phone numbers, addresses and contact names for suppliers it already knew. */
 export function realStock(R = REAL) {
   if (!R || !(+R.ver > 0) || (+state.realStockVer || 0) >= +R.ver) return false;
+  /* the tests run on the sample stock (each test that needs the built-in copy passes it in); the production build
+     gets its stock from the online database */
+  if (R === REAL && (!SAMPLE || sampleStockKept())) return false;
+  /* the tests run on the sample stock (each test that needs the built-in copy passes it in) */
+  if (R === REAL && sampleStockKept()) return false;
   Object.assign(state, mergeStock(R, state));
   state.realStockVer = +R.ver;
   state.noSampleStock = 1;
@@ -564,4 +569,13 @@ export function realStock(R = REAL) {
   state.sample1915 = state.sample1916 = state.sampleRal = state.bars19 = 1;
   store();
   return true;
+}
+
+/** a device set to keep the sample stock (the automated tests) */
+function sampleStockKept() {
+  try {
+    return localStorage.getItem('bb_sample_stock') == '1';
+  } catch {
+    return false;
+  }
 }

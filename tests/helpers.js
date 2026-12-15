@@ -28,6 +28,7 @@ const test = base.extend({
         localStorage.setItem('bb_tours_force', '1'); // tours are switched off until go-live; the tests still cover them
         if (!localStorage.getItem('bb_tours_seen')) localStorage.setItem('bb_tours_seen', '*'); // each tab's first-visit tour has its own test
         localStorage.setItem('bb_preview_seen', '1'); // the Work In Progress notice has its own test
+        localStorage.setItem('bb_sample_stock', '1'); // the tests use the sample stock, not the office's built-in copy
       } catch (e) {}
       let seed = 42;
       Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

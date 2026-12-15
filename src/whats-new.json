@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.66",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Your Real Stock On Every Device",
+          "d": "The stock and supplier you added (ETC452 in its colours and lengths, Smart Systems) are now built in, and every computer and phone shows them in place of the sample stock. Costs are included; personal email addresses, phone numbers and addresses are not."
+        },
+        {
+          "t": "Same Code Copies Its Details",
+          "d": "In Add Stock, a code already in Inventory now fills in its description, notes, unit, product group, profile type, supplier, cost and discount. Colours, length, location and Stock ID are left for the new product. No list of matches shows at the top any more."
+        },
+        {
+          "t": "Search The Colours",
+          "d": "Typing in a colour box now narrows the colour cards to what matches: a code (KL005), a short name (BL, WP), a colour name (anthracite) or a RAL number (7016). When only one card is left, it is picked when you leave the box. KL008 shows as (BL) KL008 and KL009 as (WP) KL009."
+        }
+      ]
+    },
+    {
       "version": "19.18.65",
       "date": "2026-12-15",
       "notes": [

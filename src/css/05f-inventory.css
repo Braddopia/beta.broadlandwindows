@@ -189,3 +189,6 @@ body[data-theme=dark] code.sid{color:#fff}
 .sws-rh{grid-column:1/-1;position:sticky;top:-2px;z-index:1;margin:0 -2px;padding:.3rem .45rem;background:var(--card2);box-shadow:0 -6px 0 var(--card2);font:700 .72rem var(--body);letter-spacing:.06em;color:var(--muted)}
 .sws-rh:not(:first-child){margin-top:.55rem}
 /* (v19.18.55) the heading's shadow covers the thin gap above it where scrolled swatches showed through on iPhone */
+/* (v19.18.66) a colour search hides the cards that do not match */
+.sws .sw[hidden],.sws .sws-rh[hidden],.sws .sws-no[hidden]{display:none!important}
+.sws .sws-no{margin:0;font-size:.8rem}

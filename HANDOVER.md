@@ -14,7 +14,18 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-65 (latest)
+## Added in v19.18.63-66 (latest)
+
+- **v19.18.66 — the owner's real stock is built in** (`src/data/real-stock.json` v2, from their backup of 15 Dec 2026:
+  7 stock lines, 1 supplier). `pickStock` now also drops email addresses that are not shared mailboxes (orders@,
+  sales@...). `mergeStock` on a device with `noSampleStock` (the owner's desktop) keeps anything saved there after the
+  backup (newer `_meta.updatedAt`). `realStock()` is skipped in the production build and when localStorage
+  `bb_sample_stock` is '1' (set by `tests/helpers.js`, so the tests keep the sample stock). To update: the owner sends a
+  new backup, run `node scripts/import-stock.mjs <file>`, check the JSON for personal details, release. Never commit
+  the backup itself.
+- **v19.18.66 Add Stock rule:** no matches listed at the top. A code already in Inventory fills `CODE_FILL` (desc,
+  notes, unit, group, material, supplier) plus regular cost and discount (`codeFill`, from the product saved last).
+  Colour boxes filter their cards as you type (`swFilter` in `colour-picker.js`); cards show `codeName` ("(BL) KL008").
 
 - **v19.18.65 (the owner's rule):** Add Stock no longer auto-picks a product by its code. A code already in Inventory
   fills only description and notes (`CODE_FILL`); the products with it are listed at the top to pick. Boxes filled

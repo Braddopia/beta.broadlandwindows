@@ -1,7 +1,18 @@
 /* ui/forms/colour-picker: The colour picker (RAL colours and finishes). */
 import { onClick } from '../../core/actions.js';
 import { $, esc } from '../../core/dom.js';
-import { CODES, PRE, RANGES, codeIn, codeLabel, codeTip, colBase, preLabel, rangeOf } from '../../config/colours.js';
+import {
+  CODES,
+  PRE,
+  RANGES,
+  codeIn,
+  codeLabel,
+  codeName,
+  codeTip,
+  colBase,
+  preLabel,
+  rangeOf,
+} from '../../config/colours.js';
 import { SAFE } from '../../data/sanitize.js';
 import { codeFind, codeOf, codeText } from '../../domain/stock-lists.js';
 
@@ -54,9 +65,9 @@ export function colourField(f, v) {
         (i == 0 || rangeOf(CODES[i - 1]) != rangeOf(c)
           ? `<b class="sws-rh" data-r="${esc(rangeOf(c))}">${esc((RANGES.find(([r]) => r == rangeOf(c)) || ['', rangeOf(c)])[1])}</b>`
           : '') +
-        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}><i style="background:${c[4]}"></i><b>${esc(c[0])}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
+        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}><i style="background:${c[4]}"></i><b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
     ).join('');
-  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div></div>`;
+  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
 }
 /** (v19.18.43) a colour box's range buttons. (v19.18.50, the owner's request) every range is in one list that scrolls:
     KL, then SEN, then CWD; a range button jumps to its range, and the button lights up for the range in view */
@@ -108,8 +119,41 @@ function swOpen(root) {
     }
   });
 }
+/** (v19.18.66, the owner's report) typing in a colour box searches the colour cards under it: a code ("kl00",
+    "wp"), a name ("anthracite") or a RAL number ("7016"); every word typed must match */
+function swFilter(e) {
+  const w = e && $('#sws_' + e.id.slice(2));
+  if (!w) return;
+  const words = String(e.value || '')
+    .toLowerCase()
+    .replace(/\bral\b/g, ' ')
+    .split(/[\s()]+/)
+    .filter(Boolean);
+  /* a colour picked (the box holds a card's own words) shows every card again */
+  const kc = codeIn(e.value),
+    all = !words.length || (kc && e.value.trim() == codeLabel(kc)) || !!e.dataset.none;
+  let seen = 0;
+  w.querySelectorAll('.sw').forEach((b) => {
+    const t = (b.dataset.tip + ' ' + b.textContent).toLowerCase(),
+      ok = all || words.every((x) => t.includes(x));
+    b.hidden = !ok;
+    if (ok) seen++;
+  });
+  w.querySelectorAll('.sws-rh').forEach((h) => {
+    h.hidden = !w.querySelector('.sw[data-g="' + h.dataset.r + '"]:not([hidden])');
+  });
+  const no = w.querySelector('.sws-no');
+  if (no) no.hidden = seen > 0;
+  const row = w.querySelector('.sws-r');
+  if (row && !all) row.scrollTop = 0;
+  return all ? null : [...w.querySelectorAll('.sw:not([hidden])')];
+}
 /* start-up step (run once by main.js) */
 export function listenForSwatchScroll() {
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t instanceof HTMLInputElement && /^f_\w+Name$/.test(t.id) && $('#sws_' + t.id.slice(2))) swFilter(t);
+  });
   document.addEventListener(
     'scroll',
     (e) => e.target instanceof Element && e.target.matches('.sws-r') && swSpy(e.target),
@@ -140,6 +184,12 @@ export function colCodeIn(k) {
     swRange(k, rangeOf(kc));
     return pickC(k, codeLabel(kc), kc[4]);
   }
+  /* (v19.18.66) a search that leaves one colour card picks it ("anthracite str" is KL14ST) */
+  const left = swFilter(el);
+  if (left && left.length == 1) {
+    const c = CODES.find((x) => codeTip(x) == left[0].dataset.tip);
+    if (c) return pickC(k, codeLabel(c), c[4]);
+  }
   /* any other colour typed in: its colour when it is known, grey when not (or when the box is cleared) */
   pickC(k, el.value, nameHex(el.value) || GREY);
 }
@@ -168,6 +218,7 @@ export function pickC(k, n, h, none) {
     e.closest('.ff')
       .querySelectorAll('.sws .sw')
       .forEach((b) => b.classList.toggle('on', !!tip && b.dataset.tip == tip));
+  swFilter(e);
   e.dispatchEvent(new Event('guide-used', { bubbles: true }));
   /* (v19.18.63) a window that matches products by colour (Add Stock) hears every colour picked, typed or cleared */
   e.dispatchEvent(new Event('colour-picked', { bubbles: true }));
@@ -300,7 +351,7 @@ function codesH(cur) {
       `<b class="cp-rg">${esc(t)}</b><div class="cp-g">${CODES.filter((c) => rangeOf(c) == r)
         .map(
           (c) =>
-            `<button type="button" class="cp-s ${k && k[0] == c[0] ? 'on' : ''}" aria-label="${esc(codeTip(c))}" ${onClick('cpPick', codeLabel(c), c[4])}><i style="background:${c[4]}"></i><span>${esc(c[0])}</span></button>`
+            `<button type="button" class="cp-s ${k && k[0] == c[0] ? 'on' : ''}" aria-label="${esc(codeTip(c))}" ${onClick('cpPick', codeLabel(c), c[4])}><i style="background:${c[4]}"></i><span>${esc(codeName(c))}</span></button>`
         )
         .join('')}</div>`
   ).join('')}</div>`;

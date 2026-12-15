@@ -19,8 +19,8 @@ test('Add Stock from the top: an existing code is picked, and adding to it keeps
   expect(before.reorder).toBe(6);
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', before.item);
-  // (v19.18.65) it is listed at the top and picked from there to add stock to it
-  await p.locator('#iePick [data-act=iePickProd]').first().click();
+  // (v19.18.66) no list at the top: the product is the one with this code, length, colours and area
+  await app.call('iePickProd', '0004');
   await expect(p.locator('#iePick')).toContainText('adding to it');
   await expect(p.locator('#f_pid')).toHaveValue('0004');
   // the panel beside the photo shows the product, not "New Product"
@@ -48,7 +48,7 @@ test('Add Stock from the top to a profile keeps it in the Cutting Optimiser', as
   expect(was[0]).toBeTruthy();
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', 'KL010');
-  await p.locator('#iePick [data-act=iePickProd]').first().click();
+  await app.call('iePickProd', '0002');
   await expect(p.locator('#f_pid')).toHaveValue('0002');
   await expect(p.locator('#f_material')).toHaveValue('Aluminium');
   await p.click('#mbox [data-act=ieSave]');
@@ -63,15 +63,17 @@ test('the Pending Requests tile opens the pending requests, not every request', 
   await expect(app.page.locator('#main tbody tr')).toHaveCount(pend);
 });
 
-test('Add Stock from the top: a code two products share lists both; a new code is a new product', async ({ app }) => {
+test('Add Stock from the top: a code two products share lists nothing; a new code is a new product', async ({
+  app,
+}) => {
   const p = app.page,
     n = await count(app);
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', 'KL005');
-  await expect(p.locator('#iePick button')).toHaveCount(2);
-  // the boxes are not filled in until one is picked ((v19.18.31) the reorder level starts at 0)
+  // (v19.18.66, the owner's rule) no matches at the top; the reorder level is the new product's own until one is found
+  await expect(p.locator('#iePick button')).toHaveCount(0);
   await expect(p.locator('#f_reorder')).toHaveValue('0');
-  await p.locator('#iePick button:has-text("Anthracite")').click();
+  await app.call('iePickProd', '0003');
   await expect(p.locator('#f_pid')).toHaveValue('0003');
   await expect(p.locator('#f_reorder')).toHaveValue('8');
   await app.closeAll();

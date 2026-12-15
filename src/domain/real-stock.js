@@ -14,10 +14,15 @@ const isPhoto = (v) => typeof v == 'string' && /^(ph:|data:image)/.test(v);
 
 /* who did something (a movement, a count, a save) is a staff member's name: shown as "Office" instead */
 const WHO = /^(by|who|user|\w+By)$/;
+/* (v19.18.66) an email address is kept only when it is a shared mailbox (orders@, sales@): one with a person's name
+   in it stays on the devices that have it */
+const SHARED =
+  /^(orders?|sales|info|accounts?|enquir(y|ies)|office|admin|purchas(e|es|ing)|trade|support|hello|customer\w*)@/i;
+const personalMail = (v) => typeof v == 'string' && v.includes('@') && !SHARED.test(v.trim());
 const clean = (o) =>
   Object.fromEntries(
     Object.entries(o || {})
-      .filter(([k, v]) => !PRIVATE.test(k) && k != 'photos' && k != 'photo' && !isPhoto(v))
+      .filter(([k, v]) => !PRIVATE.test(k) && k != 'photos' && k != 'photo' && !isPhoto(v) && !personalMail(v))
       .map(([k, v]) => [
         k,
         WHO.test(k) && typeof v == 'string' && v
@@ -61,7 +66,9 @@ export function mergeStock(R, cur) {
   const keepPrivate = (mine, theirs) => {
     const old = (mine || []).find((x) => key(x) == key(theirs));
     if (!old) return theirs;
-    const priv = Object.fromEntries(Object.entries(old).filter(([k]) => PRIVATE.test(k) || k == 'name'));
+    const priv = Object.fromEntries(
+      Object.entries(old).filter(([k, v]) => PRIVATE.test(k) || k == 'name' || (personalMail(v) && !theirs[k]))
+    );
     return { ...theirs, ...priv, ...(theirs.name ? { name: theirs.name } : {}) };
   };
   const out = {};
@@ -73,5 +80,32 @@ export function mergeStock(R, cur) {
     ...(cur.contacts || []).filter((c) => !c || c.type != 'Supplier'),
     ...(R.supContacts || []).map((c) => keepPrivate(mineCards, { ...c })),
   ];
+  /* (v19.18.66) a device with its sample stock cleared holds real stock: what it added or changed after the backup
+     was taken (a newer save) is kept, so nothing typed in between is lost */
+  if (cur.noSampleStock) {
+    const at = (x) => (x && x._meta && x._meta.updatedAt) || (x && x.at) || 0;
+    const newer = (mine, theirs, id) => {
+      const byId = new Map(theirs.map((x, i) => [id(x), i]));
+      const res = theirs.slice();
+      (mine || []).forEach((m) => {
+        if (!m || !id(m)) return;
+        const i = byId.get(id(m));
+        if (i == null) res.push(m);
+        else if (at(m) > at(res[i])) res[i] = m;
+      });
+      return res;
+    };
+    out.items = newer(cur.items, out.items, (x) => x.uid);
+    out.suppliers = newer(cur.suppliers, out.suppliers, key);
+    out.contacts = newer(
+      mineCards.filter((c) => !out.contacts.some((o) => o.type == 'Supplier' && key(o) == key(c))),
+      out.contacts,
+      (x) => x.id
+    );
+    ['cutProf', 'prodMat', 'stockAreas'].forEach((k) => {
+      if (cur[k] && typeof cur[k] == 'object' && !Array.isArray(cur[k])) out[k] = { ...(out[k] || {}), ...cur[k] };
+    });
+    if (cur.stockLists) out.stockLists = cur.stockLists;
+  }
   return out;
 }
