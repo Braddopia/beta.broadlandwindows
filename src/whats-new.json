@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.61",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Suppliers Page With No Suppliers",
+          "d": "When there are no suppliers, the empty card now runs the full width of the page, the same as Inventory with no stock, instead of a small box in the corner."
+        }
+      ]
+    },
+    {
       "version": "19.18.60",
       "date": "2026-12-15",
       "notes": [

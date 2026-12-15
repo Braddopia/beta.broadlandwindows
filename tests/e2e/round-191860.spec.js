@@ -68,3 +68,16 @@ test('a built-in stock copy replaces the device stock once, keeping its own supp
   await app.go('stock');
   await expect(app.page.locator('#main')).toContainText('REAL1');
 });
+
+// v19.18.61 (the owner's request): with no suppliers, the empty card is full width, like Inventory with no stock
+test('Suppliers with none: the empty card spans the page', async ({ app }) => {
+  await app.role('beta');
+  await app.run(() => {
+    state.suppliers = [];
+  });
+  await app.go('suppliers');
+  const card = app.page.locator('#main .sups > .sup-none');
+  await expect(card).toContainText('No suppliers match.');
+  const [c, s] = await Promise.all([card.boundingBox(), app.page.locator('#main .sups').boundingBox()]);
+  expect(Math.abs(c.width - s.width)).toBeLessThan(2);
+});

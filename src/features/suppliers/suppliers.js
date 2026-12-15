@@ -111,7 +111,7 @@ export function vSuppliers() {
     .join('');
   return `<div class="head"><div><h1>Suppliers</h1><span class="muted">${all.length} suppliers linked to ${tot.lines} stock lines</span></div><div class="tools"><button class="btn" data-act="editSup">Add Supplier</button></div></div>
   <div class="kpis"><div class="kpi"><small>Suppliers</small><b>${all.length}</b></div><div class="kpi"><small>Lines Linked</small><b>${tot.lines}</b></div><button class="kpi ${tot.none ? 'warn' : ''}" data-act="stockNoSupplier"><small>Lines Without Supplier</small><b>${tot.none}</b></button><button class="kpi ${tot.re ? 'bad' : ''}" ${onClick('invOpen', 'reorder')}><small>Lines To Reorder</small><b>${tot.re}</b></button><button class="kpi" ${onClick('go', 'deliveries')}><small>Deliveries Due</small><b>${tot.del}</b></button></div>
-  <div class="sups">${cards || emptyArt('van', 'No suppliers match.')}</div>`;
+  <div class="sups">${cards || `<div class="panel sup-none">${emptyArt('van', 'No suppliers match.')}</div>` /* (v19.18.61) full width, like Inventory with no stock */}</div>`;
 }
 /* full supplier details, shown in a popup */
 /* supplier popup: who they are and how to reach them first; stock kept small */

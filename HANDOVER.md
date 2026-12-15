@@ -14,7 +14,7 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.60 (latest)
+## Added in v19.18.60-61 (latest)
 
 - **Real stock built into the app until the online database (the owner's request, 15 Dec 2026).**
   - The owner clears the sample data with Admin Console, Testing Tools, **Clear Sample Stock & Suppliers**
@@ -32,6 +32,7 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
   - Every new copy replaces each device's stock, so stock changes made on a phone in between are lost. Tell the owner
     each time.
   - Tests: `tests/unit/real-stock.test.mjs`, `tests/e2e/round-191860.spec.js`.
+- **v19.18.61:** Suppliers with none shows a full-width empty card (`.sup-none`), like Inventory with no stock.
 - **v19.18.59:** Job Stock Tags type the job name and colours in capitals, the job number takes digits only (the
   `digits` option in `fieldControl()`), and the Same As tick is skipped by Tab.
 - **Production backend (v19.18.58):** phase 1 (client groundwork) is done. Read `docs/production-backend-plan.md` and
