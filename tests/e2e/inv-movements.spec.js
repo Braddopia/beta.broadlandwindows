@@ -236,7 +236,8 @@ test('Export CSV has the description, area and group, and blank cells for "not s
   const text = fs.readFileSync(await dl.path(), 'utf8');
   const lines = text.replace(/^\uFEFF/, '').split('\r\n');
   expect(lines[0]).toContain('"Description"');
-  expect(lines[0]).toContain('"Stock-Take Area"');
+  // (v19.18.67) the stock-take area is the Location, the old location its Sub Area
+  expect(lines[0]).toContain('"Location","Sub Area"');
   expect(lines[0]).toContain('"Product Group"');
   expect(lines[0]).not.toContain('Cost Each');
   expect(text).not.toContain(`"'-"`);

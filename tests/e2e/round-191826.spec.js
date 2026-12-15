@@ -25,12 +25,13 @@ test('count sheets: one blank sheet by default that fills one A4 page, with Stoc
   expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length).toBe(2);
 });
 
-test('Movements: In green with +, Out red with -, the stock before -> after; Products has an Area column', async ({
+test('Movements: In green with +, Out red with -, the stock before -> after; Products has a Location column', async ({
   app,
 }) => {
   await app.role('beta');
   await app.go('stock');
-  await expect(app.page.locator('#main .t-inv thead th.i-area')).toHaveText(/Area/);
+  // (v19.18.67) one Location column: "Red Container > R13"
+  await expect(app.page.locator('#main .t-inv thead th.i-loc')).toHaveText(/Location/);
   await app.run(() => setUI('inv.v', 'moves'));
   const add = app.page.locator('#main .t-mov tr.m-in').first();
   await expect(add.locator('.m-pill.in')).toHaveText(/^In \+\d+/);

@@ -78,7 +78,7 @@ test('count by area, print count sheets, export to Excel, then apply', async ({ 
     'Description',
     'Unit',
     'Counted',
-    'Location',
+    'Sub Area',
     'Notes',
   ]);
   await sheet.close();

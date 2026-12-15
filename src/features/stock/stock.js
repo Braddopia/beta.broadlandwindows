@@ -19,6 +19,8 @@ import {
   colTxt,
   exactProduct,
   hasLoc,
+  hasArea,
+  whereOf,
   ikey,
   isLow,
   key,
@@ -87,7 +89,7 @@ export function invFiltered() {
     (I.f == 'out' && r.stock <= 0) ||
     /* under the reorder level, out of stock or not: Overview's Low Stock Lines */
     (I.f == 'reorder' && isLow(r)) ||
-    (I.f == 'noloc' && !hasLoc(r)) ||
+    (I.f == 'noloc' && !hasArea(r)) ||
     (I.f == 'nosup' && !r.supplier) ||
     (I.f == 'qc' && qcIssue(r, today()));
   const val =
@@ -99,7 +101,7 @@ export function invFiltered() {
       unit: unitLabel,
       location: (r) => (hasLoc(r) ? r.location : '~'),
       group: (r) => r.group || '~',
-      area: (r) => (r.area ? r.area : '~'),
+      area: (r) => whereOf(r) || '~',
       desc: (r) => r.desc || '~',
       stock: (r) => +r.stock,
       reorder: ro,
@@ -207,18 +209,18 @@ export function vProducts(tog) {
         qi = qcIssue(r, td);
       const [num, unit] = stockParts(r),
         sub = sizeNote(r),
-        loc = hasLoc(r) ? r.location : '',
+        loc = whereOf(r),
         cols = colTxt(r);
-      return `<tr class="clk-r ${on ? 'sel' : ''} ${xh ? 'xhit' : ''}" ${rowClick('viewItem', k)}><td class="i-sel"><input type="checkbox" aria-label="Select ${esc(r.item)}" ${on ? 'checked' : ''} ${onEvent('onchange', 'invSel', k, 'this.checked')}></td><td class="i-id"><code>${esc(r.pid)}</code>${xh ? '<span class="xtag">Exact Match</span>' : ''}</td><td class="i-item" title="${esc([r.item, r.desc, sub].filter(Boolean).join(' · '))}"><b>${esc(r.item)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="i-stock"><span class="i-qty"><b>${esc(num)}</b><span class="i-unit">${esc(unit)}</span></span></td><td class="i-loc" title="${esc(loc)}"><span>${loc ? esc(loc) : '<span class="muted">Not set</span>'}</span></td><td class="c-sm i-area" title="${esc(r.area || '')}"><span>${r.area && r.area != '-' ? esc(r.area) : '<span class="muted">-</span>'}</span></td><td class="c-md i-col" title="${esc(cols)}"><span>${esc(cols)}</span></td><td class="i-desc" title="${esc(r.desc || '')}"><span>${r.desc ? esc(r.desc) : '<span class="muted">-</span>'}</span></td><td class="i-gap"></td><td class="c-sm i-cost">${money(r.cost)}</td>${Ad ? `<td class="c-md i-val">${money(r.stock * r.cost)}</td>` : ''}<td class="i-st"><span class="st2"><span class="tag fw ${s[1]}">${s[0] == 'OK' ? 'In Stock' : s[0] == 'Low' ? 'Low' : 'Out'}</span>${qi ? '<span class="tag r fw" title="Quality check needs attention">QC Check</span>' : ''}</span></td><td class="ac"><div class="acts r"><button class="mini" ${onClick('viewItem', k)}>View</button><button class="mini pri" ${onClick('editItem', k)}>${svg(ICONS.edit)}Edit</button><button class="mini i-rep" ${repBtn(k)}>Report</button></div></td></tr>`;
+      return `<tr class="clk-r ${on ? 'sel' : ''} ${xh ? 'xhit' : ''}" ${rowClick('viewItem', k)}><td class="i-sel"><input type="checkbox" aria-label="Select ${esc(r.item)}" ${on ? 'checked' : ''} ${onEvent('onchange', 'invSel', k, 'this.checked')}></td><td class="i-id"><code>${esc(r.pid)}</code>${xh ? '<span class="xtag">Exact Match</span>' : ''}</td><td class="i-item" title="${esc([r.item, r.desc, sub].filter(Boolean).join(' · '))}"><b>${esc(r.item)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="i-stock"><span class="i-qty"><b>${esc(num)}</b><span class="i-unit">${esc(unit)}</span></span></td><td class="i-loc" title="${esc(loc)}"><span>${loc ? esc(loc) : '<span class="muted">Not set</span>'}</span></td><td class="c-md i-col" title="${esc(cols)}"><span>${esc(cols)}</span></td><td class="i-desc" title="${esc(r.desc || '')}"><span>${r.desc ? esc(r.desc) : '<span class="muted">-</span>'}</span></td><td class="i-gap"></td><td class="c-sm i-cost">${money(r.cost)}</td>${Ad ? `<td class="c-md i-val">${money(r.stock * r.cost)}</td>` : ''}<td class="i-st"><span class="st2"><span class="tag fw ${s[1]}">${s[0] == 'OK' ? 'In Stock' : s[0] == 'Low' ? 'Low' : 'Out'}</span>${qi ? '<span class="tag r fw" title="Quality check needs attention">QC Check</span>' : ''}</span></td><td class="ac"><div class="acts r"><button class="mini" ${onClick('viewItem', k)}>View</button><button class="mini pri" ${onClick('editItem', k)}>${svg(ICONS.edit)}Edit</button><button class="mini i-rep" ${repBtn(k)}>Report</button></div></td></tr>`;
     })
     .join('');
 
   return `<div class="head"><div><h1>Inventory</h1><span class="muted">${P.length} products, ${sum(P, (r) => r.stock)} units${Ad ? ', ' + m0(sum(P, (r) => r.stock * r.cost)) : ''}</span></div><div class="tools">${isPhone() ? `<button class="btn ghost" ${onClick('setUI', 'inv.full', 0)}>Warehouse Screen</button>` : ''}${invMain()}</div></div>
   ${invNav(tog, `<button class="mini" data-act="invNew">Batch Add</button><button class="mini" ${repBtn('')}>Reports</button><button class="mini" data-act="invCsv">Export CSV</button>${can('manage') ? '<button class="mini" data-act="invLists">Stock Lists</button>' : ''}`)}
   <div class="kpis">${K.map(kpi).join('')}</div>
-  <div class="invbar"><label class="invq">${svg(ICONS.search)}<input id="invQ" type="search" autocomplete="off" maxlength="80" placeholder="Search: Stock ID, code, description, location, supplier" aria-label="Search inventory" value="${esc(I.q || '')}" ${onEvent('oninput', 'invSearch', 'this.value')} ${onEvent('onkeydown', 'invSearchKey', 'event')}></label><button class="inv-fb ${filtersOn ? 'on' : ''}" id="invF" aria-haspopup="true" title="Sort and filter" data-act="invFilter" data-args="[{&quot;$&quot;:&quot;this&quot;}]">${svg(ICONS.filter)}<span>Sort &amp; Filter</span>${filtersOn ? '<i>On</i>' : ''}</button>${ex ? `<button class="btn sm" ${onClick('viewItem', ex.pid)}>Open ${esc(ex.item)}</button>` : ''}<div class="inv-chips">${ch('all', 'All <i>' + P.length + '</i>')}${ch('low', 'Low <i>' + cnt((r) => isLow(r) && r.stock > 0) + '</i>')}${ch('out', 'Out <i>' + cnt((r) => r.stock <= 0) + '</i>')}${ch('noloc', 'No Location <i>' + cnt((r) => !hasLoc(r)) + '</i>')}${ch('nosup', 'No Supplier <i>' + cnt((r) => !r.supplier) + '</i>')}${ch('qc', 'QC Issues <i>' + cnt((r) => qcIssue(r, td)) + '</i>')}${filtersOn ? `<button class="chip on" data-act="invReset">Clear filters &times;</button>` : ''}</div></div>
-  ${n ? `<div class="selbar"><b>${n} Selected</b><button class="mini pri" ${onClick('invBatch', 'add')}>Add Stock</button><button class="mini" ${onClick('invBatch', 'remove')}>Remove Stock</button><button class="mini" ${onClick('invSetF', 'location')}>Set Location</button><button class="mini" ${onClick('invSetF', 'group')}>Set Group</button><button class="mini" ${onClick('invSetF', 'supplier')}>Set Supplier</button><button class="mini" ${onClick('invSetF', 'unit')}>Set Unit</button><button class="mini" ${repBtn('')}>Report</button><button class="mini" data-act="invLabels">Labels</button><button class="mini" ${onClick('invCsv', 1)}>Export</button>${can('manage') ? '<button class="mini del" data-act="invDel">Delete</button>' : ''}<button class="mini" data-act="invSelClear">Clear</button></div>` : ''}
-  <div class="tw"><table class="ptb fx t-inv"><thead><tr><th class="i-sel" data-col="sel"><input type="checkbox" aria-label="Select all on this page" ${pg.rows.length && pg.rows.every((r) => SEL.has(key(r))) ? 'checked' : ''} ${onEvent('onchange', 'invAll', 'this.checked')}></th>${thS('inv', 'pid', 'ID', 'i-id')}${thS('inv', 'item', 'Item', 'i-item')}${thS('inv', 'stock', 'Stock', 'i-stock')}${thS('inv', 'location', 'Location', 'i-loc')}${thS('inv', 'area', 'Area', 'c-sm i-area')}${thS('inv', 'colours', 'Colours', 'c-md i-col')}${thS('inv', 'desc', 'Description', 'i-desc')}<th class="i-gap" aria-hidden="true"></th>${thS('inv', 'cost', 'Cost', 'c-sm i-cost')}${Ad ? thS('inv', 'value', 'Value', 'c-md i-val') : ''}${thS('inv', 'status', 'Status', 'i-st')}<th class="ac" data-col="act"><span class="sr">Actions</span></th></tr></thead><tbody>${rows || `<tr><td colspan="14" class="empty">${emptyArt('stock', 'No products match.')}</td></tr>`}</tbody></table></div>
+  <div class="invbar"><label class="invq">${svg(ICONS.search)}<input id="invQ" type="search" autocomplete="off" maxlength="80" placeholder="Search: Stock ID, code, description, location, supplier" aria-label="Search inventory" value="${esc(I.q || '')}" ${onEvent('oninput', 'invSearch', 'this.value')} ${onEvent('onkeydown', 'invSearchKey', 'event')}></label><button class="inv-fb ${filtersOn ? 'on' : ''}" id="invF" aria-haspopup="true" title="Sort and filter" data-act="invFilter" data-args="[{&quot;$&quot;:&quot;this&quot;}]">${svg(ICONS.filter)}<span>Sort &amp; Filter</span>${filtersOn ? '<i>On</i>' : ''}</button>${ex ? `<button class="btn sm" ${onClick('viewItem', ex.pid)}>Open ${esc(ex.item)}</button>` : ''}<div class="inv-chips">${ch('all', 'All <i>' + P.length + '</i>')}${ch('low', 'Low <i>' + cnt((r) => isLow(r) && r.stock > 0) + '</i>')}${ch('out', 'Out <i>' + cnt((r) => r.stock <= 0) + '</i>')}${ch('noloc', 'No Location <i>' + cnt((r) => !hasArea(r)) + '</i>')}${ch('nosup', 'No Supplier <i>' + cnt((r) => !r.supplier) + '</i>')}${ch('qc', 'QC Issues <i>' + cnt((r) => qcIssue(r, td)) + '</i>')}${filtersOn ? `<button class="chip on" data-act="invReset">Clear filters &times;</button>` : ''}</div></div>
+  ${n ? `<div class="selbar"><b>${n} Selected</b><button class="mini pri" ${onClick('invBatch', 'add')}>Add Stock</button><button class="mini" ${onClick('invBatch', 'remove')}>Remove Stock</button><button class="mini" ${onClick('invSetF', 'location')}>Set Sub Area</button><button class="mini" ${onClick('invSetF', 'group')}>Set Group</button><button class="mini" ${onClick('invSetF', 'supplier')}>Set Supplier</button><button class="mini" ${onClick('invSetF', 'unit')}>Set Unit</button><button class="mini" ${repBtn('')}>Report</button><button class="mini" data-act="invLabels">Labels</button><button class="mini" ${onClick('invCsv', 1)}>Export</button>${can('manage') ? '<button class="mini del" data-act="invDel">Delete</button>' : ''}<button class="mini" data-act="invSelClear">Clear</button></div>` : ''}
+  <div class="tw"><table class="ptb fx t-inv"><thead><tr><th class="i-sel" data-col="sel"><input type="checkbox" aria-label="Select all on this page" ${pg.rows.length && pg.rows.every((r) => SEL.has(key(r))) ? 'checked' : ''} ${onEvent('onchange', 'invAll', 'this.checked')}></th>${thS('inv', 'pid', 'ID', 'i-id')}${thS('inv', 'item', 'Item', 'i-item')}${thS('inv', 'stock', 'Stock', 'i-stock')}${thS('inv', 'area', 'Location', 'i-loc')}${thS('inv', 'colours', 'Colours', 'c-md i-col')}${thS('inv', 'desc', 'Description', 'i-desc')}<th class="i-gap" aria-hidden="true"></th>${thS('inv', 'cost', 'Cost', 'c-sm i-cost')}${Ad ? thS('inv', 'value', 'Value', 'c-md i-val') : ''}${thS('inv', 'status', 'Status', 'i-st')}<th class="ac" data-col="act"><span class="sr">Actions</span></th></tr></thead><tbody>${rows || `<tr><td colspan="14" class="empty">${emptyArt('stock', 'No products match.')}</td></tr>`}</tbody></table></div>
   ${pagerH('inv', pg, 'products')}
   <div style="margin-top:1.1rem">${suppliersPanel()}</div>`;
 }
@@ -304,9 +306,9 @@ export function invFilter(btn) {
     ['pid', 'Stock ID'],
     ['stock', 'Stock level'],
     ['status', 'Status'],
-    ['location', 'Location'],
+    ['area', 'Location'],
+    ['location', 'Sub area'],
     ['group', 'Product group'],
-    ['area', 'Stock-take area'],
     ['desc', 'Description'],
     ['supplier', 'Supplier'],
     ['unit', 'Unit'],
@@ -329,9 +331,9 @@ export function invFilter(btn) {
      .map(([k, t]) => `<option value="${k}" ${I.f == k ? 'selected' : ''}>${t}</option>`)
      .join('')}</select>
    <select aria-label="Supplier" ${onEvent('onchange', 'invPop', 'sup', 'this.value')}>${opts([...new Set(P.map((r) => r.supplier).filter(Boolean))].sort(), I.sup, 'All suppliers')}</select>
-   <select aria-label="Location" ${onEvent('onchange', 'invPop', 'loc', 'this.value')}>${opts([...new Set([...stockLists().locs, ...P.filter(hasLoc).map((r) => r.location)])], I.loc, 'All locations')}</select>
+   <select aria-label="Location" ${onEvent('onchange', 'invPop', 'area', 'this.value')}>${opts([...new Set(P.map(areaOf))].sort(), I.area, 'All locations')}</select>
+   <select aria-label="Sub area" ${onEvent('onchange', 'invPop', 'loc', 'this.value')}>${opts([...new Set([...stockLists().locs, ...P.filter(hasLoc).map((r) => r.location)])], I.loc, 'All sub areas')}</select>
    <select aria-label="Product group" ${onEvent('onchange', 'invPop', 'grp', 'this.value')}>${opts(stockLists().groups, I.grp, 'All groups')}</select>
- <select aria-label="Area" ${onEvent('onchange', 'invPop', 'area', 'this.value')}>${opts([...new Set(P.map(areaOf))].sort(), I.area, 'All areas')}</select>
    <select aria-label="Unit" ${onEvent('onchange', 'invPop', 'unit', 'this.value')}>${opts(UNITS, I.unit, 'All units')}</select>
    <div class="acts"><button class="mini" data-act="invReset">Reset</button><button class="mini pri" data-act="closeFpop">Done</button></div>`
   );
@@ -389,7 +391,7 @@ export function invBatch(kind) {
   );
 }
 export function invSetF(f) {
-  const L = { location: 'Location', supplier: 'Supplier', unit: 'Unit', group: 'Product Group' }[f];
+  const L = { location: 'Sub Area', supplier: 'Supplier', unit: 'Unit', group: 'Product Group' }[f];
   form(
     'Set ' + L.replace(/ \(.*/, '') + ' For ' + SEL.size + ' Items',
     [
@@ -600,7 +602,7 @@ export function invCsv(onlySel) {
       'Colour Out',
       'Unit',
       'Location',
-      'Stock-Take Area',
+      'Sub Area',
       'Product Group',
       'Stock',
       'Reorder Level',
@@ -616,8 +618,8 @@ export function invCsv(onlySel) {
       v(r.cInName),
       v(r.cOutName),
       unitOf(r),
-      v(r.location),
       v(r.area),
+      v(r.location),
       v(r.group),
       r.stock,
       ro(r),

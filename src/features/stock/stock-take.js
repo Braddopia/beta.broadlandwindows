@@ -96,14 +96,14 @@ export function vTake(tog) {
         `<div class="tk-step"><span class="tk-n">${n}</span><b>${t}</b><p>${d}</p>${btn || ''}</div>`;
     return `${head}<div class="take-home">
     <div class="panel tk-hero"><div><h2>Stock Take</h2><p class="muted">Count everything area by area, check the differences, then put the counts into stock in one go.</p></div>
-      <dl class="tk-facts"><div><dt>Products</dt><dd>${P.length}</dd></div><div><dt>Areas</dt><dd>${A.length}</dd></div>${Ad ? `<div><dt>Stock value</dt><dd>${money(P.reduce((s2, r) => s2 + (+r.stock || 0) * (+r.cost || 0), 0))}</dd></div>` : ''}<div><dt>Last stock take</dt><dd>${last ? esc(fd(last.date)) : 'None yet'}</dd></div></dl></div>
+      <dl class="tk-facts"><div><dt>Products</dt><dd>${P.length}</dd></div><div><dt>Locations</dt><dd>${A.length}</dd></div>${Ad ? `<div><dt>Stock value</dt><dd>${money(P.reduce((s2, r) => s2 + (+r.stock || 0) * (+r.cost || 0), 0))}</dd></div>` : ''}<div><dt>Last stock take</dt><dd>${last ? esc(fd(last.date)) : 'None yet'}</dd></div></dl></div>
     <div class="tk-steps">
       ${step(1, 'Import The Stock Sheet', 'The office Excel file, one sheet per area. Or add products as usual.', '<button class="btn ghost sm" data-act="takeImport">Import Stock Sheet</button>')}
       ${step(2, 'Print Count Sheets', 'One sheet per area for the team to fill in by hand, or count on a tablet.', '<button class="btn ghost sm" data-act="takePrint">Print Count Sheets</button>')}
       ${step(3, 'Count', 'Type in the counts area by area. Standard users count blind, without the system figure.', Own ? '<button class="btn sm" data-act="takeStart">Start Stock Take</button>' : '<span class="muted">A manager starts the stock take</span>')}
       ${step(4, 'Check And Apply', 'Look over the differences, then a manager applies the counts to stock.', '')}
     </div>
-    <div class="panel tk-areas-home"><h2><span>Areas To Count</span><small class="muted nocap">${P.length} lines</small></h2>${
+    <div class="panel tk-areas-home"><h2><span>Locations To Count</span><small class="muted nocap">${P.length} lines</small></h2>${
       A.length
         ? `<div class="tk-ag">${A.map((a) => `<div class="tk-ac"><b>${esc(a)}</b><span>${per[a]} line${per[a] == 1 ? '' : 's'}</span></div>`).join('')}</div>`
         : '<p class="empty">No products yet. Import the stock sheet to begin.</p>'
@@ -176,9 +176,9 @@ export function vTake(tog) {
   return `${head}
   <div class="kpis">${K.map((k) => `<div class="kpi ${k[2] || ''}"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}</div>
   <div class="tk-prog"><i style="width:${pct}%"></i><span>${pct}% counted</span></div>
-  <div class="tk-areas tk-cards">${chip('', 'All Areas', { n: tot.lines, c: tot.counted })}${A.map((a) => chip(a, a, byArea[a])).join('')}</div>
+  <div class="tk-areas tk-cards">${chip('', 'All Locations', { n: tot.lines, c: tot.counted })}${A.map((a) => chip(a, a, byArea[a])).join('')}</div>
   <div class="invbar"><label class="invq">${svg(ICONS.search)}<input type="search" autocomplete="off" maxlength="80" placeholder="Find a line: code, description, location" aria-label="Find a line" value="${esc(U.q || '')}" ${onEvent('oninput', 'takeSearch', 'this.value')}></label>${fch('all', 'All')}${fch('todo', 'To Count')}${fch('done', 'Counted')}${Own ? fch('diff', 'Differences') : ''}</div>
-  <div class="tw"><table class="ptb fx t-inv tk-t"><thead><tr><th class="i-id">ID</th><th class="i-item">Item</th><th class="i-loc c-sm">Location</th><th class="i-col c-md">Colours</th><th class="tk-unit">Unit</th>${show ? '<th class="tk-sys" title="What the system says is there">In Stock</th><th class="i-diff">Diff</th>' : ''}${show && Ad ? '<th class="tk-m c-md">Cost Each</th><th class="tk-m c-md">Value Before</th><th class="tk-m c-md">Value After</th><th class="tk-m">Value Diff</th>' : ''}<th class="i-gap"></th><th class="c-sm tk-by">Counted By</th><th class="tk-in">Counted</th></tr></thead><tbody>${rows || '<tr><td colspan="14" class="empty">No lines here.</td></tr>'}</tbody></table></div>
+  <div class="tw"><table class="ptb fx t-inv tk-t"><thead><tr><th class="i-id">ID</th><th class="i-item">Item</th><th class="i-loc c-sm">Sub Area</th><th class="i-col c-md">Colours</th><th class="tk-unit">Unit</th>${show ? '<th class="tk-sys" title="What the system says is there">In Stock</th><th class="i-diff">Diff</th>' : ''}${show && Ad ? '<th class="tk-m c-md">Cost Each</th><th class="tk-m c-md">Value Before</th><th class="tk-m c-md">Value After</th><th class="tk-m">Value Diff</th>' : ''}<th class="i-gap"></th><th class="c-sm tk-by">Counted By</th><th class="tk-in">Counted</th></tr></thead><tbody>${rows || '<tr><td colspan="14" class="empty">No lines here.</td></tr>'}</tbody></table></div>
   ${pagerH('take', pg, 'lines')}
   <div class="acts tk-foot">${Own ? `<button class="btn ghost" data-act="takeShow">${show ? 'Hide' : 'Show'} System Quantities</button>` : ''}${Own ? `<button class="btn ghost" ${onClick('takeReport', T.id)}>Difference Report</button>` : ''}${Own ? `<button class="btn ghost" style="color:var(--red)" data-act="takeCancel">Cancel Stock Take</button><button class="btn green" data-act="takeApply">Finish And Apply Counts</button>` : ''}</div>
   ${pastH}`;
@@ -427,7 +427,7 @@ export async function takeFile(inp) {
           : `<p class="muted">${plan.withQty} quantities in the file are ignored: start a stock take to record them as counts.</p>`
       : '';
     openModal(
-      `<h2>Import ${esc(f.name)}</h2><div class="kpis"><div class="kpi"><small>Lines</small><b>${lines.length}</b></div><div class="kpi"><small>New Products</small><b>${plan.create.length}</b></div><div class="kpi"><small>Updated</small><b>${plan.update.length}</b></div><div class="kpi"><small>Areas</small><b>${areas.length}</b></div></div>${
+      `<h2>Import ${esc(f.name)}</h2><div class="kpis"><div class="kpi"><small>Lines</small><b>${lines.length}</b></div><div class="kpi"><small>New Products</small><b>${plan.create.length}</b></div><div class="kpi"><small>Updated</small><b>${plan.update.length}</b></div><div class="kpi"><small>Locations</small><b>${areas.length}</b></div></div>${
         plan.unsure.length
           ? `<div class="warn tk-uns"><b>${plan.unsure.length} line${plan.unsure.length == 1 ? '' : 's'} could be more than one product</b> (same code, different length or colours, and the file has no colours): ${plan.unsure
               .slice(0, 6)
@@ -436,7 +436,7 @@ export async function takeFile(inp) {
                 ', '
               )}${plan.unsure.length > 6 ? '...' : ''}. They are left out so nothing is doubled up. Add colour columns to the file, or count them on screen.<label class="cbl"><input type="checkbox" id="tkN"> Add them as new products anyway</label></div>`
           : ''
-      }<p class="muted">Areas: ${areas.map(esc).join(', ')}.${dups ? ' ' + dups + ' repeated lines in the same area were merged.' : ''}</p><div class="ff"><label class="cbl"><input type="checkbox" id="tkU" checked> Update descriptions and locations of existing products from the file</label>${qtyOpt}</div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="takeImportRun">Import ${lines.length} Lines</button></div>`,
+      }<p class="muted">Locations: ${areas.map(esc).join(', ')}.${dups ? ' ' + dups + ' repeated lines in the same location were merged.' : ''}</p><div class="ff"><label class="cbl"><input type="checkbox" id="tkU" checked> Update descriptions and locations of existing products from the file</label>${qtyOpt}</div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="takeImportRun">Import ${lines.length} Lines</button></div>`,
       'md'
     );
   } catch (e) {
@@ -546,7 +546,7 @@ export function takePrint() {
     String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Print Count Sheets</h2>
     <p class="muted">One sheet per area in the stock-take layout, ready for the team to fill in.</p>
     <div class="grid">
-      <div class="ff full"><label for="tkA">Area</label><select id="tkA"><option value="">All areas (${A.length})</option>${A.map((a) => html`<option value="${a}"${raw(uiState.take.area == a ? ' selected' : '')}>${a}</option>`)}</select></div>
+      <div class="ff full"><label for="tkA">Location</label><select id="tkA"><option value="">All locations (${A.length})</option>${A.map((a) => html`<option value="${a}"${raw(uiState.take.area == a ? ' selected' : '')}>${a}</option>`)}</select></div>
       <div class="ff"><label for="tkB">Blank lines after each area</label><input id="tkB" type="number" min="0" max="40" value="0"></div>
       <div class="ff"><label for="tkN">Extra blank sheets</label><input id="tkN" type="number" min="0" max="10" value="1"></div>
       <fieldset class="ff full paidq"><legend>On The Sheet</legend><div class="chq">${Own ? opt('tkS', 'System quantity', 'For checking, not for a blind count') : ''}${opt('tkC', 'Counts already typed', T ? 'From ' + T.name : 'No stock take running', !!T)}</div></fieldset>
@@ -590,7 +590,7 @@ export function takePrintRun() {
   const w = window.open('', '_blank');
   if (!w) return toast('Allow pop-ups to print count sheets');
   /* (v19.18.26, the owner's choice) more on each line: the Stock ID and the unit it is counted in */
-  const head = `<tr><th>Stock ID</th><th>Stock Code</th><th>Description</th><th>Unit</th>${sys ? '<th>In Stock</th>' : ''}<th>Counted</th><th>Location</th><th>Notes</th></tr>`,
+  const head = `<tr><th>Stock ID</th><th>Stock Code</th><th>Description</th><th>Unit</th>${sys ? '<th>In Stock</th>' : ''}<th>Counted</th><th>Sub Area</th><th>Notes</th></tr>`,
     blankRow = `<tr class="b"><td></td><td></td><td></td><td></td>${sys ? '<td></td>' : ''}<td class="q"></td><td></td><td></td></tr>`;
   const sheet = (a, L) =>
     `<section><div class="band"><img src="${LOGO_SRC.white}" alt="Broadland"><span class="tg">Stock Take · Count Sheet</span></div>
@@ -693,7 +693,7 @@ export function takeExportRun(kind, id) {
       header: true,
       widths: [26, 16],
       rows: [
-        ['Area', 'Value'],
+        ['Location', 'Value'],
         ...sheets.map((s) => [s.name, { f: ref(s), v: s.total }]),
         ['Total Value', { f: `SUM(B2:B${sheets.length + 1})`, v: grand }],
       ],
@@ -747,7 +747,7 @@ export function takeReport(id) {
       'Stock ID',
       'Code',
       'Description',
-      'Location',
+      'Sub Area',
       'System',
       'Counted',
       'Diff',
@@ -778,7 +778,7 @@ export function takeReport(id) {
   if (notCounted.length && T.status == 'open')
     tables.push({
       t: 'Not Counted Yet (' + notCounted.length + ')',
-      h: ['Stock ID', 'Code', 'Description', 'Area', 'Location'],
+      h: ['Stock ID', 'Code', 'Description', 'Location', 'Sub Area'],
       r: notCounted
         .slice(0, 400)
         .map((v) => [v.r.pid, v.r.nocode ? '' : v.r.item, v.r.desc || v.r.item, areaOf(v.r), v.r.location || '']),

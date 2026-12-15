@@ -205,19 +205,11 @@ export function ieFields() {
         ]
       : []),
     {
-      k: 'location',
+      k: 'area',
       l: 'Location',
       t: 'select',
-      o: listChoices(stockLists().locs, r.location),
-      sec: 'l',
-      create: 'stockLoc',
-      ro: pickOnly(),
-    },
-    {
-      k: 'area',
-      l: 'Stock-take area',
-      t: 'select',
-      /* the owner's areas, then any other area already used (nothing is lost) */
+      /* (v19.18.67, the owner's rule) the Location is where it is counted at stock take: the owner's areas, then any
+         other already used (nothing is lost) */
       o: listChoices(
         [...new Set([...STOCK_AREAS, ...(state.stockAreas || []), ...products().map((p) => p.area)])].filter(
           (a) => a && a != '-'
@@ -226,6 +218,16 @@ export function ieFields() {
       ),
       sec: 'l',
       create: 'stockArea',
+    },
+    {
+      k: 'location',
+      l: 'Sub area',
+      ph: 'The spot there, e.g. R13',
+      t: 'select',
+      o: listChoices(stockLists().locs, r.location),
+      sec: 'l',
+      create: 'stockLoc',
+      ro: pickOnly(),
     },
     ...(pickOnly()
       ? [{ k: 'supplier', l: 'Supplier', ro: 1, sec: 'l' }]
@@ -1506,16 +1508,16 @@ export function plugInStockCreators() {
     }))
   );
   plugInCreate('stockLoc', {
-    label: 'location',
+    label: 'sub area',
     make(t) {
       const v = SAFE.text(t, 40);
       if (!v) return '';
       const L = (state.stockLists = state.stockLists || {});
       L.locs = Array.isArray(L.locs) ? L.locs : stockLists().locs.slice();
       if (!L.locs.some((x) => x.toLowerCase() == v.toLowerCase())) L.locs.push(v);
-      audit('Stock location added', v, '');
+      audit('Sub area added', v, '');
       store();
-      toast('Location ' + v + ' added');
+      toast('Sub area ' + v + ' added');
       return L.locs.find((x) => x.toLowerCase() == v.toLowerCase());
     },
   });
@@ -1532,16 +1534,16 @@ export function plugInStockCreators() {
     },
   });
   plugInCreate('stockArea', {
-    label: 'area',
+    label: 'location',
     make(t) {
       const v = SAFE.text(t, 40);
       if (!v) return '';
       const A = (state.stockAreas = Array.isArray(state.stockAreas) ? state.stockAreas : []);
       const was = A.find((x) => x.toLowerCase() == v.toLowerCase());
       if (!was) A.push(v);
-      audit('Stock-take area added', v, '');
+      audit('Location added', v, '');
       store();
-      toast('Area ' + v + ' added');
+      toast('Location ' + v + ' added');
       return was || v;
     },
   });

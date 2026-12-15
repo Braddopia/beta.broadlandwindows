@@ -11,7 +11,18 @@ import { html, raw } from '../../core/html.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { state } from '../../data/state.js';
-import { canUndo, hasLoc, isLow, isMove, key, moveRow, normCode, products, stkId, unitLabel } from '../../domain/stock.js';
+import {
+  canUndo,
+  isLow,
+  whereOf,
+  isMove,
+  key,
+  moveRow,
+  normCode,
+  products,
+  stkId,
+  unitLabel,
+} from '../../domain/stock.js';
 import { UNITS } from '../../config/constants.js';
 import { hex } from '../../config/colours.js';
 import { listChoices, stockLists } from '../../domain/stock-lists.js';
@@ -61,7 +72,7 @@ function pdaResults() {
     R.map((r) => {
       const st = r.stock <= 0 ? 'r' : isLow(r) ? 'y' : 'g';
       return String(
-        html`<div class="pda-hit"><div class="pda-hit-t" ${raw(rowClick('viewItem', key(r)))}><span><b>${r.item}</b><small>${r.pid}${r.desc ? ' · ' + r.desc : ''}</small><small>${hasLoc(r) ? r.location : 'No location'}</small></span><span class="pda-n ${st}"><b>${r.stock}</b><small>${unitLabel(r)}</small></span></div><div class="pda-hit-a"><button type="button" class="pda-s g" ${raw(onClick('stockForm', 'add', key(r)))}>+ Add</button><button type="button" class="pda-s r" ${raw(onClick('stockForm', 'remove', key(r)))}>− Remove</button></div></div>`
+        html`<div class="pda-hit"><div class="pda-hit-t" ${raw(rowClick('viewItem', key(r)))}><span><b>${r.item}</b><small>${r.pid}${r.desc ? ' · ' + r.desc : ''}</small><small>${whereOf(r) || 'No location'}</small></span><span class="pda-n ${st}"><b>${r.stock}</b><small>${unitLabel(r)}</small></span></div><div class="pda-hit-a"><button type="button" class="pda-s g" ${raw(onClick('stockForm', 'add', key(r)))}>+ Add</button><button type="button" class="pda-s r" ${raw(onClick('stockForm', 'remove', key(r)))}>− Remove</button></div></div>`
       );
     }).join('') + more
   );
@@ -163,7 +174,8 @@ function dmgSync(from) {
       if (!$('#f_cInName').value) setBox('cInName', clean(S[0].cInName));
       if (!$('#f_cOutName').value) setBox('cOutName', clean(S[0].cOutName));
       msg = S[0].item + (S[0].desc ? ' · ' + S[0].desc : '');
-    } else if (S.length > 1 && !id.value) msg = S.length + ' products have this code: type the Stock ID or pick the colours';
+    } else if (S.length > 1 && !id.value)
+      msg = S.length + ' products have this code: type the Stock ID or pick the colours';
   }
   const fresh = isNewCode(SAFE.code(cd.value)) && !pidOf(id.value);
   document.querySelectorAll('#mbox .ff.dmg-new').forEach((w) => (w.hidden = !fresh));
@@ -194,7 +206,7 @@ export function pdaDamage() {
       { k: 'unit', l: 'Unit', t: 'select', o: ['', ...UNITS], w: 'dmg-new', star: 1 },
       { k: 'length', l: 'Length', max: 12, w: 'dmg-new', ph: 'e.g. 6.5M, or leave empty' },
       { k: 'supplier', l: 'Supplier', t: 'select', o: SUPN(''), w: 'dmg-new' },
-      { k: 'location', l: 'Location', t: 'select', o: listChoices(L.locs, ''), w: 'dmg-new' },
+      { k: 'location', l: 'Sub area', t: 'select', o: listChoices(L.locs, ''), w: 'dmg-new' },
       { k: 'job', l: 'Job number', req: 1, max: 30, combo: 'jobs' },
       { k: 'qty', l: 'How many are damaged', t: 'number', req: 1, min: 1, max: 1000, dp: 0 },
       { k: 'why', l: 'What is wrong', t: 'area', req: 1, max: 300, ph: 'e.g. glass cracked, frame scratched' },
@@ -223,10 +235,10 @@ export function pdaDamage() {
         const desc = SAFE.text(o.desc, 160),
           unit = UNITS.includes(o.unit) ? o.unit : '',
           length = SAFE.text(o.length, 12).toUpperCase();
-        if (!desc) return fieldErr($('#f_desc'), 'A new product needs its description'), false;
-        if (!unit) return fieldErr($('#f_unit'), 'A new product needs its unit'), false;
+        if (!desc) return (fieldErr($('#f_desc'), 'A new product needs its description'), false);
+        if (!unit) return (fieldErr($('#f_unit'), 'A new product needs its unit'), false);
         if (/M$/.test(length) && (!cIn || !cOut))
-          return fieldErr($(cIn ? '#f_cOutName' : '#f_cInName'), 'A length in metres needs both colours'), false;
+          return (fieldErr($(cIn ? '#f_cOutName' : '#f_cInName'), 'A length in metres needs both colours'), false);
         made = moveRow(
           {
             pid: stkId(),

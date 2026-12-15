@@ -10,7 +10,7 @@ test('Stock Lists: an administrator adds a location and links a colour code; pro
   await expect(app.page.locator('#mbox h2')).toHaveText('Stock Lists');
   /* the stock sheet's locations and groups are there to start with */
   await expect(app.page.locator('#mbox .sl-list input').first()).toHaveValue('Door Locks');
-  await app.page.click('#mbox button:has-text("+ Add Location")');
+  await app.page.click('#mbox button:has-text("+ Add Sub Area")');
   await app.page.locator('#mbox .sl-r input').last().fill('Bench 2');
   await app.page.click('#mbox .sl-tabs button:has-text("Product Groups")');
   // the sheet's seven, plus Profiles from the sample stock

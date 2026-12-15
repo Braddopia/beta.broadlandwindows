@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.67",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Location And Sub Area",
+          "d": "What was the stock-take area is now each product's Location (Red Container, BTSS-01), and what was its location is now its Sub Area, the spot there (R13). They read together as Red Container > R13: in one Location column on Products, at the top of the product window, and in reports. Stock Take still counts by Location. Nothing saved has changed, only the names."
+        }
+      ]
+    },
+    {
       "version": "19.18.66",
       "date": "2026-12-15",
       "notes": [

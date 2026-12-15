@@ -58,7 +58,7 @@ test('stock take, manager: system figures shown, rows like Inventory, up and dow
   await expect(p.locator('#main .tk-t thead th')).toContainText([
     'ID',
     'Item',
-    'Location',
+    'Sub Area',
     'Colours',
     'Unit',
     'In Stock',

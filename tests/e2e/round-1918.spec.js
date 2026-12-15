@@ -33,7 +33,16 @@ test('inventory reports: the stock list says where and how many; supplier only o
     return w.evaluate(() => [...document.querySelectorAll('th')].map((t) => t.textContent.trim()));
   };
   const plain = await run('all');
-  expect(plain.slice(0, 8)).toEqual(['Stock ID', 'Location', 'Area', 'Item', 'Description', 'Unit', 'Colours', 'Qty']);
+  expect(plain.slice(0, 8)).toEqual([
+    'Stock ID',
+    'Location',
+    'Sub Area',
+    'Item',
+    'Description',
+    'Unit',
+    'Colours',
+    'Qty',
+  ]);
   expect(plain).not.toContain('Supplier');
   expect(plain).not.toContain('Cost');
   const det = await run('all', true);

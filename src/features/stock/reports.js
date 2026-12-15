@@ -10,6 +10,7 @@ import {
   areaOf,
   colTxt,
   hasLoc,
+  whereOf,
   isLow,
   isMove,
   key,
@@ -90,7 +91,7 @@ export function prodReport(k, detailed) {
     ),
     reqs = rows.filter((x) => x.type == 'request');
   /* where it is kept, big, before anything else */
-  const where = `<div class="where"><small>Where It Is Kept</small><b>${esc(loc || area || 'Not set yet')}</b>${loc && area ? `<span>Stock-take area ${esc(area)}</span>` : ''}<em>${esc(r.stock + ' ' + u)} in stock</em></div>`;
+  const where = `<div class="where"><small>Where It Is Kept</small><b>${esc(whereOf(r) || 'Not set yet')}</b><em>${esc(r.stock + ' ' + u)} in stock</em></div>`;
   printDoc(
     r.item,
     [r.desc, r.length, colTxt(r)].filter((x) => x && x != '-').join(', '),
@@ -102,8 +103,8 @@ export function prodReport(k, detailed) {
       ['Length', r.length],
       ['Colour In (B)', r.cInName],
       ['Colour Out (A)', r.cOutName],
-      ['Location', loc || 'Not set'],
-      ['Stock-Take Area', area],
+      ['Location', area || 'Not set'],
+      ['Sub Area', loc || '-'],
       ...(det
         ? [
             ['Supplier', r.supplier || 'Not set'],
@@ -180,15 +181,15 @@ export function invRep(k, btn) {
           ['find', 'Find It On The Factory Floor', 1, 'Every item A to Z with where it is kept and how many'],
           ['sel', 'Selected Items (' + n + ')', n],
           ['all', 'Full Stock List', 1],
-          ['area', 'By Stock-Take Area', 1],
+          ['area', 'By Location', 1],
           ['sup', 'By Supplier', 1],
-          ['loc', 'By Location', 1],
+          ['loc', 'By Sub Area', 1],
         ],
       ],
       [
         'Money',
         [
-          ['val', 'Valuation By Area', Ad, 'Value of every area and the company total'],
+          ['val', 'Valuation By Location', Ad, 'Value of every location and the company total'],
           ['supcost', 'Cost By Supplier', Ad, 'What is held from each supplier, biggest first'],
           ['dead', 'Not Moved In 6 Months', Ad, 'Money tied up in stock nobody is using'],
         ],
@@ -275,14 +276,14 @@ export function invRun(sc) {
     title = 'Stock By Supplier';
     sub = 'Grouped by supplier';
   } else if (sc == 'loc') {
-    title = 'Stock By Location';
-    sub = 'Grouped by location';
+    title = 'Stock By Sub Area';
+    sub = 'Grouped by sub area';
   }
   closeModal();
   if (EXTRA[sc]) return EXTRA[sc](P, ref);
   if (sc == 'area') {
-    title = 'Stock By Area';
-    sub = 'Grouped by stock-take area';
+    title = 'Stock By Location';
+    sub = 'Grouped by location';
   }
   if (sc == 'req') {
     const R = state.items.filter((r) => r.type == 'request');
@@ -317,11 +318,11 @@ export function invRun(sc) {
   }
   /* (v19.18.4, the owner's choice) a stock list says where each thing is and how many: location, area, item, length,
      colours and quantity. Supplier, reorder level and money only on a Detailed report. */
-  const where = (r) => [hasLoc(r) ? r.location : '', areaOf(r) != 'No Area' ? areaOf(r) : ''].filter(Boolean),
+  const where = (r) => [whereOf(r)].filter(Boolean),
     hd = [
       'Stock ID',
       'Location',
-      'Area',
+      'Sub Area',
       'Item',
       'Description',
       'Unit',
@@ -331,8 +332,8 @@ export function invRun(sc) {
     ],
     row = (r) => [
       r.pid,
-      hasLoc(r) ? r.location : '-',
       areaOf(r) != 'No Area' ? areaOf(r) : '-',
+      hasLoc(r) ? r.location : '-',
       r.item,
       r.desc || '',
       unitLabel(r),
@@ -459,20 +460,20 @@ const EXTRA = {
           total ? Math.round((sum(L, val) / total) * 100) + '%' : '-',
         ];
       }).filter((r) => r[1]);
-    printDoc('Stock Valuation By Area', 'Quantity in stock × cost each', [], [], {
+    printDoc('Stock Valuation By Location', 'Quantity in stock × cost each', [], [], {
       kind: 'Stock Report',
       ref,
       sign: true,
       kpis: [
         ['Company Value', money(total)],
-        ['Areas', A.length],
+        ['Locations', A.length],
         ['Lines', P.length],
         ['No Cost Set', P.filter((r) => r.stock > 0 && !(+r.cost > 0)).length],
       ],
       tables: [
         {
-          t: 'Value By Area',
-          h: ['Area', 'Lines', 'Units', 'Value', 'Share'],
+          t: 'Value By Location',
+          h: ['Location', 'Lines', 'Units', 'Value', 'Share'],
           r: [...rows, ['Total', P.length, sum(P, (r) => +r.stock || 0), money(total), '100%']],
         },
         {
@@ -482,7 +483,7 @@ const EXTRA = {
         },
         {
           t: 'Most Valuable Lines',
-          h: ['Stock ID', 'Item', 'Area', 'Qty', 'Cost', 'Value'],
+          h: ['Stock ID', 'Item', 'Location', 'Qty', 'Cost', 'Value'],
           r: P.slice()
             .sort((a, b) => val(b) - val(a))
             .slice(0, 25)
@@ -490,7 +491,7 @@ const EXTRA = {
         },
         {
           t: 'In Stock With No Cost (value counted as £0)',
-          h: ['Stock ID', 'Item', 'Area', 'Qty'],
+          h: ['Stock ID', 'Item', 'Location', 'Qty'],
           r: P.filter((r) => r.stock > 0 && !(+r.cost > 0)).map((r) => [r.pid, name(r), areaOf(r), qtyText(r)]),
         },
       ],
@@ -523,7 +524,7 @@ const EXTRA = {
         },
         ...G.map(([k, L]) => ({
           t: k + ' · ' + money(sum(L, val)),
-          h: ['Stock ID', 'Item', 'Area', 'Location', 'Qty', 'Cost', 'Value'],
+          h: ['Stock ID', 'Item', 'Location', 'Sub Area', 'Qty', 'Cost', 'Value'],
           r: L.slice()
             .sort((a, b) => val(b) - val(a))
             .map((r) => [
@@ -556,7 +557,7 @@ const EXTRA = {
       tables: [
         {
           t: 'Lines',
-          h: ['Stock ID', 'Item', 'Area', 'Qty', 'Value', 'Last Moved', 'Supplier'],
+          h: ['Stock ID', 'Item', 'Location', 'Qty', 'Value', 'Last Moved', 'Supplier'],
           r: L.map((r) => [
             r.pid,
             name(r),
@@ -586,7 +587,7 @@ const EXTRA = {
       tables: [
         {
           t: 'Lines',
-          h: ['Stock ID', 'Item', 'Area', 'QC', 'Condition', 'Damaged', 'Batch', 'Expiry', 'Checked', 'Notes'],
+          h: ['Stock ID', 'Item', 'Location', 'QC', 'Condition', 'Damaged', 'Batch', 'Expiry', 'Checked', 'Notes'],
           r: L.map((r) => [
             r.pid,
             name(r),
@@ -602,7 +603,7 @@ const EXTRA = {
         },
         {
           t: 'Hazardous (COSHH) Items',
-          h: ['Stock ID', 'Item', 'Area', 'Location', 'Qty'],
+          h: ['Stock ID', 'Item', 'Location', 'Sub Area', 'Qty'],
           r: P.filter((r) => r.coshh == 'Yes').map((r) => [
             r.pid,
             name(r),
@@ -629,7 +630,7 @@ const EXTRA = {
       tables: [
         {
           t: 'Lines',
-          h: ['Stock ID', 'Item', 'Area', 'Qty', 'Batch', 'Expiry'],
+          h: ['Stock ID', 'Item', 'Location', 'Qty', 'Batch', 'Expiry'],
           r: L.map((r) => [r.pid, name(r), areaOf(r), qtyText(r), r.batch || '-', r.expiry]),
         },
       ],
@@ -648,7 +649,7 @@ const EXTRA = {
       ],
       tables: areaList(L, state.stockAreas).map((a) => ({
         t: a,
-        h: ['Stock ID', 'Item', 'Location', 'Qty', 'Last Counted'],
+        h: ['Stock ID', 'Item', 'Sub Area', 'Qty', 'Last Counted'],
         r: L.filter((r) => areaOf(r) == a).map((r) => [
           r.pid,
           name(r),
@@ -690,7 +691,7 @@ const EXTRA = {
       tables: [
         {
           t: 'Per Product (most used first)',
-          h: ['Stock ID', 'Item', 'Area', 'In', 'Out', 'Moves', ...(Ad ? ['Value Out'] : [])],
+          h: ['Stock ID', 'Item', 'Location', 'In', 'Out', 'Moves', ...(Ad ? ['Value Out'] : [])],
           r: G.map((g) => [
             g.r.pid,
             name(g.r),
@@ -731,7 +732,7 @@ function labelH(r) {
     spec = [r.length, colTxt(r), unitOf(r)].filter((x) => x && x != '-').join(', '),
     foot = [
       on('pid') ? 'ID ' + r.pid : '',
-      on('loc') ? (hasLoc(r) ? r.location : 'No location') : '',
+      on('loc') ? whereOf(r) || 'No location' : '',
       on('supplier') ? r.supplier || '' : '',
     ]
       .filter(Boolean)

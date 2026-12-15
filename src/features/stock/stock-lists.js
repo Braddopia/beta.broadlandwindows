@@ -17,7 +17,7 @@ import { render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 
 const TABS = [
-  ['locs', 'Locations', 'Where stock is kept. Each product picks one.'],
+  ['locs', 'Sub Areas', 'The spot within a location (R13, Bay 3 Shelf B). Each product picks one.'],
   ['groups', 'Product Groups', 'What kind of product it is, for filtering and the stock value by group.'],
   ['colours', 'Colour Codes', 'Each code with the RAL colour and finish it means, e.g. KL016 is RAL 7032 Matt.'],
 ];
@@ -53,7 +53,7 @@ function draw() {
       <p class="muted">${t[2]}</p>
       ${TAB == 'colours' ? raw('<div class="sl-h" aria-hidden="true"><span></span><span>Code</span><span>RAL</span><span>Finish</span><span>Shows as</span></div>') : ''}
       <div class="sl-list">${rows}</div>
-      <button type="button" class="btn ghost sm" ${raw(onClick('listsAdd'))}>+ Add ${TAB == 'locs' ? 'Location' : TAB == 'groups' ? 'Group' : 'Colour Code'}</button>
+      <button type="button" class="btn ghost sm" ${raw(onClick('listsAdd'))}>+ Add ${TAB == 'locs' ? 'Sub Area' : TAB == 'groups' ? 'Group' : 'Colour Code'}</button>
       <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="listsSave">Save Lists</button></div>`),
     'md'
   );

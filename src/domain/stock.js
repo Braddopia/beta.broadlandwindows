@@ -50,6 +50,11 @@ export const ro = (r) => (r.reorder == null || r.reorder === '' ? LOW : +r.reord
 export const reorderQty = (r) => +r.reorderQty || Math.max(ro(r) * 2 - r.stock, 1);
 export const isLow = (r) => r.stock < ro(r);
 export const hasLoc = (r) => r.location && r.location != '-';
+/** (v19.18.67, the owner's rule) a product's Location is where it is counted at stock take (the "area": Red Container)
+    and its Sub Area the spot there (the "location": R13); the data keeps its old names */
+export const hasArea = (r) => !!(r.area && r.area != '-');
+/** where a product is kept, as it reads everywhere: "Red Container > R13", "Red Container", or "R13" */
+export const whereOf = (r) => [hasArea(r) ? r.area : '', hasLoc(r) ? r.location : ''].filter(Boolean).join(' > ');
 export const unitOf = (r) => (UNITS.includes(r.unit) ? r.unit : 'Each');
 /** the Unit column: stock kept in lengths shows its length (6.5M), pairs show Pairs, everything else PCS */
 export function unitLabel(r) {
