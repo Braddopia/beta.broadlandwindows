@@ -17,6 +17,7 @@ test('Add Stock: a code already in Inventory, picked colours, makes a new produc
   await app.call('itemWindow', 'add');
   const P = app.page;
   await P.locator('#f_item').pressSequentially(x.item);
+  await P.locator('#iePick [data-act=iePickProd]').first().click();
   await expect(P.locator('#f_pid')).toHaveValue(x.pid);
   await expect(P.locator('#iePick')).toContainText('found, adding to it');
   // the colour picked the way the colour window picks it (no typing): the window follows
@@ -26,10 +27,13 @@ test('Add Stock: a code already in Inventory, picked colours, makes a new produc
   });
   await expect(P.locator('#f_pid')).not.toHaveValue(x.pid);
   const newPid = await P.locator('#f_pid').inputValue();
+  // (v19.18.65) the product found first gave its supplier; the new one is filled in for itself
+  await expect(P.locator('#f_supplier')).toHaveValue('');
+  await P.selectOption('#f_supplier', { index: 1 });
+  await P.selectOption('#f_material', 'Aluminium');
   await P.fill('#f_qty', '2');
   await P.click('#mbox [data-act=ieSave]');
-  // a second product with the same code is asked about first
-  await P.click('.aski-a [data-a="1"]');
+  await expect(P.locator('.toast')).toContainText('Added 2');
   const r = await app.run(
     ([pid, np]) => ({
       old: prod(pid).stock,
@@ -56,6 +60,7 @@ test('Add Stock: New Product With This Code clears the length and colours and gi
   await app.call('itemWindow', 'add');
   const P = app.page;
   await P.locator('#f_item').pressSequentially(x.item);
+  await P.locator('#iePick [data-act=iePickProd]').first().click();
   await expect(P.locator('#f_pid')).toHaveValue(x.pid);
   await P.click('#iePick [data-act=ieNewSame]');
   await expect(P.locator('#f_pid')).not.toHaveValue(x.pid);

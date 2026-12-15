@@ -14,7 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-64 (latest)
+## Added in v19.18.63-65 (latest)
+
+- **v19.18.65 (the owner's rule):** Add Stock no longer auto-picks a product by its code. A code already in Inventory
+  fills only description and notes (`CODE_FILL`); the products with it are listed at the top to pick. Boxes filled
+  from a matched product are emptied again (`unfill`) once it no longer matches. Add no longer asks "Make a new
+  product line?". Saving in Edit redraws the product window underneath (notes showed stale). Test: `round-191865`.
 
 - **v19.18.64 (the owner's request):** Add Stock shows every box Edit does. `IE_HIDE.add` is gone; ordering, QC and
   notes were already saved by `ieSave` for add. Test: `tests/e2e/round-191864.spec.js`.

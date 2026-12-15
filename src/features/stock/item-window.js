@@ -494,7 +494,10 @@ export function itemWindow(mode, k, pre) {
           setPhotoList(pphotos(ex.pid).slice(), ieDraw);
           ieDraw();
         }
-      } else if (!ex) ieKey = null;
+      } else if (!ex) {
+        if (ieKey && mode == 'add') unfill();
+        ieKey = null;
+      }
       ieStats();
     };
     ['item', 'length', 'cInName', 'cOutName', 'area'].forEach((i) => {
@@ -748,6 +751,10 @@ export function ieSave() {
     );
     store();
     closeModal();
+    /* (v19.18.65, the owner's report) back in this product's own window, it is drawn again with what was just saved
+       (notes and all), not left as it was before Edit */
+    const back = $('#modal.open #mbox > .ie-h') && $('#mbox #f_pid');
+    if (back && (back.value == k || back.value == np)) itemWindow('view', np);
     render();
     toast(nm + ' saved');
     return;
@@ -767,7 +774,8 @@ export function ieSave() {
   }
   /* the code is in stock but nothing matches this length, colours and area: a second line is made only when meant */
   const same = ex ? [] : products().filter((p) => normCode(p.item) == normCode(o.item));
-  if (!ex && same.length && !ieNewOk) {
+  /* (v19.18.65) Add Stock lists the products with this code at the top, so saving a new one does not ask again */
+  if (!ex && same.length && !ieNewOk && kind != 'add') {
     askIn(
       'Make a new product line?',
       o.item +
@@ -1060,9 +1068,25 @@ const FILL = {
 };
 /* what a box holds before anyone types in it */
 const UNTOUCHED = { reorder: '0', reorderQty: '0', isBar: 'No' };
+/* what a code already in Inventory gives a new product in Add Stock */
+const CODE_FILL = { desc: FILL.desc, notes: (x) => x.notes || '' };
 function fillFrom(ex) {
   if (ieMode != 'add' && ieMode != 'request') return;
-  Object.entries(FILL).forEach(([k, f]) => {
+  fillBoxes(ex, FILL);
+}
+/** (v19.18.65) the product matched before is no longer the one in the window: the boxes it filled in (and nobody
+    changed since) are emptied again, so a new product never keeps its location, supplier or settings */
+function unfill() {
+  if (ieMode != 'add') return;
+  Object.keys(FILL).forEach((k) => {
+    const e = $('#f_' + k);
+    if (!e || k == 'desc' || e.dataset.fill === undefined || e.value !== e.dataset.fill) return;
+    e.value = UNTOUCHED[k] || '';
+    delete e.dataset.fill;
+  });
+}
+function fillBoxes(ex, F) {
+  Object.entries(F).forEach(([k, f]) => {
     const e = $('#f_' + k);
     if (!e) return;
     const was = e.dataset.fill,
@@ -1100,10 +1124,17 @@ function removePick(ex, code, msg) {
     L = c ? products().filter((p) => normCode(p.item) == c || normCode(p.pid) == c) : [];
   /* one product has this code: it is picked. (v19.18.30) Again each time a different code is typed (it was only the
      first time), but not again for the same code, so a new length or colour typed when adding is kept */
-  if (!ex && L.length == 1 && el.dataset.auto != c) {
+  if (rm && !ex && L.length == 1 && el.dataset.auto != c) {
     el.dataset.auto = c;
     iePickProd(L[0].pid);
     return true;
+  }
+  /* (v19.18.65, the owner's rule) Add Stock: a code already in Inventory gives only its description and notes (each
+     can still be changed or taken out); its colours, length, Stock ID and the rest are filled in for the new product,
+     or one of the products listed is picked to add stock to it */
+  if (!rm && !ex && L.length && el.dataset.auto != c) {
+    el.dataset.auto = c;
+    fillBoxes(L[0], CODE_FILL);
   }
   if (ex && rm) {
     ['desc', 'location'].forEach((k) => {
@@ -1132,7 +1163,7 @@ function removePick(ex, code, msg) {
             : ''
         )}`
       : L.length
-        ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one, or give a new length, colour or area'}</b>${L.slice(0, 12).map(btn)}`
+        ? html`<b>${rm ? 'Pick the product' : 'Already in Inventory: pick one to add stock to it, or fill in the rest for a new product'}</b>${L.slice(0, 12).map(btn)}`
         : rm && ((msg && msg.trim()) || c)
           ? html`<span class="muted">${msg && msg.trim() ? msg : 'No product has this code'}</span>`
           : ''

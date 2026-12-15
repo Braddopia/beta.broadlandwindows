@@ -19,7 +19,8 @@ test('Add Stock from the top: an existing code is picked, and adding to it keeps
   expect(before.reorder).toBe(6);
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', before.item);
-  // only one product has this code, so it is picked straight away
+  // (v19.18.65) it is listed at the top and picked from there to add stock to it
+  await p.locator('#iePick [data-act=iePickProd]').first().click();
   await expect(p.locator('#iePick')).toContainText('adding to it');
   await expect(p.locator('#f_pid')).toHaveValue('0004');
   // the panel beside the photo shows the product, not "New Product"
@@ -47,6 +48,7 @@ test('Add Stock from the top to a profile keeps it in the Cutting Optimiser', as
   expect(was[0]).toBeTruthy();
   await p.click('#main .head button:has-text("Add Stock")');
   await p.fill('#f_item', 'KL010');
+  await p.locator('#iePick [data-act=iePickProd]').first().click();
   await expect(p.locator('#f_pid')).toHaveValue('0002');
   await expect(p.locator('#f_material')).toHaveValue('Aluminium');
   await p.click('#mbox [data-act=ieSave]');

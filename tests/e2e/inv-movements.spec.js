@@ -93,7 +93,9 @@ test('a request typed by item code is for the product in stock, and goes request
   expect(await app.run(() => products().length)).toBe(p.n);
 });
 
-test('Add Stock for a code in stock with a new length asks before making a second line', async ({ app }) => {
+test('Add Stock for a code in stock with a new length makes a second line (listed at the top, not asked)', async ({
+  app,
+}) => {
   const page = app.page;
   await app.role('staff');
   await app.go('stock');
@@ -104,18 +106,16 @@ test('Add Stock for a code in stock with a new length asks before making a secon
   await app.call('stockForm', 'add');
   await page.fill('#f_item', p.item);
   await page.locator('#f_item').dispatchEvent('input');
-  await expect(page.locator('#f_pid')).toHaveValue(p.pid);
+  await expect(page.locator('#f_pid')).not.toHaveValue(p.pid);
+  await expect(page.locator('#iePick')).toContainText('Already in Inventory');
   /* change the length: no product matches now */
   await page.selectOption('#f_unit', 'PCS');
   await page.locator('#f_unit').dispatchEvent('change');
   await page.fill('#f_length', '99');
   await page.locator('#f_length').dispatchEvent('input');
+  // a new product is filled in for itself, supplier included
+  await page.selectOption('#f_supplier', { index: 1 });
   await page.click('#mbox [data-act=ieSave]');
-  await expect(page.locator('.aski')).toContainText('Make a new product line?');
-  await page.click('.aski [data-a="0"]');
-  expect(await app.run(() => products().length)).toBe(p.n);
-  await page.click('#mbox [data-act=ieSave]');
-  await page.click('.aski [data-a="1"]');
   await expect(page.locator('#toast')).toContainText('Added 1');
   expect(await app.run(() => products().length)).toBe(p.n + 1);
 });

@@ -15,7 +15,8 @@ test('phone: scrolling the colours runs from KL into SEN then CWD, and the range
   // every range is in the list, none hidden
   expect(await w.locator('.sw:visible').count()).toBe(56);
   await expect(w).toHaveAttribute('data-g', 'KL');
-  const top = (r) => row.evaluate((e, r) => e.querySelector(`.sw[data-g=${r}]`).offsetTop - e.querySelector('.sw').offsetTop, r);
+  const top = (r) =>
+    row.evaluate((e, r) => e.querySelector(`.sw[data-g=${r}]`).offsetTop - e.querySelector('.sw').offsetTop, r);
   await row.evaluate((e, y) => (e.scrollTop = y + 30), await top('SEN'));
   await expect(w).toHaveAttribute('data-g', 'SEN');
   await expect(w.locator('.sgt.on')).toHaveText('SEN');

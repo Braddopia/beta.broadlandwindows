@@ -1,6 +1,30 @@
 {
   "releases": [
     {
+      "version": "19.18.65",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Same Code, New Product",
+          "d": "In Add Stock, a code already in Inventory now gives only its description and notes (change or delete them if they don't fit). Its colours, length, Stock ID, location, supplier and settings are no longer copied, so another colour of the same profile is a new product. To add stock to the existing one, pick it from the list at the top."
+        },
+        {
+          "t": "Notes Show Straight Away",
+          "d": "Notes saved in Edit now show at once in the product window, with no need to close and reopen it."
+        }
+      ]
+    },
+    {
+      "version": "19.18.64",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Add a Product in One Go",
+          "d": "Add Stock now shows every box Edit does: reorder quantity, lead time, paint charge, the quality check and product notes. A new product is filled in once, with no need to add it and then edit it."
+        }
+      ]
+    },
+    {
       "version": "19.18.64",
       "date": "2026-12-15",
       "notes": [
