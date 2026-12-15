@@ -14,11 +14,11 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-67 (latest)
+## Added in v19.18.63-68 (latest)
 
 - **v19.18.67 (the owner's rule):** on screen, a product's `area` is its **Location** (where stock take counts it) and
   its `location` is its **Sub Area** (R13). The data keeps the old field names. `whereOf(r)` in `domain/stock.js`
-  gives "Red Container > R13"; Products has one Location column (sorts by `area`). Stock Lists' "Locations" tab is
+  gives "Red Container > R13"; Products shows Location and Sub Area as two columns (v19.18.68, the owner's choice). Stock Lists' "Locations" tab is
   "Sub Areas". The Excel stock sheets (export/import) keep their old column names so older files still import.
 
 - **v19.18.66 — the owner's real stock is built in** (`src/data/real-stock.json` v2, from their backup of 15 Dec 2026:

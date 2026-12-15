@@ -116,12 +116,13 @@ test('Inventory columns (v19.13): ID, Item, Stock with its unit, Location, Colou
     )
   );
   // v19.18.26: Location and Area each have a column; Description shows on screens wider than 1500
-  // v19.18.67 (the owner's rule): one Location column, the stock-take area then its sub area
-  expect(th.slice(1, 10)).toEqual([
+  // v19.18.68 (the owner's choice): Location (the stock-take area) and Sub Area in their own columns
+  expect(th.slice(1, 11)).toEqual([
     'ID',
     'Item',
     'Stock',
     'Location',
+    'Sub Area',
     'Colours',
     'Description',
     'Cost',

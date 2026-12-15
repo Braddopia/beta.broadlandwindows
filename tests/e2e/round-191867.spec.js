@@ -2,7 +2,7 @@
 // Sub Area the spot there (R13); they read together as "Red Container > R13".
 const { test, expect } = require('../helpers');
 
-test('Location then Sub Area in the product window; the list shows "Red Container > R13"', async ({ app }) => {
+test('Location then Sub Area in the product window and in their own columns on the list', async ({ app }) => {
   await app.role('beta');
   await app.go('stock');
   const P = app.page;
@@ -13,7 +13,9 @@ test('Location then Sub Area in the product window; the list shows "Red Containe
     return x.pid;
   });
   const row = P.locator('#main .t-inv tbody tr', { has: P.locator(`code:text-is("${pid}")`) });
-  await expect(row.locator('td.i-loc')).toHaveText('Red Container > R13');
+  // (v19.18.68, the owner's choice) the list keeps two evenly spaced columns
+  await expect(row.locator('td.i-loc')).toHaveText('Red Container');
+  await expect(row.locator('td.i-area')).toHaveText('R13');
   await app.call('editItem', pid);
   const labels = await P.locator('#mbox fieldset:has(#f_area) label').allInnerTexts();
   const i = labels.findIndex((t) => /^Location/.test(t)),

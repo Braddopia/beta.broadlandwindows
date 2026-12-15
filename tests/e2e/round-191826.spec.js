@@ -30,8 +30,9 @@ test('Movements: In green with +, Out red with -, the stock before -> after; Pro
 }) => {
   await app.role('beta');
   await app.go('stock');
-  // (v19.18.67) one Location column: "Red Container > R13"
+  // (v19.18.68) Location and Sub Area columns
   await expect(app.page.locator('#main .t-inv thead th.i-loc')).toHaveText(/Location/);
+  await expect(app.page.locator('#main .t-inv thead th.i-area')).toHaveText(/Sub Area/);
   await app.run(() => setUI('inv.v', 'moves'));
   const add = app.page.locator('#main .t-mov tr.m-in').first();
   await expect(add.locator('.m-pill.in')).toHaveText(/^In \+\d+/);

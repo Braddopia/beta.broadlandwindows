@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.68",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Location And Sub Area Columns",
+          "d": "Products shows Location and Sub Area in their own evenly spaced columns again, Location first."
+        }
+      ]
+    },
+    {
       "version": "19.18.67",
       "date": "2026-12-15",
       "notes": [
