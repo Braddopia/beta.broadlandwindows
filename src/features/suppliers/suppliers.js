@@ -2,10 +2,11 @@
 import { SUPCAT } from '../../config/constants.js';
 import { onClick } from '../../core/actions.js';
 import { fd, today } from '../../core/dates.js';
-import { esc } from '../../core/dom.js';
+import { $, esc } from '../../core/dom.js';
 import { initials, lines, m0, sum } from '../../core/format.js';
 import { svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
+import { shortId } from '../../core/ids.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -206,9 +207,11 @@ export function supFromContact(oldCo, c) {
   audit('Supplier updated from contact book', s.name, '');
 }
 export function contactFromSup(oldName, s) {
-  const c = conOf(oldName) || conOf(s.name);
-  if (!c) return;
+  let c = conOf(oldName) || conOf(s.name);
+  /* (v19.18.62) a supplier made from the Inventory window had no Contact Book card: it gets one now */
+  if (!c) c = repos.contacts.add({ id: shortId('K'), co: s.name, type: 'Supplier', name: '', phones: [] });
   c.co = s.name;
+  if (s.cat && SUPCAT.includes(s.cat)) c.cat = s.cat;
   if (s.contact) c.name = s.contact;
   if (s.role) c.role = s.role;
   c.email = s.email || '';
@@ -235,6 +238,16 @@ export const NEWCO = '+ Add a new company';
 export function plugSuppliersIn() {
   plugInForms({ newCompany: { value: NEWCO, open: supNewCo } });
 }
+/** (v19.18.62) what a new supplier takes from its Contact Book card, so nothing is typed twice */
+function fromContact(name) {
+  const c = conOf(name);
+  if (!c) return {};
+  const o = { address: [c.addr, c.town, c.pc].filter(Boolean).join(', ') };
+  if (c.cat && SUPCAT.includes(c.cat)) o.cat = c.cat;
+  if (c.web && SAFE.url(c.web)) o.url = c.web;
+  if (c.acc) o.account = c.acc;
+  return o;
+}
 export function supNewCo() {
   editContact(null, { type: 'Supplier', lines: [] }, (co) => editSup(null, co));
 }
@@ -249,7 +262,7 @@ export function editSup(i, pre) {
       return;
     }
   }
-  const x = i == null ? (pre ? { name: pre } : {}) : state.suppliers[i] || {},
+  const x = i == null ? (pre ? { name: pre, ...fromContact(pre) } : {}) : state.suppliers[i] || {},
     AV = state.contacts
       .filter(
         (c) =>
@@ -264,9 +277,24 @@ export function editSup(i, pre) {
     /* (v19.18.31, the owner's request) a new supplier's discounts start at 0 */
     v: i == null ? { discProfile: 0, discComp: 0, disc: 0, ...x } : { ...x },
     edit: i != null,
+    /* (v19.18.62, the owner's request) a new supplier can go straight to any step (discounts are on Account) and be
+       saved once the company and what they supply are picked */
+    free: i == null,
     steps: [
       {
         t: 'Company',
+        /* (v19.18.62) picking a company fills in what the Contact Book already knows */
+        after: () => {
+          const n = $('#f_name');
+          if (n && i == null)
+            n.addEventListener('change', () => {
+              const f = fromContact(n.value);
+              for (const k of ['cat', 'address', 'url']) {
+                const e = $('#f_' + k);
+                if (e && f[k] && (!e.value || k == 'address')) e.value = f[k];
+              }
+            });
+        },
         d:
           i == null
             ? 'Pick the supplier from the contact book.'
@@ -410,10 +438,12 @@ export function editSup(i, pre) {
           return 'Opening the contact form';
         }
         if (!v.name) return 'Pick a supplier from the contact book';
-        const cc = conOf(v.name);
+        /* (v19.18.62) a supplier being edited may have no Contact Book card yet (made from the Inventory window):
+           saving gives it one, so it is never stuck here */
+        const cc = conOf(v.name) || (i != null ? {} : null);
         if (!cc) return 'That company is not in the contact book';
         if (!v.cat) return 'Pick what they supply';
-        v.address = [cc.addr, cc.town, cc.pc].filter(Boolean).join(', ');
+        if (conOf(v.name)) v.address = [cc.addr, cc.town, cc.pc].filter(Boolean).join(', ');
         if (i == null) {
           if (!v.contact) v.contact = cc.name || '';
           if (!v.phone) v.phone = cc.phone || '';

@@ -11,7 +11,9 @@ import { render } from '../shell/router.js';
 import { toast } from '../toast.js';
 
 /* ---- step-by-step wizard: steps [{t,d,f:[fields], html(v)?, after(v)?} | {t,d,review:1}], v = values, check(step,v) -> error, save(v)
-   html(v): information shown above the step's boxes; after(v): runs once the step is on screen ---- */
+   html(v): information shown above the step's boxes; after(v): runs once the step is on screen
+   free: (v19.18.62) a new record whose later steps are all optional: every step can be clicked and "Save now" shows,
+   once the current step's boxes are right ---- */
 export let WZ = null;
 export function wzDel() {
   WZ.del();
@@ -45,10 +47,10 @@ export function wzDraw() {
   const revWrap = () => `<div class="wz-rev">${rev()}</div>`;
   openModal(
     `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>${esc(W.title)}</h2>
-   <div class="stp wz">${W.steps.map((x, i) => `<span class="${i <= W.st ? 'on' : ''} ${i <= W.seen || W.edit ? 'go' : ''}" ${i <= W.seen || W.edit ? onClick('wzGo', i) : ''}><i>${i < W.st ? '&#10003;' : i + 1}</i>${esc(x.t)}</span>`).join('')}</div>
+   <div class="stp wz">${W.steps.map((x, i) => `<span class="${i <= W.st ? 'on' : ''} ${i <= W.seen || W.edit || W.free ? 'go' : ''}" ${i <= W.seen || W.edit || W.free ? onClick('wzGo', i) : ''}><i>${i < W.st ? '&#10003;' : i + 1}</i>${esc(x.t)}</span>`).join('')}</div>
    <p class="muted wz-d">Step ${W.st + 1} of ${W.steps.length}: ${esc(st.d || '')}</p>
    <div class="wz-b">${st.html ? st.html(W.v) : ''}${st.review ? revWrap() : `<div class="grid">${st.f.map((f) => fieldH(f, W.v)).join('')}</div>`}</div>
-   <div class="mact">${W.del ? `<button class="btn ghost l" style="color:var(--red)" data-act="wzDel">Delete</button>` : ''}${W.st ? '<button class="btn ghost" data-act="wzStep" data-args="[-1]">Back</button>' : '<button class="btn ghost" data-act="closeModal">Cancel</button>'}${W.edit && !last ? '<button class="btn ghost" data-act="wzSave">Save now</button>' : ''}${last ? `<button class="btn green" data-act="wzSave">${esc(W.saveLabel || 'Save')}</button>` : '<button class="btn" data-act="wzStep" data-args="[1]">Next</button>'}</div>`,
+   <div class="mact">${W.del ? `<button class="btn ghost l" style="color:var(--red)" data-act="wzDel">Delete</button>` : ''}${W.st ? '<button class="btn ghost" data-act="wzStep" data-args="[-1]">Back</button>' : '<button class="btn ghost" data-act="closeModal">Cancel</button>'}${(W.edit || W.free) && !last ? '<button class="btn ghost" data-act="wzSave">Save now</button>' : ''}${last ? `<button class="btn green" data-act="wzSave">${esc(W.saveLabel || 'Save')}</button>` : '<button class="btn" data-act="wzStep" data-args="[1]">Next</button>'}</div>`,
     'md'
   );
   if (st.after) st.after(W.v);
@@ -98,7 +100,7 @@ export function wzStep(d) {
   wzDraw();
 }
 export function wzGo(i) {
-  if (i > WZ.seen && !WZ.edit) return;
+  if (i > WZ.seen && !WZ.edit && !WZ.free) return;
   if (i != WZ.st && !wzRead()) return;
   WZ.st = i;
   WZ.seen = Math.max(WZ.seen, i);

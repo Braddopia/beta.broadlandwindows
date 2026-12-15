@@ -32,8 +32,6 @@ test('item window: locks, required description, number box with its unit, notes 
   expect(cb.y + cb.height).toBeLessThan(bx.y + bx.height);
   /* a preset colour shows its RAL */
   await expect(p.locator('#f_cInName')).toHaveValue('White (RAL 9016)');
-  /* the bar length is in the Cutting choice, not a note under it */
-  await expect(p.locator('#f_isBar option[value=Yes]')).toHaveText('Yes, 6,500mm bars');
   /* emptying the description is refused */
   await p.fill('#f_desc', '');
   await p.click('#mbox [data-act=ieSave]');

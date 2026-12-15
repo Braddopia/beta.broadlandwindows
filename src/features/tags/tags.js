@@ -2,7 +2,7 @@
    the product colours inside and outside, and a red "do not damage" warning. Typed in on the left, seen as it will
    print on the right, printed one or more copies at a time. The last tags printed are kept to print again. */
 import { onClick, onEvent } from '../../core/actions.js';
-import { $, esc } from '../../core/dom.js';
+import { $, esc, keepCursor } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { CODES, SIDE, codeName, codeTip } from '../../config/colours.js';
 import { audit } from '../../data/audit.js';
@@ -241,15 +241,6 @@ export function vTags() {
 
 /* typing: read the box back and redraw only that tag's preview, so the box keeps its place */
 let saveT = 0;
-/* put a cleaned value back in the box, keeping the cursor where it was (less any characters taken out) */
-function keepCursor(el, v) {
-  if (v != el.value) {
-    const at = el.selectionStart == null ? null : Math.max(0, el.selectionStart - (el.value.length - v.length));
-    el.value = v;
-    if (at != null) el.setSelectionRange(at, at);
-  }
-  return v;
-}
 const redrawAll = (T) =>
   T.list.forEach((t, i) => {
     const pv = $('#tagPv_' + i);

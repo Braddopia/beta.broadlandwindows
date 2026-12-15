@@ -4,7 +4,7 @@ import { barLenOf } from '../../domain/barcut.js';
 import { MAX_PHOTOS, UNITS } from '../../config/constants.js';
 import { today } from '../../core/dates.js';
 import { onClick } from '../../core/actions.js';
-import { $, $$, esc } from '../../core/dom.js';
+import { $, $$, capsAsTyped, esc } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { m0, money } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
@@ -253,17 +253,6 @@ export function ieFields() {
             o: listChoices(MATERIALS, matOf(r.pid || '')).slice(1),
             sec: 'k',
           },
-          /* (v19.18.24, the owner's choice) the explanation is in the choices, not under the box */
-          {
-            k: 'isBar',
-            l: 'Cut from full bars?',
-            t: 'select',
-            o: [
-              ['No', 'No'],
-              ['Yes', 'Yes, cut from full bars'],
-            ],
-            sec: 'k',
-          },
         ]
       : []),
     ...(ieMode == 'edit' || ieMode == 'add'
@@ -406,11 +395,13 @@ export function itemWindow(mode, k, pre) {
     nc.classList.add('calc');
   }
   notesWire(r);
+  /* (v19.18.62, the owner's request) a new or edited product's code and description are typed in capitals */
+  if (mode == 'add' || mode == 'edit') ['#f_item', '#f_desc'].forEach((q) => capsAsTyped($(q)));
   qtySuffix();
   bcDeco({ diff: !!(r && r.barcode && r.barcode != r.item), val: r ? r.barcode || '' : '' });
   /* Cutting: the bar length shows only for a profile, and the "other" box only when Other is picked */
   barBoxes();
-  ['f_isBar', 'f_material', 'f_length'].forEach((id) => {
+  ['f_material', 'f_unit', 'f_length'].forEach((id) => {
     const e = $('#' + id);
     if (e) {
       e.addEventListener('change', barBoxes);
@@ -585,6 +576,12 @@ export function ieSave() {
     o = readFields(ieFields());
   if (!o) return;
   o.item = SAFE.code(o.item);
+  if (mode == 'add' || mode == 'edit') {
+    o.item = o.item.toLocaleUpperCase('en-GB');
+    /* only a description that was typed: adding stock to a product leaves its saved description as it is */
+    const was = ieKey && prod(ieKey);
+    if (o.desc && (!was || o.desc != was.desc)) o.desc = String(o.desc).toLocaleUpperCase('en-GB');
+  }
   /* the group and location come from the stock lists (or are what the product already had) */
   const was0 = ieKey && prod(ieKey);
   if (o.group && !stockLists().groups.includes(o.group) && !(was0 && was0.group == o.group)) o.group = '';
@@ -612,14 +609,7 @@ export function ieSave() {
       return;
     }
     const metres = +String(o.length || '').replace(/m$/i, '');
-    /* an empty length on a bar is asked for by the full bar check below */
-    if (
-      o.unit == BAR_UNIT &&
-      mat &&
-      mat.value == 'Aluminium' &&
-      !(metres >= 1) &&
-      (String(o.length || '').trim() || o.isBar != 'Yes')
-    ) {
+    if (o.unit == BAR_UNIT && mat && mat.value == 'Aluminium' && !(metres >= 1)) {
       fieldErr($('#f_length'), 'An aluminium profile must be at least 1 metre long');
       return;
     }
@@ -656,11 +646,9 @@ export function ieSave() {
       return;
     }
   }
-  if (o.isBar == 'Yes' && (o.material != 'Aluminium' || o.unit != BAR_UNIT)) o.isBar = 'No';
-  if (o.isBar == 'Yes' && !barLenOf(o.length)) {
-    fieldErr($('#f_length'), 'Type the full bar length here in metres, for example 6.5');
-    return;
-  }
+  /* (v19.18.62, the owner's request) no "cut from full bars?" question: an aluminium profile counted in metres is in
+     the Cutting Optimiser with its own length as the bar length (a 6.5M product gives 6500mm bars, a 4M one 4000mm) */
+  if ($('#f_material')) o.isBar = o.material == 'Aluminium' && o.unit == BAR_UNIT && barLenOf(o.length) ? 'Yes' : 'No';
   if (!o.item) {
     toast('Item code can use letters, numbers, spaces, dots, dashes and slashes');
     return;
@@ -885,23 +873,17 @@ export const matOf = (pid) => (state.prodMat || {})[pid] || ((state.cutProf || {
 function barBoxes() {
   const alu = ($('#f_material') || {}).value == 'Aluminium',
     metres = ($('#f_unit') || {}).value == BAR_UNIT,
-    e = $('#f_isBar'),
-    ff = e && e.closest('.ff'),
     mat = $('#f_material'),
     mf = mat && mat.closest('.ff');
-  if (!ff) return;
-  ff.hidden = !(alu && metres);
-  /* (v19.18.24) only a note that needs acting on shows under a box; the rest is in the choices */
-  let mh = mf && mf.querySelector('.hint');
-  if (mf && alu && !metres && !mh) {
+  if (!mf) return;
+  /* (v19.18.24) only a note that needs acting on shows under a box */
+  let mh = mf.querySelector('.hint');
+  if (alu && !metres && !mh) {
     mh = document.createElement('span');
     mh.className = 'hint';
     mf.appendChild(mh);
   }
   if (mh) mh.textContent = alu && !metres ? 'To cut it in the Cutting Optimiser, set its Unit to Meters (M)' : '';
-  const mm = barLenOf(lenStore(BAR_UNIT, ($('#f_length') || {}).value)),
-    yes = e.querySelector('option[value=Yes]');
-  if (yes) yes.textContent = mm ? 'Yes, ' + mm.toLocaleString('en-GB') + 'mm bars' : 'Yes, cut from full bars';
 }
 function linkBar(pid, o, old) {
   if (o.isBar === undefined) return;
@@ -1317,7 +1299,8 @@ function qtySuffix() {
   }
   const sx = q.parentNode.querySelector('span'),
     mm = barLenOf(lenStore(u.value, ($('#f_length') || {}).value));
-  if (sx) sx.textContent = mm ? '× ' + mLabel(mm) : unitShort({ unit: u.value });
+  /* (v19.18.62, the owner's request) a product in metres is counted in bars: no "M" in the quantity box */
+  if (sx) sx.textContent = u.value == BAR_UNIT ? '' : mm ? '× ' + mLabel(mm) : unitShort({ unit: u.value });
 }
 /** the unit shown inside the number box */
 const lenSuffix = (unit) => (unit == 'Meters (M)' ? 'M' : unit == 'PCS' ? 'pcs' : '');

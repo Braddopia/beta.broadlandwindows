@@ -77,7 +77,8 @@ test('Remove starts empty with its unit; a request keeps the colours and can ask
   await app.go('stock');
   await app.call('stockForm', 'remove', '0006');
   await expect(p.locator('#f_qty')).toHaveValue('');
-  await expect(p.locator('.ie-sfx:has(#f_qty) > span')).toHaveText('M');
+  // (v19.18.62, the owner's request) a product in metres is counted in bars: no M in the quantity box
+  await expect(p.locator('.ie-sfx:has(#f_qty) > span')).toHaveText('');
   await app.closeAll();
   await app.call('stockForm', 'request', '0002');
   await expect(p.locator('#f_cInName')).toHaveAttribute('readonly', '');

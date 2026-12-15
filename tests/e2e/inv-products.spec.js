@@ -179,5 +179,5 @@ test('a Standard User edits a product: saved, logged, kept after a reload; code,
   await p.reload();
   await p.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
   const r = await product(app, '0005');
-  expect([r.desc, r.stock, r.area]).toEqual(['Window cill 150mm, sample', 7, 'BTSS-02']);
+  expect([r.desc, r.stock, r.area]).toEqual(['WINDOW CILL 150MM, SAMPLE', 7, 'BTSS-02']);
 });

@@ -14,7 +14,23 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.60-61 (latest)
+## Added in v19.18.62 (latest)
+
+- **Product window (the owner's requests):**
+  - The item code and description are put into capitals as they are typed, in Add and Edit, and saved in capitals.
+    This uses `capsAsTyped()` / `keepCursor()` in `core/dom.js`, which `tags.js` now uses too.
+  - For a product in Meters (M), the Quantity box shows no suffix, because the quantity is a count of bars. The
+    Length box keeps its M.
+  - The "Cut from full bars?" box (`isBar`) is gone. `ieSave` sets `o.isBar` itself: Aluminium + Meters (M) + a
+    length means the product is in the Cutting Optimiser with its own length as the bar length (4M gives 4000mm).
+- **Suppliers:**
+  - A supplier made from the Inventory window has no Contact Book card. Editing it used to stop at step 1 ("not in
+    the contact book", with the name box locked). Now step 1 lets it through, and `contactFromSup()` makes the card.
+  - A new supplier is pre-filled from its contact (`fromContact()`: what they supply, address, website, account).
+  - The wizard has a new `free` option: every step tab can be clicked and Save Now shows. The supplier form uses it.
+- Tests: `tests/e2e/round-191862.spec.js`.
+
+## Added in v19.18.60-61
 
 - **Real stock built into the app until the online database (the owner's request, 15 Dec 2026).**
   - The owner clears the sample data with Admin Console, Testing Tools, **Clear Sample Stock & Suppliers**

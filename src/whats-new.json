@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "19.18.62",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Product Codes and Descriptions in Capitals",
+          "d": "When you add or edit a product, the item code and description now show in capitals as you type, the same as Job Stock Tags."
+        },
+        {
+          "t": "Quantity Is a Count of Bars",
+          "d": "For a product in metres, the Quantity box no longer shows M inside it: it is just how many bars."
+        },
+        {
+          "t": "No More Cut From Full Bars Question",
+          "d": "An aluminium profile counted in metres now goes into the Cutting Optimiser by itself, using its own length as the bar length. A 6.5M bar is 6,500mm; a 4M bar is 4,000mm."
+        },
+        {
+          "t": "Suppliers No Longer Stuck on Step 1",
+          "d": "A supplier added from the Inventory window can now be filled in on the Suppliers page; it gets its Contact Book card when saved. A new supplier takes What They Supply, address and website from its contact, so they are not typed twice."
+        },
+        {
+          "t": "Jump Straight to Discounts",
+          "d": "When adding a supplier, every step at the top can be clicked, so you can go straight to Account for the discounts, and Save Now saves it from any step."
+        }
+      ]
+    },
+    {
       "version": "19.18.61",
       "date": "2026-12-15",
       "notes": [
