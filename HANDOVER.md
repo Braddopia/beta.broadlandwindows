@@ -14,7 +14,10 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63 (latest)
+## Added in v19.18.63-64 (latest)
+
+- **v19.18.64 (the owner's request):** Add Stock shows every box Edit does. `IE_HIDE.add` is gone; ordering, QC and
+  notes were already saved by `ieSave` for add. Test: `tests/e2e/round-191864.spec.js`.
 
 - **Same code, different product (the owner's report):**
   - `pickC()` (colour picker) now sends a `colour-picked` event, and Add Stock's matching (`sync` in `itemWindow`)

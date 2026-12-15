@@ -276,12 +276,11 @@ export function ieFields() {
   ];
 }
 export let ieView = false;
-/* (v19.18.50, the owner's request) each window shows only the boxes its job needs. Goods in (Add) leaves the
-   product's ordering settings, quality check and notes to Edit; Remove asks only what identifies the product and how
-   many; Request adds the job and supplier. A hidden box keeps its value, because the length, colours and area are what
-   pick out the product. */
+/* (v19.18.50, the owner's request) each window shows only the boxes its job needs. Remove asks only what identifies
+   the product and how many; Request adds the job and supplier. A hidden box keeps its value, because the length,
+   colours and area are what pick out the product. (v19.18.64, the owner's request) Add shows every box Edit does
+   (ordering settings, quality check, notes), so a new product is filled in once, not added and then edited. */
 const IE_HIDE = {
-  add: ['reorderQty', 'lead', 'paintCharge', 'qc', 'cond', 'damaged', 'batch', 'expiry', 'coshh', 'qcNote', 'notes'],
   remove: ['group', 'barcode', 'supplier', 'notes'],
   request: ['group', 'barcode', 'location', 'area'],
 };

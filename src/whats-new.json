@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.64",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Add a Product in One Go",
+          "d": "Add Stock now shows every box Edit does: reorder quantity, lead time, paint charge, the quality check and product notes. A new product is filled in once, with no need to add it and then edit it."
+        }
+      ]
+    },
+    {
       "version": "19.18.63",
       "date": "2026-12-15",
       "notes": [

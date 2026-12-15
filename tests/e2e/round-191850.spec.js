@@ -49,7 +49,9 @@ test('Add, Remove and Request show only the boxes that apply; the product window
   await app.go('stock');
   const pid = await app.run(() => products()[0].pid);
   const shown = () =>
-    app.run(() => [...document.querySelectorAll('#mbox .ie-f [id^=f_]')].filter((e) => e.offsetParent).map((e) => e.id));
+    app.run(() =>
+      [...document.querySelectorAll('#mbox .ie-f [id^=f_]')].filter((e) => e.offsetParent).map((e) => e.id)
+    );
   await app.call('stockForm', 'remove', pid);
   let s = await shown();
   expect(s).toEqual(expect.arrayContaining(['f_pid', 'f_item', 'f_qty', 'f_location']));
@@ -61,8 +63,9 @@ test('Add, Remove and Request show only the boxes that apply; the product window
   await app.call('stockForm', 'add');
   s = await shown();
   expect(s).toEqual(expect.arrayContaining(['f_item', 'f_desc', 'f_unit', 'f_qty', 'f_supplier', 'f_cInName']));
-  for (const k of ['f_qc', 'f_expiry', 'f_coshh', 'f_lead', 'f_notes']) expect(s).not.toContain(k);
-  await expect(p.locator('#mbox fieldset:has(#f_qc)')).toBeHidden();
+  // (v19.18.64, the owner's request) Add shows every box Edit does, so a product is filled in once
+  expect(s).toEqual(expect.arrayContaining(['f_qc', 'f_expiry', 'f_coshh', 'f_lead', 'f_notes', 'f_reorderQty']));
+  await expect(p.locator('#mbox fieldset:has(#f_qc)')).toBeVisible();
   await app.closeAll();
   await app.call('stockForm', 'request', pid);
   s = await shown();
