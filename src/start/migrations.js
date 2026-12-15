@@ -13,6 +13,8 @@ import { CK3, CK_OLD } from '../domain/checklists.js';
 import { ikey, stkId } from '../domain/stock.js';
 import { pinMake } from '../features/auth/pins.js';
 import { fitSync } from '../features/contracts/finance-step.js';
+import REAL from '../data/real-stock.json';
+import { mergeStock } from '../domain/real-stock.js';
 import { conOf } from '../features/suppliers/suppliers.js';
 import { custToBook } from '../features/contacts/customer-book.js';
 import { DEF_COLOURS, DEF_GROUPS, DEF_LOCS, OLD_SHEET_CODES } from '../domain/stock-lists.js';
@@ -32,7 +34,7 @@ export function migrate() {
   state.seen = state.seen || {};
   state.dis = state.dis || {};
   state.seq = state.seq || {};
-  if (SAMPLE && !state.suppliers.length)
+  if (SAMPLE && !state.suppliers.length && !state.noSampleStock)
     state.suppliers = [
       {
         name: 'Example Profiles Ltd',
@@ -548,4 +550,18 @@ export function itemUids() {
     }
   });
   if (n) store();
+}
+
+/** (v19.18.60, the owner's request) the office's real stock and suppliers, built into the app (data/real-stock.json,
+    made by scripts/import-stock.mjs from the owner's backup), replace this device's stock once per new copy. Each
+    device keeps its own phone numbers, addresses and contact names for suppliers it already knew. */
+export function realStock(R = REAL) {
+  if (!R || !(+R.ver > 0) || (+state.realStockVer || 0) >= +R.ver) return false;
+  Object.assign(state, mergeStock(R, state));
+  state.realStockVer = +R.ver;
+  state.noSampleStock = 1;
+  /* the sample's one-off fixes must never run on the real stock */
+  state.sample1915 = state.sample1916 = state.sampleRal = state.bars19 = 1;
+  store();
+  return true;
 }

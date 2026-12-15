@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.60",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Clear the Sample Stock and Suppliers",
+          "d": "Admin Console, Testing Tools, has a new Clear Sample Stock & Suppliers button. It empties Inventory and Suppliers so the real ones can be typed in, and leaves contracts, leads, staff and settings as they are. The sample stock never comes back on that device."
+        },
+        {
+          "t": "Your Real Stock on Every Device",
+          "d": "Once the real stock and suppliers are typed in and a backup is sent, they can be built into the app, so every phone and computer opens with them in place of the sample stock. Costs are included; supplier phone numbers, addresses and contact names stay on each device."
+        }
+      ]
+    },
+    {
       "version": "19.18.59",
       "date": "2026-12-14",
       "notes": [

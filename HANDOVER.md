@@ -14,17 +14,26 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.59 (latest)
+## Added in v19.18.60 (latest)
 
-- **Job Stock Tags (the owner's request):**
-  - The job name and colours are put into capitals as they are typed, and saved tags are shown in capitals too.
-  - The job number keeps digits only. Contract numbers are all digits; a saved job number with letters is left as it
-    is until it is edited.
-  - The "Same As Tag" tick has `tabindex="-1"`, so Tab goes from the job number to the job name. The tick still
-    works with a click.
-  - `keepCursor()` in `tags.js` keeps the cursor in place when a value is cleaned.
-  - New `digits` option in `fieldControl()` gives `inputmode="numeric"`.
-  - Tests: `tests/e2e/round-191859.spec.js`.
+- **Real stock built into the app until the online database (the owner's request, 15 Dec 2026).**
+  - The owner clears the sample data with Admin Console, Testing Tools, **Clear Sample Stock & Suppliers**
+    (`clearSampleStock()` in `admin.js`). It sets `state.noSampleStock`, so `migrate()` never adds the sample
+    suppliers again.
+  - The owner types the real stock in on their desktop and sends a backup from Admin Console.
+  - Run `node scripts/import-stock.mjs <backup.json>`. It writes `src/data/real-stock.json` with
+    `pickStock()` (`src/domain/real-stock.js`) and raises `ver` by one. Then release as usual.
+  - `realStock()` (last migration before `itemUids()`) replaces each device's stock and suppliers once per `ver`.
+    It keeps the device's own supplier phone numbers, addresses and contact names, and sets the sample-fix flags so
+    those fixes never touch real stock.
+  - **The owner's rule: the site and repo are public.** Costs stay in. Phone numbers, addresses and contact people's
+    names are left out, staff names become "Office", and photos stay on the device. Never commit the backup file
+    itself, only `real-stock.json`. Check it before committing.
+  - Every new copy replaces each device's stock, so stock changes made on a phone in between are lost. Tell the owner
+    each time.
+  - Tests: `tests/unit/real-stock.test.mjs`, `tests/e2e/round-191860.spec.js`.
+- **v19.18.59:** Job Stock Tags type the job name and colours in capitals, the job number takes digits only (the
+  `digits` option in `fieldControl()`), and the Same As tick is skipped by Tab.
 - **Production backend (v19.18.58):** phase 1 (client groundwork) is done. Read `docs/production-backend-plan.md` and
   `docs/adr/0006-azure-backend-and-change-tracking.md` first. Two rules from it:
   - in the save's `merged()` step, keep `takeChanges` and `noteSeen` together with no await between them;
