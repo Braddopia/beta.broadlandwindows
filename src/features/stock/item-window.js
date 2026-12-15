@@ -611,7 +611,14 @@ export function ieSave() {
   /* the group and location come from the stock lists (or are what the product already had) */
   const was0 = ieKey && prod(ieKey);
   if (o.group && !stockLists().groups.includes(o.group) && !(was0 && was0.group == o.group)) o.group = '';
-  if (o.location && !stockLists().locs.includes(o.location) && !(was0 && was0.location == o.location)) o.location = '';
+  /* (v19.18.69) a Sub Area another product already has (copied from its code) is kept too */
+  if (
+    o.location &&
+    !stockLists().locs.includes(o.location) &&
+    !(was0 && was0.location == o.location) &&
+    !products().some((p) => p.location == o.location)
+  )
+    o.location = '';
   if ((mode == 'edit' || (mode == 'add' && !was0)) && !String(o.desc || '').trim()) {
     fieldErr($('#f_desc'), 'Description must be filled in');
     return;
@@ -817,6 +824,13 @@ export function ieSave() {
     cOutName: o.cOutName || '-',
     cOut: o.cOutNameHex,
     cost: o.cost || (ex ? ex.cost : 0),
+    /* (v19.18.69, the owner's report) the regular cost before the discount is kept on a new product too, so a product
+       made from its code later starts from it (it was lost, and the discount was taken off what we pay again) */
+    ...(o.listCost != null && o.listCost !== ''
+      ? { listCost: +o.listCost || 0 }
+      : ex && ex.listCost != null
+        ? { listCost: ex.listCost }
+        : {}),
     location: o.location || (ex ? ex.location : '-'),
     group: o.group || (ex ? ex.group || '' : ''),
     barcode: bc || (ex ? ex.barcode : ''),
@@ -1080,6 +1094,9 @@ const CODE_FILL = {
   group: FILL.group,
   material: FILL.material,
   supplier: FILL.supplier,
+  /* (v19.18.69, the owner's rule) it is usually kept in the same place */
+  area: (x) => (x.area && x.area != '-' ? x.area : ''),
+  location: FILL.location,
 };
 /** the product a code's details are taken from: the one saved last */
 const codeSource = (L) =>
@@ -1095,22 +1112,28 @@ function codeFill(x) {
   if (sp && sp.dataset.fill !== undefined) sp.dispatchEvent(new Event('change'));
   const lc = $('#f_listCost'),
     dc = $('#f_disc');
+  /* (v19.18.69, the owner's report) the regular cost, before the discount: a product saved without it (Add Stock did
+     not keep it until now) has it worked back from what we pay and the discount it had */
+  const was =
+    x.discSpecial != null ? +x.discSpecial : supDisc(x.supplier, discKind({ ...x, bar: barLenOf(x.length) })) || 0;
   if (lc && (lc.value === '' || lc.value === lc.dataset.fill)) {
-    const v = x.listCost != null && x.listCost !== '' ? +x.listCost : +x.cost || 0;
+    const v =
+      x.listCost != null && x.listCost !== ''
+        ? +x.listCost
+        : +x.cost > 0 && was < 100
+          ? Math.round((+x.cost / (1 - was / 100)) * 100) / 100
+          : 0;
     lc.value = v ? String(v) : '';
     lc.dataset.fill = lc.value;
     if (lc.value) lc.dataset.t = '1';
   }
-  if (dc && !dc.dataset.t && x.listCost != null && x.listCost !== '') {
-    const d = x.discSpecial != null ? String(+x.discSpecial) : String(supDisc(x.supplier, formKind()) || 0);
+  /* the discount it had, kept when the length or group changes afterwards */
+  if (dc && !dc.dataset.t && lc && lc.value) {
+    const d = String(was);
     if (![...dc.options].some((o) => o.value == d) && dc.tagName == 'SELECT')
       dc.insertAdjacentHTML('beforeend', `<option value="${esc(d)}">Special ${esc(d)}%</option>`);
     dc.value = d;
-    /* a special % stays when the length or group changes (the supplier's own follow the product's kind) */
-    if (x.discSpecial != null) dc.dataset.t = '1';
-  } else if (dc && !dc.dataset.t && x.listCost == null && lc && lc.value) {
-    /* an older product kept only what we pay: that is its cost, with no discount on top */
-    if ([...dc.options].some((o) => o.value == '0')) dc.value = '0';
+    dc.dataset.t = '1';
   }
   if (lc) lc.dispatchEvent(new Event('input'));
   if (lc && !lc.value) delete lc.dataset.t;
@@ -1139,7 +1162,11 @@ function fillBoxes(ex, F) {
     if (!empty && e.value !== was) return;
     const v = f(ex);
     /* a drop-down only takes a choice it has */
-    if (e.tagName == 'SELECT' && ![...e.options].some((o) => o.value == v)) return;
+    if (e.tagName == 'SELECT' && ![...e.options].some((o) => o.value == v)) {
+      /* (v19.18.69) a Location or Sub Area a product already has is offered, even when it is not on the list */
+      if (!v || (k != 'location' && k != 'area')) return;
+      e.insertAdjacentHTML('beforeend', `<option value="${esc(v)}">${esc(v)}</option>`);
+    }
     e.value = v;
     e.dataset.fill = v;
   });

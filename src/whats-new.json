@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.69",
+      "date": "2026-12-15",
+      "notes": [
+        {
+          "t": "Right Cost From A Matching Code",
+          "d": "Add Stock with a code already in Inventory now starts from the regular cost before the discount, so the discount is taken off once, not twice. Products saved before now have their regular cost worked back from our cost, and new products keep their regular cost."
+        },
+        {
+          "t": "Same Place As The Matching Code",
+          "d": "A matching code now also fills in its Location and Sub Area. Change them if this one is kept somewhere else."
+        },
+        {
+          "t": "No Flicker Behind Windows",
+          "d": "The search hint at the top changed every few seconds, which made the glass behind an open window flicker. It now waits until the window is closed."
+        }
+      ]
+    },
+    {
       "version": "19.18.68",
       "date": "2026-12-15",
       "notes": [

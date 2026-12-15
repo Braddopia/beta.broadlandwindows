@@ -4,9 +4,7 @@
 // stock is built in.
 const { test, expect } = require('../helpers');
 
-test('Add Stock: an existing code copies its details, not its colours, length, location or Stock ID', async ({
-  app,
-}) => {
+test('Add Stock: an existing code copies its details, not its colours, length or Stock ID', async ({ app }) => {
   await app.role('beta');
   await app.go('stock');
   const P = app.page;
@@ -36,7 +34,8 @@ test('Add Stock: an existing code copies its details, not its colours, length, l
   expect(await P.locator('#f_pid').inputValue()).not.toBe(ex.pid);
   await expect(P.locator('#f_cInName')).toHaveValue('');
   await expect(P.locator('#f_length')).toHaveValue('');
-  await expect(P.locator('#f_location')).toHaveValue('');
+  // (v19.18.69, the owner's rule) it is usually kept in the same place: Location and Sub Area come with the code
+  await expect(P.locator('#f_location')).not.toHaveValue('');
   // a new colour and length: saved as a new product with the copied cost
   await app.run(() => {
     pickC('cInName', 'Black (RAL 9005)', '#0a0a0a');

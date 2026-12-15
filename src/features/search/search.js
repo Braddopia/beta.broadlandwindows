@@ -646,7 +646,10 @@ export function search() {
     });
   }
   srchHint();
+  /* (v19.18.69, the owner's report: the screen flickered while a window was open) the hint changes only while no
+     window covers the page: each change redrew the blurred glass behind the window */
   setInterval(() => {
+    if (document.hidden || document.querySelector('#modal.open, #saver.on')) return;
     if (document.activeElement !== inp && !inp.value) srchHint();
   }, 3500);
 }

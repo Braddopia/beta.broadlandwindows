@@ -14,7 +14,13 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-68 (latest)
+## Added in v19.18.63-69 (latest)
+
+- **v19.18.69 (the owner's reports):** Add Stock did not save `listCost` on a new product (only `cost`), so `codeFill`
+  used our cost as the regular cost and the discount came off twice. The add record now keeps `listCost`; `codeFill`
+  works it back (`cost / (1 - discount)`) for products saved without it, and locks the discount it set (`dataset.t`).
+  `CODE_FILL` also has `area` and `location`. The flicker behind open windows was `srchHint` changing `#q`'s
+  placeholder every 3.5s under the window's backdrop blur: it now skips while `#modal.open`.
 
 - **v19.18.67 (the owner's rule):** on screen, a product's `area` is its **Location** (where stock take counts it) and
   its `location` is its **Sub Area** (R13). The data keeps the old field names. `whereOf(r)` in `domain/stock.js`
