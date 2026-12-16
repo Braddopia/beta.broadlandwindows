@@ -86,7 +86,26 @@ export const CODES = [
   ['CWD013', '', 'Green', '', '#ebe098'],
   ['CWD014', '', 'Red', '', '#ce3337'],
   ['CWD011', '', 'Dark Grey', '', '#7d7578'],
+  /* (v19.18.78, the owner's request) in number order within each range: SEN001, SEN002 ... */
+].sort((a, b) => {
+  const g = (c) => ['KL', 'SEN', 'CWD'].findIndex((r) => c[0].startsWith(r));
+  return g(a) - g(b) || a[0].localeCompare(b[0], 'en', { numeric: true });
+});
+/** (v19.18.78, the owner's rule) a RAL's finish is written after its number, as the colour sheet does: 7021M is Matt */
+export const RAL_FINISHES = [
+  ['M', 'Matt'],
+  ['S', 'Satin'],
+  ['G', 'Gloss'],
+  ['ST', 'Structured'],
+  ['MST', 'Matt Structured'],
 ];
+/** a RAL as typed ("7021m", "RAL 7021 M", "ral7021mst"): [number, finish letters], or null */
+export function ralTyped(t) {
+  const m = /^\s*(?:ral\s*)?(\d{4})\s*(mst|st|m|s|g)?\s*$/i.exec(String(t ?? ''));
+  return m ? [m[1], (m[2] || '').toUpperCase()] : null;
+}
+/** a RAL as the boxes and columns show it: "RAL 7021M" */
+export const ralShort = (n, fin) => 'RAL ' + n + (fin || '');
 /** the range a code is in ("KL", "SEN" or "CWD") */
 export const rangeOf = (c) => (RANGES.find(([r]) => String(c[0]).startsWith(r)) || [''])[0];
 /** the code as it is called: "(BL) KL008" */
@@ -103,6 +122,9 @@ export function colShort(n) {
   if (!t || t == '-') return '';
   const c = codeIn(t);
   if (c) return codeName(c);
+  /* (v19.18.78, the owner's request) a RAL colour shows as its RAL, not its name: "RAL 7021M" */
+  const r = /\bRAL\s*(\d{4})\s*(MST|ST|M|S|G)?\b/i.exec(t);
+  if (r) return ralShort(r[1], (r[2] || '').toUpperCase());
   const m = /^((?:\([A-Z]{1,4}\)\s*)?[A-Z]{1,5}\d{2,4}[A-Z]{0,3})\b/i.exec(t);
   return m ? m[1].toUpperCase() : colBase(t);
 }

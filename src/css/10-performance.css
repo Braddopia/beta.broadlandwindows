@@ -69,3 +69,6 @@ body[data-theme=dark] .xtag,body[data-theme=dark] .srg.xm{color:#9cc4ff!importan
 .ptb tbody tr.sel td.ac,.ptb.fx tbody tr.sel:not(:hover) td.ac,.ptb.fx tbody tr.sel:hover td.ac{background:var(--blue-bg)!important}
 /* (v19.18.77, the owner's request) the colour cards show more before scrolling (KL016, KL017 in view) */
 @media(min-width:601px){.sws .sws-r,.mb .sws .sws-r.sws-r{max-height:22rem!important}}
+/* (v19.18.78) the RAL finish (M Matt...) on its own line in the colour picker */
+.cp-finl{display:flex;align-items:center;gap:.5rem;margin:.45rem 0 .1rem;font-size:.78rem;font-weight:600;color:var(--muted)}
+.cp-finl select{flex:1;min-width:0;height:2rem;padding:0 .5rem;border-radius:8px}

@@ -14,7 +14,13 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-77 (latest)
+## Added in v19.18.63-78 (latest)
+
+- **v19.18.78 (the owner's rules):** custom RAL colours are written "RAL 7021M" (`ralTyped`, `ralShort`,
+  `RAL_FINISHES` in `config/colours.js`; the name FINISHES is taken by stock-lists): typed in a colour box
+  (`colCodeIn`) or picked (`#cpFin`, default M). `colShort` shows a RAL as "RAL 7021M". `CODES` are sorted numerically.
+  `ikey` now includes `location` (Sub Area): another Sub Area is its own product. Add matches on it; Remove/Request
+  ignore it (the box only mirrors the pick); Batch Add's fallback ignores it.
 
 - **v19.18.77 (the owner's choices):** Inventory columns read Colour B (in) then Colour A (out), as the item window.
   Sub Area went back to a `select` with `create: 'stockLoc'` (searchable like Location), listing `subAreas(own)`, in the

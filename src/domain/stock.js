@@ -15,10 +15,11 @@ export function stkId() {
     ) + 1
   ).padStart(4, '0');
 }
-/* what makes a product line unique: code, length, colours and stock-take area
-   (the same code kept in two areas, e.g. Stores and Fitters Vans, is two lines with their own counts) */
+/* what makes a product line unique: code, length, colours, stock-take area and Sub Area
+   (the same code kept in two areas, e.g. Stores and Fitters Vans, is two lines with their own counts; (v19.18.78, the
+   owner's rule) the same bar in another Sub Area, R13 and R14, is its own product too) */
 export const ikey = (r) =>
-  [r.item, r.length, r.cInName, r.cOutName, r.area]
+  [r.item, r.length, r.cInName, r.cOutName, r.area, r.location]
     .map((v, i) => {
       /* (v19.18.24) a colour is the same with or without the RAL shown beside it: "White" = "White (RAL 9016)" */
       if (i == 2 || i == 3) v = String(v ?? '').replace(/\s*\(RAL \d{4}[^)]*\)\s*$/i, '');

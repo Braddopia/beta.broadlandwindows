@@ -1,6 +1,28 @@
 {
   "releases": [
     {
+      "version": "19.18.78",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "RAL With Its Finish",
+          "d": "A custom RAL colour is written with its finish, as the colour sheet does: RAL 7021M is Matt (S Satin, G Gloss, ST Structured, MST Matt Structured). Type it straight into a colour box (7021m) or pick it in the colour picker, which now has a Finish choice."
+        },
+        {
+          "t": "RAL In The Columns",
+          "d": "Inventory's colour columns show a RAL colour as its RAL (RAL 7021M), not its name."
+        },
+        {
+          "t": "Colours In Number Order",
+          "d": "SEN and CWD colour cards are now in number order: SEN001, SEN002, SEN003 and so on."
+        },
+        {
+          "t": "Another Sub Area Is Its Own Product",
+          "d": "The same bar (same code, length and colours) in a different Sub Area is now a new product with its own Stock ID and count, instead of linking to the one already there."
+        }
+      ]
+    },
+    {
       "version": "19.18.77",
       "date": "2026-12-16",
       "notes": [

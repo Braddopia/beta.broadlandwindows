@@ -467,7 +467,7 @@ const sameCode = (code) => products().filter((x) => normCode(x.item) == normCode
     van...), so it adds to the one product with them in any area, and makes a new line when that is not just one.
     A line giving only the code adds to the one product with that code (checked by invNewRun). */
 function lineFor(o) {
-  const noArea = (x) => ikey({ ...x, area: '' }),
+  const noArea = (x) => ikey({ ...x, area: '', location: '' }),
     P = products(),
     anyArea = P.filter((x) => noArea(x) == noArea(o));
   return P.find((x) => ikey(x) == ikey(o)) || (anyArea.length == 1 ? anyArea[0] : null);

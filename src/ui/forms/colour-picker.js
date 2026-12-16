@@ -10,7 +10,10 @@ import {
   codeName,
   codeTip,
   colBase,
+  RAL_FINISHES,
   preLabel,
+  ralShort,
+  ralTyped,
   rangeOf,
 } from '../../config/colours.js';
 import { SAFE } from '../../data/sanitize.js';
@@ -30,7 +33,7 @@ export function nameHex(n) {
   if (p) return p[1];
   const c = codeOf(t);
   if (c && c.ral) return codeHex(c);
-  const m = /\b(\d{4})\b/.exec(t),
+  const m = /\b(\d{4})(?:mst|st|m|s|g)?\b/i.exec(t),
     r = RAL.find((x) => (m && x[0] == m[1]) || x[1].toLowerCase() == t.toLowerCase());
   return r ? r[2] : '';
 }
@@ -184,6 +187,10 @@ export function colCodeIn(k) {
     swRange(k, rangeOf(kc));
     return pickC(k, codeLabel(kc), kc[4]);
   }
+  /* (v19.18.78, the owner's request) a RAL number typed in, with its finish ("7021m"), becomes "RAL 7021M" */
+  const rt = ralTyped(el.value),
+    rr = rt && RAL.find((x) => x[0] == rt[0]);
+  if (rr) return pickC(k, ralShort(rt[0], rt[1]), rr[2]);
   /* (v19.18.66) a search that leaves one colour card picks it ("anthracite str" is KL14ST) */
   const left = swFilter(el);
   if (left && left.length == 1) {
@@ -311,6 +318,7 @@ export function cpOpen(k) {
    ${codesH(cur)}
    <small class="cp-l">Any colour</small><div class="cp-sv" id="cpSv"><i id="cpKnob"></i></div><input type="range" class="cp-hue" id="cpHue" min="0" max="359" value="${Math.round(CP.h)}" data-oninput="cpHue" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" aria-label="Hue">
    <div class="cp-row"><span class="cp-pv" id="cpPv"></span><label class="cp-hx">RAL<input id="cpRal" maxlength="30" aria-label="RAL number or name" data-oninput="cpRalIn" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" autocomplete="off"></label><button type="button" class="btn sm" data-act="cpUse">Use colour</button></div>
+   <label class="cp-finl">Finish<select id="cpFin" class="cp-fin" data-native aria-label="Finish">${RAL_FINISHES.map(([c, t]) => `<option value="${c}">${c} ${t}</option>`).join('')}<option value="">No finish</option></select></label>
    <div class="cp-nm" id="cpNm"></div><div class="cp-sug" id="cpSug"></div>
    <button type="button" class="cp-none" ${onClick('cpPick', '', '#8a8a8a')}>No colour</button>`;
   p.classList.add('open');
@@ -333,8 +341,9 @@ export function cpOpen(k) {
     sv.onpointermove = null;
   });
   cpDraw(false);
-  const m = /RAL (\d{4})/.exec($('#f_' + k).value || '');
+  const m = /RAL (\d{4})\s*(MST|ST|M|S|G)?\b/i.exec($('#f_' + k).value || '');
   const cr = m && RAL.find((r) => r[0] == m[1]);
+  if (m) $('#cpFin').value = (m[2] || '').toUpperCase();
   if (cr) cpSet(cr);
   else {
     CP.ral = ralNear(hx);
@@ -388,13 +397,18 @@ export function cpSet(r) {
   $('#cpRal').value = r[0];
 }
 export function cpRalIn(v) {
-  const L = ralFind(v),
+  /* (v19.18.78) "7021m" is RAL 7021 with the Matt finish */
+  const rt = ralTyped(v);
+  if (rt && rt[1]) $('#cpFin').value = rt[1];
+  const L = ralFind(rt ? rt[0] : v),
     ex = L.find(
       (r) =>
         r[0] ==
-        String(v)
-          .trim()
-          .replace(/^ral\s*/i, '')
+        (rt
+          ? rt[0]
+          : String(v)
+              .trim()
+              .replace(/^ral\s*/i, ''))
     );
   /* our KL, SEN and CWD codes first (by code, short name or RAL), then the office's other stock codes */
   const q = String(v || '')
@@ -445,7 +459,8 @@ export function cpSugPick(n) {
 }
 export function cpUse() {
   const r = CP.ral || ralNear(hsv2hex(CP.h, CP.s, CP.v));
-  pickC(CP.k, ralLabel(r), r[2]);
+  /* (v19.18.78, the owner's rule) written as the sheet does, with its finish: "RAL 7021M" */
+  pickC(CP.k, ralShort(r[0], ($('#cpFin') || {}).value || ''), r[2]);
   $('#cpop').classList.remove('open');
 }
 export function cpPick(n, h) {

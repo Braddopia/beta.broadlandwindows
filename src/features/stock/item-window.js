@@ -38,6 +38,7 @@ import {
   stt,
   unitOf,
   qtyText,
+  whereOf,
 } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { need } from '../auth/session.js';
@@ -491,15 +492,19 @@ export function itemWindow(mode, k, pre) {
       const g = (i) => ($('#f_' + i) || {}).value || '',
         /* (v19.18.24) the number box holds just the number, so lengths are compared as numbers ("6.5M" = "6.5",
            and a word such as "EA" is no length) */
+        /* (v19.18.78) adding: the Sub Area counts too, so another Sub Area makes its own product; taking out or
+           requesting: the Sub Area box only shows the picked product's, so it is not part of the match */
+        own = !pickOnly(),
         ex = state.items.find(
           (x) =>
-            lkey(x) ==
+            lkey({ ...x, location: own ? x.location : '' }) ==
             ikey({
               item: g('item'),
               length: lenShow(g('length')),
               cInName: g('cInName'),
               cOutName: g('cOutName'),
               area: g('area'),
+              location: own ? g('location') : '',
             })
         );
       $('#f_pid').value = ex ? ex.pid : pickOnly() ? '' : stkId();
@@ -522,7 +527,7 @@ export function itemWindow(mode, k, pre) {
       }
       ieStats();
     };
-    ['item', 'length', 'cInName', 'cOutName', 'area'].forEach((i) => {
+    ['item', 'length', 'cInName', 'cOutName', 'area', 'location'].forEach((i) => {
       const e = $('#f_' + i);
       e && ['input', 'change'].forEach((t) => e.addEventListener(t, sync));
     });
@@ -1279,7 +1284,7 @@ function removePick(ex, code, msg) {
     if (sp) sp.value = ex.supplier || '';
   }
   const btn = (p) =>
-    html`<button type="button" class="mini" ${raw(onClick('iePickProd', p.pid))}>${p.item}${p.desc ? ' · ' + p.desc : ''}${p.length && p.length != '-' ? ' · ' + p.length : ''}${colTxt(p) != '-' ? ' · ' + colTxt(p) : ''}${p.area ? ' · ' + p.area : ''} (${p.stock})</button>`;
+    html`<button type="button" class="mini" ${raw(onClick('iePickProd', p.pid))}>${p.item}${p.desc ? ' · ' + p.desc : ''}${p.length && p.length != '-' ? ' · ' + p.length : ''}${colTxt(p) != '-' ? ' · ' + colTxt(p) : ''}${whereOf(p) ? ' · ' + whereOf(p) : ''} (${p.stock})</button>`;
   const h = String(
     ex
       ? html`<span class="tag g">${ex.item} ${rm ? 'picked' : ieMode == 'add' ? 'found, adding to it' : 'found'}: ${stockText(ex)} in stock</span>${raw(
