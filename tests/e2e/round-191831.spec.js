@@ -74,13 +74,14 @@ test('a drop-down that can make a new choice: no note about it; Enter on a searc
   await app.role('staff');
   await app.go('stock');
   await app.call('stockForm', 'add');
-  await p.click('#f_location');
+  // (v19.18.75) the Sub Area is typed now, so the Location (stock-take area) drop-down shows this
+  await p.click('#f_area');
   await expect(p.locator('#pkpop .pk-s input')).toBeVisible();
   await expect(p.locator('#pkpop .pk-hint')).toHaveCount(0);
-  await p.locator('#pkpop .pk-s input').fill('Sample Bay 9');
+  await p.locator('#pkpop .pk-s input').fill('Sample Yard 9');
   await expect(p.locator('#pkpop .pk-new')).toBeVisible();
   await p.locator('#pkpop .pk-s input').press('Enter');
-  await expect(p.locator('#f_location')).toHaveValue('Sample Bay 9');
+  await expect(p.locator('#f_area')).toHaveValue('Sample Yard 9');
 });
 
 test('Job Stock Tags: far from the preview (beside it) there is no pull; close to it there is', async ({ app }) => {

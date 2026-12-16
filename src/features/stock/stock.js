@@ -58,6 +58,7 @@ import { goAsk, hit, q, render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import { stockLists } from '../../domain/stock-lists.js';
+import { subAreaPut } from './sub-areas.js';
 import * as repos from '../../data/repository.js';
 
 export const SEL = new Set();
@@ -411,14 +412,18 @@ export function invSetF(f) {
       {
         k: 'v',
         l: L,
-        t: 'select',
-        o: f == 'location' ? stockLists().locs : f == 'group' ? stockLists().groups : f == 'unit' ? UNITS : SUPN(),
+        /* (v19.18.75, the owner's request) a Sub Area is typed: the ones used show as you type, a new one is added */
+        ...(f == 'location'
+          ? { combo: 'subAreas', max: 40, ph: 'Type to find or add, e.g. R13' }
+          : { t: 'select', o: f == 'group' ? stockLists().groups : f == 'unit' ? UNITS : SUPN() }),
         w: 'full',
         req: 1,
       },
     ],
     {},
     (o) => {
+      if (f == 'location') o.v = subAreaPut(o.v);
+      if (!o.v) return;
       state.items.forEach((x) => {
         if (SEL.has(key(x))) x[f] = o.v;
       });

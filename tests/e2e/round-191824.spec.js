@@ -67,8 +67,8 @@ test('Add Stock: reorder level starts at 0 (v19.18.31, was empty) and saves as 0
 test('Location, Area and Supplier: search first, then create one that is not there', async ({ app }) => {
   const p = app.page;
   await app.call('stockForm', 'add');
+  // (v19.18.75) the Sub Area is a typed box now (round-191875); Location and Supplier still search, then create
   for (const [id, name, check] of [
-    ['#f_location', 'Bay 12 Sample Shelf', () => app.run(() => state.stockLists.locs.includes('Bay 12 Sample Shelf'))],
     ['#f_area', 'Sample Yard', () => app.run(() => state.stockAreas.includes('Sample Yard'))],
     [
       '#f_supplier',

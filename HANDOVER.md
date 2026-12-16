@@ -14,7 +14,13 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-74 (latest)
+## Added in v19.18.63-75 (latest)
+
+- **v19.18.75 (the owner's request):** no Sub Area drop-downs. `features/stock/sub-areas.js`: `subAreas()` (Stock
+  Lists + used ones), `subAreaPut(typed)` (existing spelling, any capitals, or adds to `state.stockLists.locs`), and
+  the `subAreas` combo (plugged in from main.js). Used by the item window (`f_location`), `invSetF('location')` and the
+  phone's Report Damaged. The Sort & Filter Sub Area select stays (a filter). The old `stockLoc` creator is unused by
+  these boxes now.
 
 - **v19.18.74:** `invSearch` keeps a trailing space (SAFE.text trimmed it and the redraw lost it, so multi-word
   Inventory searches were impossible). One product left by the Inventory search gets `xsel`. The picked search result

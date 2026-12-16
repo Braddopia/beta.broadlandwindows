@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.75",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Type A Sub Area",
+          "d": "Sub Area is no longer a drop-down. Type in the box: the sub areas already used show as you type, with how many products are there. Type a new one and it is added when you save. Typing an existing one in different capitals (profile rack 1) keeps its saved spelling (Profile Rack 1)."
+        },
+        {
+          "t": "Everywhere You Set It",
+          "d": "This works in Add Stock, Edit, Set Sub Area for selected items, and Report Damaged on the phone. The Sub Area filter under Sort & Filter is still a list to pick from."
+        }
+      ]
+    },
+    {
       "version": "19.18.74",
       "date": "2026-12-16",
       "notes": [

@@ -13,6 +13,7 @@ import { SAFE } from '../../data/sanitize.js';
 import { repBtn } from './reports.js';
 import * as repos from '../../data/repository.js';
 import { plugInCombo, plugInCreate } from '../../ui/components/pickers.js';
+import { subAreaPut } from './sub-areas.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -237,11 +238,11 @@ export function ieFields() {
     {
       k: 'location',
       l: 'Sub area',
-      ph: 'The spot there, e.g. R13',
-      t: 'select',
-      o: listChoices(stockLists().locs, r.location),
+      /* (v19.18.75, the owner's request) typed, not picked: the ones already used show as you type; a new one is added */
+      ph: 'Type to find or add, e.g. R13',
+      max: 40,
+      combo: 'subAreas',
       sec: 'l',
-      create: 'stockLoc',
       ro: pickOnly(),
     },
     ...(pickOnly()
@@ -661,14 +662,8 @@ export function ieSave() {
   /* the group and location come from the stock lists (or are what the product already had) */
   const was0 = ieKey && prod(ieKey);
   if (o.group && !stockLists().groups.includes(o.group) && !(was0 && was0.group == o.group)) o.group = '';
-  /* (v19.18.69) a Sub Area another product already has (copied from its code) is kept too */
-  if (
-    o.location &&
-    !stockLists().locs.includes(o.location) &&
-    !(was0 && was0.location == o.location) &&
-    !products().some((p) => p.location == o.location)
-  )
-    o.location = '';
+  /* (v19.18.75) a typed Sub Area takes the spelling of one already used, or is added as a new one */
+  if (o.location !== undefined && !pickOnly()) o.location = subAreaPut(o.location);
   if ((mode == 'edit' || (mode == 'add' && !was0)) && !String(o.desc || '').trim()) {
     fieldErr($('#f_desc'), 'Description must be filled in');
     return;

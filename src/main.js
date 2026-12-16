@@ -114,6 +114,7 @@ import * as featuresScheduleSchedule from './features/schedule/schedule.js';
 import * as featuresSignInSignIn from './features/sign-in/sign-in.js';
 import * as featuresStaffStaff from './features/staff/staff.js';
 import * as featuresStockItemWindow from './features/stock/item-window.js';
+import * as featuresStockSubAreas from './features/stock/sub-areas.js';
 import * as featuresStockPhoneMode from './features/stock/phone-mode.js';
 import * as featuresStockReports from './features/stock/reports.js';
 import * as featuresStockStockTake from './features/stock/stock-take.js';
@@ -266,6 +267,7 @@ const modules = {
   featuresSignInSignIn,
   featuresStaffStaff,
   featuresStockItemWindow,
+  featuresStockSubAreas,
   featuresStockPhoneMode,
   featuresStockReports,
   featuresStockStock,
@@ -326,6 +328,7 @@ featuresRecordsRecordWindow.plugRecordWindowIn();
 featuresScannerScanner.plugScannerIn();
 featuresSuppliersSuppliers.plugSuppliersIn();
 featuresStockItemWindow.plugInStockCreators();
+featuresStockSubAreas.plugInSubAreas();
 featuresSuppliersSupplierWindow.plugSupplierWindowIn();
 featuresTagsTags.plugTagsIn();
 featuresRecordsRecordPage.startRecordPage();
