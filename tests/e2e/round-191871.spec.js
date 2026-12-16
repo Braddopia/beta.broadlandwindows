@@ -29,7 +29,7 @@ test('an Inventory search result shows its length, both colours, stock, place an
   await expect(r).toBeVisible();
   await expect(r.locator('.sri-len')).toHaveText('6.5M');
   await expect(r.locator('.sri-c')).toHaveCount(2);
-  await expect(r.locator('.sri-c').first()).toContainText('A Anthracite');
+  await expect(r.locator('.sri-c').first()).toContainText(/^A (Anthracite|RAL 7016)/);
   await expect(r.locator('small')).toContainText('in stock');
   await expect(r.locator('small')).toContainText('Stock ID');
   const d = await app.run(() => {

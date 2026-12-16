@@ -14,7 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-78 (latest)
+## Added in v19.18.63-79 (latest)
+
+- **v19.18.79:** `real-stock.json` v5 (37 lines, the 16 Dec afternoon backup).
 
 - **v19.18.78 (the owner's rules):** custom RAL colours are written "RAL 7021M" (`ralTyped`, `ralShort`,
   `RAL_FINISHES` in `config/colours.js`; the name FINISHES is taken by stock-lists): typed in a colour box

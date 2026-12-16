@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.79",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Your Latest Stock",
+          "d": "The built-in stock is updated from your latest backup of 16 December: 37 stock lines."
+        }
+      ]
+    },
+    {
       "version": "19.18.78",
       "date": "2026-12-16",
       "notes": [
