@@ -202,6 +202,6 @@ body[data-theme=dark] code.sid{color:#fff}
 .sri-p b em{font-style:normal;font-weight:500;font-size:.8rem;color:var(--muted)}
 .sri-len{font-size:.74rem;font-weight:800;padding:.05rem .4rem;border-radius:6px;background:rgba(3,78,162,.1);color:var(--blue)}
 body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}
-.sri-cs{display:flex;flex-wrap:wrap;gap:.3rem}
+.sri-cs{display:inline-flex;flex-wrap:wrap;gap:.3rem;margin-left:.25rem}
 .sri-c{display:inline-flex;align-items:center;gap:.3rem;font-size:.76rem;font-weight:600;padding:.08rem .45rem .08rem .25rem;border-radius:999px;border:1px solid var(--line);color:var(--ink)}
 .sri-c i{width:.8rem;height:.8rem;border-radius:50%;border:1px solid rgba(1,30,60,.25);flex:none}

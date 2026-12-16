@@ -308,7 +308,7 @@ function prodHtml(r) {
   };
   const cols = [col('A', r.cOutName, r.cOut), col('B', r.cInName, r.cIn)].filter(Boolean);
   const more = [stockText(r) + ' in stock', whereOf(r), 'Stock ID ' + r.pid].filter(Boolean).join(' · ');
-  return html`<span class="sri-t sri-p"><b>${r.item || r.pid}${size ? raw(html`<span class="sri-len">${size}</span>`) : ''}${r.desc ? raw(html`<em>${r.desc}</em>`) : ''}</b>${cols.length ? raw(html`<span class="sri-cs">${raw(cols.join(''))}</span>`) : ''}<small>${more}</small></span>`;
+  return html`<span class="sri-t sri-p"><b>${r.item || r.pid}${size ? raw(html`<span class="sri-len">${size}</span>`) : ''}${r.desc ? raw(html`<em>${r.desc}</em>`) : ''}${cols.length ? raw(html`<span class="sri-cs">${raw(cols.join(''))}</span>`) : ''}</b><small>${more}</small></span>`;
 }
 export let NLQ = null;
 /* one search engine for the top bar list and the big Ctrl+K box */
@@ -329,7 +329,7 @@ export function srchBuild(raw, big) {
   const prow = (r) => {
     const i = RUN.length;
     RUN.push(() => viewItem(r.pid));
-    return `<button type="button" class="sri" data-i="${i}" role="option"><span class="sri-ic">${svg(PROD_IC)}</span>${prodHtml(r)}</button>`;
+    return `<button type="button" class="sri" data-i="${i}" data-pid="${esc(r.pid)}" role="option"><span class="sri-ic">${svg(PROD_IC)}</span>${prodHtml(r)}</button>`;
   };
   /* exact matches win: a Stock ID, item code or barcode, or a record's number, name, phone, email or
      postcode. They come first, highlighted, and Enter opens the first one */
@@ -486,10 +486,18 @@ export function srchRun(raw) {
 }
 export function srchMark(sel, i) {
   $$(sel + ' .sri').forEach((b, j) => b.classList.toggle('on', j == i));
+  const on = $(sel + ' .sri.on');
+  rowMark(on && on.dataset.pid);
+}
+/** (v19.18.73, the owner's request) the product picked in the search list lights up in RGB in the Inventory table */
+function rowMark(pid) {
+  document.body.dataset.xpid = pid || '';
+  $$('#main tr[data-pid]').forEach((t) => t.classList.toggle('xsel', !!pid && t.dataset.pid == pid));
 }
 export function srchClose(clear) {
   const box = $('#sres');
   if (box) box.classList.remove('open');
+  rowMark('');
   if (clear) {
     $('#q').value = '';
     setQuery('');

@@ -69,6 +69,33 @@ test('v19.18.72: Inventory holds still, and an Exact Match row keeps a solid RGB
       })
   );
   expect(r).toEqual({ n: 0, running: 0 });
-  const bg = await app.run(() => getComputedStyle(document.querySelector('#main tr.xhit')).backgroundSize);
-  expect(bg).toBe('100% 2px, 100% 2px');
+  // (v19.18.73) one smooth ring round the whole row, the width of the row; "Exact Match" is plain text
+  const ring = await app.run(() => {
+    const tr = document.querySelector('#main tr.xhit');
+    const a = getComputedStyle(tr.querySelector('td'), '::after');
+    return {
+      pos: a.position,
+      w: Math.abs(parseFloat(a.width) - (tr.getBoundingClientRect().width - 10)) < 2,
+      tag: getComputedStyle(tr.querySelector('.xtag')).animationName,
+    };
+  });
+  expect(ring).toEqual({ pos: 'absolute', w: true, tag: 'none' });
+});
+
+test('v19.18.73: colours sit on the first line; the row picked in the search list lights up in RGB', async ({
+  app,
+}) => {
+  await app.role('staff');
+  await app.go('stock');
+  await app.page.click('#q');
+  await app.page.keyboard.type('kl005 white');
+  const first = app.page.locator('#sres.open .sri').first();
+  await expect(first.locator('b .sri-cs .sri-c')).toHaveCount(2);
+  const pid = await first.getAttribute('data-pid');
+  await expect(app.page.locator('#main tr.xsel')).toHaveAttribute('data-pid', pid);
+  await app.page.keyboard.press('ArrowDown');
+  const second = await app.page.locator('#sres .sri').nth(1).getAttribute('data-pid');
+  await expect(app.page.locator('#main tr.xsel')).toHaveAttribute('data-pid', second);
+  await app.page.keyboard.press('Escape');
+  await expect(app.page.locator('#main tr.xsel')).toHaveCount(0);
 });

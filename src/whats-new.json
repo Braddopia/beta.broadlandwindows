@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.73",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Colours On The First Line",
+          "d": "In the top search, a product's Colour A and Colour B now sit on the same first line as its code, length and description."
+        },
+        {
+          "t": "Matched Row Lights Up",
+          "d": "A matched row in Inventory now has one smooth RGB ring all the way round, in the same colours as the main search bar, and Exact Match is plain text. The product picked in the top search list lights up the same way in the table, and moves as you hover or use the arrow keys."
+        }
+      ]
+    },
+    {
       "version": "19.18.72",
       "date": "2026-12-16",
       "notes": [

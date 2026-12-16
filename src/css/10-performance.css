@@ -37,3 +37,20 @@ tr.xhit .xtag{animation:none!important;background-size:100% 100%!important}
 .top .sb::before,.top .sb::after{background-size:100% 100%!important}
 .sri.sri-x,.clk-r.xhit:not(tr){background-size:100% 100%,100% 100%!important}
 .srg.xm,.xtag{background-size:100% 100%!important}
+/* (v19.18.73) the matched row's RGB is clear: 3px lines that the cell borders no longer cover, a soft tint, and the
+   same edge on the row picked in the search list */
+tr.xhit,tr.xsel{background-color:rgba(90,168,255,.07)!important;background-image:var(--rgb),var(--rgb)!important;background-size:100% 3px,100% 3px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important;animation:none!important}
+tr.xhit td,tr.xsel td{border-bottom-color:transparent!important}
+tr.xsel td:first-child{background:linear-gradient(180deg,#ff6ec4,#ffc46b,#9cf59a,#5ab8ff,#b67cf0) 0 0/3px 100% no-repeat!important}
+tr.xhit td:first-child{background-size:4px 100%!important}
+/* (v19.18.73, the owner's choice) a matched row has one smooth, soft RGB ring all the way round, the same colours as the
+   main search bar (no hard bar down the left, nothing missing on the right), and "Exact Match" is plain text */
+tr.xhit,tr.xsel{position:relative;background-color:rgba(90,168,255,.06)!important;background-image:none!important}
+tr.xhit>td:first-child,tr.xsel>td:first-child{background:none!important}
+tr.xhit>td:first-child::after,tr.xsel>td:first-child::after{content:"";position:absolute;inset:2px 3px;border-radius:12px;padding:2px;pointer-events:none;
+  background:linear-gradient(90deg,#ff6ec4,#ff9a8a,#ffc46b,#e9ef72,#9cf59a,#6be6d8,#5ab8ff,#7c87ff,#b67cf0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:blur(.6px);opacity:.9}
+.xtag,.srg.xm{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--blue)!important;-webkit-text-fill-color:currentColor;filter:none!important;animation:none!important}
+.xtag{font-weight:700;letter-spacing:.02em}
+body[data-theme=dark] .xtag,body[data-theme=dark] .srg.xm{color:#9cc4ff!important}
