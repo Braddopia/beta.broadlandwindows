@@ -33,9 +33,42 @@ test('an Inventory search result shows its length, both colours, stock, place an
   await expect(r.locator('small')).toContainText('in stock');
   await expect(r.locator('small')).toContainText('Stock ID');
   const d = await app.run(() => {
+    // (v19.18.72) the ring holds still
     const b = getComputedStyle(document.querySelector('.top .sb'), '::before');
-    return b.animationDuration;
+    return b.animationName;
   });
-  expect(d).toBe('6s');
+  expect(d).toBe('none');
   expect(app.errors).toEqual([]);
+});
+
+test('v19.18.72: Inventory holds still, and an Exact Match row keeps a solid RGB edge', async ({ app }) => {
+  await app.page.emulateMedia({ reducedMotion: 'no-preference' });
+  await app.role('staff');
+  await app.go('stock');
+  await app.page.click('#q');
+  await app.page.keyboard.type('0003');
+  await expect(app.page.locator('#main tr.xhit')).toHaveCount(1);
+  // the page's one-off entry settles first
+  await expect(app.page.locator('#main')).not.toHaveClass(/enter/);
+  await app.page.waitForTimeout(500);
+  const r = await app.run(
+    () =>
+      new Promise((res) => {
+        let n = 0;
+        const mo = new MutationObserver((L) => (n += L.length));
+        mo.observe(document.getElementById('main'), {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+        setTimeout(() => {
+          mo.disconnect();
+          res({ n, running: document.getAnimations().filter((a) => a.playState == 'running').length });
+        }, 3000);
+      })
+  );
+  expect(r).toEqual({ n: 0, running: 0 });
+  const bg = await app.run(() => getComputedStyle(document.querySelector('#main tr.xhit')).backgroundSize);
+  expect(bg).toBe('100% 2px, 100% 2px');
 });

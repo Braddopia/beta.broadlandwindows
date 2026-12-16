@@ -26,3 +26,14 @@ body[data-theme=dark] .side,body[data-theme=dark] .top{background:linear-gradien
    them jump, and they kept running while the results list is open (the pointer is on the list, not the bar) */
 .top .sb::before,.top .sb::after,.top .sb:focus-within::before,.top .sb:focus-within::after{animation-duration:6s!important}
 body:has(#sres.open) .top .sb::before,body:has(#sres.open) .top .sb::after{animation-play-state:running!important}
+/* (v19.18.72, the owner's report from an iPhone) the Exact Match row in a table holds a solid RGB line top and bottom
+   and down its left edge: the sliding colours left gaps that strobed, and repainting the row every frame flickered */
+tr.xhit{background-image:var(--rgb),var(--rgb)!important;background-size:100% 2px,100% 2px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important;animation:none!important}
+tr.xhit td:first-child{background:linear-gradient(180deg,#ff6ec4,#ffc46b,#9cf59a,#5ab8ff,#b67cf0) 0 0/3px 100% no-repeat!important;animation:none!important}
+tr.xhit .xtag{animation:none!important;background-size:100% 100%!important}
+/* (v19.18.72, the owner's choice) every RGB edge holds still as a solid ring: the search bar, an Exact Match result in
+   the search list and its heading */
+.top .sb::before,.top .sb::after,.top .sb:focus-within::before,.top .sb:focus-within::after,.sri.sri-x,.clk-r.xhit:not(tr),.srg.xm,.xtag{animation:none!important}
+.top .sb::before,.top .sb::after{background-size:100% 100%!important}
+.sri.sri-x,.clk-r.xhit:not(tr){background-size:100% 100%,100% 100%!important}
+.srg.xm,.xtag{background-size:100% 100%!important}

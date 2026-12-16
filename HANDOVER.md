@@ -14,7 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-71 (latest)
+## Added in v19.18.63-72 (latest)
+
+- **v19.18.72 (the owner's iPhone recording):** every RGB edge holds still as solid colour (`10-performance.css`, end):
+  `tr.xhit` lines at `100% 2px` with no animation (the 200% sliding gradient left gaps that strobed), the search bar
+  ring, `.sri-x`, `.srg.xm` and `.xtag`. `round-191871` checks Inventory makes no changes and runs no animations for
+  3s with an Exact Match showing. The owner dislikes moving RGB: keep RGB still unless asked.
 
 - **v19.18.71 (the owner is finishing Standard mode; stay on the staff account until they say otherwise):** Inventory
   KPIs show Stock Value for everyone, and Out Of Stock only for `can('money')`. Colour A/B headers and cells have

@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.72",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Solid Exact Match Edge",
+          "d": "An Exact Match row in Inventory now keeps a solid RGB line along its top, bottom and left edge. Before, the colours slid along and left gaps, so it strobed on iPhone."
+        },
+        {
+          "t": "Still RGB Everywhere",
+          "d": "The search bar's RGB ring, an Exact Match in the search list and its heading now hold still as solid colour instead of moving."
+        },
+        {
+          "t": "No Movement On Inventory",
+          "d": "With the search open and nothing touched, the Inventory page no longer changes or animates at all. A new test checks this every release."
+        }
+      ]
+    },
+    {
       "version": "19.18.71",
       "date": "2026-12-15",
       "notes": [
