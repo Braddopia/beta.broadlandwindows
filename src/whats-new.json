@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.81",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Search Stock The Way You Say It",
+          "d": "Type a size, code, colour and which side it is on, like \"85mm cill white (wp) inside grey (kl005) outside\", in the top search or the Inventory box. It finds that bar and leaves out the one with the colours the other way round. Colour names, KL codes, RAL numbers and lengths all work."
+        },
+        {
+          "t": "Inside Colour First In Search Results",
+          "d": "Search results now show Colour B (inside) before Colour A (outside), the same order as the Inventory columns."
+        },
+        {
+          "t": "Help Tours Brought Up To Date",
+          "d": "Press ? on any page. The Inventory tour now covers the new search, the Stock Value card, Batch Add, Location and Sub Area, and the Colour B and A columns. The Cutting and Bars tours match the current buttons, and tours skip any button your account does not have."
+        }
+      ]
+    },
+    {
       "version": "19.18.80",
       "date": "2026-12-16",
       "notes": [

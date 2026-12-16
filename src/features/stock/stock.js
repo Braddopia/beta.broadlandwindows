@@ -1,4 +1,5 @@
 /* features/stock/stock: The Inventory page and stock movements. */
+import { stockMatch } from '../../domain/stock-search.js';
 import { UNITS } from '../../config/constants.js';
 import { onClick, onEvent, rowClick } from '../../core/actions.js';
 import { today } from '../../core/dates.js';
@@ -44,7 +45,7 @@ import { repBtn } from './reports.js';
 import { stockForm, viewItem } from './item-window.js';
 import { openTake, vTake } from './stock-take.js';
 import { vDamaged } from './damaged.js';
-import { srchMatch, srchText } from '../search/search.js';
+import { srchText } from '../search/search.js';
 import { isPhone, vPDA } from './phone-mode.js';
 import { SUPN, suppliersPanel } from '../suppliers/suppliers.js';
 import { emptyArt } from '../../ui/components/art.js';
@@ -116,7 +117,7 @@ export function invFiltered() {
     L = P.filter(
       (r) =>
         hit(r) &&
-        (!own || srchMatch(srchText(r), own)) &&
+        (!own || stockMatch(r, own, srchText(r))) &&
         okF(r) &&
         (I.sup == 'all' || r.supplier == I.sup) &&
         (I.loc == 'all' || r.location == I.loc) &&

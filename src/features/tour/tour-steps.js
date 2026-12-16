@@ -194,7 +194,7 @@ export const TAB_TOURS = {
     T(
       '#invQ',
       'Find Stock',
-      'Type or scan a Stock ID or item code. An exact match jumps to the top with a rainbow edge.'
+      'Type the way you would say it: a Stock ID, item code, size, colour or place. Say which side a colour is on and it checks that side, for example "85mm cill white inside kl005 outside". An exact Stock ID or code jumps to the top with a rainbow edge.'
     ),
     T(
       '#invF',
@@ -203,8 +203,13 @@ export const TAB_TOURS = {
     ),
     T(
       '#main .seg2',
-      'Products, Movements, Stock Take',
-      'What you hold, every movement in and out, and the stock take count sheets.'
+      'Products, Damaged, Movements, Stock Take',
+      'What you hold, anything reported damaged, every movement in and out, and the stock take count sheets.'
+    ),
+    T(
+      '#main .kpis',
+      'At A Glance',
+      'How many products, units on the shelf and what the stock is worth. Click a card to see that list.'
     ),
     T(TOOL, 'Add Stock', 'Book stock in. Scan the label or pick the product, then enter how many.', 'Add Stock'),
     T(
@@ -214,11 +219,22 @@ export const TAB_TOURS = {
       'Remove Stock'
     ),
     T(TOOL, 'Request Stock', 'Ask for something to be ordered. An administrator approves or rejects it.', 'Request'),
+    T('#main .inv-nav-tools > *', 'Batch Add', 'Book in a whole delivery at once, one line per product.', 'Batch Add'),
     T(
       '#main .inv-nav-tools > *',
       'Reports',
       'Cost by supplier, by area, dead stock, QC and more, ready to print.',
       'Reports'
+    ),
+    T(
+      '#main .t-inv th.i-area',
+      'Location And Sub Area',
+      'Location is the building or container, Sub Area the rack or bay inside it. Pick one from the list or type a new one and press + Create. The same bar in another Sub Area is its own product.'
+    ),
+    T(
+      '#main .t-inv th.i-cb',
+      'Colour B Then Colour A',
+      'Colour B is typically the inside, Colour A the outside, so a row reads inside then outside. RAL colours show with their finish, like RAL 7021M (M Matt). In a colour box you can type 7021m and it becomes RAL 7021M.'
     ),
     T('#main .tw', 'The Stock List', 'Click a row to see a product, print its label or check its history.'),
   ],
@@ -231,11 +247,7 @@ export const TAB_TOURS = {
     ),
   ],
   cutting: [
-    T(
-      '#cut_job_no',
-      'Job Number',
-      'Type the contract number. The job name fills in and you can save the plan to that contract.'
-    ),
+    T('#cut_job_no', 'Job Number', 'Type or pick the contract number. The job name fills in and prints on the plan.'),
     T(
       '#main .cut-card',
       'Boards And Pieces',
@@ -243,23 +255,25 @@ export const TAB_TOURS = {
     ),
     T('#cutKpis', 'How It Worked Out', 'Boards used, pieces placed and how much is waste.'),
     T('#cutOut', 'The Cutting Plan', 'Each board drawn to scale with every piece labelled, ready to cut.'),
+    T(TOOL, 'Saw Settings', 'The saw blade width and the trim taken off every edge of a board.', 'Saw Settings'),
     T(
       TOOL,
-      'Print Or Save',
-      'Print the plan on A4, or save it to the contract so it lives with the job.',
+      'Print Plan',
+      'Print the plan on A4. Printing takes the boards used off stock, unless you untick it.',
       'Print Plan'
     ),
+    T(TOOL, 'Start Again', 'Clear the boards and pieces for the next job.', 'Start Again'),
   ],
   bars: [
     T(
       '#bar_job_no',
       'Job Number',
-      'Type the contract number. The job name fills in and the list can be kept with the contract.'
+      'Type or pick the contract number. The job name fills in and prints on the cutting list.'
     ),
     T(
       '#main .bar-ph',
       'The Profile',
-      'The profile code and its full bar length. Products marked "Cut from full bars" in Inventory fill themselves in.'
+      'The profile code and its full bar length. Aluminium profiles in Inventory fill themselves in, with the bar length from their Length.'
     ),
     T('#main .bar-cuts', 'The Cuts', 'Room or position, frame reference, length, how many and the angle at each end.'),
     T(
@@ -267,7 +281,13 @@ export const TAB_TOURS = {
       'The Bars',
       'Every bar as it comes off the saw, with the offcut left at the end and the wastage.'
     ),
-    T(TOOL, 'Print Cutting List', 'Prints the saw list on A4 in the company style, profile by profile.', 'Print'),
+    T(TOOL, 'Saw Settings', 'The saw blade width and the trim taken off both ends of every bar.', 'Saw Settings'),
+    T(
+      TOOL,
+      'Print Cutting List',
+      'Prints the saw list on A4, profile by profile. Printing takes the full bars out of stock and puts the offcuts back, unless you untick it.',
+      'Print'
+    ),
   ],
   tags: [
     T('#tag_0_jobNo', 'Job Number', 'Type the contract number. The job name fills in by itself.'),

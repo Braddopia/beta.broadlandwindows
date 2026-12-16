@@ -43,7 +43,7 @@ test('each tab plays its own tour once, the first time it opens; Esc three times
   await app.go('stock');
   const card = app.page.locator('#tour .tcard');
   await expect(card).toContainText('Find Stock');
-  await expect(card).toContainText('1 of 8');
+  await expect(card).toContainText('1 of 12');
   await expect(card.locator('text=Skip Tour')).toHaveCount(0);
   await expect(card.locator('.tbtn .btn:last-child')).toBeDisabled();
   // the spotlight is on the stock search box
@@ -117,4 +117,53 @@ test('tours are switched off until go-live: no tab tour starts by itself, the ? 
   await app.page.click('#helpBtn');
   await expect(app.page.locator('#tour .tcard')).toContainText('Find Stock');
   expect(app.errors).toEqual([]);
+});
+
+test('v19.18.81: a Standard user has a tour on every page, and each step points at something on the page', async ({
+  app,
+}) => {
+  await app.role('staff');
+  const r = await app.run(() => {
+    const out = { none: [], missing: [] };
+    for (const v of ROLES.staff.v) {
+      if (v == 'home') continue; // the ? button on the overview plays the welcome tour
+      if (!TAB_TOURS[v]) {
+        out.none.push(v);
+        continue;
+      }
+      go(v);
+      startTour(false, v);
+      tourDraw();
+      // steps about buttons this account doesn't have are left out
+      for (let i = 0; i < 30; i++) {
+        const t = document.querySelector('#tour .tcard h3').textContent;
+        if (document.querySelector('#tour .tspot.none')) out.missing.push(v + ': ' + t);
+        const n = document.querySelector('#tour .tbtn .btn:last-child');
+        if (n.dataset.act == 'endTour') break;
+        tourGo(1);
+      }
+      endTour();
+    }
+    return out;
+  });
+  expect(r).toEqual({ none: [], missing: [] });
+  // the Inventory tour explains the new search and the colour columns
+  await app.go('stock');
+  await app.page.click('#helpBtn');
+  const card = app.page.locator('#tour .tcard');
+  await expect(card).toContainText('85mm cill white inside kl005 outside');
+  expect(await app.run(() => TAB_TOURS.stock.map((s) => s.t))).toContain('Colour B Then Colour A');
+  await app.call('endTour');
+  // Contacts leaves out Import Customers for a Standard user
+  expect(
+    await app.run(
+      () => (
+        go('contacts'),
+        startTour(false, 'contacts'),
+        tourDraw(),
+        document.querySelector('#tour small').textContent
+      )
+    )
+  ).toBe('1 of 3');
+  await app.call('endTour');
 });

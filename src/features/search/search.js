@@ -1,4 +1,5 @@
 /* features/search/search: Search: the top bar list, the Ctrl+K box and the rotating hints. */
+import { stockMatch } from '../../domain/stock-search.js';
 import { $, $$, esc } from '../../core/dom.js';
 import { jobTitle } from '../../domain/job-title.js';
 import { tc } from '../../core/format.js';
@@ -306,7 +307,7 @@ function prodHtml(r) {
       ? html`<span class="sri-c" title="${side == 'A' ? 'Colour A, typically outside' : 'Colour B, typically inside'}"><i style="background:${/^#[0-9a-f]{3,8}$/i.test(hex || '') ? hex : 'transparent'}"></i>${side} ${t}</span>`
       : '';
   };
-  const cols = [col('A', r.cOutName, r.cOut), col('B', r.cInName, r.cIn)].filter(Boolean);
+  const cols = [col('B', r.cInName, r.cIn), col('A', r.cOutName, r.cOut)].filter(Boolean);
   const more = [stockText(r) + ' in stock', whereOf(r), 'Stock ID ' + r.pid].filter(Boolean).join(' · ');
   return html`<span class="sri-t sri-p"><b>${r.item || r.pid}${size ? raw(html`<span class="sri-len">${size}</span>`) : ''}${r.desc ? raw(html`<em>${r.desc}</em>`) : ''}${cols.length ? raw(html`<span class="sri-cs">${raw(cols.join(''))}</span>`) : ''}</b><small>${more}</small></span>`;
 }
@@ -422,7 +423,7 @@ export function srchBuild(raw, big) {
             !exactIds.has(v + ':' + (o.id ?? o._i)) &&
             /* (v19.18.74) the exact product is not listed twice */
             !(v == 'stock' && X && o.pid == X.pid) &&
-            srchMatch(srchText(o), query)
+            (v == 'stock' ? stockMatch(o, query, srchText(o)) : srchMatch(srchText(o), query))
         );
       } catch (e) {
         return;

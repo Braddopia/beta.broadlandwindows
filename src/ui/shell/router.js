@@ -1,4 +1,5 @@
 /* ui/shell/router: The pages, the side menu and drawing the current page. */
+import { stockMatch } from '../../domain/stock-search.js';
 import { emit } from '../../core/events.js';
 import { nlq } from '../../features/search/questions.js';
 import { factsFor } from '../../features/search/facts.js';
@@ -115,7 +116,8 @@ const PAGE_KIND = { leads: 'lead', contracts: 'con', service: 'call', deliveries
 let hitFn = null,
   hitFor = '';
 function pageHit() {
-  const plain = (o) => srchMatch(srchText(o), q),
+  /* (v19.18.81) stock is matched the way the office talks: sizes, codes, colour names, inside and outside */
+  const plain = (o) => (view == 'stock' && o.item ? stockMatch(o, q, srchText(o)) : srchMatch(srchText(o), q)),
     asSet = (N) => {
       const S = new Set(N.L),
         ids = new Set(N.L.map((r) => r.pid).filter(Boolean));

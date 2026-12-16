@@ -86,6 +86,8 @@ export function startTour(first, key) {
   ESCS = 0;
   for (const k in OPEN_AT) delete OPEN_AT[k];
   if (KEY == 'welcome' && view != 'home' && STEPS.some((s) => s.page == 'home')) go('home');
+  /* (v19.18.81) leave out steps about buttons this account doesn't have (a Standard user has no Import, for example) */
+  STEPS = STEPS.filter((s) => !s.sel || s.page || stepEl(s));
   /* a tour that plays by itself only ever plays once */
   if (FIRST) markSeen(KEY);
   TI = 0;

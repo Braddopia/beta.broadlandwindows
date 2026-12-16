@@ -14,8 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-80 (latest)
+## Added in v19.18.63-81 (latest)
 
+- **v19.18.81:** `domain/stock-search.js` (`parseStockQuery`, `stockMatch`): stock search reads sizes, codes,
+  colour words and inside/outside sides (Colour B = inside, A = outside); used by the top search, the page filter
+  in `router.js` and the Inventory box. Search rows show B before A. Tours drop steps whose target is missing for
+  the account; Inventory, Cutting and Bars tours rewritten. Debug sweep of every Standard-user page and window: no errors.
 - **v19.18.80:** `iePickProd` also sets the Sub Area (`location`), now part of `ikey`; otherwise a pick in Add Stock
   kept the Sub Area copied from the code and made a new product.
 
