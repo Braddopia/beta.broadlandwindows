@@ -14,18 +14,18 @@ const cill = {
   location: 'R13',
 };
 const flipped = { ...cill, pid: '0032', cInName: cill.cOutName, cOutName: cill.cInName };
+const match = (r, q) => stockMatch(r, q, Object.values(r).join(' '));
 
 test('a search splits into words for anywhere and colour words for each side', () => {
-  assert.deepEqual(parseStockQuery('85mm cill white (wp) inside grey(kl005) outside'), {
+  const q = (s) => parseStockQuery(s);
+  assert.deepEqual(q('85mm cill white (wp) inside grey(kl005) outside'), {
     any: ['85mm', 'cill'],
     in: ['white', 'wp'],
     out: ['grey', 'kl005'],
   });
-  assert.deepEqual(parseStockQuery('cill inside white outside kl005'), {
-    any: ['cill'],
-    in: ['white'],
-    out: ['kl005'],
-  });
+  assert.deepEqual(q('cill inside white outside kl005'), { any: ['cill'], in: ['white'], out: ['kl005'] });
+  assert.deepEqual(q('cill ext 7021m and int white'), { any: ['cill'], in: ['white'], out: ['7021m'] });
+  assert.deepEqual(q(''), { any: [], in: [], out: [] });
 });
 
 test('a colour answers to its code, short name, colour name, alias and RAL', () => {
@@ -33,17 +33,19 @@ test('a colour answers to its code, short name, colour name, alias and RAL', () 
   for (const w of ['kl005', 'anthracite', 'grey', '7016', '7016m']) assert.ok(t.includes(w), w);
   assert.ok(colourText('(WP) KL009 (SA018E)').includes('white'));
   assert.ok(colourText('RAL 7021M').includes('7021m'));
+  assert.equal(colourText('-'), '');
+  assert.equal(colourText(undefined), '');
 });
 
 test('the owner’s example finds the right bar and not the one with the colours the other way round', () => {
   const q = '85mm cill white (wp) inside grey(kl005) outside';
-  assert.equal(stockMatch(cill, q), true);
-  assert.equal(stockMatch(flipped, q), false);
-  // without sides, both have both colours
-  assert.equal(stockMatch(flipped, '85mm cill white grey'), true);
-  // sizes both ways, Sub Area, Stock ID
-  assert.equal(stockMatch(cill, '6500mm r13'), true);
-  assert.equal(stockMatch(cill, '0031'), true);
-  assert.equal(stockMatch(cill, 'cill black'), false);
-  assert.equal(stockMatch(cill, 'gray anthracite'), true);
+  assert.equal(match(cill, q), true);
+  assert.equal(match(flipped, q), false);
+  assert.equal(match(flipped, '85mm cill white grey'), true); // without sides, both have both colours
+  assert.equal(match(cill, '6500mm r13'), true); // sizes both ways, Sub Area
+  assert.equal(match(cill, '0031'), true);
+  assert.equal(match(cill, 'cill black'), false);
+  assert.equal(match(cill, 'gray anthracite'), true);
+  assert.equal(match(cill, 'cills'), true); // plurals
+  assert.equal(match(cill, ''), true);
 });

@@ -14,8 +14,11 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-81 (latest)
+## Added in v19.18.63-82 (latest)
 
+- **v19.18.82:** `stock-search.js` slimmed (117 to 69 lines): colour words come from `PRE`/`CODES`/`RAL_FINISHES`, and
+  `stockMatch(r, q, text)` takes the caller's `srchText(r)` instead of listing fields again. Only `colourText`,
+  `parseStockQuery` and `stockMatch` are exported. The v19.18.81 e2e tests merged and shortened.
 - **v19.18.81:** `domain/stock-search.js` (`parseStockQuery`, `stockMatch`): stock search reads sizes, codes,
   colour words and inside/outside sides (Colour B = inside, A = outside); used by the top search, the page filter
   in `router.js` and the Inventory box. Search rows show B before A. Tours drop steps whose target is missing for

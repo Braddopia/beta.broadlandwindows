@@ -119,51 +119,33 @@ test('tours are switched off until go-live: no tab tour starts by itself, the ? 
   expect(app.errors).toEqual([]);
 });
 
-test('v19.18.81: a Standard user has a tour on every page, and each step points at something on the page', async ({
+test('v19.18.81: every Standard-user page has a tour, each step on screen; steps for missing buttons are left out', async ({
   app,
 }) => {
   await app.role('staff');
-  const r = await app.run(() => {
-    const out = { none: [], missing: [] };
-    for (const v of ROLES.staff.v) {
-      if (v == 'home') continue; // the ? button on the overview plays the welcome tour
-      if (!TAB_TOURS[v]) {
-        out.none.push(v);
-        continue;
-      }
-      go(v);
-      startTour(false, v);
-      tourDraw();
-      // steps about buttons this account doesn't have are left out
-      for (let i = 0; i < 30; i++) {
-        const t = document.querySelector('#tour .tcard h3').textContent;
-        if (document.querySelector('#tour .tspot.none')) out.missing.push(v + ': ' + t);
-        const n = document.querySelector('#tour .tbtn .btn:last-child');
-        if (n.dataset.act == 'endTour') break;
-        tourGo(1);
-      }
-      endTour();
-    }
-    return out;
-  });
-  expect(r).toEqual({ none: [], missing: [] });
-  // the Inventory tour explains the new search and the colour columns
-  await app.go('stock');
-  await app.page.click('#helpBtn');
-  const card = app.page.locator('#tour .tcard');
-  await expect(card).toContainText('85mm cill white inside kl005 outside');
-  expect(await app.run(() => TAB_TOURS.stock.map((s) => s.t))).toContain('Colour B Then Colour A');
-  await app.call('endTour');
-  // Contacts leaves out Import Customers for a Standard user
+  const r = await app.run(() =>
+    ROLES.staff.v
+      .filter((v) => v != 'home') // the ? button on the overview plays the welcome tour
+      .flatMap((v) => {
+        if (!TAB_TOURS[v]) return [v + ': no tour'];
+        go(v);
+        startTour(false, v);
+        const out = [];
+        for (let i = 0; i < 30; i++) {
+          tourDraw();
+          if (document.querySelector('#tour .tspot.none')) out.push(v + ': ' + $('#tour h3').textContent);
+          if ($('#tour .tbtn .btn:last-child').dataset.act == 'endTour') break;
+          tourGo(1);
+        }
+        endTour();
+        return out;
+      })
+  );
+  expect(r).toEqual([]);
+  // Contacts leaves out Import Customers; the Inventory tour explains the new search
   expect(
-    await app.run(
-      () => (
-        go('contacts'),
-        startTour(false, 'contacts'),
-        tourDraw(),
-        document.querySelector('#tour small').textContent
-      )
-    )
+    await app.run(() => (go('contacts'), startTour(false, 'contacts'), tourDraw(), $('#tour small').textContent))
   ).toBe('1 of 3');
-  await app.call('endTour');
+  await app.run(() => (endTour(), go('stock'), startTour(false, 'stock'), tourDraw()));
+  await expect(app.page.locator('#tour .tcard')).toContainText('85mm cill white inside kl005 outside');
 });

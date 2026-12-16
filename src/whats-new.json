@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.82",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Tidier Stock Search Behind The Scenes",
+          "d": "The code behind the new stock search is about 40% smaller and reuses the colour lists the app already has. Searching works exactly as before."
+        }
+      ]
+    },
+    {
       "version": "19.18.81",
       "date": "2026-12-16",
       "notes": [
