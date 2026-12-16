@@ -14,7 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-75 (latest)
+## Added in v19.18.63-76 (latest)
+
+- **v19.18.76:** `tr.sel td.ac` takes `--blue-bg` (a `09-consistency.css` rule kept the buttons cell transparent).
 
 - **v19.18.75 (the owner's request):** no Sub Area drop-downs. `features/stock/sub-areas.js`: `subAreas()` (Stock
   Lists + used ones), `subAreaPut(typed)` (existing spelling, any capitals, or adds to `state.stockLists.locs`), and

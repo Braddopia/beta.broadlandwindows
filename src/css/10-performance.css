@@ -65,3 +65,5 @@ body[data-theme=dark] .xtag,body[data-theme=dark] .srg.xm{color:#9cc4ff!importan
   filter:blur(.6px);opacity:.9}
 .sri.sri-x:has(.sri-p){border-color:transparent!important;background:none!important}
 .sri.sri-x.on:has(.sri-p),.sri.sri-x:hover:has(.sri-p){background:var(--blue-bg)!important}
+/* (v19.18.76, the owner's report) a selected row is coloured right to the end, behind its buttons too */
+.ptb tbody tr.sel td.ac,.ptb.fx tbody tr.sel:not(:hover) td.ac,.ptb.fx tbody tr.sel:hover td.ac{background:var(--blue-bg)!important}

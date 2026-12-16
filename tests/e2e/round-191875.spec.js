@@ -44,3 +44,18 @@ test('Set Sub Area for selected items is typed too', async ({ app }) => {
   await app.page.click('#saveBtn');
   expect(await app.run((L) => L.map((k) => prod(k).location), pids)).toEqual(['Shelf Q', 'Shelf Q']);
 });
+
+test('v19.18.76: a selected row is coloured right to the end, behind its buttons too', async ({ app }) => {
+  await app.role('staff');
+  await app.go('stock');
+  const k = await app.run(() => products()[0].pid);
+  await app.call('invSel', k, true);
+  const c = await app.run(() => {
+    const t = document.querySelector('#main tr.sel');
+    return [
+      getComputedStyle(t.querySelector('td.i-st')).backgroundColor,
+      getComputedStyle(t.querySelector('td.ac')).backgroundColor,
+    ];
+  });
+  expect(c[1]).toBe(c[0]);
+});
