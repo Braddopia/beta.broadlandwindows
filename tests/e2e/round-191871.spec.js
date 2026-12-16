@@ -99,3 +99,30 @@ test('v19.18.73: colours sit on the first line; the row picked in the search lis
   await app.page.keyboard.press('Escape');
   await expect(app.page.locator('#main tr.xsel')).toHaveCount(0);
 });
+
+test('v19.18.74: the Inventory box takes several words typed key by key, like the top search', async ({ app }) => {
+  await app.role('staff');
+  await app.go('stock');
+  await app.page.click('#invQ');
+  await app.page.keyboard.type('kl005 anthracite', { delay: 30 });
+  await expect(app.page.locator('#invQ')).toHaveValue('kl005 anthracite');
+  await expect(app.page.locator('#main .t-inv tbody tr')).toHaveCount(1);
+  // the one product left lights up with the ring
+  await expect(app.page.locator('#main tr.xsel')).toHaveCount(1);
+});
+
+test('v19.18.74: the picked search result has the RGB ring and its length badge is centred', async ({ app }) => {
+  await app.role('staff');
+  await app.go('stock');
+  await app.page.click('#q');
+  await app.page.keyboard.type('kl005 white');
+  const on = app.page.locator('#sres.open .sri.on');
+  await expect(on).toHaveCount(1);
+  expect(await app.run(() => getComputedStyle(document.querySelector('#sres .sri.on'), '::after').content)).toBe('""');
+  const mid = await app.run(() => {
+    const b = document.querySelector('#sres .sri.on .sri-len').getBoundingClientRect(),
+      t = document.querySelector('#sres .sri.on .sri-c').getBoundingClientRect();
+    return Math.abs(b.top + b.height / 2 - (t.top + t.height / 2));
+  });
+  expect(mid).toBeLessThan(2);
+});

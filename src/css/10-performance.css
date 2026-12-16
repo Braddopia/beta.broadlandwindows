@@ -54,3 +54,14 @@ tr.xhit>td:first-child::after,tr.xsel>td:first-child::after{content:"";position:
 .xtag,.srg.xm{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--blue)!important;-webkit-text-fill-color:currentColor;filter:none!important;animation:none!important}
 .xtag{font-weight:700;letter-spacing:.02em}
 body[data-theme=dark] .xtag,body[data-theme=dark] .srg.xm{color:#9cc4ff!important}
+/* (v19.18.74) the length badge sits centred on the line; the product picked in the search list has the same smooth
+   RGB ring as its row in the table */
+.sri-p b{align-items:center!important}
+.sri-len{line-height:1.3}
+#sres .sri.on:has(.sri-p),#cres .sri.on:has(.sri-p){position:relative}
+#sres .sri.on:has(.sri-p)::after,#cres .sri.on:has(.sri-p)::after{content:"";position:absolute;inset:0;border-radius:10px;padding:2px;pointer-events:none;
+  background:linear-gradient(90deg,#ff6ec4,#ff9a8a,#ffc46b,#e9ef72,#9cf59a,#6be6d8,#5ab8ff,#7c87ff,#b67cf0);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  filter:blur(.6px);opacity:.9}
+.sri.sri-x:has(.sri-p){border-color:transparent!important;background:none!important}
+.sri.sri-x.on:has(.sri-p),.sri.sri-x:hover:has(.sri-p){background:var(--blue-bg)!important}

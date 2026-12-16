@@ -14,7 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-73 (latest)
+## Added in v19.18.63-74 (latest)
+
+- **v19.18.74:** `invSearch` keeps a trailing space (SAFE.text trimmed it and the redraw lost it, so multi-word
+  Inventory searches were impossible). One product left by the Inventory search gets `xsel`. The picked search result
+  (`.sri.on` with `.sri-p`) has the same masked RGB ring; the old `.sri-x` border is off for products; the exact
+  product is not repeated under Inventory; `.sri-len` is centred.
 
 - **v19.18.73:** search results put the colour chips inside the first line (`.sri-cs` inside `<b>`). The result marked
   in the search list (`srchMark`) sets `body.dataset.xpid` and class `xsel` on `#main tr[data-pid]` (Inventory rows now

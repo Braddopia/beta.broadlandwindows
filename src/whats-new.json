@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.74",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Search Inventory With Several Words",
+          "d": "The search box on the Inventory page now takes several words, such as etc452 kl15st, just like the top search bar. Before, the space disappeared as you typed it. When only one product is left, it lights up with the RGB ring."
+        },
+        {
+          "t": "Picked Result Has The RGB Ring",
+          "d": "In the top search list, the product picked (the first, or the one you hover or reach with the arrow keys) has the same smooth RGB ring as its row in the table. An exact match is no longer listed twice."
+        },
+        {
+          "t": "Length Badge Centred",
+          "d": "The length badge (such as 4M) in a search result now sits centred on its line."
+        }
+      ]
+    },
+    {
       "version": "19.18.73",
       "date": "2026-12-16",
       "notes": [

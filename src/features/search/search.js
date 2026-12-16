@@ -417,7 +417,13 @@ export function srchBuild(raw, big) {
       if (!canSee(v)) return;
       let L;
       try {
-        L = list().filter((o) => !exactIds.has(v + ':' + (o.id ?? o._i)) && srchMatch(srchText(o), query));
+        L = list().filter(
+          (o) =>
+            !exactIds.has(v + ':' + (o.id ?? o._i)) &&
+            /* (v19.18.74) the exact product is not listed twice */
+            !(v == 'stock' && X && o.pid == X.pid) &&
+            srchMatch(srchText(o), query)
+        );
       } catch (e) {
         return;
       }
