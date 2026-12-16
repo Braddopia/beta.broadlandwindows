@@ -18,8 +18,9 @@ test('service call Visit: no note under one engineer only, a name picked is not 
     await app.run((v) => [...document.querySelectorAll('#f_fitter2 option')].find((o) => o.value == v).hidden, lead)
   ).toBe(true);
   const top = (id) => app.run((i) => Math.round(document.getElementById(i).getBoundingClientRect().top), id);
-  expect(await top('f_visit')).toBe(await top('f_visitTime'));
-  expect(await top('f_arrived')).toBe(await top('f_left'));
+  // (v19.18.81) measured once the window has finished opening; under load it can still be moving
+  await expect.poll(async () => (await top('f_visit')) - (await top('f_visitTime'))).toBe(0);
+  await expect.poll(async () => (await top('f_arrived')) - (await top('f_left'))).toBe(0);
 });
 
 test('new product: reorder level, quantity and discount start at 0; No Colour is marked softly', async ({ app }) => {
