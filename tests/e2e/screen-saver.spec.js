@@ -50,9 +50,12 @@ test('Settings chooses when it starts (Off, 2, 5, 10 minutes), on this computer'
   expect(await app.page.evaluate(() => localStorage.getItem('bb_saver'))).toBe('0');
   await expect(app.page.locator('#saverSel')).toHaveValue('0');
   // the row is no taller than the others (a drop-down, not a row of buttons)
-  const h = await app.page.locator('#main .set-r').evaluateAll((L) => L.map((e) => e.offsetHeight));
-  const mine = await app.page.locator('#main .set-r', { hasText: 'Screen Saver' }).evaluate((e) => e.offsetHeight);
-  expect(mine).toBeLessThanOrEqual(Math.max(...h.filter((x) => x != mine)));
+  // (v19.18.83) compared with the other rows themselves: all rows can be the same height, which is fine
+  const [mine, others] = await app.page.locator('#main .set-r').evaluateAll((L) => {
+    const me = L.find((e) => /Screen Saver/.test(e.textContent));
+    return [me.offsetHeight, Math.max(...L.filter((e) => e != me).map((e) => e.offsetHeight))];
+  });
+  expect(mine).toBeLessThanOrEqual(others);
 });
 
 test('it never covers the Floor Boards TV display', async ({ app }) => {

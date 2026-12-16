@@ -116,10 +116,16 @@ test('A and B in different colours: the paint charge reads Yes until changed', a
   await expect(P.locator('#f_paintCharge')).toHaveValue('');
 });
 
-test('Admin Console Testing Tools has Download Backup and Restore Backup', async ({ app }) => {
+test('Download Backup and Restore live in Settings only (v19.18.83, the owner moved them out of the Admin Console)', async ({
+  app,
+}) => {
   await app.role('beta');
-  await app.go('admin');
-  const box = app.page.locator('.panel', { has: app.page.locator('h2', { hasText: 'Testing Tools' }) });
+  await app.go('settings');
+  const box = app.page.locator('#main .set-c', { has: app.page.locator('h2', { hasText: 'Security And Backups' }) });
   await expect(box.locator('[data-act=backupDl]')).toBeVisible();
-  await expect(box.locator('label:has-text("Restore Backup") input[type=file]')).toHaveCount(1);
+  await expect(box.locator('label:has-text("Choose File") input[type=file]')).toHaveCount(1);
+  await app.go('admin');
+  await expect(
+    app.page.locator('#main [data-act=backupDl], #main [data-act=chPin], #main [data-act=editRatings]')
+  ).toHaveCount(0);
 });

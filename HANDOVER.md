@@ -14,8 +14,22 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-82 (latest)
+## Added in v19.18.63-83 (latest)
 
+- **v19.18.83:** Install: `sw.js` pre-caches `./` and the manifest on install (an update left the new cache empty, so the
+  first offline open after an update failed); the page is fetched with `cache: 'no-cache'`. Manifests gain `id`, `lang`,
+  `categories` and four shortcuts (`?open=stock|fitting|deliveries|messages`, read by `openFromLink()` in `router.js`,
+  which tidies the address and ignores views the role cannot see). `installHow()` in `desktop-app.js` gives per-browser
+  install steps. Admin menu: new Admin group (Admin Console, Finance, Reports, Staff, Holiday Planner) and You group
+  (Settings); `NAV_TIP` gives each menu button a tooltip. Settings rewritten with `html```: groups Just For You, Company,
+  and for admins Data And Security (PINs, Backup, Restore, Spreadsheet export `csvPick`, Photo Storage, Reviews) and
+  Reported Problems; those were removed from Admin Console (its Quick Actions, Reviews and Testing Tools backup too).
+  Storage: `indexeddb-source.js` `saveFailed()` reports blocked or full storage (once a minute) unless the localStorage
+  copy was written. `ieSave` rejects fractional quantities except for Meters and Bulk. `.xl-body` uses `minmax(0,1fr)`
+  so the Holiday Planner chart scrolls inside narrow screens. `api-source.js` is now a working client for the Microsoft
+  365 backend: sends only `takeChanges()` output to `POST /changes`, keeps unsent changes in an outbox (first
+  `baseVersion` kept), clear 409/401/403 errors, polling `subscribe`; tested with a pretend server
+  (`tests/unit/api-source.test.mjs`).
 - **v19.18.82:** `stock-search.js` slimmed (117 to 69 lines): colour words come from `PRE`/`CODES`/`RAL_FINISHES`, and
   `stockMatch(r, q, text)` takes the caller's `srchText(r)` instead of listing fields again. Only `colourText`,
   `parseStockQuery` and `stockMatch` are exported. The v19.18.81 e2e tests merged and shortened.

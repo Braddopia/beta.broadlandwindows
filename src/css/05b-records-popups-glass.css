@@ -167,7 +167,7 @@ body[data-theme=dark] #cpop{background:rgba(22,27,38,.97);border-color:rgba(255,
 body[data-theme=dark] .xls{filter:brightness(.92)}
 .xl-yr{text-align:center;font:500 1.3rem/1 Arial,Helvetica,sans-serif;margin:.1rem 0 .6rem;color:#13233a}
 .xl-body{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:1rem;align-items:start}
-@media(max-width:1100px){.xl-body{grid-template-columns:1fr}}
+@media(max-width:1100px){.xl-body{grid-template-columns:minmax(0,1fr)}}
 .xl-title{border:1px solid #1e88e5;background:#e8ebf1;text-align:center;font:500 1.05rem Arial,Helvetica,sans-serif;padding:.3rem;margin:.9rem 0 .15rem}
 .xl-main>.xl-title:first-child,.xl-side>.xl-title:first-child{margin-top:0}
 .xl-scroll{overflow-x:auto}

@@ -12,7 +12,7 @@ export const WELCOME = [
   {
     sel: '#nav',
     t: 'Your Menu',
-    d: 'Every page you can use, grouped by job: Sales, Operations, Stock, People and Insights. What you see depends on your account. The numbers show what needs your attention.',
+    d: 'Every page you can use, grouped by job: Sales, Operations, Stock and more. Administrators also get an Admin group. Rest the mouse on a page to see what it is for. The numbers show what needs your attention.',
   },
   {
     sel: '#meBtn',
@@ -342,15 +342,39 @@ export const TAB_TOURS = {
   ],
   admin: [
     T('#main .kpis', 'Money At A Glance', 'Contract value, money collected, owed to us and bills unpaid.'),
-    T(TOOL, 'Account PINs', 'Change the PINs for each account. Change any still set to the default.', 'Account PINs'),
-    T('#main .panel', 'Waiting For You', 'Stock requests to approve or reject come first, then the admin tools.'),
+    T(
+      '#main .panel',
+      'Waiting For You',
+      'Stock and holiday requests to approve come first, then overdue bills, sales health and the security check.'
+    ),
+    T(TOOL, 'Leave Admin Mode', 'Back to a Standard user account when you have finished.', 'Leave Admin Mode'),
+    T(
+      '#main .audit',
+      'Who Changed What',
+      'Every change, who made it and when. Export it as a spreadsheet if you need to.'
+    ),
   ],
   settings: [
     T(
-      '#main .set .set-c',
-      'Your Settings',
-      'Your details, light or dark, background, fewer animations, the help tour and more, each on its own row.'
+      '#main .set-g',
+      'Settings In Groups',
+      'Just For You is your account and this computer. Administrators also see the company set-up, data and security, and reported problems.'
     ),
-    T('#main .seg', 'Light Or Dark', 'The same switch as the button at the top of the page.'),
+    T(
+      '#main .set .set-c',
+      'Me',
+      'Your details, the account you are signed in as, the help tour and reporting a problem.'
+    ),
+    T(
+      '#main .seg',
+      'Light Or Dark',
+      'The same switch as the button at the top of the page. It only changes this screen.'
+    ),
+    T(
+      '#main .set-g',
+      'Data And Security',
+      'Account PINs, backups, spreadsheets and the review scores, all in one place.',
+      'Data And Security'
+    ),
   ],
 };

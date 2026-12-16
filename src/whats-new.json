@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "19.18.83",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Clearer Settings",
+          "d": "Settings is now in plain groups: Just For You, Company, and (for administrators) Data And Security and Reported Problems. Backups, restoring, account PINs, spreadsheets, photo storage and review scores all live here now, in one place."
+        },
+        {
+          "t": "Tidier Admin Menu",
+          "d": "Administrators get an Admin group in the side menu (Admin Console, Finance, Reports, Staff, Holiday Planner). Rest the mouse on any page in the menu to see what it is for. The Admin Console no longer repeats things that are in Settings."
+        },
+        {
+          "t": "Better Desktop App",
+          "d": "The installed app now works offline straight after an update, and has shortcuts to Inventory, Calendar, Deliveries and Messages (right-click its icon). Install App tells you the exact steps for your browser when it cannot install by itself."
+        },
+        {
+          "t": "Saves You Can Trust",
+          "d": "If a browser blocks or runs out of storage, the CRM now says so straight away instead of losing changes quietly, and keeps a second copy where it can."
+        },
+        {
+          "t": "Small Fixes",
+          "d": "Stock counted in pieces (Each, Pair, Kit and so on) must now be a whole number. The Holiday Planner chart no longer runs off narrow screens. The link to the future Microsoft 365 server is ready and tested."
+        }
+      ]
+    },
+    {
       "version": "19.18.82",
       "date": "2026-12-16",
       "notes": [

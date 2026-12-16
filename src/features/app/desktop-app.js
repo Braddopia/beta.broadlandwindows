@@ -18,13 +18,20 @@ export function appState() {
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return 'installed';
   return promptEvent ? 'ready' : 'browser';
 }
+/** (v19.18.83) how to install in the browser being used, for when it has no Install box of its own to offer */
+export function installHow(ua = navigator.userAgent || '', touch = navigator.maxTouchPoints || 0) {
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1))
+    return 'On an iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen.';
+  if (/Edg\//.test(ua)) return 'In Edge, open the menu (…), then Apps, Install this site as an app.';
+  if (/Firefox\//.test(ua)) return 'Firefox cannot install apps. Open the website in Edge, Chrome or Safari instead.';
+  if (/Chrome\//.test(ua)) return 'In Chrome, open the menu (⋮), then Cast, save and share, Install page as app.';
+  if (/Macintosh/.test(ua) && /Safari\//.test(ua)) return 'In Safari, open the File menu, then Add to Dock.';
+  return 'Open the website in Edge, Chrome or Safari and use its install option.';
+}
 /** the Install button: the browser's own "Install app?" box */
 export async function installApp() {
   if (!promptEvent) {
-    emit(
-      'notice',
-      'Use the browser menu: Edge "Apps, Install this site as an app"; Chrome "Cast, save and share, Install page as app"'
-    );
+    emit('notice', installHow());
     return;
   }
   promptEvent.prompt();

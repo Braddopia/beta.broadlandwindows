@@ -275,7 +275,7 @@ test('settings: only company details that are filled in show, with opening hours
   await expect(main).toContainText('Not filled in yet: VAT number');
   await expect(main).toContainText('20%');
   const h = await app.run(() =>
-    [...document.querySelectorAll('.set > .set-c')].slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().height))
+    [...document.querySelectorAll('.set')[0].children].map((e) => Math.round(e.getBoundingClientRect().height))
   );
   expect(new Set(h).size).toBe(1);
 });

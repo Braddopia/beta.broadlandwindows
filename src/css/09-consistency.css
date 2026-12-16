@@ -403,3 +403,14 @@ body[data-theme=dark] .chlog .chl-new{color:#5fd39b;background:rgba(95,211,155,.
 .chlog .updw-rel h4{position:static;display:block;margin:0 0 .5rem;padding:0;background:none;border:0;font:500 .85rem var(--body);color:var(--muted)}
 .chlog .updw-rel:first-child{margin-top:0}
 
+
+/* ==== v19.18.83 Settings in plain groups (the owner's request): a heading over each group, with a short line saying
+   what it is for; the groups sit apart so it is clear where one ends ==== */
+.set-g{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .7rem;margin:1.6rem 0 .7rem;font:700 1.05rem var(--display);color:var(--ink)}
+.head+.set-g{margin-top:.2rem}
+.set-g small{font:500 .8rem var(--body);color:var(--muted);text-transform:none}
+.set-sub{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:1rem 0 .2rem;font:600 .86rem var(--body);color:var(--ink)}
+.set-warn{color:var(--red);font-weight:600}
+.set-q b{font-weight:500;font-size:.84rem;line-height:1.4}
+@media(min-width:900px){.set:has(>.set-c:only-child:not(.set-w)){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.set-r .sv-sel{display:flex;align-items:center}

@@ -18,6 +18,36 @@ const openDb = (name, store) =>
     }
   });
 
+/* (v19.18.83) a save that does not reach the disk always says so. Before, it failed without a word when the browser
+   blocks its database (private windows and some locked-down computers do) or its storage is full, so work typed in
+   could be lost when the window closed. The small copy in localStorage is tried first: start-up reads whichever copy
+   is newest (data/load.js), so while it fits nothing is lost. */
+let warnedAt = 0;
+function saveFailed(err) {
+  if (Date.now() - warnedAt < 60000) return;
+  warnedAt = Date.now();
+  emit(
+    'notice',
+    /quota/i.test((err && (err.name || err.message)) || '')
+      ? 'Could not save: the storage this browser gives the CRM is full. Download a backup in Settings, then use Photo Storage, Tidy Up.'
+      : 'Could not save: this browser is blocking storage (a private window, or a setting on this computer). Changes will be lost when this window closes. Download a backup in Settings, or open the CRM in a normal window.'
+  );
+}
+/** the copy in localStorage, kept while it fits: true when it was written */
+function lsCopy(j) {
+  try {
+    if (j.length < 4.5e6) {
+      localStorage.setItem(KEY, j);
+      return true;
+    }
+    localStorage.removeItem(KEY);
+  } catch (e) {
+    try {
+      localStorage.removeItem(KEY);
+    } catch (x) {}
+  }
+  return false;
+}
 let stateDb = null,
   photoDb = null,
   lastSize = 0;
@@ -44,6 +74,7 @@ export const indexedDbSource = {
 
   saveAll(j) {
     lastSize = j.length;
+    let lsOk = false;
     /* (v19.18.32) resolves once the database has the copy, so a restart can wait for it */
     let done;
     const written = new Promise((ok) => (done = ok));
@@ -70,22 +101,18 @@ export const indexedDbSource = {
           channel && channel.postMessage('saved');
           done();
         };
-        t.onabort = () => done();
-        t.onerror = () => {
-          emit('notice', 'Could not save. Export a backup from Admin Console.');
+        /* an abort with an error (storage full) did not save; one without (the start-up check above) is on purpose */
+        t.onabort = () => {
+          if (t.error && !lsOk) saveFailed(t.error);
           done();
         };
       })
-      .catch(() => done());
+      .catch((e) => {
+        if (!lsOk) saveFailed(e);
+        done();
+      });
     if (window.__BOOT_MISS) return written; /* wait until the database check above has passed */
-    try {
-      if (j.length < 4.5e6) localStorage.setItem(KEY, j);
-      else localStorage.removeItem(KEY);
-    } catch (e) {
-      try {
-        localStorage.removeItem(KEY);
-      } catch (x) {}
-    }
+    lsOk = lsCopy(j);
     return written;
   },
 
@@ -93,6 +120,12 @@ export const indexedDbSource = {
       window can save in between: build(raw) gets what is on disk and returns what to write */
   saveWith(build) {
     if (window.__BOOT_MISS) return Promise.resolve(build(null)).then((j) => this.saveAll(j));
+    let j = null;
+    /* the database did not take it: keep the copy in localStorage, and say so if that fails too */
+    const missed = (e) => {
+      if (j == null) j = build(null);
+      if (!lsCopy(j)) saveFailed(e);
+    };
     return sdb()
       .then(
         (d) =>
@@ -100,7 +133,6 @@ export const indexedDbSource = {
             const t = d.transaction('s', 'readwrite'),
               os = t.objectStore('s'),
               g = os.get(KEY);
-            let j = '';
             g.onsuccess = () => {
               j = build(g.result ?? null);
               lastSize = j.length;
@@ -108,24 +140,16 @@ export const indexedDbSource = {
             };
             t.oncomplete = () => {
               channel && channel.postMessage('saved');
-              try {
-                if (j.length < 4.5e6) localStorage.setItem(KEY, j);
-                else localStorage.removeItem(KEY);
-              } catch (e) {
-                try {
-                  localStorage.removeItem(KEY);
-                } catch (x) {}
-              }
+              lsCopy(j);
               ok();
             };
-            t.onabort = () => ok();
-            t.onerror = () => {
-              emit('notice', 'Could not save. Export a backup from Admin Console.');
+            t.onabort = () => {
+              missed(t.error);
               ok();
             };
           })
       )
-      .catch(() => {});
+      .catch(missed);
   },
 
   replaceAll(j) {

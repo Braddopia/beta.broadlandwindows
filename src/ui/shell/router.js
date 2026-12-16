@@ -55,6 +55,18 @@ export function setQuery(v) {
 export function setView(v) {
   view = v;
 }
+/** (v19.18.83) a link straight to a page, `./?open=stock`: the desktop app's shortcuts (right-click its icon) use it.
+    The address is tidied afterwards so a reload does not keep jumping back there. */
+export function openFromLink() {
+  const v = new URLSearchParams(location.search).get('open');
+  if (!v) return;
+  try {
+    history.replaceState(history.state, '', location.pathname + location.hash);
+  } catch (e) {
+    /* opened from a file: the address stays as it is */
+  }
+  if (VIEWS[v] && canSee(v) && (v != 'admin' || can('manage'))) view = v;
+}
 /* ---- views: key -> title, page function, optional after-render hook ---- */
 export const VIEWS = {
   home: { t: 'Overview', fn: vHome },
@@ -85,10 +97,37 @@ export const NG = [
   ['Operations', ['live', 'deliveries']],
   ['Stock', ['stock', 'suppliers']],
   ['Processing', ['cutting', 'bars', 'tags']],
-  ['People', ['staff', 'holidays']],
-  ['Insights', ['reports', 'downloads']],
-  ['Admin', ['finance', 'admin', 'settings']],
+  ['Insights', ['downloads']],
+  /* (v19.18.83, the owner's request: the admin pages were spread over People, Insights and Admin) every page only an
+     administrator has, together, the Admin Console first; Reports joins them, Files stays in Insights for everyone
+     (Reports is administrators only, so a Standard user's menu is as before) */
+  ['Admin', ['admin', 'finance', 'reports', 'staff', 'holidays']],
+  ['You', ['settings']],
 ];
+/* (v19.18.83) what each page is for, shown when the mouse rests on it in the side menu */
+const NAV_TIP = {
+  home: 'Your day at a glance: numbers, holiday and what is coming up',
+  messages: 'Chats with the team',
+  fitting: 'Fittings, service visits, deliveries and holidays',
+  contacts: 'Customers, suppliers and sub-contractors',
+  leads: 'Enquiries, from first call to won',
+  contracts: 'Jobs from deposit to invoice',
+  service: 'Call-outs and repairs after fitting',
+  live: 'Big boards for the shop-floor TV',
+  deliveries: 'What is due in, and checking it off',
+  stock: 'Products, stock in and out, requests and stock takes',
+  suppliers: 'Companies we buy from',
+  cutting: 'Plan cuts from sheets and boards',
+  bars: 'Plan cuts from full-length bars',
+  tags: 'Print job tags for stock kept for a job',
+  reports: 'Printed reports on sales, contracts, service and stock',
+  downloads: 'Brochures and files to send customers',
+  admin: 'Approvals, health checks and who changed what',
+  finance: 'Money owed to us, bills and payroll',
+  staff: 'The team, their roles and details',
+  holidays: 'Who is off, and holiday requests',
+  settings: 'Your details, this computer, and company set-up',
+};
 /* the logo in the side menu goes back to the first page */
 export function goHome() {
   go(HOME());
@@ -199,20 +238,19 @@ export function navHtml(b) {
   let n = 0;
   return NG.map(([g, keys]) => {
     const ks = keys.filter((k) => canSee(k) && (k != 'admin' || can('manage')));
-    const gl = g == 'Admin' && ks.every((k) => k == 'settings') ? 'You' : g;
     if (!ks.length) return '';
     const items = ks
       .map(
         (k) =>
-          `<button class="nav ${k == view ? 'on' : ''} ${NAV_SUB[k] && ks.includes(NAV_SUB[k]) ? 'sub' : ''}" style="--n:${n++}" title="${esc(VIEWS[k].t)}" ${onClick('go', k)} ${k == view ? 'aria-current="page"' : ''}>${svg(ICONS[k])}<span>${esc(VIEWS[k].t)}</span>${b[k] ? `<i>${b[k]}</i>` : ''}</button>`
+          `<button class="nav ${k == view ? 'on' : ''} ${NAV_SUB[k] && ks.includes(NAV_SUB[k]) ? 'sub' : ''}" style="--n:${n++}" title="${esc(VIEWS[k].t + (NAV_TIP[k] ? ': ' + NAV_TIP[k] : ''))}" ${onClick('go', k)} ${k == view ? 'aria-current="page"' : ''}>${svg(ICONS[k])}<span>${esc(VIEWS[k].t)}</span>${b[k] ? `<i>${b[k]}</i>` : ''}</button>`
       )
       .join('');
-    if (!NAV_FOLD.includes(g)) return `<div class="nl">${esc(gl)}</div>` + items;
+    if (!NAV_FOLD.includes(g)) return `<div class="nl">${esc(g)}</div>` + items;
     if (ks.includes(view) && !foldOpen(g)) setFoldOpen(g, true);
     const on = foldOpen(g),
       badge = ks.some((k) => b[k]) && !on ? '<i class="nlf-dot" aria-hidden="true"></i>' : '';
     return (
-      `<button class="nl nlf ${on ? 'open' : ''}" data-g="${esc(g)}" aria-expanded="${on}" ${onClick('navFold', g)}><span>${esc(gl)}</span>${badge}${svg(ICONS.chevron)}</button>` +
+      `<button class="nl nlf ${on ? 'open' : ''}" data-g="${esc(g)}" aria-expanded="${on}" ${onClick('navFold', g)}><span>${esc(g)}</span>${badge}${svg(ICONS.chevron)}</button>` +
       `<div class="nfold ${on ? 'open' : ''}"><div>${on ? items : items.replace(/<button class="nav /g, '<button tabindex="-1" class="nav ')}</div></div>`
     );
   }).join('');
@@ -341,7 +379,7 @@ export function shellSync() {
   sec.textContent = !window.isSecureContext
     ? 'This page is not on a secure (https) connection: the camera scanner and some protections will not work.'
     : dp
-      ? 'Some accounts still use the default PIN 1234. Change them in Admin console.'
+      ? 'Some accounts still use the default PIN 1234. Change them in Settings, Data And Security.'
       : '';
   $$('#nwm button').forEach((b) => (b.style.display = canSee(b.dataset.v) ? '' : 'none'));
   const c = ncCount(),

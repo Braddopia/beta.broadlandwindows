@@ -658,6 +658,13 @@ export function ieSave() {
   const mode = ieMode,
     o = readFields(ieFields());
   if (!o) return;
+  /* (v19.18.83) things counted in pieces (Each, Pair, PCS, Kit...) are booked in whole numbers: 2.5 handles was taken.
+     Metres and Bulk can still take part amounts. */
+  const unitNow = o.unit || (ieKey && unitOf(prod(ieKey))) || '';
+  if (o.qty && !Number.isInteger(+o.qty) && unitNow != BAR_UNIT && unitNow != 'Bulk') {
+    fieldErr($('#f_qty'), 'Quantity must be a whole number for ' + (unitNow || 'this unit'));
+    return;
+  }
   o.item = SAFE.code(o.item);
   if (mode == 'add' || mode == 'edit') {
     o.item = o.item.toLocaleUpperCase('en-GB');

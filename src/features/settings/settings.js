@@ -1,5 +1,5 @@
 /* features/settings/settings: The Settings page. */
-import { appState, appVersion, updChecked, updWaiting } from '../app/desktop-app.js';
+import { appState, appVersion, installHow, updChecked, updWaiting } from '../app/desktop-app.js';
 import { SAVER_CHOICES, saverMinutes } from '../app/screen-saver.js';
 import { fieldControl } from '../../ui/forms/fields.js';
 import { docCard } from './doc-builder.js';
@@ -8,6 +8,9 @@ import { ROLES } from '../../config/roles.js';
 import { onClick, onEvent } from '../../core/actions.js';
 import { today } from '../../core/dates.js';
 import { esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
+import { stars } from '../../ui/components/tags.js';
+import { reviewFeedLine } from '../home/reviews.js';
 import { csvDownload } from '../../ui/download.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
@@ -88,115 +91,201 @@ export function motionSet(on) {
   } catch (e) {}
   document.body.classList.toggle('rm', !!on);
 }
-export function vSettings() {
-  const own = can('manage'),
-    p = state.profile || {},
-    dark = document.body.dataset.theme == 'dark',
-    rm = document.body.classList.contains('rm');
-  const row = (t, s, act) =>
-    `<div class="set-r"><span><b>${esc(t)}</b>${s ? `<small>${s}</small>` : ''}</span><span class="set-a">${act}</span></div>`;
-  /* only what is filled in is shown; the rest is named once underneath so it can be added */
-  const dl = (F) => {
-    const has = (f) => String(company[f.k] ?? '').trim() !== '',
-      shown = F.filter(has),
-      empty = F.filter((f) => !has(f)),
-      lab = (f) => f.l.replace(/ \(.*\)/, '');
-    return `<dl class="set-dl">${shown.map((f) => `<div class="${f.w == 'full' ? 'full' : ''}"><dt>${esc(lab(f))}</dt><dd class="${/em|web/.test(f.k) ? 'nocap' : ''}">${esc(f.show ? f.show(company[f.k]) : String(company[f.k]))}</dd></div>`).join('')}</dl>${empty.length ? `<p class="muted set-n">Not filled in yet: ${esc(empty.map(lab).join(', '))}</p>` : ''}`;
-  };
-  return `<div class="head"><h1>Settings</h1></div>
-  <div class="set">
-   <section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.user)}</span><span>My Settings</span></h2>
-    ${row('My Details', esc([p.name, p.phone || p.mobile].filter(Boolean).join(' · ')) || 'Name and phone', '<button class="btn ghost sm" data-act="editProfile">Edit</button>')}
-    ${row('Light Or Dark', 'How the site looks for you', `<span class="seg"><button class="${dark ? '' : 'on'}" ${onClick('setThR', 'light')}>Light</button><button class="${dark ? 'on' : ''}" ${onClick('setThR', 'dark')}>Dark</button></span>`)}
+/* (v19.18.83, the owner's request: lots of options, not clear enough) one page in plain groups: yours, this
+   computer's, the company's set-up, and data and security. Each tool lives in one place only: Account PINs, backups
+   and the review scores moved here from the Admin Console. */
+const CSV_KINDS = [
+  ['leads', 'Leads'],
+  ['contracts', 'Contracts'],
+  ['calls', 'Service Calls'],
+  ['deliveries', 'Deliveries'],
+  ['contacts', 'Contact Book'],
+  ['stock', 'Stock'],
+];
+/* a row: its name, a short note (markup the app built) and its buttons (markup the app built) */
+const row = (t, s, act) =>
+  html`<div class="set-r"><span><b>${t}</b>${s ? html`<small>${raw(s)}</small>` : ''}</span><span class="set-a">${raw(act)}</span></div>`;
+const card = (icon, title, body, btn = '', wide = false) =>
+  html`<section class="panel set-c${wide ? ' set-w' : ''}"><h2><span class="set-ic">${raw(svg(ICONS[icon]))}</span><span>${title}</span>${raw(btn)}</h2>${raw(body)}</section>`;
+const group = (title, note, cards) =>
+  html`<h2 class="set-g">${title}<small>${note}</small></h2><div class="set">${cards.filter(Boolean)}</div>`;
+/* only what is filled in is shown; the rest is named once underneath so it can be added */
+function dl(F) {
+  const has = (f) => String(company[f.k] ?? '').trim() !== '',
+    lab = (f) => f.l.replace(/ \(.*\)/, ''),
+    empty = F.filter((f) => !has(f));
+  return html`<dl class="set-dl">${F.filter(has).map((f) => html`<div class="${f.w == 'full' ? 'full' : ''}"><dt>${lab(f)}</dt><dd class="${/em|web/.test(f.k) ? 'nocap' : ''}">${f.show ? f.show(company[f.k]) : String(company[f.k])}</dd></div>`)}</dl>${empty.length ? html`<p class="muted set-n">Not filled in yet: ${empty.map(lab).join(', ')}</p>` : ''}`;
+}
+const btn = (label, act, ghost = true) =>
+  `<button class="btn${ghost ? ' ghost' : ''} sm" data-act="${act}">${label}</button>`;
+const fileBtn = (label, act) =>
+  `<label class="btn ghost sm" style="cursor:pointer">${label}<input type="file" accept=".json,application/json" hidden data-onchange="${act}" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label>`;
+
+function meCard() {
+  const p = state.profile || {};
+  return card(
+    'user',
+    'Me',
+    html`${row('My Details', esc([p.name, p.phone || p.mobile].filter(Boolean).join(' · ')) || 'Name and phone', btn('Edit', 'editProfile'))}
+    ${row('Account', 'Signed in as ' + esc(ROLES[ROLE].n), btn('Switch', 'swRole'))}
+    ${row('Help Tour', 'A short guide to the site', btn('Start', 'startTour'))}
+    ${row('Report A Problem', 'Something not working or looking wrong? Tell us here', btn('Report', 'bugReport', false))}`
+  );
+}
+function computerCard() {
+  const dark = document.body.dataset.theme == 'dark',
+    rm = document.body.classList.contains('rm'),
+    st = appState(),
+    ver = updWaiting()
+      ? /* (v19.18.10) says whether a new version is waiting, rather than only offering to check */
+        row(
+          'Version',
+          String(
+            html`<b class="upd-new">Version <span class="nocap">${updWaiting()}</span> is ready</b> · you have ${appVersion()}`
+          ),
+          btn('Change Log', 'changeLog') + btn('Update Now', 'updRestart', false)
+        )
+      : row(
+          'Version',
+          String(
+            html`This is version <b class="nocap">${appVersion() || 'unknown'}</b>${updChecked() ? ', the latest' : ''}`
+          ),
+          btn('Change Log', 'changeLog') + btn('Check Again', 'updCheck')
+        );
+  return card(
+    'layout',
+    'This Computer',
+    html`${row('Light Or Dark', 'How the site looks on this screen', `<span class="seg"><button class="${dark ? '' : 'on'}" ${onClick('setThR', 'light')}>Light</button><button class="${dark ? 'on' : ''}" ${onClick('setThR', 'dark')}>Dark</button></span>`)}
     ${row('Page Background And Greeting Box', 'Patterns and colours', '<button class="btn ghost sm" data-act="lookOpen" data-stop="1">Change</button>')}
     ${row('Fewer Animations', 'Turns off movement and glow effects', `<label class="tsw"><input type="checkbox" ${rm ? 'checked' : ''} ${onEvent('onchange', 'motionSet', 'this.checked')}><span></span></label>`)}
     ${row(
-      'Desktop App',
-      {
-        installed: 'You are using the desktop app. It updates itself with the website.',
-        ready:
-          'Open the CRM in its own window from the Start menu, taskbar or Dock. It updates itself with the website.',
-        browser:
-          'Install from the browser menu: Edge, Apps, Install this site as an app; Chrome, Cast save and share, Install page as app.',
-        file: 'Open the website (not a downloaded file) in Edge or Chrome to install the desktop app.',
-      }[appState()],
-      appState() == 'ready'
-        ? '<button class="btn ghost sm" data-act="installApp">Install</button>'
-        : appState() == 'installed'
-          ? '<span class="tag g">Installed</span>'
-          : ''
-    )}
-    ${row(
-      'Screen Saver',
       /* (v19.17.6) one drop-down the size of the other buttons, so the row is no taller than the rest */
+      'Screen Saver',
       'Starts when this computer is left idle · <button type="button" class="sv-pv" data-act="saverTry">Preview</button>',
       `<span class="sv-sel" ${onEvent('onchange', 'saverPick', 'event')}>${fieldControl({ k: 'saver', t: 'select', o: SAVER_CHOICES }, String(saverMinutes()), { id: 'saverSel' })}</span>`
     )}
-    ${row('Help Tour', 'A short guide to the site', '<button class="btn ghost sm" data-act="startTour">Start</button>')}
-    ${row('Report A Problem', 'Something not working or looking wrong? Tell us here', '<button class="btn sm" data-act="bugReport">Report</button>')}
-    ${row('Account', 'Signed in as ' + esc(ROLES[ROLE].n), '<button class="btn ghost sm" data-act="swRole">Switch</button>')}
-    ${
-      /* (v19.18.10) says whether a new version is waiting, rather than only offering to check */
-      updWaiting()
-        ? row(
-            'Version',
-            '<b class="upd-new">Version <span class="nocap">' +
-              esc(updWaiting()) +
-              '</span> is ready</b> · you have ' +
-              esc(appVersion()),
-            '<button class="btn ghost sm" data-act="changeLog">Change Log</button><button class="btn sm" data-act="updRestart">Update Now</button>'
+    ${row(
+      'Desktop App',
+      esc(
+        {
+          installed: 'You are using the desktop app. It updates itself with the website.',
+          ready:
+            'Open the CRM in its own window from the Start menu, taskbar or Dock. It updates itself with the website.',
+          browser: installHow(),
+          file: 'Open the website (not a downloaded file) in Edge, Chrome or Safari to install the desktop app.',
+        }[st]
+      ),
+      st == 'ready' ? btn('Install', 'installApp') : st == 'installed' ? '<span class="tag g">Installed</span>' : ''
+    )}
+    ${ver}`
+  );
+}
+function companyCards(own) {
+  return [
+    card(
+      'contacts',
+      'Company Details',
+      html`${dl(SET_CO)}<p class="muted set-n">${own ? 'Used on printed contracts, invoices and guarantees.' : 'Our company details, such as the VAT number and email addresses, for you to refer to. Only an administrator can change them.'}</p>`,
+      own ? `<button class="btn sm" ${onClick('coEditK', 'co')}>Edit</button>` : ''
+    ),
+    own &&
+      card(
+        'finance',
+        'Money And Invoices',
+        dl(SET_MONEY),
+        `<button class="btn sm" ${onClick('coEditK', 'money')}>Edit</button>`
+      ),
+    own &&
+      card(
+        'contracts',
+        'Numbering',
+        NUMS.map(([k, n]) =>
+          row(
+            n,
+            String(
+              html`Next one will be <b class="nocap">${numNext(k)}</b>${state.num[k] ? ' (set by hand)' : ' (automatic)'}`
+            ),
+            state.num[k] ? `<button class="btn ghost sm" ${onClick('numReset', k)}>Reset</button>` : ''
           )
-        : row(
-            'Version',
-            'This is version <b class="nocap">' +
-              esc(appVersion() || 'unknown') +
-              '</b>' +
-              (updChecked() ? ', the latest' : ''),
-            '<button class="btn ghost sm" data-act="changeLog">Change Log</button><button class="btn ghost sm" data-act="updCheck">Check Again</button>'
-          )
-    }
-   </section>
-   <section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.contacts)}</span><span>Company Details</span>${own ? `<button class="btn sm" ${onClick('coEditK', 'co')}>Edit</button>` : ''}</h2>${dl(SET_CO)}<p class="muted set-n">${own ? 'Used on printed contracts, invoices and guarantees.' : 'Our company details, such as the VAT number and email addresses, for you to refer to. Only an administrator can change them.'}</p></section>
-   ${
-     own
-       ? `<section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.finance)}</span><span>Money And Invoices</span><button class="btn sm" ${onClick('coEditK', 'money')}>Edit</button></h2>${dl(SET_MONEY)}</section>
-   <section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.admin)}</span><span>Security And Data</span></h2>
-    ${row('Account PINs', 'Change the PIN for each account', '<button class="btn ghost sm" data-act="chPin">Change</button>')}
-    ${row('Backup', 'Download everything as one file', '<button class="btn ghost sm" data-act="backupDl">Download</button>')}
-    ${row('Restore', 'Load a backup file', '<label class="btn ghost sm" style="cursor:pointer">Choose File<input type="file" accept=".json,application/json" hidden data-onchange="backupLoad" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label>')}
-    ${row('Review Scores', 'Google, Trustpilot, Trusted Trader, ReferenceLine', '<button class="btn ghost sm" data-act="editRatings">Update</button>')}
-    ${row('Admin Console', 'Approvals, audit trail and more', `<button class="btn ghost sm" ${onClick('go', 'admin')}>Open</button>`)}
-    ${row('Photo Storage', `${phRefs().length} photos kept in their own store, so years of jobs stay quick`, '<button class="btn ghost sm" data-act="phTidyGo">Tidy Up</button>')}
-   </section>
-   <section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.contracts)}</span><span>Numbering</span><button class="btn sm" data-act="numEdit">Change</button></h2>
-    ${NUMS.map(([k, n]) => row(n, 'Next one will be <b class="nocap">' + esc(numNext(k)) + '</b>' + (state.num[k] ? ' (set by hand)' : ' (automatic)'), state.num[k] ? `<button class="btn ghost sm" ${onClick('numReset', k)}>Reset</button>` : '')).join('')}
-   </section>
-   ${docCard()}
-   <section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.reports)}</span><span>Export Data</span></h2>
-    ${[
-      ['leads', 'Leads'],
-      ['contracts', 'Contracts'],
-      ['calls', 'Service Calls'],
-      ['deliveries', 'Deliveries'],
-      ['contacts', 'Contact Book'],
-      ['stock', 'Stock'],
-    ]
-      .map(([k, n]) =>
-        row(
-          n,
-          'Spreadsheet (CSV) of every record',
-          `<button class="btn ghost sm" ${onClick('csvAll', k)}>Export</button>`
-        )
-      )
-      .join('')}
-    ${row('Everything', 'One backup file with all data and photos', '<button class="btn ghost sm" data-act="backupDl">Download</button>')}
-   </section>
-   <section class="panel set-c set-w"><h2><span class="set-ic">${svg(ICONS.service)}</span><span>Reported Problems</span>${state.bugs.length ? `<button class="btn ghost sm" ${onClick('csvAll', 'bugs')}>Export</button>` : ''}</h2>
-    ${state.bugs.map((b) => `<div class="set-r"><span><b>${esc(b.what.length > 90 ? b.what.slice(0, 90) + '…' : b.what)}</b><small>${esc([b.id, b.where, b.sev, b.by, new Date(b.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })].filter(Boolean).join(' · '))}${(b.photos || []).length ? ' · ' + (b.photos || []).length + ' photo' + ((b.photos || []).length > 1 ? 's' : '') : ''}</small></span><span class="set-a"><span class="tag ${b.status == 'Fixed' ? 'g' : b.status == 'Open' ? 'y' : 'n'}">${esc(b.status)}</span><button class="btn ghost sm" ${onClick('bugView', b.id)}>Open</button></span></div>`).join('') || '<p class="muted">Nothing reported. Everyone can report a problem from My Settings.</p>'}
-   </section>`
-       : `<section class="panel set-c"><h2><span class="set-ic">${svg(ICONS.lock)}</span><span>Company Settings</span></h2><p class="muted">Changing the company details, VAT and invoice settings is for administrators.</p><button class="btn ghost sm" data-act="swRole">Switch Account</button></section>`
-   }
-  </div>`;
+        ).join(''),
+        '<button class="btn sm" data-act="numEdit">Change</button>'
+      ),
+    own && raw(docCard()),
+  ];
+}
+function dataCards() {
+  const defPins = Object.entries(state.sec.pins || {})
+      .filter(([, p]) => p.def)
+      .map(([k]) => (ROLES[k] || {}).n || k),
+    b = state.brand || {},
+    score = (x, of) => html`<b>${(+(x || {}).score || 0).toFixed(1)}</b> / ${of}`;
+  return [
+    card(
+      'lock',
+      'Security And Backups',
+      html`${row(
+        'Account PINs',
+        defPins.length
+          ? String(html`<span class="set-warn">${defPins.join(', ')} still on the default PIN</span>`)
+          : 'Every account has its own PIN',
+        btn('Change', 'chPin', !defPins.length)
+      )}
+      ${row('Backup', 'Everything, with photos, as one file. Keep it safe: it holds customer and staff details.', btn('Download', 'backupDl'))}
+      ${row('Restore', 'Load a backup file in place of what is in this browser', fileBtn('Choose File', 'backupLoad'))}
+      ${row('Spreadsheet', 'One list as a CSV file to open in Excel', `<span class="sv-sel">${fieldControl({ k: 'csvKind', t: 'select', o: CSV_KINDS }, 'leads', { id: 'csvKind' })}</span>${btn('Export', 'csvPick')}`)}
+      ${row('Photo Storage', `${phRefs().length} photos kept in their own store, so years of jobs stay quick`, btn('Tidy Up', 'phTidyGo'))}`
+    ),
+    card(
+      'messages',
+      'Reviews',
+      html`${row('Trustpilot', '', String(html`${raw(stars((b.tp || {}).score, '#e0a800', '#d9e1ee'))} <b>${(+(b.tp || {}).score || 0).toFixed(1)}</b>`))}
+      ${row('Google', '', String(html`${raw(stars((b.g || {}).score, '#e0a800', '#d9e1ee'))} <b>${(+(b.g || {}).score || 0).toFixed(1)}</b>`))}
+      ${row('Trusted Trader', '', String(score(b.tt, 5)))}
+      ${row('ReferenceLine', '', String(score(b.rl, 10)))}
+      <p class="muted set-n">Shown on the overview, the office board and customer documents.</p>${raw(reviewFeedLine())}
+      <h3 class="set-sub">Review Quotes <button class="btn ghost sm" data-act="addQuote">Add Quote</button></h3>
+      ${(b.quotes || []).map((x, i) => html`<div class="set-r set-q"><span><b>“${x.t.length > 90 ? x.t.slice(0, 90) + '…' : x.t}”</b><small>${x.src}</small></span><span class="set-a"><button class="btn ghost sm" ${raw(onClick('delQuote', i))} aria-label="Remove quote">Remove</button></span></div>`)}
+      ${(b.quotes || []).length ? '' : raw('<p class="muted">No quotes yet.</p>')}`,
+      '<button class="btn sm" data-act="editRatings">Update Scores</button>'
+    ),
+  ];
+}
+function problemsCard() {
+  const when = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return card(
+    'service',
+    'Reported Problems',
+    state.bugs.length
+      ? state.bugs
+          .map((x) => {
+            const n = (x.photos || []).length;
+            return row(
+              x.what.length > 90 ? x.what.slice(0, 90) + '…' : x.what,
+              esc([x.id, x.where, x.sev, x.by, when(x.at)].filter(Boolean).join(' · ')) +
+                (n ? ' · ' + n + ' photo' + (n > 1 ? 's' : '') : ''),
+              String(
+                html`<span class="tag ${x.status == 'Fixed' ? 'g' : x.status == 'Open' ? 'y' : 'n'}">${x.status}</span>`
+              ) + `<button class="btn ghost sm" ${onClick('bugView', x.id)}>Open</button>`
+            );
+          })
+          .join('')
+      : '<p class="muted">Nothing reported. Everyone can report a problem from Settings, Me.</p>',
+    state.bugs.length ? `<button class="btn ghost sm" ${onClick('csvAll', 'bugs')}>Export</button>` : '',
+    true
+  );
+}
+export function vSettings() {
+  const own = can('manage');
+  return String(html`<div class="head"><h1>Settings</h1></div>
+  ${group('Just For You', 'Your account, and how the site works on this computer', [meCard(), computerCard()])}
+  ${group('Company', own ? 'Used across the CRM and on printed documents' : 'Only an administrator can change these', companyCards(own))}
+  ${own ? group('Data And Security', 'PINs, backups, spreadsheets and the review scores', dataCards()) : ''}
+  ${own ? group('Reported Problems', 'What the team has reported, newest first', [problemsCard()]) : ''}`);
+}
+/** (v19.18.83) Backup And Export: the list picked in the drop-down as a spreadsheet */
+export function csvPick() {
+  const s = document.getElementById('csvKind');
+  csvAll(s && CSV_KINDS.some(([k]) => k == s.value) ? s.value : 'leads');
 }
 /* ---- numbering: set where new leads, contracts and service calls start from ---- */
 export const NUMS = [
