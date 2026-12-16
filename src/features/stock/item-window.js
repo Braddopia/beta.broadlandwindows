@@ -13,7 +13,7 @@ import { SAFE } from '../../data/sanitize.js';
 import { repBtn } from './reports.js';
 import * as repos from '../../data/repository.js';
 import { plugInCombo, plugInCreate } from '../../ui/components/pickers.js';
-import { subAreaPut } from './sub-areas.js';
+import { subAreaPut, subAreas } from './sub-areas.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -217,7 +217,7 @@ export function ieFields() {
             sec: 'o',
           },
           /* worked out from the two boxes before it, so it reads as a locked figure and cannot be clicked into (v19.18.43) */
-          { k: 'netCost', l: 'Our cost each (£)', ro: 1, sec: 'o', ph: 'Worked out from the cost and discount' },
+          { k: 'netCost', l: 'Our cost each (£)', ro: 1, sec: 'o', ph: 'Auto' },
         ]
       : []),
     {
@@ -238,10 +238,11 @@ export function ieFields() {
     {
       k: 'location',
       l: 'Sub area',
-      /* (v19.18.75, the owner's request) typed, not picked: the ones already used show as you type; a new one is added */
-      ph: 'Type to find or add, e.g. R13',
-      max: 40,
-      combo: 'subAreas',
+      /* (v19.18.77, the owner's choice) a drop-down like Location: search it, or add one that is not there. It lists
+         every Sub Area in use */
+      t: 'select',
+      o: ['', ...subAreas(r.location)],
+      create: 'stockLoc',
       sec: 'l',
       ro: pickOnly(),
     },

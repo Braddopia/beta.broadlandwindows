@@ -8,10 +8,10 @@ import { stockLists } from '../../domain/stock-lists.js';
 import { plugInCombo } from '../../ui/components/pickers.js';
 
 /** every Sub Area known: the Stock Lists ones, then any a product already has */
-export function subAreas() {
+export function subAreas(own) {
   const seen = new Set(),
     out = [];
-  [...stockLists().locs, ...products().map((p) => p.location)].forEach((x) => {
+  [...stockLists().locs, ...products().map((p) => p.location), own].forEach((x) => {
     const v = String(x || '').trim();
     if (!v || v == '-' || seen.has(v.toLowerCase())) return;
     seen.add(v.toLowerCase());

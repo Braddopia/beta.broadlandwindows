@@ -118,14 +118,15 @@ test('Inventory columns (v19.13): ID, Item, Stock with its unit, Location, Colou
   // v19.18.26: Location and Area each have a column; Description shows on screens wider than 1500
   // v19.18.68 (the owner's choice): Location (the stock-take area) and Sub Area in their own columns
   // v19.18.70: Colour A and Colour B in their own columns; the cost header reads Our Cost
+  // v19.18.77: inside (B) first, as the item window reads
   expect(th.slice(1, 12)).toEqual([
     'ID',
     'Item',
     'Stock',
     'Location',
     'Sub Area',
-    'Colour A',
     'Colour B',
+    'Colour A',
     'Description',
     'Our Cost',
     'Value',

@@ -67,3 +67,5 @@ body[data-theme=dark] .xtag,body[data-theme=dark] .srg.xm{color:#9cc4ff!importan
 .sri.sri-x.on:has(.sri-p),.sri.sri-x:hover:has(.sri-p){background:var(--blue-bg)!important}
 /* (v19.18.76, the owner's report) a selected row is coloured right to the end, behind its buttons too */
 .ptb tbody tr.sel td.ac,.ptb.fx tbody tr.sel:not(:hover) td.ac,.ptb.fx tbody tr.sel:hover td.ac{background:var(--blue-bg)!important}
+/* (v19.18.77, the owner's request) the colour cards show more before scrolling (KL016, KL017 in view) */
+@media(min-width:601px){.sws .sws-r,.mb .sws .sws-r.sws-r{max-height:22rem!important}}

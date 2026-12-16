@@ -38,8 +38,7 @@ test('Stock Lists: an administrator adds a location and links a colour code; pro
   /* a product: location and group from the lists; typing a code in a colour box links it */
   const pid = await app.run(() => products()[0].pid);
   await app.call('editItem', pid);
-  // (v19.18.75) the Sub Area is typed; one in the list keeps its spelling
-  await app.page.fill('#f_location', 'bench 2');
+  await app.page.selectOption('#f_location', 'Bench 2');
   await app.page.selectOption('#f_group', 'Door Cylinders');
   await app.page.selectOption('#f_unit', 'Kit');
   await app.page.fill('#f_cInName', 'sen012');

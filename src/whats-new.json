@@ -1,6 +1,32 @@
 {
   "releases": [
     {
+      "version": "19.18.77",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Inside Then Outside",
+          "d": "Inventory now shows Colour B (typically inside) before Colour A (typically outside), the same order as the product window."
+        },
+        {
+          "t": "Sub Area Like Location",
+          "d": "Sub Area is a drop-down again, working like Location: click it, type to search, or add a new one that is not there. It lists every sub area already used."
+        },
+        {
+          "t": "More Colour Cards In View",
+          "d": "The colour cards in the product window are taller, so the whole KL range (KL016, KL017 and the rest) shows without scrolling."
+        },
+        {
+          "t": "Short Our Cost Hint",
+          "d": "The empty Our Cost Each box now just says Auto, so it fits."
+        },
+        {
+          "t": "Your Latest Stock",
+          "d": "The built-in stock is updated from your backup of 16 December: 21 stock lines."
+        }
+      ]
+    },
+    {
       "version": "19.18.76",
       "date": "2026-12-16",
       "notes": [

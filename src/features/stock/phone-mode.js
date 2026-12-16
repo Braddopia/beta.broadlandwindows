@@ -25,7 +25,7 @@ import {
 } from '../../domain/stock.js';
 import { UNITS } from '../../config/constants.js';
 import { hex } from '../../config/colours.js';
-import { subAreaPut } from './sub-areas.js';
+import { subAreaPut, subAreas } from './sub-areas.js';
 import { SUPN } from '../suppliers/suppliers.js';
 import { canSee } from '../../domain/permissions.js';
 import { damage as damageRepo, stockRows } from '../../data/repository.js';
@@ -205,7 +205,7 @@ export function pdaDamage() {
       { k: 'unit', l: 'Unit', t: 'select', o: ['', ...UNITS], w: 'dmg-new', star: 1 },
       { k: 'length', l: 'Length', max: 12, w: 'dmg-new', ph: 'e.g. 6.5M, or leave empty' },
       { k: 'supplier', l: 'Supplier', t: 'select', o: SUPN(''), w: 'dmg-new' },
-      { k: 'location', l: 'Sub area', combo: 'subAreas', max: 40, ph: 'Type to find or add', w: 'dmg-new' },
+      { k: 'location', l: 'Sub area', t: 'select', o: ['', ...subAreas()], create: 'stockLoc', w: 'dmg-new' },
       { k: 'job', l: 'Job number', req: 1, max: 30, combo: 'jobs' },
       { k: 'qty', l: 'How many are damaged', t: 'number', req: 1, min: 1, max: 1000, dp: 0 },
       { k: 'why', l: 'What is wrong', t: 'area', req: 1, max: 300, ph: 'e.g. glass cracked, frame scratched' },
