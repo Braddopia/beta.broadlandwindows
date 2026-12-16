@@ -1346,9 +1346,13 @@ export function iePickProd(pid) {
     ['item', r.item],
     ['length', lenShow(clean(r.length))],
     ['area', r.area || ''],
+    /* (v19.18.80) its Sub Area too: it is part of what makes the product (v19.18.78) */
+    ['location', clean(r.location)],
   ].forEach(([k, v]) => {
     const e = $('#f_' + k);
-    if (e) e.value = v;
+    if (!e) return;
+    if (e.tagName == 'SELECT' && v && ![...e.options].some((o) => o.value == v)) e.add(new Option(v, v));
+    e.value = v;
   });
   pickC('cInName', clean(r.cInName), r.cIn || '#8a8a8a');
   pickC('cOutName', clean(r.cOutName), r.cOut || '#8a8a8a');

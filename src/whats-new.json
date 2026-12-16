@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.80",
+      "date": "2026-12-16",
+      "notes": [
+        {
+          "t": "Picking A Product Keeps Its Sub Area",
+          "d": "In Add Stock, picking one of the products that share a code now also takes its Sub Area, so stock is added to that product instead of making a new one."
+        }
+      ]
+    },
+    {
       "version": "19.18.79",
       "date": "2026-12-16",
       "notes": [

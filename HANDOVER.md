@@ -14,7 +14,10 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-79 (latest)
+## Added in v19.18.63-80 (latest)
+
+- **v19.18.80:** `iePickProd` also sets the Sub Area (`location`), now part of `ikey`; otherwise a pick in Add Stock
+  kept the Sub Area copied from the code and made a new product.
 
 - **v19.18.79:** `real-stock.json` v5 (37 lines, the 16 Dec afternoon backup).
 

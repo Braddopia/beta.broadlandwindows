@@ -42,9 +42,10 @@ test('Inventory: Colour A and Colour B in short form, and the Our Cost header', 
   expect(th).toContain('Colour B');
   expect(th).toContain('Our Cost');
   const cells = await app.run(() => [...document.querySelectorAll('#main .t-inv td.i-ca')].map((t) => t.innerText));
-  expect(cells.some((t) => /RAL/.test(t))).toBe(false);
+  // (v19.18.78, the owner's rule) a RAL colour shows as its RAL (RAL 7021M), never its long name
+  expect(cells.some((t) => /\(RAL/.test(t))).toBe(false);
   // the short form of a code colour: (WP) KL009, not its long name with the RAL
-  expect(await app.run(() => colShort('White Pearl (RAL 9016)'))).not.toMatch(/RAL/);
+  expect(await app.run(() => colShort('White Pearl (RAL 9016)'))).toBe('RAL 9016');
 });
 
 test('typing straight after Add Stock goes into the window, not the page', async ({ app }) => {
