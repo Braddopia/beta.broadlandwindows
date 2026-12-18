@@ -100,7 +100,7 @@ export function vPDA() {
     what is wrong; the report goes to the office as an alert on the bell until it is dealt with.
     (v19.18.89, the owner's request) a report is not about stock: the item may be one we never stock and simply need
     a replacement for. So nothing is looked up in, taken off or added to Inventory; the product code is free text.
-    Each report gets a Complaint Number (R-0001, R-0002, ...) automatically, shown as the Stock ID is, and needs the
+    Each report gets a Report Number (v19.18.91: was Complaint Number) (R-0001, R-0002, ...) automatically, shown as the Stock ID is, and needs the
     Job Name as well as the Job Number. */
 export function pdaDamage() {
   if (!canSee('stock')) return toast('Your account cannot report damage');
@@ -108,7 +108,7 @@ export function pdaDamage() {
   form(
     'Report Damaged Item For Job',
     [
-      { k: 'no', l: 'Complaint Number', ro: 1, max: 12 },
+      { k: 'no', l: 'Report Number', ro: 1, max: 12 },
       { k: 'jobName', l: 'Job Name', req: 1, max: 60, ph: 'e.g. Sample Customer, 12 Sample Road' },
       { k: 'job', l: 'Job Number', req: 1, max: 30, combo: 'jobs' },
       { k: 'code', l: 'Product Code', req: 1, max: 40, ph: 'e.g. CYL-4050, or what it is', scan: 1 },
@@ -149,7 +149,7 @@ export function pdaDamage() {
       store();
       closeModal();
       render();
-      toast('Complaint ' + n + ' reported: ' + qty + ' × ' + code + ' for ' + jobName + '. The office is alerted');
+      toast('Report ' + n + ' sent: ' + qty + ' × ' + code + ' for ' + jobName + '. The office is alerted');
     },
     'A photo of the damage helps the office'
   );

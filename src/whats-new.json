@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.91",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Report Number",
+          "d": "The number on a damage report is now called the Report Number (R-0001 and so on), on the form, the Damaged list and the bell."
+        }
+      ]
+    },
+    {
       "version": "19.18.90",
       "date": "2026-12-18",
       "notes": [

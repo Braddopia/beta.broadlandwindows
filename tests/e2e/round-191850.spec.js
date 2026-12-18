@@ -23,6 +23,7 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   await app.call('pdaDamage');
   // the number is given, read-only, as the Stock ID is; no Stock ID box and no new-product boxes
   await expect(p.locator('#f_no')).toHaveValue('R-0001');
+  await expect(p.locator('#mbox label[for=f_no]')).toHaveText('Report Number');
   await expect(p.locator('#f_no')).toHaveAttribute('readonly', '');
   await expect(p.locator('#f_pid')).toHaveCount(0);
   await expect(p.locator('#f_desc, #f_unit, #dmgNote')).toHaveCount(0);
@@ -35,7 +36,7 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   expect(await app.run(() => (state.damage || []).length)).toBe(0);
   await p.fill('#f_jobName', 'Sample Customer');
   await p.click('#saveBtn');
-  await expect(p.locator('#toast')).toContainText('Complaint R-0001');
+  await expect(p.locator('#toast')).toContainText('Report R-0001 sent');
   const d = await app.run(() => state.damage[0]);
   expect([d.no, d.jobName, d.job, d.code, d.pid]).toEqual([
     'R-0001',
@@ -59,6 +60,7 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   await app.run(() => setUI('inv.v', 'damaged'));
   const row = p.locator('.t-dmg tbody tr').first();
   await expect(row.locator('.d-no')).toHaveText('R-0001');
+  await expect(p.locator('.t-dmg th.d-no')).toHaveText('Report No');
   await expect(row.locator('.d-job')).toContainText('Sample Customer');
   expect(app.errors).toEqual([]);
 });

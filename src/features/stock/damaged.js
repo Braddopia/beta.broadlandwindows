@@ -48,7 +48,7 @@ export function vDamaged(nav, tools) {
     html`<button class="chip ${F.f == v ? 'on' : ''}" ${raw(onClick('setUI', 'dmg.f', v))}>${t}${n != null ? html` <i>${n}</i>` : ''}</button>`;
   return String(html`<div class="head"><div><h1>Inventory</h1><span class="muted">Damaged items reported for jobs</span></div><div class="tools">${raw(tools)}</div></div>${raw(nav)}
   <div class="invbar"><div class="inv-chips">${ch('open', 'Open', open)}${ch('done', 'Sorted', all.length - open)}${ch('all', 'All', all.length)}</div></div>
-  <div class="tw"><table class="ptb fx t-inv t-dmg"><thead><tr><th class="m-when">Reported</th><th class="d-no">Complaint No</th><th class="i-item">Product</th><th class="d-job">Job</th><th class="d-qty">Qty</th><th class="d-why">What Is Wrong</th><th class="m-by c-sm">By</th><th class="m-st">Status</th><th class="ac"><span class="sr">Actions</span></th></tr></thead><tbody>${
+  <div class="tw"><table class="ptb fx t-inv t-dmg"><thead><tr><th class="m-when">Reported</th><th class="d-no">Report No</th><th class="i-item">Product</th><th class="d-job">Job</th><th class="d-qty">Qty</th><th class="d-why">What Is Wrong</th><th class="m-by c-sm">By</th><th class="m-st">Status</th><th class="ac"><span class="sr">Actions</span></th></tr></thead><tbody>${
     pg.rows.length
       ? pg.rows.map(
           (d) =>

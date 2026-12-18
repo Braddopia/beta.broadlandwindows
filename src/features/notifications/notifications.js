@@ -103,7 +103,7 @@ export function ncData() {
       alr.push({
         k: 'Damaged',
         t:
-          (d.no ? 'Complaint ' + String(d.no).replace(/^1-/, 'R-') + ': ' : '') +
+          (d.no ? 'Report ' + String(d.no).replace(/^1-/, 'R-') + ': ' : '') +
           d.qty +
           ' × ' +
           d.code +
