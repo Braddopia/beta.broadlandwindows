@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-89 (latest)
+## Added in v19.18.63-90 (latest)
 
+- **v19.18.90:** Complaint Numbers are `R-0001`, `R-0002`, ... (`complaintNo()` reads v19.18.89's `1-0001` as `R-0001`).
 - **v19.18.89:** Report Damaged Item For Job (`pdaDamage` in `phone-mode.js`) no longer touches stock: the Stock ID box,
   product matching (`dmgSync`, `dmgProduct`) and new-product creation are gone; Product Code is free text. Reports get
   `no` from `nextComplaintNo()` in `damaged.js` (1-0001, read-only box like the Stock ID) and a required `jobName`;

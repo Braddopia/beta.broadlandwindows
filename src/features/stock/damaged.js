@@ -18,11 +18,12 @@ import { render } from '../../ui/shell/router.js';
 import { uiState } from '../../ui/ui-state.js';
 import { toast } from '../../ui/toast.js';
 
-/** (v19.18.89, the owner's request) the next Complaint Number: 1-0001, 1-0002, ... (reports made before numbers
-    began have none) */
+/** (v19.18.90, the owner's request) a report's Complaint Number, counted like the Stock ID with R for Report: R-0001,
+    R-0002, ... (the few made as "1-0001" on v19.18.89 read as R-0001; reports made before numbers began have none) */
+export const complaintNo = (d) => String((d && d.no) || '').replace(/^1-/, 'R-');
 export function nextComplaintNo() {
-  const n = Math.max(0, ...(state.damage || []).map((d) => (/^1-(\d+)$/.exec(d.no || '') || [])[1] || 0).map(Number));
-  return '1-' + String(n + 1).padStart(4, '0');
+  const n = Math.max(0, ...(state.damage || []).map((d) => +((/^R-(\d+)$/.exec(complaintNo(d)) || [])[1] || 0)));
+  return 'R-' + String(n + 1).padStart(4, '0');
 }
 /** the reports, newest first, with the filter applied: 'open', 'done' or 'all' */
 export function dmgList(f = uiState.dmg.f) {
@@ -51,7 +52,7 @@ export function vDamaged(nav, tools) {
     pg.rows.length
       ? pg.rows.map(
           (d) =>
-            html`<tr class="${d.done ? 'm-faded' : ''}"><td class="m-when">${when(d)}</td><td class="d-no">${d.no || '-'}</td><td class="i-item"><b>${d.code}</b>${d.cIn || d.cOut ? html`<small>${[d.cIn && 'In ' + d.cIn, d.cOut && 'Out ' + d.cOut].filter(Boolean).join(' · ')}</small>` : ''}</td><td class="d-job">${d.jobName ? html`<b>${d.jobName}</b><small>${d.job}</small>` : d.job}</td><td class="d-qty">${String(d.qty)}</td><td class="d-why" title="${d.why || ''}"><span>${d.why}</span>${(d.photos || []).length ? raw(gallery(d.photos)) : ''}</td><td class="m-by c-sm">${d.by}</td><td class="m-st">${d.done ? html`<span class="tag g" title="${d.doneBy ? 'By ' + d.doneBy : ''}">Sorted</span>` : html`<span class="tag r">Open</span>`}</td><td class="ac"><div class="acts r">${
+            html`<tr class="${d.done ? 'm-faded' : ''}"><td class="m-when">${when(d)}</td><td class="d-no">${complaintNo(d) || '-'}</td><td class="i-item"><b>${d.code}</b>${d.cIn || d.cOut ? html`<small>${[d.cIn && 'In ' + d.cIn, d.cOut && 'Out ' + d.cOut].filter(Boolean).join(' · ')}</small>` : ''}</td><td class="d-job">${d.jobName ? html`<b>${d.jobName}</b><small>${d.job}</small>` : d.job}</td><td class="d-qty">${String(d.qty)}</td><td class="d-why" title="${d.why || ''}"><span>${d.why}</span>${(d.photos || []).length ? raw(gallery(d.photos)) : ''}</td><td class="m-by c-sm">${d.by}</td><td class="m-st">${d.done ? html`<span class="tag g" title="${d.doneBy ? 'By ' + d.doneBy : ''}">Sorted</span>` : html`<span class="tag r">Open</span>`}</td><td class="ac"><div class="acts r">${
               office
                 ? d.done
                   ? html`<button class="mini" ${raw(onClick('dmgDone', d.id, 0))}>Reopen</button>`

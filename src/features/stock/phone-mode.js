@@ -100,7 +100,7 @@ export function vPDA() {
     what is wrong; the report goes to the office as an alert on the bell until it is dealt with.
     (v19.18.89, the owner's request) a report is not about stock: the item may be one we never stock and simply need
     a replacement for. So nothing is looked up in, taken off or added to Inventory; the product code is free text.
-    Each report gets a Complaint Number (1-0001, 1-0002, ...) automatically, shown as the Stock ID is, and needs the
+    Each report gets a Complaint Number (R-0001, R-0002, ...) automatically, shown as the Stock ID is, and needs the
     Job Name as well as the Job Number. */
 export function pdaDamage() {
   if (!canSee('stock')) return toast('Your account cannot report damage');

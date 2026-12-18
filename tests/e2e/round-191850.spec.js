@@ -22,7 +22,7 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   const before = await app.run(() => JSON.stringify(state.items));
   await app.call('pdaDamage');
   // the number is given, read-only, as the Stock ID is; no Stock ID box and no new-product boxes
-  await expect(p.locator('#f_no')).toHaveValue('1-0001');
+  await expect(p.locator('#f_no')).toHaveValue('R-0001');
   await expect(p.locator('#f_no')).toHaveAttribute('readonly', '');
   await expect(p.locator('#f_pid')).toHaveCount(0);
   await expect(p.locator('#f_desc, #f_unit, #dmgNote')).toHaveCount(0);
@@ -35,10 +35,10 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   expect(await app.run(() => (state.damage || []).length)).toBe(0);
   await p.fill('#f_jobName', 'Sample Customer');
   await p.click('#saveBtn');
-  await expect(p.locator('#toast')).toContainText('Complaint 1-0001');
+  await expect(p.locator('#toast')).toContainText('Complaint R-0001');
   const d = await app.run(() => state.damage[0]);
   expect([d.no, d.jobName, d.job, d.code, d.pid]).toEqual([
-    '1-0001',
+    'R-0001',
     'Sample Customer',
     '1023421',
     'NOT-STOCKED-PART-1',
@@ -46,9 +46,11 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   ]);
   // Inventory is untouched: no product made, no stock changed
   expect(await app.run(() => JSON.stringify(state.items))).toBe(before);
+  // (v19.18.90) a report numbered 1-0001 on v19.18.89 counts as R-0001
+  await app.run(() => (state.damage[0].no = '1-0001'));
   // the next report gets the next number
   await app.call('pdaDamage');
-  await expect(p.locator('#f_no')).toHaveValue('1-0002');
+  await expect(p.locator('#f_no')).toHaveValue('R-0002');
   await app.closeAll();
   // the office's list shows the number and the job name
   await app.role('beta');
@@ -56,7 +58,7 @@ test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name
   await p.setViewportSize({ width: 1280, height: 800 });
   await app.run(() => setUI('inv.v', 'damaged'));
   const row = p.locator('.t-dmg tbody tr').first();
-  await expect(row.locator('.d-no')).toHaveText('1-0001');
+  await expect(row.locator('.d-no')).toHaveText('R-0001');
   await expect(row.locator('.d-job')).toContainText('Sample Customer');
   expect(app.errors).toEqual([]);
 });

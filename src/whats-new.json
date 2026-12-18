@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.90",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Complaint Numbers Count Like Stock IDs",
+          "d": "Damage report numbers now count up like Stock IDs, with R for Report: R-0001, R-0002 and so on. Any report numbered 1-0001 yesterday shows as R-0001."
+        }
+      ]
+    },
+    {
       "version": "19.18.89",
       "date": "2026-12-18",
       "notes": [
