@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.86",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "RAL Colours Have Their Own Tab",
+          "d": "Every colour box now has a RAL tab after KL, SEN and CWD, with all the RAL colours as cards. Pick the finish (M Matt, S Satin, G Gloss, ST, MST or None) on the buttons above them, and the box writes it as the colour sheet does, for example RAL 7016M. The colour picker uses the same finish buttons instead of a drop-down."
+        }
+      ]
+    },
+    {
       "version": "19.18.85",
       "date": "2026-12-18",
       "notes": [

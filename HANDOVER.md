@@ -14,8 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-85 (latest)
+## Added in v19.18.63-86 (latest)
 
+- **v19.18.86:** Colour boxes get a RAL tab (`TABS = [...RANGES, ['RAL','RAL']]` in `colour-picker.js`; `RANGES` itself is
+  unchanged): `ralCards()` draws all 213 RAL cards under a sticky heading with finish pills (`finPills()`, `swFin`,
+  finish kept on `.sws[data-fin]`); `pickRal` writes `ralShort(n, fin)`. The picker's finish `<select>` became the same
+  pills (`#cpFin[data-v]`, `cpFinSet`). A Structured finish shows the fleck on the RAL cards.
 - **v19.18.85:** Swatch finishes match the supplier's picker (smartaluform.co.uk): `swatchI()` gives SEN codes and
   `ST` codes `class="tx"` (sparse white fleck) and CWD codes `class="tx-s"` (sandy grain); styles in `05c-refinements.css`.
 - **v19.18.84:** Colour boxes: swatch previews 1.6rem to 2.5rem tall (`.sws .sw i` in `05f-inventory.css`); codes ending

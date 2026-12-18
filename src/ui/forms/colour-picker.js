@@ -58,19 +58,23 @@ export function colourField(f, v) {
        first); (v19.18.46, the owner's request) no read-out when a swatch is pointed at: the code is on the box once picked.
        (v19.18.50, the owner's request: the dots got mixed up) each swatch is a card with its colour, code and name */
     cur = codeIn(v[f.k]),
-    on = rangeOf(cur || ['KL']) || 'KL',
-    tabs = RANGES.map(
+    /* (v19.18.86, the owner's request) RAL colours have their own tab, with the finish picked on pill buttons */
+    rt = !cur && ralTyped(v[f.k]),
+    fin = rt ? rt[1] : 'M',
+    on = rt ? 'RAL' : rangeOf(cur || ['KL']) || 'KL',
+    tabs = TABS.map(
       ([r, t]) =>
         `<button type="button" class="sgt${r == on ? ' on' : ''}" aria-pressed="${r == on}" ${onClick('swRange', f.k, r)}>${esc(t)}</button>`
     ).join(''),
-    sw = CODES.map(
-      (c, i) =>
-        (i == 0 || rangeOf(CODES[i - 1]) != rangeOf(c)
-          ? `<b class="sws-rh" data-r="${esc(rangeOf(c))}">${esc((RANGES.find(([r]) => r == rangeOf(c)) || ['', rangeOf(c)])[1])}</b>`
-          : '') +
-        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}>${swatchI(c)}<b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
-    ).join('');
-  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
+    sw =
+      CODES.map(
+        (c, i) =>
+          (i == 0 || rangeOf(CODES[i - 1]) != rangeOf(c)
+            ? `<b class="sws-rh" data-r="${esc(rangeOf(c))}">${esc((RANGES.find(([r]) => r == rangeOf(c)) || ['', rangeOf(c)])[1])}</b>`
+            : '') +
+          `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}>${swatchI(c)}<b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
+      ).join('') + ralCards(f.k, fin, rt && rt[0]);
+  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}" data-fin="${esc(fin)}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
 }
 /** (v19.18.84, the owner's request, as on the supplier's own picker) a colour code's swatch with its finish: the SEN
     range and the Structured codes (KL14ST, KL15ST) have a fine white fleck, the CWD range a sandy grain */
@@ -78,13 +82,53 @@ const swatchI = (c) => {
   const t = /ST$/.test(c[0]) || rangeOf(c) == 'SEN' ? 'tx' : rangeOf(c) == 'CWD' ? 'tx-s' : '';
   return `<i${t ? ` class="${t}"` : ''} style="background-color:${c[4]}"></i>`;
 };
+/** (v19.18.86, the owner's request) the tabs over the colour cards: our ranges, then every RAL colour */
+const TABS = [...RANGES, ['RAL', 'RAL']];
+/** the finish buttons, in the pill style of the tabs: M Matt, S Satin, G Gloss, ST, MST, or none */
+const FINS = [...RAL_FINISHES, ['', 'None']];
+const finPills = (fin, act) =>
+  `<span class="sws-gs sws-fin" role="group" aria-label="Finish">${FINS.map(
+    ([c, t]) =>
+      `<button type="button" class="sgt${c == fin ? ' on' : ''}" aria-pressed="${c == fin}" title="${esc(t)}" data-fin="${esc(c)}" ${act(c)}>${esc(c || 'None')}</button>`
+  ).join('')}</span>`;
+/** the RAL tab's cards, under a heading that holds the finish buttons (it stays in view as the list scrolls) */
+function ralCards(k, fin, on) {
+  return (
+    `<div class="sws-rh sws-rh-ral" data-r="RAL"><span>RAL</span>${finPills(fin, (c) => onClick('swFin', k, c))}</div>` +
+    RAL.map(
+      (r) =>
+        `<button type="button" class="sw${r[0] == on ? ' on' : ''}" data-g="RAL" data-ral="${r[0]}" data-tip="${esc('RAL ' + r[0] + ' ' + r[1])}" aria-label="${esc('RAL ' + r[0] + ' ' + r[1])}" ${onClick('pickRal', k, r[0])}><i style="background-color:${r[2]}"></i><b>RAL ${r[0]}</b><small>${esc(r[1])}</small></button>`
+    ).join('')
+  );
+}
+/** a RAL card picked: written with the finish chosen above the cards ("RAL 7016M") */
+export function pickRal(k, n) {
+  const w = $('#sws_' + k),
+    r = RAL.find((x) => x[0] == n);
+  if (r) pickC(k, ralShort(n, w ? w.dataset.fin : 'M'), r[2]);
+}
+function finMark(w, c) {
+  w.dataset.fin = c;
+  w.querySelectorAll('.sws-fin .sgt').forEach((b) => {
+    b.classList.toggle('on', b.dataset.fin == c);
+    b.setAttribute('aria-pressed', b.dataset.fin == c);
+  });
+}
+/** a finish chosen; a RAL already in the box takes it at once */
+export function swFin(k, c) {
+  const w = $('#sws_' + k);
+  if (!w) return;
+  finMark(w, c);
+  const rt = ralTyped(($('#f_' + k) || {}).value);
+  if (rt) pickRal(k, rt[0]);
+}
 /** (v19.18.43) a colour box's range buttons. (v19.18.50, the owner's request) every range is in one list that scrolls:
     KL, then SEN, then CWD; a range button jumps to its range, and the button lights up for the range in view */
 function swMark(w, r) {
   if (!w || w.dataset.g == r) return;
   w.dataset.g = r;
-  w.querySelectorAll('.sgt').forEach((b) => {
-    const is = b.textContent == (RANGES.find(([x]) => x == r) || [])[1];
+  w.querySelectorAll('.sws-t .sgt').forEach((b) => {
+    const is = b.textContent == (TABS.find(([x]) => x == r) || [])[1];
     b.classList.toggle('on', is);
     b.setAttribute('aria-pressed', is);
   });
@@ -98,7 +142,7 @@ const swTop = (w, r) => {
 };
 export function swRange(k, r, smooth = true) {
   const w = $('#sws_' + k);
-  if (!w || !RANGES.some(([x]) => x == r)) return;
+  if (!w || !TABS.some(([x]) => x == r)) return;
   swMark(w, r);
   const row = w.querySelector('.sws-r');
   if (!row) return;
@@ -111,18 +155,18 @@ export function swRange(k, r, smooth = true) {
 function swSpy(row) {
   const w = row.closest('.sws');
   if (!w || w.dataset.jump) return;
-  let cur = RANGES[0][0];
-  RANGES.forEach(([r]) => {
+  let cur = TABS[0][0];
+  TABS.forEach(([r]) => {
     if (swTop(w, r) <= row.scrollTop + 24) cur = r;
   });
-  if (row.scrollTop + row.clientHeight >= row.scrollHeight - 2) cur = RANGES[RANGES.length - 1][0];
+  if (row.scrollTop + row.clientHeight >= row.scrollHeight - 2) cur = TABS[TABS.length - 1][0];
   swMark(w, cur);
 }
 /** a colour box drawn on a range other than KL opens scrolled to that range */
 function swOpen(root) {
   root.querySelectorAll('.sws:not([data-opened])').forEach((w) => {
     w.dataset.opened = '1';
-    if (w.dataset.g && w.dataset.g != RANGES[0][0]) {
+    if (w.dataset.g && w.dataset.g != TABS[0][0]) {
       const row = w.querySelector('.sws-r');
       if (row) row.scrollTop = swTop(w, w.dataset.g);
     }
@@ -140,7 +184,7 @@ function swFilter(e) {
     .filter(Boolean);
   /* a colour picked (the box holds a card's own words) shows every card again */
   const kc = codeIn(e.value),
-    all = !words.length || (kc && e.value.trim() == codeLabel(kc)) || !!e.dataset.none;
+    all = !words.length || (kc && e.value.trim() == codeLabel(kc)) || !!ralTyped(e.value) || !!e.dataset.none;
   let seen = 0;
   w.querySelectorAll('.sw').forEach((b) => {
     const t = (b.dataset.tip + ' ' + b.textContent).toLowerCase(),
@@ -226,11 +270,14 @@ export function pickC(k, n, h, none) {
   if (nb) nb.classList.toggle('on', !!none);
   /* (v19.18.43) the swatch for the colour in the box is ringed */
   const kc = codeIn(n),
-    tip = kc ? codeTip(kc) : '';
+    tip = kc ? codeTip(kc) : '',
+    rt = !kc && ralTyped(n);
   if (e.closest('.ff'))
     e.closest('.ff')
       .querySelectorAll('.sws .sw')
-      .forEach((b) => b.classList.toggle('on', !!tip && b.dataset.tip == tip));
+      .forEach((b) => b.classList.toggle('on', (!!tip && b.dataset.tip == tip) || (!!rt && b.dataset.ral == rt[0])));
+  /* a RAL typed with its finish ("7021mst") lights that finish over the RAL cards */
+  if (rt && $('#sws_' + k)) finMark($('#sws_' + k), rt[1]);
   swFilter(e);
   e.dispatchEvent(new Event('guide-used', { bubbles: true }));
   /* (v19.18.63) a window that matches products by colour (Add Stock) hears every colour picked, typed or cleared */
@@ -324,7 +371,7 @@ export function cpOpen(k) {
    ${codesH(cur)}
    <small class="cp-l">Any colour</small><div class="cp-sv" id="cpSv"><i id="cpKnob"></i></div><input type="range" class="cp-hue" id="cpHue" min="0" max="359" value="${Math.round(CP.h)}" data-oninput="cpHue" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" aria-label="Hue">
    <div class="cp-row"><span class="cp-pv" id="cpPv"></span><label class="cp-hx">RAL<input id="cpRal" maxlength="30" aria-label="RAL number or name" data-oninput="cpRalIn" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" autocomplete="off"></label><button type="button" class="btn sm" data-act="cpUse">Use colour</button></div>
-   <label class="cp-finl">Finish<select id="cpFin" class="cp-fin" data-native aria-label="Finish">${RAL_FINISHES.map(([c, t]) => `<option value="${c}">${c} ${t}</option>`).join('')}<option value="">No finish</option></select></label>
+   <div class="cp-finl" id="cpFin" data-v="M">Finish${finPills('M', (c) => onClick('cpFinSet', c))}</div>
    <div class="cp-nm" id="cpNm"></div><div class="cp-sug" id="cpSug"></div>
    <button type="button" class="cp-none" ${onClick('cpPick', '', '#8a8a8a')}>No colour</button>`;
   p.classList.add('open');
@@ -349,7 +396,7 @@ export function cpOpen(k) {
   cpDraw(false);
   const m = /RAL (\d{4})\s*(MST|ST|M|S|G)?\b/i.exec($('#f_' + k).value || '');
   const cr = m && RAL.find((r) => r[0] == m[1]);
-  if (m) $('#cpFin').value = (m[2] || '').toUpperCase();
+  if (m) cpFinSet((m[2] || '').toUpperCase());
   if (cr) cpSet(cr);
   else {
     CP.ral = ralNear(hx);
@@ -405,7 +452,7 @@ export function cpSet(r) {
 export function cpRalIn(v) {
   /* (v19.18.78) "7021m" is RAL 7021 with the Matt finish */
   const rt = ralTyped(v);
-  if (rt && rt[1]) $('#cpFin').value = rt[1];
+  if (rt && rt[1]) cpFinSet(rt[1]);
   const L = ralFind(rt ? rt[0] : v),
     ex = L.find(
       (r) =>
@@ -466,12 +513,22 @@ export function cpSugPick(n) {
 export function cpUse() {
   const r = CP.ral || ralNear(hsv2hex(CP.h, CP.s, CP.v));
   /* (v19.18.78, the owner's rule) written as the sheet does, with its finish: "RAL 7021M" */
-  pickC(CP.k, ralShort(r[0], ($('#cpFin') || {}).value || ''), r[2]);
+  pickC(CP.k, ralShort(r[0], ($('#cpFin') || { dataset: {} }).dataset.v || ''), r[2]);
   $('#cpop').classList.remove('open');
 }
 export function cpPick(n, h) {
   pickC(CP.k, n, h);
   $('#cpop').classList.remove('open');
+}
+/** (v19.18.86) the picker's finish, on the same pill buttons as the colour box */
+export function cpFinSet(c) {
+  const f = $('#cpFin');
+  if (!f) return;
+  f.dataset.v = c;
+  f.querySelectorAll('.sgt').forEach((b) => {
+    b.classList.toggle('on', b.dataset.fin == c);
+    b.setAttribute('aria-pressed', b.dataset.fin == c);
+  });
 }
 export function cpClose() {
   $('#cpop').classList.remove('open');
