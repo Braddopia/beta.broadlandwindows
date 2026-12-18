@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.88",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Tours Read Top To Bottom",
+          "d": "Every help tour now goes round the screen the way you read it: top to bottom, and left to right along each line. The welcome and closing cards stay at the start and end."
+        }
+      ]
+    },
+    {
       "version": "19.18.87",
       "date": "2026-12-18",
       "notes": [

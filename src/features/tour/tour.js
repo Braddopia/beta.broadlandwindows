@@ -88,6 +88,7 @@ export function startTour(first, key) {
   if (KEY == 'welcome' && view != 'home' && STEPS.some((s) => s.page == 'home')) go('home');
   /* (v19.18.81) leave out steps about buttons this account doesn't have (a Standard user has no Import, for example) */
   STEPS = STEPS.filter((s) => !s.sel || s.page || stepEl(s));
+  STEPS = readingOrder(STEPS);
   /* a tour that plays by itself only ever plays once */
   if (FIRST) markSeen(KEY);
   TI = 0;
@@ -152,6 +153,33 @@ export function tourGo(d) {
   if (d > 0) SEEN = Math.max(SEEN, TI + 1);
   TI = Math.max(0, Math.min(STEPS.length - 1, TI + d));
   tourDraw();
+}
+/** (v19.18.88, the owner's request) every tour reads the screen top to bottom, then left to right: the steps that point
+    at something on this page are put in that order (things on one line, within 12px, go left to right); a step with
+    no target (the welcome and closing cards) or one on another page stays where it is and the steps between are sorted */
+function readingOrder(L) {
+  const pos = (s) => {
+    const e = (!s.page || s.page == view) && stepEl(s),
+      r = e && e.getBoundingClientRect();
+    return r && (r.width || r.height) && r.left >= 0 ? { top: r.top + scrollY, left: r.left + scrollX } : null;
+  };
+  const out = [];
+  let run = [];
+  const flush = () => {
+    run.sort((a, b) => (Math.abs(a.p.top - b.p.top) > 12 ? a.p.top - b.p.top : a.p.left - b.p.left));
+    out.push(...run.map((x) => x.s));
+    run = [];
+  };
+  L.forEach((s) => {
+    const p = pos(s);
+    if (p) run.push({ s, p });
+    else {
+      flush();
+      out.push(s);
+    }
+  });
+  flush();
+  return out;
 }
 /* the element a step points at: the first match, or the first whose text starts with `txt` */
 function stepEl(s) {

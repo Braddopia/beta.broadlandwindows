@@ -42,13 +42,13 @@ test('each tab plays its own tour once, the first time it opens; Esc three times
   await app.page.evaluate(() => localStorage.setItem('bb_tours_seen', ''));
   await app.go('stock');
   const card = app.page.locator('#tour .tcard');
-  await expect(card).toContainText('Find Stock');
+  await expect(card).toContainText('Add Stock'); // (v19.18.88) top to bottom: the buttons at the top come first
   await expect(card).toContainText('1 of 12');
   await expect(card.locator('text=Skip Tour')).toHaveCount(0);
   await expect(card.locator('.tbtn .btn:last-child')).toBeDisabled();
-  // the spotlight is on the stock search box
+  // the spotlight is on the Add Stock button
   const spot = await app.page.locator('#tour .tspot').boundingBox();
-  const box = await app.page.locator('#invQ').boundingBox();
+  const box = await app.page.locator('#main .head .tools > *', { hasText: 'Add Stock' }).first().boundingBox();
   expect(Math.abs(spot.x + 8 - box.x)).toBeLessThan(3);
   for (let i = 0; i < 3; i++) await app.page.keyboard.press('Escape');
   await expect(app.page.locator('#tour')).not.toHaveClass(/open/);
@@ -60,7 +60,7 @@ test('each tab plays its own tour once, the first time it opens; Esc three times
   expect(await app.page.evaluate(() => localStorage.getItem('bb_tours_seen'))).toContain('stock');
   // the ? button replays this tab's tour, with Skip
   await app.page.click('#helpBtn');
-  await expect(card).toContainText('Find Stock');
+  await expect(card).toContainText('Add Stock'); // (v19.18.88) top to bottom: the buttons at the top come first
   await expect(card.locator('text=Skip Tour')).toHaveCount(1);
   await app.call('endTour');
   // every tab's tour points at things that are really on the page
@@ -115,7 +115,7 @@ test('tours are switched off until go-live: no tab tour starts by itself, the ? 
   await app.page.waitForTimeout(1200);
   await expect(app.page.locator('#tour.open')).toHaveCount(0);
   await app.page.click('#helpBtn');
-  await expect(app.page.locator('#tour .tcard')).toContainText('Find Stock');
+  await expect(app.page.locator('#tour .tcard')).toContainText('Add Stock'); // (v19.18.88) top to bottom: the buttons at the top come first
   expect(app.errors).toEqual([]);
 });
 
@@ -146,6 +146,54 @@ test('v19.18.81: every Standard-user page has a tour, each step on screen; steps
   expect(
     await app.run(() => (go('contacts'), startTour(false, 'contacts'), tourDraw(), $('#tour small').textContent))
   ).toBe('1 of 3');
-  await app.run(() => (endTour(), go('stock'), startTour(false, 'stock'), tourDraw()));
-  await expect(app.page.locator('#tour .tcard')).toContainText('85mm cill white inside kl005 outside');
+  const stock = await app.run(() => {
+    endTour();
+    go('stock');
+    startTour(false, 'stock');
+    const all = [];
+    for (let i = 0; i < 30; i++) {
+      tourDraw();
+      all.push($('#tour .tcard p').textContent);
+      if ($('#tour .tbtn .btn:last-child').dataset.act == 'endTour') break;
+      tourGo(1);
+    }
+    endTour();
+    return all.join(' ');
+  });
+  expect(stock).toContain('85mm cill white inside kl005 outside');
+});
+
+test('v19.18.88: every tour goes top to bottom, then left to right', async ({ app }) => {
+  for (const role of ['staff', 'beta']) {
+    await app.role(role);
+    const bad = await app.run(() =>
+      ['welcome', ...Object.keys(TAB_TOURS)]
+        .filter((v) => v == 'welcome' || canSee(v))
+        .flatMap((v) => {
+          go(v == 'welcome' ? 'home' : v);
+          startTour(false, v);
+          const at = [];
+          for (let i = 0; i < 40; i++) {
+            tourDraw();
+            const sp = $('#tour .tspot:not(.none)'),
+              h = $('#tour h3').textContent;
+            const r = sp && sp.getBoundingClientRect();
+            at.push(r && r.width ? { h, top: r.top + scrollY, left: r.left + scrollX } : null);
+            if ($('#tour .tbtn .btn:last-child').dataset.act == 'endTour') break;
+            tourGo(1);
+          }
+          endTour();
+          const out = [];
+          for (let i = 1; i < at.length; i++) {
+            const a = at[i - 1],
+              b = at[i];
+            if (!a || !b) continue;
+            if (b.top < a.top - 12 || (Math.abs(b.top - a.top) <= 12 && b.left < a.left - 1))
+              out.push(v + ': ' + a.h + ' before ' + b.h);
+          }
+          return out;
+        })
+    );
+    expect(bad, role).toEqual([]);
+  }
 });

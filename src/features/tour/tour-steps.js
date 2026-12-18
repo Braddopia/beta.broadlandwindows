@@ -1,7 +1,8 @@
 /* features/tour/tour-steps: what each tour says.
    WELCOME runs once, the very first time someone opens the site. TAB_TOURS[view] runs once, the first time
    that tab is opened. A step points at `sel` (optionally the first match whose text starts with `txt`);
-   if that isn't on screen, the card shows in the middle instead. Steps go in screen order. */
+   if that isn't on screen, the card shows in the middle instead. (v19.18.88) startTour puts the steps in reading order,
+   top to bottom then left to right, so the order here does not matter for steps on one page. */
 
 export const WELCOME = [
   {

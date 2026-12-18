@@ -14,8 +14,11 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-87 (latest)
+## Added in v19.18.63-88 (latest)
 
+- **v19.18.88:** Tours run in reading order: `readingOrder()` in `tour.js` sorts each run of on-screen steps by page
+  position (top, then left within 12px); steps with no target or on another page stay put. Tested for every tour, Standard
+  and Beta (`tour.spec.js`).
 - **v19.18.87:** RAL finish pills moved from the sticky RAL heading into `.sws-t` beside the tabs (hidden unless
   `.sws[data-g=RAL]`), as a hovered card covered them; `swMark` now skips `.sws-fin` pills.
 - **v19.18.86:** Colour boxes get a RAL tab (`TABS = [...RANGES, ['RAL','RAL']]` in `colour-picker.js`; `RANGES` itself is
