@@ -14,8 +14,10 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-86 (latest)
+## Added in v19.18.63-87 (latest)
 
+- **v19.18.87:** RAL finish pills moved from the sticky RAL heading into `.sws-t` beside the tabs (hidden unless
+  `.sws[data-g=RAL]`), as a hovered card covered them; `swMark` now skips `.sws-fin` pills.
 - **v19.18.86:** Colour boxes get a RAL tab (`TABS = [...RANGES, ['RAL','RAL']]` in `colour-picker.js`; `RANGES` itself is
   unchanged): `ralCards()` draws all 213 RAL cards under a sticky heading with finish pills (`finPills()`, `swFin`,
   finish kept on `.sws[data-fin]`); `pickRal` writes `ralShort(n, fin)`. The picker's finish `<select>` became the same

@@ -73,8 +73,8 @@ export function colourField(f, v) {
             ? `<b class="sws-rh" data-r="${esc(rangeOf(c))}">${esc((RANGES.find(([r]) => r == rangeOf(c)) || ['', rangeOf(c)])[1])}</b>`
             : '') +
           `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}>${swatchI(c)}<b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
-      ).join('') + ralCards(f.k, fin, rt && rt[0]);
-  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}" data-fin="${esc(fin)}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
+      ).join('') + ralCards(f.k, rt && rt[0]);
+  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}" data-fin="${esc(fin)}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span>${finPills(fin, (c) => onClick('swFin', f.k, c))}</div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
 }
 /** (v19.18.84, the owner's request, as on the supplier's own picker) a colour code's swatch with its finish: the SEN
     range and the Structured codes (KL14ST, KL15ST) have a fine white fleck, the CWD range a sandy grain */
@@ -91,10 +91,11 @@ const finPills = (fin, act) =>
     ([c, t]) =>
       `<button type="button" class="sgt${c == fin ? ' on' : ''}" aria-pressed="${c == fin}" title="${esc(t)}" data-fin="${esc(c)}" ${act(c)}>${esc(c || 'None')}</button>`
   ).join('')}</span>`;
-/** the RAL tab's cards, under a heading that holds the finish buttons (it stays in view as the list scrolls) */
-function ralCards(k, fin, on) {
+/** the RAL tab's cards; (v19.18.87, the owner's report: a card pointed at covered them) the finish buttons sit in the
+    top row beside the tabs, shown while the RAL tab is open */
+function ralCards(k, on) {
   return (
-    `<div class="sws-rh sws-rh-ral" data-r="RAL"><span>RAL</span>${finPills(fin, (c) => onClick('swFin', k, c))}</div>` +
+    `<b class="sws-rh" data-r="RAL">RAL</b>` +
     RAL.map(
       (r) =>
         `<button type="button" class="sw${r[0] == on ? ' on' : ''}" data-g="RAL" data-ral="${r[0]}" data-tip="${esc('RAL ' + r[0] + ' ' + r[1])}" aria-label="${esc('RAL ' + r[0] + ' ' + r[1])}" ${onClick('pickRal', k, r[0])}><i style="background-color:${r[2]}"></i><b>RAL ${r[0]}</b><small>${esc(r[1])}</small></button>`
@@ -127,7 +128,7 @@ export function swFin(k, c) {
 function swMark(w, r) {
   if (!w || w.dataset.g == r) return;
   w.dataset.g = r;
-  w.querySelectorAll('.sws-t .sgt').forEach((b) => {
+  w.querySelectorAll('.sws-t .sws-gs:not(.sws-fin) .sgt').forEach((b) => {
     const is = b.textContent == (TABS.find(([x]) => x == r) || [])[1];
     b.classList.toggle('on', is);
     b.setAttribute('aria-pressed', is);

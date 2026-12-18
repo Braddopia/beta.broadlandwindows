@@ -1233,7 +1233,9 @@ i.tx-s{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 /* (v19.18.86, the owner's request) the RAL tab: its heading holds the finish, as pill buttons like the tabs, and stays
    in view as the RAL cards scroll; a Structured finish shows the fleck on every RAL card. The colour picker's finish
    uses the same pills instead of a drop-down */
-.sws-rh-ral{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.sws:not([data-g='RAL']) .sws-t .sws-fin{display:none}
+.sws-t .sws-fin{margin-left:auto}
+.sws .sws-rh{z-index:2}
 .sws-fin{letter-spacing:0}
 .sws-fin .sgt{padding:.2rem .55rem;font-size:.72rem}
 .cp-finl .sws-fin{margin-left:auto}

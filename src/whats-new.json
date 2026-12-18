@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.87",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Finish Buttons Beside The Tabs",
+          "d": "The RAL finish buttons (M, S, G, ST, MST, None) now sit in the top row beside KL, SEN, CWD and RAL, so a colour card you point at can no longer cover them. They show while the RAL tab is open."
+        }
+      ]
+    },
+    {
       "version": "19.18.86",
       "date": "2026-12-18",
       "notes": [

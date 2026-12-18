@@ -8,8 +8,13 @@ test('colour box: the RAL tab picks a RAL with its finish, and the box opens on 
   const pid = await app.run(() => products()[0].pid);
   await app.call('editItem', pid);
   const w = app.page.locator('#sws_cInName');
+  // (v19.18.87, the owner's report) the finish sits in the top row beside the tabs, only while RAL is open
+  await expect(w.locator('.sws-t .sws-fin')).toBeHidden();
   await w.locator('.sws-t .sgt:has-text("RAL")').click();
   await expect(w).toHaveAttribute('data-g', 'RAL');
+  await expect(w.locator('.sws-t .sws-fin')).toBeVisible();
+  await expect(w.locator('.sws-fin .sgt.on')).toHaveText('M');
+  await expect(w.locator('.sws-r .sws-fin')).toHaveCount(0);
   await w.locator('.sw[data-ral="7016"]').click();
   await expect(app.page.locator('#f_cInName')).toHaveValue('RAL 7016M'); // Matt unless another finish is picked
   await w.locator('.sws-fin .sgt[data-fin="ST"]').click();
