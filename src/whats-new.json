@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.89",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Damage Reports Have A Complaint Number",
+          "d": "Report Damaged Item For Job no longer has anything to do with stock: the item might be one we never stock and just need a replacement for. The Stock ID box is gone, any product code can be typed, and nothing is added to or taken off Inventory. Each report gets a Complaint Number automatically (1-0001, 1-0002 and so on), and the Job Name is now needed as well as the Job Number. Both show on the Damaged list and the bell."
+        }
+      ]
+    },
+    {
       "version": "19.18.88",
       "date": "2026-12-18",
       "notes": [

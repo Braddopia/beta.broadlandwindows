@@ -102,9 +102,14 @@ export function ncData() {
     .forEach((d) =>
       alr.push({
         k: 'Damaged',
-        t: d.qty + ' × ' + d.code + (d.cIn || d.cOut ? ' (' + [d.cIn, d.cOut].filter(Boolean).join(' / ') + ')' : ''),
+        t:
+          (d.no ? 'Complaint ' + d.no + ': ' : '') +
+          d.qty +
+          ' × ' +
+          d.code +
+          (d.cIn || d.cOut ? ' (' + [d.cIn, d.cOut].filter(Boolean).join(' / ') + ')' : ''),
         s:
-          'Job ' +
+          (d.jobName ? d.jobName + ', job ' : 'Job ') +
           d.job +
           ': ' +
           d.why +

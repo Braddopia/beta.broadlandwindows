@@ -93,28 +93,26 @@ test('(v19.18.41) phone: Report Damaged Item For Job takes a typed product code 
     [...document.querySelectorAll('#mbox .sws-r')].map((w) => w.scrollWidth - w.clientWidth)
   );
   expect(spill).toEqual([0, 0]);
-  // (v19.18.50) a code that is not in Inventory is made as a new product with no stock
+  // (v19.18.89) any code, stocked or not: nothing is made or changed in Inventory
   await p.fill('#f_code', 'sash-horn-99');
-  await p.fill('#f_desc', 'Sample sash horn');
-  await p.selectOption('#f_unit', 'Each');
+  await p.fill('#f_jobName', 'Sample Customer');
   await p.locator('#mbox .sws').first().locator('.sw[data-tip^=KL010]').click();
   await p.fill('#f_job', '1023421');
   await p.fill('#f_qty', '2');
   await p.fill('#f_why', 'Glass cracked');
   await p.click('#saveBtn');
-  await expect(p.locator('#toast')).toContainText('damaged for job 1023421');
+  await expect(p.locator('#toast')).toContainText('for Sample Customer');
   const d = await app.run(() => state.damage[0]);
   expect([d.code, d.job, d.qty, d.why, d.by]).toEqual(['SASH-HORN-99', '1023421', 2, 'Glass cracked', 'Demo User']);
   expect(d.cIn).toBe('KL010 (RAL 9010M)');
   expect(
     await app.run(() =>
       products()
-        .filter((r) => r.item != 'SASH-HORN-99')
         .map((r) => r.pid + ':' + r.stock)
         .join()
     )
   ).toBe(before);
-  expect(await app.run(() => products().find((r) => r.item == 'SASH-HORN-99').stock)).toBe(0);
+  expect(await app.run(() => products().some((r) => r.item == 'SASH-HORN-99'))).toBe(false);
   expect(await app.run(() => state.audit[0].a)).toBe('Damaged item reported');
   // the office sees it on the bell
   await app.role('beta');

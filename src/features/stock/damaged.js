@@ -18,6 +18,12 @@ import { render } from '../../ui/shell/router.js';
 import { uiState } from '../../ui/ui-state.js';
 import { toast } from '../../ui/toast.js';
 
+/** (v19.18.89, the owner's request) the next Complaint Number: 1-0001, 1-0002, ... (reports made before numbers
+    began have none) */
+export function nextComplaintNo() {
+  const n = Math.max(0, ...(state.damage || []).map((d) => (/^1-(\d+)$/.exec(d.no || '') || [])[1] || 0).map(Number));
+  return '1-' + String(n + 1).padStart(4, '0');
+}
 /** the reports, newest first, with the filter applied: 'open', 'done' or 'all' */
 export function dmgList(f = uiState.dmg.f) {
   return (state.damage || [])
@@ -41,11 +47,11 @@ export function vDamaged(nav, tools) {
     html`<button class="chip ${F.f == v ? 'on' : ''}" ${raw(onClick('setUI', 'dmg.f', v))}>${t}${n != null ? html` <i>${n}</i>` : ''}</button>`;
   return String(html`<div class="head"><div><h1>Inventory</h1><span class="muted">Damaged items reported for jobs</span></div><div class="tools">${raw(tools)}</div></div>${raw(nav)}
   <div class="invbar"><div class="inv-chips">${ch('open', 'Open', open)}${ch('done', 'Sorted', all.length - open)}${ch('all', 'All', all.length)}</div></div>
-  <div class="tw"><table class="ptb fx t-inv t-dmg"><thead><tr><th class="m-when">Reported</th><th class="i-item">Product</th><th class="d-job">Job</th><th class="d-qty">Qty</th><th class="d-why">What Is Wrong</th><th class="m-by c-sm">By</th><th class="m-st">Status</th><th class="ac"><span class="sr">Actions</span></th></tr></thead><tbody>${
+  <div class="tw"><table class="ptb fx t-inv t-dmg"><thead><tr><th class="m-when">Reported</th><th class="d-no">Complaint No</th><th class="i-item">Product</th><th class="d-job">Job</th><th class="d-qty">Qty</th><th class="d-why">What Is Wrong</th><th class="m-by c-sm">By</th><th class="m-st">Status</th><th class="ac"><span class="sr">Actions</span></th></tr></thead><tbody>${
     pg.rows.length
       ? pg.rows.map(
           (d) =>
-            html`<tr class="${d.done ? 'm-faded' : ''}"><td class="m-when">${when(d)}</td><td class="i-item"><b>${d.code}</b>${d.cIn || d.cOut ? html`<small>${[d.cIn && 'In ' + d.cIn, d.cOut && 'Out ' + d.cOut].filter(Boolean).join(' · ')}</small>` : ''}</td><td class="d-job">${d.job}</td><td class="d-qty">${String(d.qty)}</td><td class="d-why" title="${d.why || ''}"><span>${d.why}</span>${(d.photos || []).length ? raw(gallery(d.photos)) : ''}</td><td class="m-by c-sm">${d.by}</td><td class="m-st">${d.done ? html`<span class="tag g" title="${d.doneBy ? 'By ' + d.doneBy : ''}">Sorted</span>` : html`<span class="tag r">Open</span>`}</td><td class="ac"><div class="acts r">${
+            html`<tr class="${d.done ? 'm-faded' : ''}"><td class="m-when">${when(d)}</td><td class="d-no">${d.no || '-'}</td><td class="i-item"><b>${d.code}</b>${d.cIn || d.cOut ? html`<small>${[d.cIn && 'In ' + d.cIn, d.cOut && 'Out ' + d.cOut].filter(Boolean).join(' · ')}</small>` : ''}</td><td class="d-job">${d.jobName ? html`<b>${d.jobName}</b><small>${d.job}</small>` : d.job}</td><td class="d-qty">${String(d.qty)}</td><td class="d-why" title="${d.why || ''}"><span>${d.why}</span>${(d.photos || []).length ? raw(gallery(d.photos)) : ''}</td><td class="m-by c-sm">${d.by}</td><td class="m-st">${d.done ? html`<span class="tag g" title="${d.doneBy ? 'By ' + d.doneBy : ''}">Sorted</span>` : html`<span class="tag r">Open</span>`}</td><td class="ac"><div class="acts r">${
               office
                 ? d.done
                   ? html`<button class="mini" ${raw(onClick('dmgDone', d.id, 0))}>Reopen</button>`
@@ -53,7 +59,7 @@ export function vDamaged(nav, tools) {
                 : ''
             }${can('manage') ? html`<button class="mini del" ${raw(onClick('dmgDel', d.id))} aria-label="Delete report">&times;</button>` : ''}</div></td></tr>`
         )
-      : html`<tr><td colspan="8" class="empty">${F.f == 'open' ? 'No open damage reports.' : 'No damage reports here.'}</td></tr>`
+      : html`<tr><td colspan="9" class="empty">${F.f == 'open' ? 'No open damage reports.' : 'No damage reports here.'}</td></tr>`
   }</tbody></table></div>${raw(pagerH('dmg', pg, 'reports'))}`);
 }
 /** mark a report Sorted (it leaves the bell) or open it again */

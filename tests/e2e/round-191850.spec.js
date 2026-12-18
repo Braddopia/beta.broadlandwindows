@@ -12,34 +12,52 @@ test('Warehouse tiles: Read A Barcode, and Report Damaged has no icon', async ({
   expect(await p.locator('#main .pda-b.d').evaluate((e) => getComputedStyle(e).textAlign)).toBe('center');
 });
 
-test('Report Damaged: typing the Stock ID fills the code; a new code makes a product', async ({ app }) => {
+test('(v19.18.89) Report Damaged: a Complaint Number like the Stock ID, Job Name needed, nothing to do with stock', async ({
+  app,
+}) => {
   const p = app.page;
   await p.setViewportSize({ width: 402, height: 874 });
   await app.role('staff');
   await app.go('stock');
-  const r = await app.run(() => products().find((x) => /^\d{4}$/.test(x.pid)));
+  const before = await app.run(() => JSON.stringify(state.items));
   await app.call('pdaDamage');
-  await expect(p.locator('#mbox .ff.dmg-new').first()).toBeHidden();
-  await p.fill('#f_pid', String(+r.pid));
-  await expect(p.locator('#f_code')).toHaveValue(r.item);
-  await expect(p.locator('#dmgNote')).toContainText(r.item);
-  // a typed code with one product fills the ID
-  await p.fill('#f_pid', '');
-  await p.fill('#f_code', 'NEWDMG1');
-  await expect(p.locator('#mbox .ff.dmg-new').first()).toBeVisible();
-  await expect(p.locator('#dmgNote')).toContainText('New product');
+  // the number is given, read-only, as the Stock ID is; no Stock ID box and no new-product boxes
+  await expect(p.locator('#f_no')).toHaveValue('1-0001');
+  await expect(p.locator('#f_no')).toHaveAttribute('readonly', '');
+  await expect(p.locator('#f_pid')).toHaveCount(0);
+  await expect(p.locator('#f_desc, #f_unit, #dmgNote')).toHaveCount(0);
+  await expect(p.locator('#mbox label[for=f_jobName]')).toContainText('Job Name');
+  await p.fill('#f_code', 'not-stocked-part-1');
   await p.fill('#f_job', '1023421');
   await p.fill('#f_why', 'Bent in the van');
   await p.click('#saveBtn');
-  // the new product needs its description and unit
+  // Job Name is needed
   expect(await app.run(() => (state.damage || []).length)).toBe(0);
-  await expect(p.locator('#mbox .dmg-f, #mbox.dmg-f')).toHaveCount(1);
-  await p.fill('#f_desc', 'Sample handle');
-  await p.selectOption('#f_unit', 'Each');
+  await p.fill('#f_jobName', 'Sample Customer');
   await p.click('#saveBtn');
-  const n = await app.run(() => products().find((x) => x.item == 'NEWDMG1'));
-  expect([n.desc, n.unit, n.stock]).toEqual(['Sample handle', 'Each', 0]);
-  expect(await app.run(() => [state.damage[0].code, state.damage[0].pid])).toEqual(['NEWDMG1', n.pid]);
+  await expect(p.locator('#toast')).toContainText('Complaint 1-0001');
+  const d = await app.run(() => state.damage[0]);
+  expect([d.no, d.jobName, d.job, d.code, d.pid]).toEqual([
+    '1-0001',
+    'Sample Customer',
+    '1023421',
+    'NOT-STOCKED-PART-1',
+    undefined,
+  ]);
+  // Inventory is untouched: no product made, no stock changed
+  expect(await app.run(() => JSON.stringify(state.items))).toBe(before);
+  // the next report gets the next number
+  await app.call('pdaDamage');
+  await expect(p.locator('#f_no')).toHaveValue('1-0002');
+  await app.closeAll();
+  // the office's list shows the number and the job name
+  await app.role('beta');
+  await app.go('stock');
+  await p.setViewportSize({ width: 1280, height: 800 });
+  await app.run(() => setUI('inv.v', 'damaged'));
+  const row = p.locator('.t-dmg tbody tr').first();
+  await expect(row.locator('.d-no')).toHaveText('1-0001');
+  await expect(row.locator('.d-job')).toContainText('Sample Customer');
   expect(app.errors).toEqual([]);
 });
 

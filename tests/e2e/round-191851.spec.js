@@ -46,20 +46,3 @@ test('a colour box holding a SEN code opens scrolled to SEN', async ({ app }) =>
   await expect(app.page.locator('#sws_cInName')).toHaveAttribute('data-g', 'SEN');
   await expect.poll(() => app.page.locator('#sws_cInName .sws-r').evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
 });
-
-test('Report Damaged: the note sits evenly between Stock ID and Product Code', async ({ app }) => {
-  const p = app.page;
-  await p.setViewportSize({ width: 402, height: 874 });
-  await app.role('staff');
-  await app.go('stock');
-  await app.call('pdaDamage');
-  await p.fill('#f_code', 'NEWPART7');
-  await expect(p.locator('#dmgNote')).toBeVisible();
-  const g = await app.run(() => {
-    const id = document.querySelector('#f_pid').closest('.ff').getBoundingClientRect(),
-      n = document.querySelector('#dmgNote').getBoundingClientRect(),
-      cd = document.querySelector('#f_code').closest('.ff').getBoundingClientRect();
-    return [Math.round(n.top - id.bottom), Math.round(cd.top - n.bottom)];
-  });
-  expect(Math.abs(g[0] - g[1])).toBeLessThanOrEqual(1);
-});

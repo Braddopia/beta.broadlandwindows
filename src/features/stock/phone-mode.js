@@ -11,33 +11,19 @@ import { html, raw } from '../../core/html.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { state } from '../../data/state.js';
-import {
-  canUndo,
-  isLow,
-  whereOf,
-  isMove,
-  key,
-  moveRow,
-  normCode,
-  products,
-  stkId,
-  unitLabel,
-} from '../../domain/stock.js';
-import { UNITS } from '../../config/constants.js';
-import { hex } from '../../config/colours.js';
-import { subAreaPut, subAreas } from './sub-areas.js';
-import { SUPN } from '../suppliers/suppliers.js';
+import { canUndo, isLow, whereOf, isMove, key, products, unitLabel } from '../../domain/stock.js';
 import { canSee } from '../../domain/permissions.js';
-import { damage as damageRepo, stockRows } from '../../data/repository.js';
+import { damage as damageRepo } from '../../data/repository.js';
 import { shortId } from '../../core/ids.js';
 import { nowT } from '../../core/dates.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
-import { fieldErr, form } from '../../ui/forms/form.js';
+import { form } from '../../ui/forms/form.js';
 import { toast } from '../../ui/toast.js';
 import { closeModal } from '../../ui/modal.js';
 import { scan } from '../scanner/scanner.js';
 import { found } from './item-window.js';
+import { nextComplaintNo } from './damaged.js';
 import { render, view } from '../../ui/shell/router.js';
 
 /* on a phone the stock page works like a handheld scanner: big buttons for the everyday jobs */
@@ -110,166 +96,45 @@ export function vPDA() {
       : ''
   }</div>`;
 }
-/** (v19.18.39, the owner's request) Report Damaged Item For Job: which product, its colours, which job, how many and
-    what is wrong; the report goes to the office as an alert on the bell until it is dealt with. Nothing is taken off
-    stock.
-    (v19.18.50, the owner's request) a Stock ID box: typing the ID on the bar label ("0009", or just "9") fills the
-    code and colours; typing a code that is one product fills its Stock ID. A code Inventory does not have yet opens
-    the boxes a new product needs (description, unit, length, supplier, location), and the product is made in
-    Inventory with no stock when the report is sent. */
-const pidOf = (v) => {
-  const t = SAFE.text(v, 12).trim().toUpperCase();
-  return /^\d{1,4}$/.test(t) ? t.padStart(4, '0') : t;
-};
-const colourMatch = (r, ci, co) => {
-  const n = (x) =>
-    String(x || '')
-      .replace(/\s*\(RAL \d{4}[^)]*\)\s*$/i, '')
-      .trim()
-      .toLowerCase()
-      .replace(/^-$/, '');
-  return (!ci || n(r.cInName) == n(ci)) && (!co || n(r.cOutName) == n(co));
-};
-/** which product the report is about: by Stock ID, or by its code (and colours when the code is several products) */
-function dmgProduct(pid, code, ci, co) {
-  if (pid) return products().find((r) => String(r.pid).toUpperCase() == pid) || null;
-  const S = products().filter((r) => normCode(r.item) == normCode(code));
-  if (S.length <= 1) return S[0] || null;
-  const C = S.filter((r) => colourMatch(r, ci, co));
-  return C.length == 1 ? C[0] : null;
-}
-const isNewCode = (code) => !!code && !products().some((r) => normCode(r.item) == normCode(code));
-const setBox = (k, v) => {
-  const e = $('#f_' + k);
-  if (!e || e.value == v) return;
-  e.value = v;
-  e.dispatchEvent(new Event('change', { bubbles: true }));
-};
-const clean = (v) => (v && v != '-' ? v : '');
-/** the boxes follow what is typed: an ID fills the code and colours, a code fills the ID, a new code opens the
-    new-product boxes */
-function dmgSync(from) {
-  const id = $('#f_pid'),
-    cd = $('#f_code');
-  if (!id || !cd) return;
-  const note = $('#dmgNote');
-  let msg = '';
-  if (from == 'pid') {
-    const pid = pidOf(id.value);
-    const r = pid ? dmgProduct(pid) : null;
-    if (r) {
-      setBox('code', r.item);
-      setBox('cInName', clean(r.cInName));
-      setBox('cOutName', clean(r.cOutName));
-      msg = r.item + (r.desc ? ' · ' + r.desc : '');
-    } else if (pid) msg = 'No product has Stock ID ' + pid;
-  } else if (from == 'code') {
-    const code = SAFE.code(cd.value),
-      S = products().filter((r) => normCode(r.item) == normCode(code));
-    const cur = pidOf(id.value),
-      curR = cur && products().find((r) => r.pid == cur);
-    if (curR && normCode(curR.item) != normCode(code)) id.value = '';
-    if (S.length == 1) {
-      id.value = S[0].pid;
-      if (!$('#f_cInName').value) setBox('cInName', clean(S[0].cInName));
-      if (!$('#f_cOutName').value) setBox('cOutName', clean(S[0].cOutName));
-      msg = S[0].item + (S[0].desc ? ' · ' + S[0].desc : '');
-    } else if (S.length > 1 && !id.value)
-      msg = S.length + ' products have this code: type the Stock ID or pick the colours';
-  }
-  const fresh = isNewCode(SAFE.code(cd.value)) && !pidOf(id.value);
-  document.querySelectorAll('#mbox .ff.dmg-new').forEach((w) => (w.hidden = !fresh));
-  if (fresh) msg = 'New product: fill in the boxes below and it is added to Inventory with no stock';
-  if (note) {
-    note.textContent = msg;
-    note.hidden = !msg;
-  }
-}
+/** (v19.18.39, the owner's request) Report Damaged Item For Job: what is damaged, its colours, which job, how many and
+    what is wrong; the report goes to the office as an alert on the bell until it is dealt with.
+    (v19.18.89, the owner's request) a report is not about stock: the item may be one we never stock and simply need
+    a replacement for. So nothing is looked up in, taken off or added to Inventory; the product code is free text.
+    Each report gets a Complaint Number (1-0001, 1-0002, ...) automatically, shown as the Stock ID is, and needs the
+    Job Name as well as the Job Number. */
 export function pdaDamage() {
-  if (!canSee('stock')) return toast('Your account cannot report stock');
+  if (!canSee('stock')) return toast('Your account cannot report damage');
+  const no = nextComplaintNo();
   form(
     'Report Damaged Item For Job',
     [
-      { k: 'pid', l: 'Stock ID', max: 12, ph: 'e.g. 0009', scan: 1 },
-      { k: 'code', l: 'Product code', req: 1, max: 40, combo: 'stockCodes', ph: 'e.g. CYL-4050', scan: 1 },
+      { k: 'no', l: 'Complaint Number', ro: 1, max: 12 },
+      { k: 'jobName', l: 'Job Name', req: 1, max: 60, ph: 'e.g. Sample Customer, 12 Sample Road' },
+      { k: 'job', l: 'Job Number', req: 1, max: 30, combo: 'jobs' },
+      { k: 'code', l: 'Product Code', req: 1, max: 40, ph: 'e.g. CYL-4050, or what it is', scan: 1 },
       { k: 'cInName', l: 'Colour inside (B)', t: 'colour', w: 'full', ph: 'Name, code or RAL' },
       { k: 'cOutName', l: 'Colour outside (A)', t: 'colour', w: 'full', ph: 'Name, code or RAL' },
-      {
-        k: 'desc',
-        l: 'Description',
-        max: 160,
-        w: 'full dmg-new',
-        star: 1,
-        ph: 'What it is, e.g. Outer frame 70mm or Window handle, chrome',
-      },
-      { k: 'unit', l: 'Unit', t: 'select', o: ['', ...UNITS], w: 'dmg-new', star: 1 },
-      { k: 'length', l: 'Length', max: 12, w: 'dmg-new', ph: 'e.g. 6.5M, or leave empty' },
-      { k: 'supplier', l: 'Supplier', t: 'select', o: SUPN(''), w: 'dmg-new' },
-      { k: 'location', l: 'Sub area', t: 'select', o: ['', ...subAreas()], create: 'stockLoc', w: 'dmg-new' },
-      { k: 'job', l: 'Job number', req: 1, max: 30, combo: 'jobs' },
       { k: 'qty', l: 'How many are damaged', t: 'number', req: 1, min: 1, max: 1000, dp: 0 },
       { k: 'why', l: 'What is wrong', t: 'area', req: 1, max: 300, ph: 'e.g. glass cracked, frame scratched' },
     ],
-    { qty: 1, photos: [] },
+    { no, qty: 1, photos: [] },
     (o) => {
       if (!canSee('stock')) return false;
-      const pid = pidOf(o.pid),
-        code = (SAFE.code(o.code) || SAFE.text(o.code, 40)).toUpperCase(),
+      const n = nextComplaintNo(),
+        code = SAFE.text(o.code, 40).toUpperCase(),
         qty = Math.max(1, Math.round(+o.qty || 1)),
         job = SAFE.text(o.job, 30),
-        why = SAFE.text(o.why, 300),
-        cIn = SAFE.text(o.cInName, 40),
-        cOut = SAFE.text(o.cOutName, 40);
-      let r = dmgProduct(pid, code, cIn, cOut);
-      if (pid && !r) {
-        fieldErr($('#f_pid'), 'No product has Stock ID ' + pid + ': clear it to report by product code');
-        return false;
-      }
-      if (r && normCode(r.item) != normCode(code)) {
-        fieldErr($('#f_code'), 'Stock ID ' + r.pid + ' is ' + r.item + ', not ' + code);
-        return false;
-      }
-      let made = null;
-      if (!r && isNewCode(code)) {
-        const desc = SAFE.text(o.desc, 160),
-          unit = UNITS.includes(o.unit) ? o.unit : '',
-          length = SAFE.text(o.length, 12).toUpperCase();
-        if (!desc) return (fieldErr($('#f_desc'), 'A new product needs its description'), false);
-        if (!unit) return (fieldErr($('#f_unit'), 'A new product needs its unit'), false);
-        if (/M$/.test(length) && (!cIn || !cOut))
-          return (fieldErr($(cIn ? '#f_cOutName' : '#f_cInName'), 'A length in metres needs both colours'), false);
-        made = moveRow(
-          {
-            pid: stkId(),
-            item: code,
-            desc,
-            unit,
-            length: length || '-',
-            cInName: cIn || '-',
-            cIn: o.cInNameHex || hex(cIn),
-            cOutName: cOut || '-',
-            cOut: o.cOutNameHex || hex(cOut),
-            cost: 0,
-            location: subAreaPut(o.location) || '-',
-            barcode: '',
-            supplier: SAFE.text(o.supplier, 80),
-          },
-          'add',
-          0,
-          0
-        );
-        stockRows.first(made);
-        audit('Product created', code, 'From a damage report: ' + desc + ', ' + unit);
-        r = made;
-      }
+        jobName = SAFE.text(o.jobName, 60),
+        why = SAFE.text(o.why, 300);
       damageRepo.add(
         {
           id: shortId('D'),
+          no: n,
           code,
-          pid: r ? r.pid : '',
-          cIn,
-          cOut,
+          cIn: SAFE.text(o.cInName, 40),
+          cOut: SAFE.text(o.cOutName, 40),
           job,
+          jobName,
           qty,
           why,
           by: USER,
@@ -280,20 +145,11 @@ export function pdaDamage() {
         },
         { first: true }
       );
-      audit('Damaged item reported', code, qty + ' for job ' + job + ': ' + why);
+      audit('Damaged item reported', n, qty + ' × ' + code + ' for ' + jobName + ' (job ' + job + '): ' + why);
       store();
       closeModal();
       render();
-      toast(
-        'Reported: ' +
-          qty +
-          ' × ' +
-          code +
-          ' damaged for job ' +
-          job +
-          '. The office is alerted' +
-          (made ? '. ' + code + ' is now in Inventory as Stock ID ' + made.pid : '')
-      );
+      toast('Complaint ' + n + ' reported: ' + qty + ' × ' + code + ' for ' + jobName + '. The office is alerted');
     },
     'A photo of the damage helps the office'
   );
@@ -304,17 +160,6 @@ export function pdaDamage() {
   }
   const m = $('#mbox');
   if (m) m.classList.add('dmg-f');
-  const id = $('#f_pid'),
-    cd = $('#f_code');
-  if (id) {
-    id.setAttribute('inputmode', 'text');
-    id.setAttribute('autocomplete', 'off');
-    const w = id.closest('.ff');
-    if (w) w.insertAdjacentHTML('afterend', '<p class="dmg-note full" id="dmgNote" aria-live="polite" hidden></p>');
-    ['input', 'change'].forEach((t) => id.addEventListener(t, () => dmgSync('pid')));
-  }
-  if (cd) ['input', 'change'].forEach((t) => cd.addEventListener(t, () => dmgSync('code')));
-  dmgSync('code');
 }
 export let pdaWas = null;
 export function scanFound() {

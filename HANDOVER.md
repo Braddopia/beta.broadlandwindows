@@ -14,8 +14,12 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-88 (latest)
+## Added in v19.18.63-89 (latest)
 
+- **v19.18.89:** Report Damaged Item For Job (`pdaDamage` in `phone-mode.js`) no longer touches stock: the Stock ID box,
+  product matching (`dmgSync`, `dmgProduct`) and new-product creation are gone; Product Code is free text. Reports get
+  `no` from `nextComplaintNo()` in `damaged.js` (1-0001, read-only box like the Stock ID) and a required `jobName`;
+  both show on the Damaged list and the bell. Older reports have no number and show '-'.
 - **v19.18.88:** Tours run in reading order: `readingOrder()` in `tour.js` sorts each run of on-screen steps by page
   position (top, then left within 12px); steps with no target or on another page stay put. Tested for every tour, Standard
   and Beta (`tour.spec.js`).
