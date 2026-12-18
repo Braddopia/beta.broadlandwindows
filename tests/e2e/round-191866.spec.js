@@ -65,7 +65,7 @@ test('a colour box searches its cards; one card left is picked; KL008 and KL009 
   await expect(P.locator('#sws_cInName .sw:has-text("(BL) KL008")')).toHaveCount(1);
   await expect(P.locator('#sws_cInName .sw:has-text("(WP) KL009")')).toHaveCount(1);
   await P.locator('#f_cInName').pressSequentially('anthracite');
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(3); // KL005, KL14ST and (v19.18.86) the RAL 7016 card
   await P.locator('#f_cInName').pressSequentially(' str');
   await expect(cards).toHaveCount(1);
   await P.locator('#f_cInName').press('Tab');

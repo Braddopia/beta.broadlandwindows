@@ -20,7 +20,9 @@ test('colour boxes offer the KL, SEN and CWD codes; picking one writes its code 
   expect(tips.filter((t) => /^SEN/.test(t)).length).toBe(24);
   expect(tips.filter((t) => /^CWD/.test(t)).length).toBe(15);
   // (v19.18.51) every range is in one scrolling list; a range button jumps to its range
-  await expect(w.locator('.sw')).toHaveCount(56);
+  // (v19.18.86) then a RAL tab with every RAL colour
+  await expect(w.locator('.sw:not([data-g=RAL])')).toHaveCount(56);
+  await expect(w.locator('.sw[data-g=RAL]')).toHaveCount(213);
   await w.locator('.sgt', { hasText: 'CWD' }).click();
   await expect(w).toHaveAttribute('data-g', 'CWD');
   // picking a swatch writes the code with its RAL (v19.18.46: no read-out when one is pointed at)

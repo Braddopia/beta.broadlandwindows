@@ -11,17 +11,20 @@ test('phone: scrolling the colours runs from KL into SEN then CWD, and the range
   await app.call('pdaDamage');
   const w = p.locator('#sws_cInName'),
     row = w.locator('.sws-r');
-  await expect(w.locator('.sws-rh')).toHaveText(['KL', 'SEN', 'CWD']);
+  await expect(w.locator('.sws-rh')).toHaveText(['KL', 'SEN', 'CWD', 'RAL']);
   // every range is in the list, none hidden
-  expect(await w.locator('.sw:visible').count()).toBe(56);
+  expect(await w.locator('.sw:visible').count()).toBe(56 + 213);
   await expect(w).toHaveAttribute('data-g', 'KL');
   const top = (r) =>
     row.evaluate((e, r) => e.querySelector(`.sw[data-g=${r}]`).offsetTop - e.querySelector('.sw').offsetTop, r);
   await row.evaluate((e, y) => (e.scrollTop = y + 30), await top('SEN'));
   await expect(w).toHaveAttribute('data-g', 'SEN');
-  await expect(w.locator('.sgt.on')).toHaveText('SEN');
-  await row.evaluate((e) => (e.scrollTop = e.scrollHeight));
+  await expect(w.locator('.sws-gs:not(.sws-fin) .sgt.on')).toHaveText('SEN');
+  await row.evaluate((e, y) => (e.scrollTop = y + 30), await top('CWD'));
   await expect(w).toHaveAttribute('data-g', 'CWD');
+  // (v19.18.86) the RAL colours come last
+  await row.evaluate((e) => (e.scrollTop = e.scrollHeight));
+  await expect(w).toHaveAttribute('data-g', 'RAL');
   // a range button jumps the list to that range
   await w.locator('.sgt', { hasText: 'KL' }).click();
   await expect.poll(() => row.evaluate((e) => e.scrollTop)).toBeLessThan(5);

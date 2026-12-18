@@ -39,8 +39,9 @@ test('the colour picker writes the RAL with its finish', async ({ app }) => {
   await app.call('cpOpen', 'cInName');
   await app.page.fill('#cpRal', '7021');
   await app.page.dispatchEvent('#cpRal', 'input');
-  await expect(app.page.locator('#cpFin')).toHaveValue('M');
-  await app.page.selectOption('#cpFin', 'S');
+  // (v19.18.86) the finish is pill buttons, Matt to start with
+  await expect(app.page.locator('#cpFin .sgt.on')).toHaveText('M');
+  await app.page.click('#cpFin .sgt[data-fin="S"]');
   await app.page.click('#cpop [data-act=cpUse]');
   await expect(app.page.locator('#f_cInName')).toHaveValue('RAL 7021S');
 });
