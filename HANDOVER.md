@@ -14,8 +14,10 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-84 (latest)
+## Added in v19.18.63-85 (latest)
 
+- **v19.18.85:** Swatch finishes match the supplier's picker (smartaluform.co.uk): `swatchI()` gives SEN codes and
+  `ST` codes `class="tx"` (sparse white fleck) and CWD codes `class="tx-s"` (sandy grain); styles in `05c-refinements.css`.
 - **v19.18.84:** Colour boxes: swatch previews 1.6rem to 2.5rem tall (`.sws .sw i` in `05f-inventory.css`); codes ending
   `ST` (KL14ST, KL15ST) get `class="tx"` from `swatchI()` in `colour-picker.js`, a CSS grain (two SVG `feTurbulence`
   layers over the colour) defined in `05c-refinements.css`.

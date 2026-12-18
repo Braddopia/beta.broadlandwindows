@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.85",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Colour Finishes Like The Real Thing",
+          "d": "The colour swatches now show each finish as the supplier’s own picker does: the SEN colours and the Structured KL14ST and KL15ST have a fine fleck, and the CWD colours a sandy grain. Smooth KL colours stay plain."
+        }
+      ]
+    },
+    {
       "version": "19.18.84",
       "date": "2026-12-18",
       "notes": [
