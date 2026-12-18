@@ -14,8 +14,11 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-83 (latest)
+## Added in v19.18.63-84 (latest)
 
+- **v19.18.84:** Colour boxes: swatch previews 1.6rem to 2.5rem tall (`.sws .sw i` in `05f-inventory.css`); codes ending
+  `ST` (KL14ST, KL15ST) get `class="tx"` from `swatchI()` in `colour-picker.js`, a CSS grain (two SVG `feTurbulence`
+  layers over the colour) defined in `05c-refinements.css`.
 - **v19.18.83:** Install: `sw.js` pre-caches `./` and the manifest on install (an update left the new cache empty, so the
   first offline open after an update failed); the page is fetched with `cache: 'no-cache'`. Manifests gain `id`, `lang`,
   `categories` and four shortcuts (`?open=stock|fitting|deliveries|messages`, read by `openFromLink()` in `router.js`,

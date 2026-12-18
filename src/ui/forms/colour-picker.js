@@ -68,10 +68,12 @@ export function colourField(f, v) {
         (i == 0 || rangeOf(CODES[i - 1]) != rangeOf(c)
           ? `<b class="sws-rh" data-r="${esc(rangeOf(c))}">${esc((RANGES.find(([r]) => r == rangeOf(c)) || ['', rangeOf(c)])[1])}</b>`
           : '') +
-        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}><i style="background:${c[4]}"></i><b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
+        `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}>${swatchI(c)}<b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
     ).join('');
   return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
 }
+/** (v19.18.84, the owner's request) a colour code's swatch; the Structured finishes (KL14ST, KL15ST) show a fine grain */
+const swatchI = (c) => `<i${/ST$/.test(c[0]) ? ' class="tx"' : ''} style="background-color:${c[4]}"></i>`;
 /** (v19.18.43) a colour box's range buttons. (v19.18.50, the owner's request) every range is in one list that scrolls:
     KL, then SEN, then CWD; a range button jumps to its range, and the button lights up for the range in view */
 function swMark(w, r) {
@@ -360,7 +362,7 @@ function codesH(cur) {
       `<b class="cp-rg">${esc(t)}</b><div class="cp-g">${CODES.filter((c) => rangeOf(c) == r)
         .map(
           (c) =>
-            `<button type="button" class="cp-s ${k && k[0] == c[0] ? 'on' : ''}" aria-label="${esc(codeTip(c))}" ${onClick('cpPick', codeLabel(c), c[4])}><i style="background:${c[4]}"></i><span>${esc(codeName(c))}</span></button>`
+            `<button type="button" class="cp-s ${k && k[0] == c[0] ? 'on' : ''}" aria-label="${esc(codeTip(c))}" ${onClick('cpPick', codeLabel(c), c[4])}>${swatchI(c)}<span>${esc(codeName(c))}</span></button>`
         )
         .join('')}</div>`
   ).join('')}</div>`;
@@ -427,7 +429,7 @@ export function cpRalIn(v) {
       ours
         .map(
           (c) =>
-            `<button type="button" ${onClick('cpPick', codeLabel(c), c[4])}><i style="background:${c[4]}"></i>${esc(codeTip(c))}</button>`
+            `<button type="button" ${onClick('cpPick', codeLabel(c), c[4])}>${swatchI(c)}${esc(codeTip(c))}</button>`
         )
         .join('') +
       codes

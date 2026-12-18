@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.84",
+      "date": "2026-12-18",
+      "notes": [
+        {
+          "t": "Taller Colour Previews",
+          "d": "The colour swatches in every colour box are taller, so colours are easier to tell apart. KL14ST and KL15ST (the Structured finishes) now show a fine grain, so they no longer look the same as the smooth KL005 and KL008."
+        }
+      ]
+    },
+    {
       "version": "19.18.83",
       "date": "2026-12-16",
       "notes": [
