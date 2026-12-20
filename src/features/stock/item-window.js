@@ -440,11 +440,15 @@ export function itemWindow(mode, k, pre) {
     lenSync();
     barBoxes();
   }
-  /* Remove Stock: a Stock ID typed or scanned picks that product */
+  /* Remove Stock: a Stock ID typed or scanned picks that product. (v19.18.93, the owner's report) the number alone is
+     enough, as on the bar label: "9" or "09" finds 0009 */
   const pidBox = $('#f_pid');
-  if ((mode == 'remove' || mode == 'request') && !r && pidBox)
+  if ((mode == 'remove' || mode == 'request') && !r && pidBox) {
+    pidBox.setAttribute('inputmode', 'numeric');
+    pidBox.setAttribute('autocomplete', 'off');
     pidBox.addEventListener('input', () => {
-      const v = normCode(pidBox.value),
+      const t = pidBox.value.trim(),
+        v = normCode(padId(t)),
         x = v && products().find((p) => normCode(p.pid) == v);
       if (x && x.pid != ieKey) iePickProd(x.pid);
       else if (!x) {
@@ -454,6 +458,7 @@ export function itemWindow(mode, k, pre) {
         removePick(null, '', v ? 'No product has Stock ID ' + pidBox.value.trim() : ' ');
       }
     });
+  }
   if (view) {
     const b = $('#mbox');
     b.classList.add('ie-view');
@@ -507,7 +512,11 @@ export function itemWindow(mode, k, pre) {
               location: own ? g('location') : '',
             })
         );
-      $('#f_pid').value = ex ? ex.pid : pickOnly() ? '' : stkId();
+      /* (v19.18.93) a Stock ID being typed as its short number ("1" for 0001) is left as typed, so the next digit
+         ("10") still works */
+      const pb = $('#f_pid'),
+        want = ex ? ex.pid : pickOnly() ? '' : stkId();
+      if (!(document.activeElement == pb && want && normCode(padId(pb.value)) == normCode(want))) pb.value = want;
       if (!ex && pickOnly() && ieKey) pickClear(false);
       /* one product has this code: it was picked, and that pick has already updated the window */
       if (!r && removePick(ex, g('item')) === true) return;
@@ -539,6 +548,8 @@ export function itemWindow(mode, k, pre) {
   /* boxes added after the first lock (the barcode tick) are locked too */
   rmLock();
 }
+/** (v19.18.93) a Stock ID typed as its short number, as on the bar label: "9" or "09" is 0009 */
+const padId = (t) => (/^\d{1,3}$/.test(String(t).trim()) ? String(t).trim().padStart(4, '0') : String(t).trim());
 /* the line under the product window's title: Stock ID, how many movements, and the status as the list says it */
 function ieSub(r, s) {
   const n = prodRows(r.pid).filter((x) => x.type != 'import').length;

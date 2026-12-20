@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.93",
+      "date": "2026-12-20",
+      "notes": [
+        {
+          "t": "Quick Stock ID In Remove And Request",
+          "d": "In Remove Stock and Request, type just the number on the label: 3 finds Stock ID 0003, and 10 finds 0010 as you type. Phones show the number keypad for it."
+        }
+      ]
+    },
+    {
       "version": "19.18.92",
       "date": "2026-12-20",
       "notes": [
