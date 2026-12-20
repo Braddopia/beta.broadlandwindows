@@ -78,13 +78,11 @@ export function pdaClear() {
   pdaFind('');
 }
 export function vPDA() {
-  const P = products(),
-    low = P.filter((r) => isLow(r) && r.stock > 0),
-    out = P.filter((r) => r.stock <= 0),
-    last = state.items.find((r) => r.user == USER && isMove(r) && !r.undoOf);
+  /* (v19.18.92, the owner's request) no "x low · x out" count beside the title */
+  const last = state.items.find((r) => r.user == USER && isMove(r) && !r.undoOf);
   const b = (ic, t, s, act, cls) =>
     `<button type="button" class="pda-b ${cls}" ${act}>${ic ? `<span class="pda-i">${svg(ic)}</span>` : ''}<span class="pda-t"><b>${t}</b><small>${s}</small></span></button>`;
-  return `<div class="pda-w ${pq.trim() ? 'pda-finding' : ''}"><div class="pda-head"><h1>Warehouse</h1><span><b class="${low.length ? 'y' : ''}">${low.length} low</b> · <b class="${out.length ? 'r' : ''}">${out.length} out</b></span><button type="button" class="mini pda-full" ${onClick('setUI', 'inv.full', 1)}>Full List</button></div>
+  return `<div class="pda-w ${pq.trim() ? 'pda-finding' : ''}"><div class="pda-head"><h1>Warehouse</h1><button type="button" class="mini pda-full" ${onClick('setUI', 'inv.full', 1)}>Full List</button></div>
   <div class="pda-q">${svg(ICONS.search)}<input id="pdaQ" type="search" inputmode="search" autocomplete="off" maxlength="60" placeholder="Check Stock: code or ID" aria-label="Check stock: type a code, Stock ID or description" value="${String(html`${pq}`)}" ${onEvent('oninput', 'pdaFind', 'this.value')}><button type="button" class="pda-x" aria-label="Clear" ${onClick('pdaClear')}>&times;</button></div>
   <div class="pda-res" id="pdaRes" aria-live="polite">${pdaResults()}</div>
   <div class="pda">${b(ICONS.scan, 'Scan', 'Read a barcode', onClick('scanFound'), 'y')}${b(ICONS.plus, 'Add', 'Goods in', onClick('stockForm', 'add'), 'g')}${b('M5 12h14', 'Remove', 'Used on a job', onClick('stockForm', 'remove'), 'r')}${b(ICONS.stock, 'Request', 'Ask for an order', onClick('stockForm', 'request'), 'b')}${b('', 'Report Damaged Item For Job', 'Broken or faulty: the office is told', onClick('pdaDamage'), 'd')}</div>

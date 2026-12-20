@@ -313,3 +313,4 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
 @media(display-mode:standalone){
   #splash,.scrim,#ncbg,.ov,#tour,#gate,#cmdk,.aski,#pvn,#saver,.updw,body::before{bottom:auto;height:var(--vh)}
 }
+.pda-w .pda-head .pda-full{margin-left:auto}

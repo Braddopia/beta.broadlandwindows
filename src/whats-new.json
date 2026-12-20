@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.92",
+      "date": "2026-12-20",
+      "notes": [
+        {
+          "t": "Tidier Warehouse Screen",
+          "d": "On a phone, the Warehouse screen no longer shows the low and out-of-stock count beside its title."
+        }
+      ]
+    },
+    {
       "version": "19.18.91",
       "date": "2026-12-18",
       "notes": [
