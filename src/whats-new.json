@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.94",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Settings cards line up",
+          "d": "Every group on the Settings page now uses the same two equal columns, so the cards are the same width all the way down."
+        },
+        {
+          "t": "Supplier Price Increase",
+          "d": "Open a supplier and press Price Increase, type the % and every stock line from that supplier goes up by it (regular cost and our cost). A minus number lowers them. The last increase shows on the supplier's Account card. Administrators only."
+        }
+      ]
+    },
+    {
       "version": "19.18.93",
       "date": "2026-12-20",
       "notes": [

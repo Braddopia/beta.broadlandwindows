@@ -10,7 +10,17 @@ import { shortId } from '../../core/ids.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
-import { colTxt, isLow, moveRow, nextOrd, products, reorderQty, unitOf, qtyText } from '../../domain/stock.js';
+import {
+  colTxt,
+  isLow,
+  moveRow,
+  nextOrd,
+  prodRows,
+  products,
+  reorderQty,
+  unitOf,
+  qtyText,
+} from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
 import { conPhones, editContact } from '../contacts/contacts.js';
 import { emptyArt } from '../../ui/components/art.js';
@@ -21,7 +31,8 @@ import { go, hit, render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import * as repos from '../../data/repository.js';
-import { plugInForms } from '../../ui/forms/form.js';
+import { form, plugInForms } from '../../ui/forms/form.js';
+import { need } from '../auth/session.js';
 import { celebrate } from '../../ui/success.js';
 import { supRedraw, supWin } from './supplier-window.js';
 
@@ -511,6 +522,89 @@ export function editSup(i, pre) {
     del: i != null ? () => delSup(i) : null,
   });
 }
+/* ---- (v19.18.94, the owner's request) a supplier's price increase: one % raises the cost of every stock line that
+   comes from them, both the regular cost and what we pay (the discount is kept, so our cost goes up by the same %).
+   A minus number lowers them. Each increase is kept on the supplier, newest first, and shown on its Account card. */
+const r2 = (n) => Math.round(n * 100) / 100;
+/** the stock lines (products) a supplier's price increase changes */
+export const supPriced = (x) => products().filter((p) => p.supplier == x.name);
+export function supPriceRise(i) {
+  if (!need('money', 'Price Increase')) return;
+  const x = state.suppliers[i];
+  if (!x) return;
+  const L = supPriced(x);
+  if (!L.length) {
+    toast(x.name + ' has no stock lines to change');
+    return;
+  }
+  form(
+    'Price Increase: ' + x.name,
+    [
+      {
+        k: 'pct',
+        l: 'Price Increase (%)',
+        t: 'number',
+        req: 1,
+        min: -50,
+        max: 100,
+        dp: 2,
+        w: 'full',
+        hint:
+          'Raises the regular cost and our cost on all ' +
+          L.length +
+          ' stock line' +
+          (L.length == 1 ? '' : 's') +
+          ' from ' +
+          x.name +
+          '. A minus number lowers them.',
+      },
+    ],
+    {},
+    (o) => {
+      const pct = +o.pct || 0;
+      if (!pct) {
+        toast('Type the increase, e.g. 5 for 5%');
+        return false;
+      }
+      const n = supPriceApply(x, pct);
+      toast(
+        x.name +
+          ': ' +
+          n +
+          ' stock line' +
+          (n == 1 ? '' : 's') +
+          ' ' +
+          (pct > 0 ? 'up' : 'down') +
+          ' ' +
+          Math.abs(pct) +
+          '%'
+      );
+    }
+  );
+}
+/** apply a price increase of pct % to every stock line from supplier x; returns how many lines changed */
+export function supPriceApply(x, pct) {
+  if (!need('money', 'Price Increase')) return 0;
+  const f = 1 + pct / 100,
+    L = supPriced(x);
+  L.forEach((p) =>
+    prodRows(p.pid).forEach((r) => {
+      if (+r.cost > 0) r.cost = r2(+r.cost * f);
+      if (r.listCost != null && r.listCost !== '' && +r.listCost > 0) r.listCost = r2(+r.listCost * f);
+      repos.stockRows.changed(r);
+    })
+  );
+  x.rises = [{ pct, at: today(), lines: L.length }, ...(Array.isArray(x.rises) ? x.rises : [])].slice(0, 20);
+  repos.suppliers.changed(x);
+  store();
+  audit('Price increase', x.name, pct + '% on ' + L.length + ' stock lines');
+  return L.length;
+}
+/** the supplier's last price increase as text, e.g. "5% on 12 Mar 2026" */
+export const supLastRise = (x) => {
+  const r = Array.isArray(x.rises) && x.rises[0];
+  return r ? (r.pct > 0 ? '+' : '') + r.pct + '% on ' + fd(r.at) : '';
+};
 export function delSup(i) {
   const x = state.suppliers[i];
   if (!x) return;

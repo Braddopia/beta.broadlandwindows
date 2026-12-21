@@ -20,7 +20,7 @@ import { colTxt, stockParts, stt } from '../../domain/stock.js';
 import { conPhones } from '../contacts/contacts.js';
 import { abList } from '../records/ab-list.js';
 import { abPlace } from '../records/record-page.js';
-import { conOf, supDiscOf, supOrders, supStats } from './suppliers.js';
+import { conOf, supDiscOf, supLastRise, supOrders, supStats } from './suppliers.js';
 import { closeFpop, openFpop } from '../../ui/components/popover.js';
 import { copyText } from '../../ui/download.js';
 import { dTag, ordTag, reqTag } from '../../ui/components/tags.js';
@@ -100,7 +100,7 @@ export function supWin(n, tab) {
   openModal(
     String(html`<div class="rw ab" data-kind="supplier">
    <div class="rw-bar" role="toolbar" aria-label="Supplier"><button class="rb1 sv" ${raw(onClick('editSup', i))}>${raw(svg(ICONS.edit))}Edit Supplier</button><i class="rw-div"></i>
-    <span class="rw-wide"><button class="rb1" ${raw(onClick('editDel', null, x.name))}>New Delivery</button>${need.length ? html`<button class="rb1 go" ${raw(onClick('supReorder', i))}>Request Low Items (${need.length})</button>` : ''}${url ? html`<a class="rb1" href="${url}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}${x.hm ? raw('<button class="rb1" data-act="syncHM">Sync Feed</button>') : ''}<button class="rb1" id="swClipB" aria-haspopup="true" data-act="supClip" data-args="[{&quot;$&quot;:&quot;this&quot;}]">Clipboard<span class="rw-ch" aria-hidden="true">▾</span></button></span><span class="rw-sp"></span>
+    <span class="rw-wide"><button class="rb1" ${raw(onClick('editDel', null, x.name))}>New Delivery</button>${can('money') ? html`<button class="rb1" ${raw(onClick('supPriceRise', i))}>Price Increase</button>` : ''}${need.length ? html`<button class="rb1 go" ${raw(onClick('supReorder', i))}>Request Low Items (${need.length})</button>` : ''}${url ? html`<a class="rb1" href="${url}" target="_blank" rel="noopener noreferrer">Website</a>` : ''}${x.hm ? raw('<button class="rb1" data-act="syncHM">Sync Feed</button>') : ''}<button class="rb1" id="swClipB" aria-haspopup="true" data-act="supClip" data-args="[{&quot;$&quot;:&quot;this&quot;}]">Clipboard<span class="rw-ch" aria-hidden="true">▾</span></button></span><span class="rw-sp"></span>
     ${L.length > 1 ? html`<span class="rw-nav">${navB('first', '&laquo;', 'First supplier', pos <= 0)}${navB(-1, '&lsaquo;', 'Previous supplier', pos <= 0)}<span class="rw-pos">${pos + 1} of ${L.length}</span>${navB(1, '&rsaquo;', 'Next supplier', pos >= last)}${navB('last', '&raquo;', 'Last supplier', pos >= last)}</span>` : ''}
     <div class="rw-find" role="search"><input id="swFind" placeholder="Search Suppliers" aria-label="Search suppliers by name or what they supply" maxlength="60" autocomplete="off" data-onkeydown="supFindKey" data-args-keydown="[{&quot;$&quot;:&quot;event&quot;}]"><button type="button" class="rb1 ic" aria-label="Search" data-act="supFind">${raw(svg(ICONS.search))}</button></div>
     <button class="rb1 ic rw-fp" data-act="recFull" title="Full page" aria-label="Full page" aria-pressed="${String(fullPage())}">${raw(svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'))}</button><button class="rb1 cl" data-act="closeModal">${raw(svg('M6 6l12 12M18 6L6 18'))}Close</button></div>
@@ -151,6 +151,7 @@ function supPanel(k, x, s) {
           row('Profile Discount', +x.discProfile ? x.discProfile + '%' : ''),
           row('Component Discount', +x.discComp ? x.discComp + '%' : ''),
           row('General Discount', supDiscOf(x) ? supDiscOf(x) + '%' : ''),
+          row('Last Price Increase', supLastRise(x)),
           row('Credit Limit', x.credit ? money(x.credit) : ''),
           row('Minimum Order', x.minOrder ? money(x.minOrder) : ''),
         ],

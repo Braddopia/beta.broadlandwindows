@@ -915,6 +915,10 @@ h3.fsec:has(.rp-all){display:flex;align-items:center;gap:.5rem}
 
 /* ==== v19.3 settings: cards in a row are the same height; company details in two even columns, only what is filled in ==== */
 .set{align-items:stretch}
+/* (v19.18.94, the owner's report) every Settings group uses the same two equal columns, so cards line up from one
+   group to the next (it was 2 in one group, 3 in the next); one column on narrow screens */
+.set{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:820px){.set{grid-template-columns:minmax(0,1fr)}}
 .set>.set-c{display:flex;flex-direction:column}
 .set-dl{grid-template-columns:repeat(2,minmax(0,1fr))}
 .set-dl>.full{grid-column:1/-1}
