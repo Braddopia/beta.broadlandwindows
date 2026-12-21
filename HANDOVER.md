@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-99 (latest)
+## Added in v19.18.63-100 (latest)
 
+- v19.18.100: Count sheets: on screen each `section` is an A4 page; heading row `.r1` (blue logo 9mm left, label right). Update chip `.updc` matches `#rpb` height and bottom. My Details: emergency contacts in `<details id="p_emd">` with `emerSum()` naming who is set; a validation error opens it; admin boxes `.pf4w` under a divider.
 - v19.18.99: The owner chose: Price Increase (box in Edit Supplier, button on the supplier window, `supPriceRise`/`supPriceApply`) is open to every account, no longer money-only. Count sheet heading is option B (label, area title, blue logo top right; the navy `.band` is gone).
 - v19.18.98: `areaLines` sorts by Stock ID only. Count sheets: In Stock (`#tkS`) offered to every account and ticked by default; footer just counts lines. My Details emergency rows: no Person labels, four equal columns. Three older tests updated for v96 (supplier tests open `supWin` directly; Messages people avatars may be smaller).
 - v19.18.97: The install popup (`install-ask.js`) is its own `#instWin` window using the What's New `.updw` styles (no longer `openModal`); Esc or × = Not Now. The `.ia` CSS was removed.

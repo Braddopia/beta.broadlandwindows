@@ -414,3 +414,7 @@ body[data-theme=dark] .chlog .chl-new{color:#5fd39b;background:rgba(95,211,155,.
 .set-q b{font-weight:500;font-size:.84rem;line-height:1.4}
 @media(min-width:900px){.set:has(>.set-c:only-child:not(.set-w)){grid-template-columns:repeat(2,minmax(0,1fr))}}
 .set-r .sv-sel{display:flex;align-items:center}
+/* (v19.18.100, the owner's report) the Update Ready chip lines up with the Report A Problem button: same height,
+   same distance from the bottom, so nothing looks raised when an update is put off */
+.updc{box-sizing:border-box;height:2.2rem;bottom:calc(.9rem + var(--safe-b,0px));padding:0 .25rem 0 .85rem}
+.updc button{height:1.7rem}

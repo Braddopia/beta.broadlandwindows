@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.100",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Count sheets on a proper page",
+          "d": "On screen each count sheet now sits on its own A4 page like the other reports, with the logo top left at a decent size and Stock Take · Count Sheet on the right."
+        },
+        {
+          "t": "Update chip lines up",
+          "d": "When you put an update off, the small Update Ready chip now sits level with the Report A Problem button."
+        },
+        {
+          "t": "My Details tidied",
+          "d": "Emergency contacts fold into a dropdown that names who is set; click it to add or change them. The boxes are evenly spaced, and the admin-only boxes sit in their own section."
+        }
+      ]
+    },
+    {
       "version": "19.18.99",
       "date": "2026-12-21",
       "notes": [

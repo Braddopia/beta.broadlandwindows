@@ -140,6 +140,7 @@ test('count sheets: Stock ID number order and the stock now for every account; M
   await app.closeAll();
   await app.call('editProfile');
   await expect(app.page.locator('#p_emer')).not.toContainText('Person');
+  await app.page.click('#p_emd > summary');
   const w = await app.run(() =>
     ['#pe_f0', '#pe_l0', '#pe_r0', '#pe_t0'].map((s) =>
       Math.round(document.querySelector(s).getBoundingClientRect().width)

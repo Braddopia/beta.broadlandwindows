@@ -559,10 +559,13 @@ export function takePrint() {
 const SHEET_CSS = `@page{size:A4 portrait;margin:9mm 9mm 12mm}*{box-sizing:border-box}
 body{margin:0;font:9.5pt/1.35 "Segoe UI",Inter,Arial,sans-serif;color:#13233a;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:tabular-nums}
 section{break-after:page;padding:6mm 0}section:last-child{break-after:auto}
-/* (v19.18.99, the owner's choice B) a plain heading: a small label, the area as the title, the logo top right */
-.sh{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm;margin:0 0 4mm}.sh>img{height:8mm;display:block}
-.tg{margin-bottom:1.5mm;font-size:7pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#5a6a82}
-.who{margin:0 0 4mm}
+/* (v19.18.99, the owner's choice B; v19.18.100 laid out like the stock reports) the logo top left, the label top
+   right, then the area as the title with the boxes for who counted beside it */
+.r1{display:flex;justify-content:space-between;align-items:center;margin:0 0 6mm}.r1 img{height:9mm;display:block}
+.tg{font-size:7pt;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#5a6a82;border-left:.6mm solid #012b59;padding-left:2mm}
+.sh{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;margin:0 0 4mm}
+/* on screen each sheet sits on its own A4 page, like the other reports, so it never stretches across a wide window */
+@media screen{body{background:#dde4ee}section{width:210mm;margin:6mm auto;padding:9mm 9mm 10mm;background:#fff;box-shadow:0 2mm 8mm rgba(1,30,70,.14)}}
 .sh .key{font-weight:600;color:#012b59}.sh h1{margin:0;font:600 18pt/1.1 "Segoe UI",Inter,Arial,sans-serif;color:#012b59;letter-spacing:-.01em}.sh .sub{margin-top:1mm;font-size:9pt;color:#5a6a82}
 .who{display:grid;grid-template-columns:repeat(3,34mm);gap:3mm}.who div{border:.3mm solid #c9d3e0;border-radius:1.5mm;padding:1.2mm 2mm 5.5mm}.who span{font-size:6.8pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b7a90}
 table{width:100%;border-collapse:collapse;table-layout:fixed}thead{display:table-header-group}tr{break-inside:avoid}
@@ -594,8 +597,8 @@ export function takePrintRun() {
   const head = `<tr><th>Stock ID</th><th>Stock Code</th><th>Description</th><th>Unit</th>${sys ? '<th>In Stock</th>' : ''}<th>Counted</th><th>Sub Area</th><th>Notes</th></tr>`,
     blankRow = `<tr class="b"><td></td><td></td><td></td><td></td>${sys ? '<td></td>' : ''}<td class="q"></td><td></td><td></td></tr>`;
   const sheet = (a, L) =>
-    `<section><div class="sh"><div><div class="tg">Stock Take · Count Sheet</div><h1>${esc(a)}</h1><div class="sub">${esc(title)} · printed ${esc(printed)}</div><div class="sub key">${esc(COL_KEY)}</div></div><img src="${LOGO_SRC.blue}" alt="Broadland"></div>
-    <div class="who"><div><span>Counted By</span></div><div><span>Checked By</span></div><div><span>Date</span></div></div>
+    `<section><div class="r1"><img src="${LOGO_SRC.blue}" alt="Broadland"><span class="tg">Stock Take · Count Sheet</span></div>
+    <div class="sh"><div><h1>${esc(a)}</h1><div class="sub">${esc(title)} · printed ${esc(printed)}</div><div class="sub key">${esc(COL_KEY)}</div></div><div class="who"><div><span>Counted By</span></div><div><span>Checked By</span></div><div><span>Date</span></div></div></div>
     <table><colgroup><col style="width:9%"><col style="width:13%"><col><col style="width:8%">${sys ? '<col style="width:9%">' : ''}<col style="width:12%"><col style="width:13%"><col style="width:12%"></colgroup><thead>${head}</thead><tbody>${L.map(
       (r) =>
         `<tr><td class="c id">${esc(r.pid)}</td><td class="c">${esc(r.nocode ? '' : r.item)}</td><td>${esc(r.desc || r.item)}${sizeNote(r) || colTxt(r) != '-' ? `<small>${esc([sizeNote(r), colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td><td class="u">${esc(unitLabel(r))}</td>${sys ? `<td class="n">${r.stock}</td>` : ''}<td class="q">${withCounts && T && T.counts[r.pid] ? T.counts[r.pid].q : ''}</td><td>${esc(r.location && r.location != '-' ? r.location : '')}</td><td>${esc(r.notes && r.notes.length < 40 ? r.notes : '')}</td></tr>`

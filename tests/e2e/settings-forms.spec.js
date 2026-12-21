@@ -31,9 +31,12 @@ test('my details: email and mobile required, two emergency contacts with first a
   await expect(app.page.locator('label[for=p_phone]')).toHaveText(/^Mobile/);
   await expect(app.page.locator('#p_mobile')).toHaveCount(0);
   if (!(await app.page.inputValue('#p_phone'))) await app.page.fill('#p_phone', '07700 900 000');
-  /* (v19.18.96) always two rows, no drop-down */
+  /* (v19.18.100) two rows inside a dropdown that names who is set */
   await expect(app.page.locator('#p_en')).toHaveCount(0);
   expect(await app.run(() => document.querySelectorAll('#p_emer .emr').length)).toBe(2);
+  await expect(app.page.locator('#pe_f0')).toBeHidden();
+  await app.page.click('#p_emd > summary');
+  await expect(app.page.locator('#pe_f0')).toBeVisible();
   await expect(app.page.locator('#pe_t0')).toHaveAttribute('placeholder', 'Phone Number');
   await app.page.fill('#pe_f0', 'Sample');
   await app.page.fill('#pe_l0', 'Person');
@@ -52,6 +55,14 @@ test('my details: email and mobile required, two emergency contacts with first a
   await app.page.click('text=Save Details');
   await expect(app.page.locator('.toast.ok')).toContainText('Your details are saved');
   expect(await app.run(() => state.profile.emer.map((e) => e.n))).toEqual(['Sample Person', 'Sample Two']);
+  await app.call('editProfile');
+  await expect(app.page.locator('#p_emd > summary')).toContainText('Sample Person, Sample Two');
+  /* a missing number opens the dropdown to show the box */
+  await app.page.click('#p_emd > summary');
+  await app.page.fill('#pe_t1', '');
+  await app.page.click('#p_emd > summary');
+  await app.page.click('text=Save Details');
+  await expect(app.page.locator('#p_emd')).toHaveAttribute('open', '');
 });
 
 test('contact form: required boxes depend on the type', async ({ app }) => {

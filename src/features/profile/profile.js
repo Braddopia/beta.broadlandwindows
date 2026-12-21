@@ -31,7 +31,7 @@ export function editProfile() {
    <div class="ff"><label for="p_last">Last Name${MARK(1)}</label><input id="p_last" maxlength="40" autocomplete="family-name" value="${esc(nm.last)}"></div>
    <div class="ff"><label for="p_email">Email${MARK(1)}</label><input id="p_email" class="nocap" type="email" maxlength="120" value="${esc((window.SSO && SSO.email) || p.email || m.email || '')}" ${window.SSO && SSO.email ? 'readonly' : ''}>${window.SSO && SSO.email ? '<span class="hint">From your Microsoft 365 sign-in</span>' : ''}</div>
    <div class="ff"><label for="p_phone">Mobile${MARK(1)}</label><input id="p_phone" type="tel" maxlength="30" autocomplete="tel" value="${esc(p.mobile || p.phone || m.phone || '')}"></div>
-   <div class="full pfe"><label>Emergency Contacts <span class="muted">(Up To 2)</span></label><div id="p_emer">${emerRows(emerList(p))}</div></div>
+   <details class="full pfe" id="p_emd"><summary><span class="pfe-t">Emergency Contacts <span class="muted">(Up To 2)</span></span><span class="pfe-s">${esc(emerSum(emerList(p)))}</span><span class="pfe-c" aria-hidden="true"></span></summary><div id="p_emer">${emerRows(emerList(p))}</div></details>
    <div class="ff full"><label for="p_sig">Email Signature / Sign-Off</label><textarea id="p_sig" rows="2" maxlength="400">${esc(p.signature || '')}</textarea></div>
    <div class="ff full pf4w">
    <div class="ff"><label for="p_role">Job Role ${adm ? '' : lk('Admin only')}</label><input id="p_role" maxlength="60" value="${esc(m.role || '')}" ${adm ? '' : 'readonly'}></div>
@@ -66,6 +66,11 @@ export const emerList = (p) =>
         .split(/\s+/);
       return { ...e, f: w[0] || '', l: w.slice(1).join(' ') };
     });
+/** (v19.18.100, the owner's request) the closed dropdown says who is set: "Sample Person, Sample Two" */
+export const emerSum = (L) => {
+  const n = L.map((e) => [e.f, e.l].filter(Boolean).join(' ') || e.n).filter(Boolean);
+  return n.length ? n.join(', ') : 'None Added';
+};
 export const emerRows = (L) =>
   Array.from({ length: EMER_MAX }, (_, i) => L[i] || {})
     .map(
@@ -92,6 +97,8 @@ export function saveProfile() {
     last = SAFE.text(($('#p_last') || {}).value, 40),
     name = [first, last].filter(Boolean).join(' '),
     bad = (id, m) => {
+      /* a mistake in an emergency contact opens the dropdown so the box can be seen */
+      if (/^pe_/.test(id) && $('#p_emd')) $('#p_emd').open = true;
       const e = $('#' + id);
       if (e) fieldErr(e, m);
       else toast(m);
@@ -121,7 +128,7 @@ export function saveProfile() {
   const E = emerRead();
   for (const e of E) {
     if (!e.f) {
-      bad('pe_f' + e.i, 'Enter the first name of person ' + (e.i + 1));
+      bad('pe_f' + e.i, 'Enter the first name of emergency contact ' + (e.i + 1));
       return;
     }
     if (!e.t) {
