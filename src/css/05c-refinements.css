@@ -1252,7 +1252,3 @@ i.tx-s{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 @media(max-width:640px){.emr{grid-template-columns:1fr 1fr}.pf4w{grid-template-columns:1fr 1fr}}
 .pfe{grid-column:1/-1}.emr>.ff{margin:0}
 .pfe>label{display:block;margin-bottom:.3rem;font:600 .8rem var(--body);color:var(--ink)}.pfe>label .muted{font-weight:400}
-/* (v19.18.96) the Install The Desktop App pop-up */
-.ia{display:flex;gap:1rem;align-items:flex-start}.ia h2{margin:0 0 .4rem;font-size:1.3rem}.ia p{margin:0 0 .6rem}
-.ia-ic{width:3.4rem;height:3.4rem;border-radius:14px;flex:0 0 auto;box-shadow:0 6px 16px rgba(1,43,89,.18)}
-.ia-how{padding:.55rem .75rem;border-radius:10px;background:var(--blue-bg);font-size:.88rem}

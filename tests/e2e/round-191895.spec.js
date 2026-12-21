@@ -100,12 +100,15 @@ test('Messages: a 12-person team chat fits in the People column on a laptop scre
   expect(sh).toBeLessThanOrEqual(ch + 1);
 });
 
-test('Install The Desktop App pop-up: says how, and Not Now waits 14 days', async ({ app }) => {
+test("Install The Desktop App pop-up: styled like the What's New window, says how, and Not Now waits 14 days", async ({
+  app,
+}) => {
   await app.call('installAsk');
-  await expect(app.page.locator('#mbox h2')).toHaveText('Install The Desktop App');
-  await expect(app.page.locator('#mbox .ia-how')).toBeVisible();
-  await app.page.click('#mbox >> text=Not Now');
-  await expect(app.page.locator('#modal')).not.toHaveClass(/open/);
+  const W = app.page.locator('#instWin.updw');
+  await expect(W.locator('.updw-h h2')).toHaveText('Install The Desktop App');
+  await expect(W.locator('.updw-s h3', { hasText: 'How To Install' })).toBeVisible();
+  await W.locator('.updw-l', { hasText: 'Not Now' }).click();
+  await expect(app.page.locator('#instWin')).toHaveCount(0);
   const t = await app.run(() => +localStorage.getItem('bb_inst_ask') - Date.now());
   expect(Math.round(t / 864e5)).toBe(14);
   expect(app.errors).toEqual([]);

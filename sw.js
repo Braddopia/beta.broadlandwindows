@@ -1,7 +1,7 @@
 /* sw.js: the desktop app's helper (copied from src/app by the build). Network first: the newest version of the CRM
    always loads when online; the last copy is kept so the app still opens if the internet drops. Data is not touched
    (it lives in the browser's database, shared with the website). */
-const CACHE = 'bw-crm-19.18.96';
+const CACHE = 'bw-crm-19.18.97';
 /* (v19.18.83) a new version saves its offline copy before it takes over. Before, the old copy was cleared and the new
    one stayed empty until the next visit online, so straight after an update the app would not open without internet.
    If this fails (no internet) the old version simply stays in charge and tries again later. */

@@ -6,7 +6,6 @@ import { onClick } from '../../core/actions.js';
 import { LOGO_SRC } from '../../core/assets.js';
 import { html, raw } from '../../core/html.js';
 import { $ } from '../../core/dom.js';
-import { closeModal, openModal } from '../../ui/modal.js';
 import { appState, installApp, installHow } from './desktop-app.js';
 
 const KEY = 'bb_inst_ask',
@@ -24,28 +23,62 @@ const onPhone = () => typeof matchMedia == 'function' && matchMedia('(max-width:
 export function startInstallAsk() {
   setTimeout(() => {
     const st = appState();
-    if ((st == 'ready' || st == 'browser') && !onPhone() && !later() && !$('#modal.open')) installAsk();
+    if ((st == 'ready' || st == 'browser') && !onPhone() && !later() && !$('#modal.open') && !$('#updWin'))
+      installAsk();
   }, 8000);
 }
-/** the pop-up itself */
+/** the pop-up itself, laid out like the What's New window (v19.18.97, the owner's request) */
 export function installAsk() {
-  const ready = appState() == 'ready';
-  openModal(
-    String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button>
-    <div class="ia"><img class="ia-ic" src="${LOGO_SRC.icon}" alt="" aria-hidden="true"><div><h2>Install The Desktop App</h2>
-    <p class="muted">Open the CRM from your Start menu, taskbar or Dock in a window of its own, without the browser around it. It stays up to date by itself and keeps the same data as the website.</p>
-    ${ready ? '' : html`<p class="ia-how"><b>How:</b> ${installHow()}</p>`}</div></div>
-    <div class="mact"><button class="btn ghost l" ${raw(onClick('installAskNo', 'never'))}>Don't Ask Again</button><button class="btn ghost" ${raw(onClick('installAskNo', 'later'))}>Not Now</button>${ready ? html`<button class="btn" ${raw(onClick('installAskGo'))}>Install App</button>` : html`<button class="btn" ${raw(onClick('installAskNo', 'later'))}>Got It</button>`}</div>`),
-    'md'
+  if ($('#instWin')) return;
+  const ready = appState() == 'ready',
+    e = document.createElement('div');
+  e.id = 'instWin';
+  e.className = 'updw';
+  e.innerHTML = String(
+    html`<div class="updw-card" role="dialog" aria-modal="true" aria-labelledby="instT">
+      <button type="button" class="updw-x" ${raw(onClick('installAskNo', 'later'))} aria-label="Not now">&times;</button>
+      <div class="updw-h"><div class="updw-ic"><img src="${LOGO_SRC.icon}" alt=""></div><div><h2 id="instT">Install The Desktop App</h2><span class="updw-v">Free · Takes a few seconds</span></div></div>
+      <div class="updw-b">
+        <section class="updw-s c0"><h3>A Window Of Its Own</h3><p>Open the CRM from your Start menu, taskbar or Dock, without the browser around it.</p></section>
+        <section class="updw-s c1"><h3>Always Up To Date</h3><p>It updates itself, just like the website.</p></section>
+        <section class="updw-s c2"><h3>The Same Data</h3><p>Everything you have done here is there too. Nothing to move over.</p></section>
+        ${ready ? '' : html`<section class="updw-s c3"><h3>How To Install</h3><p>${installHow()}</p></section>`}
+      </div>
+      <div class="updw-f"><b class="updw-r">${ready ? 'Ready To Install' : 'Install It From Your Browser'}</b>
+      ${ready ? html`<button type="button" class="btn updw-go" ${raw(onClick('installAskGo'))}>Install App</button>` : html`<button type="button" class="btn updw-go" ${raw(onClick('installAskNo', 'later'))}>Got It</button>`}
+      <button type="button" class="updw-l" ${raw(onClick('installAskNo', 'later'))}>Not Now</button><button type="button" class="updw-l" ${raw(onClick('installAskNo', 'never'))}>Don't Ask Again</button></div>
+    </div>`
   );
+  document.body.appendChild(e);
+  e.addEventListener('keydown', (ev) => {
+    if (ev.key == 'Escape') installAskNo('later');
+    /* keep the keyboard inside the window */
+    if (ev.key == 'Tab') {
+      const b = [...e.querySelectorAll('button')],
+        i = b.indexOf(document.activeElement);
+      ev.preventDefault();
+      b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus();
+    }
+  });
+  requestAnimationFrame(() => {
+    e.classList.add('in');
+    e.querySelector('.updw-go').focus();
+  });
 }
+const shut = () => {
+  const e = $('#instWin');
+  if (!e) return;
+  e.classList.remove('in');
+  e.classList.add('out');
+  setTimeout(() => e.remove(), 220);
+};
 export function installAskNo(how) {
   try {
     localStorage.setItem(KEY, how == 'never' ? 'never' : String(Date.now() + DAYS * 864e5));
   } catch (e) {}
-  closeModal();
+  shut();
 }
 export function installAskGo() {
-  closeModal();
+  shut();
   installApp();
 }
