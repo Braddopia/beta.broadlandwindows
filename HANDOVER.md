@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-102 (latest)
+## Added in v19.18.63-103 (latest)
 
+- v19.18.103: `phUpOff()` is always true for remove and request. `.sws-pop` has the `nxGlow` rainbow outline. round-191856's phone test now checks the headings scroll (static) on touch.
 - v19.18.102: RAL finish is a pop-up (`.sws-pop`, `finPop`/`finShut` in colour-picker.js) under the clicked RAL card; the pills left the tab row; order M, G, S, ST, MST, None. Photo buttons `#iePhUp` hidden by `phUp()` whenever the product already exists, except in edit. Range headings not sticky on `pointer:coarse` (iOS showed card tops above them).
 - v19.18.101: Item window in remove mode has no photo buttons (`.prow` left out); an empty `#ieMain` gets `.ie-none`, hidden only on phones. Colour picker: finish pills wrapped in `.sws-fw` with a `.sws-fl` Finish label, own row at ≤700px; `.sws-r` padding-top 0 and `.sws-rh` top 0 so headings sit flush.
 - v19.18.100: Count sheets: on screen each `section` is an A4 page; heading row `.r1` (blue logo 9mm left, label right). Update chip `.updc` matches `#rpb` height and bottom. My Details: emergency contacts in `<details id="p_emd">` with `emerSum()` naming who is set; a validation error opens it; admin boxes `.pf4w` under a divider.

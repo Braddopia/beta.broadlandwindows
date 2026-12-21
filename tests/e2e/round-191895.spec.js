@@ -157,6 +157,11 @@ test('photos are added only to a new or edited product; the RAL finish pops up u
     await expect(app.page.locator('#iePhUp')).toBeHidden();
     await app.closeAll();
   }
+  for (const m of ['remove', 'request']) {
+    await app.call('stockForm', m);
+    await expect(app.page.locator('#iePhUp')).toBeHidden();
+    await app.closeAll();
+  }
   await app.call('stockForm', 'add');
   await expect(app.page.locator('#iePhUp')).toBeVisible();
   await app.closeAll();

@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.103",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Finish pop-up stands out",
+          "d": "The finish buttons under a RAL colour now have the moving rainbow edge, like the next box to fill in, so they're easy to spot."
+        },
+        {
+          "t": "Remove Stock never offers photos",
+          "d": "Remove Stock and Request Stock no longer show Take Photo or Upload Photos, even before a product is picked."
+        }
+      ]
+    },
+    {
       "version": "19.18.102",
       "date": "2026-12-21",
       "notes": [

@@ -1270,10 +1270,13 @@ i.tx-s{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
    of their own, from the left under the tabs, instead of wrapping into the bottom right corner */
 .sws-fl{align-self:center;padding:0 .2rem;font:600 .72rem var(--body);font-style:normal;color:var(--muted)}
 /* (v19.18.102, the owner's request) the finish pops up right under the RAL card picked, not up by the tabs */
-.sws-pop{position:absolute;z-index:6;display:flex;align-items:center;gap:.4rem;padding:.35rem .4rem .35rem .55rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 26px -8px rgba(1,20,45,.35);animation:finIn .18s var(--e-out)}
+.sws-pop{position:absolute;z-index:6;display:flex;align-items:center;gap:.4rem;padding:.4rem .45rem .4rem .6rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 26px -8px rgba(1,20,45,.35);animation:finIn .18s var(--e-out)}
+/* (v19.18.103, the owner's report: it was easy to miss) the same moving rainbow edge as the next box to fill in */
+.sws-pop{outline:2px solid #5ab8ff;outline-offset:1px;animation:finIn .18s var(--e-out),nxGlow 4s linear infinite}
+.sws-pop .sws-fl{color:var(--ink);font-size:.78rem}
 .sws-pop .sws-fin .sgt{padding:.3rem .6rem;font-size:.78rem}
 @keyframes finIn{from{opacity:0;transform:translateY(-4px)}}
-@media(prefers-reduced-motion:reduce){.sws-pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.sws-pop{animation:none;box-shadow:0 0 12px rgba(90,184,255,.45)}}
 /* (v19.18.102, the owner's report from an iPhone: card tops showed above the range heading while scrolling) on touch
    screens the KL, SEN, CWD and RAL headings scroll with their cards; the tabs above already say which range is in view */
 @media(pointer:coarse){.sws .sws-r .sws-rh{position:static;box-shadow:none}}

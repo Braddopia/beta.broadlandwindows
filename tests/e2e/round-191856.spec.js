@@ -111,25 +111,19 @@ test('the app manifests start the Mac and phone apps on the start screen navy wi
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
-  test('scrolled colour swatches never show through above the range heading', async ({ app }) => {
+  /* (v19.18.102, the owner's iPhone report) iPhones drew the pinned heading late and card tops showed above it, so on
+     touch screens the headings now scroll with their cards: nothing is pinned for a card to show above */
+  test('on a phone the range headings scroll with the cards instead of staying pinned', async ({ app }) => {
     await app.call('pdaDamage');
     const r = app.page.locator('#mbox .sws-r').first();
     await expect(r).toBeVisible();
-    for (const y of [37, 61, 133, 260]) {
-      const leak = await r.evaluate((el, y) => {
-        el.scrollTop = y;
-        const top = el.getBoundingClientRect().top,
-          h = [...el.querySelectorAll('.sws-rh')].find((x) => Math.abs(x.getBoundingClientRect().top - top) < 6);
-        if (!h) return 'no stuck heading';
-        const x = el.getBoundingClientRect().left + 40,
-          hit = [];
-        for (let yy = Math.floor(top) + 0.5; yy < h.getBoundingClientRect().top; yy += 0.5) {
-          const e = document.elementFromPoint(x, yy);
-          if (e && e.closest('.sw')) hit.push(yy);
-        }
-        return hit.length ? 'swatch above heading at ' + hit.join() : '';
-      }, y);
-      expect(leak, `scrolled ${y}px`).toBe('');
-    }
+    expect(await r.evaluate((el) => getComputedStyle(el.querySelector('.sws-rh')).position)).toBe('static');
+    const moved = await r.evaluate((el) => {
+      const h = el.querySelector('.sws-rh'),
+        a = h.getBoundingClientRect().top;
+      el.scrollTop = 80;
+      return a - h.getBoundingClientRect().top;
+    });
+    expect(moved).toBeGreaterThan(40);
   });
 });

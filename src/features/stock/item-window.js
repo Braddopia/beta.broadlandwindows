@@ -629,8 +629,9 @@ function paintSync() {
     : '';
 }
 /** (v19.18.102, the owner's rule) photos are added when a product is made or edited, not when stock of a product that
-    already exists is added, taken out or requested: its photos still show, without Take Photo or Upload Photos */
-const phUpOff = () => ieMode != 'edit' && !!ieKey && !!prod(ieKey);
+    already exists is added, taken out or requested: its photos still show, without Take Photo or Upload Photos.
+    (v19.18.103) Remove and Request never offer them, even before the product is picked */
+const phUpOff = () => ieMode == 'remove' || ieMode == 'request' || (ieMode != 'edit' && !!ieKey && !!prod(ieKey));
 function phUp() {
   const u = $('#iePhUp'),
     m = $('#ieMain');
