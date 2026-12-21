@@ -70,7 +70,7 @@ export const emerRows = (L) =>
   Array.from({ length: EMER_MAX }, (_, i) => L[i] || {})
     .map(
       (e, i) =>
-        `<div class="emr"><b>Person ${i + 1}</b><span class="ff"><input id="pe_f${i}" maxlength="40" placeholder="First Name" aria-label="Person ${i + 1} First Name" value="${esc(e.f || '')}"></span><span class="ff"><input id="pe_l${i}" maxlength="40" placeholder="Last Name" aria-label="Person ${i + 1} Last Name" value="${esc(e.l || '')}"></span><span class="ff"><input id="pe_r${i}" maxlength="40" placeholder="Relationship" aria-label="Person ${i + 1} Relationship" value="${esc(e.r || '')}"></span><span class="ff"><input id="pe_t${i}" type="tel" maxlength="30" placeholder="Phone Number" aria-label="Person ${i + 1} Phone Number" value="${esc(e.t || '')}"></span></div>`
+        `<div class="emr"><span class="ff"><input id="pe_f${i}" maxlength="40" placeholder="First Name" aria-label="Emergency Contact ${i + 1} First Name" value="${esc(e.f || '')}"></span><span class="ff"><input id="pe_l${i}" maxlength="40" placeholder="Last Name" aria-label="Emergency Contact ${i + 1} Last Name" value="${esc(e.l || '')}"></span><span class="ff"><input id="pe_r${i}" maxlength="40" placeholder="Relationship" aria-label="Emergency Contact ${i + 1} Relationship" value="${esc(e.r || '')}"></span><span class="ff"><input id="pe_t${i}" type="tel" maxlength="30" placeholder="Phone Number" aria-label="Emergency Contact ${i + 1} Phone Number" value="${esc(e.t || '')}"></span></div>`
     )
     .join('');
 /** the emergency contacts typed in; a row left empty is not kept */

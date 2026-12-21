@@ -71,12 +71,13 @@ test('count by area, print count sheets, export to Excel, then apply', async ({ 
   const [sheet] = await Promise.all([app.nextPopup(), app.page.click('#mbox >> text=/^Print$/')]);
   await sheet.waitForLoadState();
   await expect(sheet.locator('h1').first()).toHaveText('Stores');
-  // (v19.18.26) more on each line: the Stock ID and the unit
+  // (v19.18.26) more on each line: the Stock ID and the unit; (v19.18.98) the stock now, ticked to start with
   await expect(sheet.locator('section').first().locator('thead th')).toHaveText([
     'Stock ID',
     'Stock Code',
     'Description',
     'Unit',
+    'In Stock',
     'Counted',
     'Sub Area',
     'Notes',

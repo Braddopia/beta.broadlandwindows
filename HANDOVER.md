@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-97 (latest)
+## Added in v19.18.63-98 (latest)
 
+- v19.18.98: `areaLines` sorts by Stock ID only. Count sheets: In Stock (`#tkS`) offered to every account and ticked by default; footer just counts lines. My Details emergency rows: no Person labels, four equal columns. Three older tests updated for v96 (supplier tests open `supWin` directly; Messages people avatars may be smaller). The price increase is still money-only: ask the owner whether Standard users should have it.
 - v19.18.97: The install popup (`install-ask.js`) is its own `#instWin` window using the What's New `.updw` styles (no longer `openModal`); Esc or × = Not Now. The `.ia` CSS was removed.
 - v19.18.96: Suppliers open straight into Edit Supplier (`supOpen` → `editSup`; `supWin` kept for tests). My Details: First/Last Name, Mobile only, two emergency rows always shown, role names Title Case. New `features/app/install-ask.js` (desktop install popup, `bb_inst_ask` snooze 14 days). Theme follows the device unless picked (`themePick`/`themeStart`, Match Device in Settings). +New menu: Contact before Service Call. Messages people list compact (12 fit). Count sheets sorted by location then item, colour key `COL_KEY`; `colTxt` always B then A. Report audit: `money`/`m0` print -£, `qtyText` = `stockText`, documents use `printBar`, tag preview scales to the window.
 - v19.18.95: Inventory table shows Stock Value for every account (column header renamed from Value). Company hours default "Sun Closed (By Appointment)"; `coLoad` rewrites an older saved "Sun closed". Edit Supplier Account step has `rise` (Price Increase %, money only, existing suppliers) applied via `supPriceApply` on save and never stored. Supplier window layout: three mock-ups (A contact sidebar, B dashboard, C one sheet) shown to the owner, waiting for a choice.

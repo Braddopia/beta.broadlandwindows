@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.98",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Count sheets in Stock ID order",
+          "d": "Each area's sheet now lists lines 0001, 0002, 0003 and so on. An In Stock column shows what the system has, to compare with the count. Untick it in Print Count Sheets for a blind count."
+        },
+        {
+          "t": "My Details emergency contacts",
+          "d": "The Person 1 and Person 2 labels have gone, so the four boxes on each row are the same width. The Emergency Contacts heading matches the other labels."
+        }
+      ]
+    },
+    {
       "version": "19.18.97",
       "date": "2026-12-21",
       "notes": [

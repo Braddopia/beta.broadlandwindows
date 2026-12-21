@@ -29,7 +29,6 @@ import {
   stkId,
   stockParts,
   unitLabel,
-  unitOf,
 } from '../../domain/stock.js';
 import {
   SHEET_COLS,
@@ -538,11 +537,10 @@ export function takeImportRun() {
 /* ---------------- count sheets: print ---------------- */
 export function takePrint() {
   const A = areasNow(),
-    Own = can('manage'),
     T = openTake();
   if (!products().length) return toast('No products to print yet');
-  const opt = (id, t, sub, on = true) =>
-    html`<label class="chc"><input type="checkbox" id="${id}"${raw(on ? '' : ' disabled')}><span><b>${t}</b><small>${sub}</small></span></label>`;
+  const opt = (id, t, sub, on = true, tick = false) =>
+    html`<label class="chc"><input type="checkbox" id="${id}"${raw((on ? '' : ' disabled') + (tick ? ' checked' : ''))}><span><b>${t}</b><small>${sub}</small></span></label>`;
   openModal(
     String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Print Count Sheets</h2>
     <p class="muted">One sheet per area in the stock-take layout, ready for the team to fill in.</p>
@@ -550,7 +548,7 @@ export function takePrint() {
       <div class="ff full"><label for="tkA">Location</label><select id="tkA"><option value="">All locations (${A.length})</option>${A.map((a) => html`<option value="${a}"${raw(uiState.take.area == a ? ' selected' : '')}>${a}</option>`)}</select></div>
       <div class="ff"><label for="tkB">Blank lines after each area</label><input id="tkB" type="number" min="0" max="40" value="0"></div>
       <div class="ff"><label for="tkN">Extra blank sheets</label><input id="tkN" type="number" min="0" max="10" value="1"></div>
-      <fieldset class="ff full paidq"><legend>On The Sheet</legend><div class="chq">${Own ? opt('tkS', 'System quantity', 'For checking, not for a blind count') : ''}${opt('tkC', 'Counts already typed', T ? 'From ' + T.name : 'No stock take running', !!T)}</div></fieldset>
+      <fieldset class="ff full paidq"><legend>On The Sheet</legend><div class="chq">${opt('tkS', 'In Stock Now', 'What the system has, to compare the count with. Untick for a blind count', true, true)}${opt('tkC', 'Counts already typed', T ? 'From ' + T.name : 'No stock take running', !!T)}</div></fieldset>
     </div>
     <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="takePrintRun">Print</button></div>`),
     'md'
@@ -580,7 +578,8 @@ export function takePrintRun() {
   const area = $('#tkA').value,
     blanks = Math.min(40, Math.max(0, +$('#tkB').value || 0)),
     extra = Math.min(10, Math.max(0, +$('#tkN').value || 0)),
-    sys = !!($('#tkS') && $('#tkS').checked && can('manage')),
+    /* (v19.18.98, the owner's request) the stock now is on the sheet for everyone, ticked to start with */
+    sys = !!($('#tkS') && $('#tkS').checked),
     withCounts = !!($('#tkC') && $('#tkC').checked),
     T = openTake(),
     title = T ? T.name : 'Stock Take ' + new Date().getFullYear(),
@@ -595,13 +594,13 @@ export function takePrintRun() {
     blankRow = `<tr class="b"><td></td><td></td><td></td><td></td>${sys ? '<td></td>' : ''}<td class="q"></td><td></td><td></td></tr>`;
   const sheet = (a, L) =>
     `<section><div class="band"><img src="${LOGO_SRC.white}" alt="Broadland"><span class="tg">Stock Take · Count Sheet</span></div>
-    <div class="sh"><div><h1>${esc(a)}</h1><div class="sub">${esc(title)} · printed ${esc(printed)}</div><div class="sub key">${esc(COL_KEY)}</div></div><div class="who"><div><span>Counted by</span></div><div><span>Checked by</span></div><div><span>Date</span></div></div></div>
+    <div class="sh"><div><h1>${esc(a)}</h1><div class="sub">${esc(title)} · printed ${esc(printed)}</div><div class="sub key">${esc(COL_KEY)}</div></div><div class="who"><div><span>Counted By</span></div><div><span>Checked By</span></div><div><span>Date</span></div></div></div>
     <table><colgroup><col style="width:9%"><col style="width:13%"><col><col style="width:8%">${sys ? '<col style="width:9%">' : ''}<col style="width:12%"><col style="width:13%"><col style="width:12%"></colgroup><thead>${head}</thead><tbody>${L.map(
       (r) =>
         `<tr><td class="c id">${esc(r.pid)}</td><td class="c">${esc(r.nocode ? '' : r.item)}</td><td>${esc(r.desc || r.item)}${sizeNote(r) || colTxt(r) != '-' ? `<small>${esc([sizeNote(r), colTxt(r)].filter((x) => x && x != '-').join(' · '))}</small>` : ''}</td><td class="u">${esc(unitLabel(r))}</td>${sys ? `<td class="n">${r.stock}</td>` : ''}<td class="q">${withCounts && T && T.counts[r.pid] ? T.counts[r.pid].q : ''}</td><td>${esc(r.location && r.location != '-' ? r.location : '')}</td><td>${esc(r.notes && r.notes.length < 40 ? r.notes : '')}</td></tr>`
     ).join(
       ''
-    )}${L.length ? blankRow.repeat(blanks) : ''}</tbody></table><p class="ft"><span>${L.length ? L.length + (L.length == 1 ? ' line · ' : ' lines · ') + esc(unitNote(L)) : 'Write in anything not on the area sheets'}</span><span>Broadland Windows · ${esc(company.tel)}</span></p></section>`;
+    )}${L.length ? blankRow.repeat(blanks) : ''}</tbody></table><p class="ft"><span>${L.length ? L.length + (L.length == 1 ? ' line' : ' lines') : 'Write in anything not on the area sheets'}</span><span>Broadland Windows · ${esc(company.tel)}</span></p></section>`;
   const body =
     A.map((a) => sheet(a, areaLines(P, a))).join('') +
     Array.from({ length: extra }, () =>
@@ -617,10 +616,6 @@ ${PRINT_BAR_CSS}</style></head><body>${printBar('Count Sheets')}${body}</body></
 /** the lines on a blank sheet: as many as fill one A4 page (measured: the band, title and heading take 50mm of the
     276mm, each line 8mm) */
 const BLANK_ROWS = 27;
-const unitNote = (L) => {
-  const u = [...new Set(L.map(unitOf))];
-  return u.length == 1 ? 'counted in ' + u[0] : 'count in each line’s own unit';
-};
 
 /* ---------------- Excel export ---------------- */
 export function takeExport() {

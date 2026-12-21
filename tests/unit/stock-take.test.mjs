@@ -87,7 +87,7 @@ test('areas keep sheet order; lines go by sub area, then code, then Stock ID', (
   assert.deepEqual(areaList(P, ['MISC', 'Stores']), ['MISC', 'Stores', 'No Area']);
   assert.deepEqual(
     areaLines(P, 'Stores').map((r) => r.pid),
-    ['5', '1', '3']
+    ['1', '3', '5']
   );
 });
 

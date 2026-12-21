@@ -136,11 +136,12 @@ test('Messages: the people list matches the chat list; deleting a message has Un
   await app.role('staff');
   await app.go('messages');
   await expect(app.page.locator('#main .msn-p h1')).toHaveText('People');
-  /* the same row style as the chats on the left */
+  /* the same row style as the chats on the left, a little smaller so a group of 12 fits (v19.18.96) */
   const [l, r] = await app.run(() =>
     ['.msn-l .msn-c .mav', '.msn-p .msn-c .mav'].map((s) => document.querySelector(s).getBoundingClientRect().width)
   );
-  expect(r).toBe(l);
+  expect(r).toBeGreaterThan(l * 0.7);
+  expect(r).toBeLessThanOrEqual(l);
   await app.page.click('#main .msn-send');
   await expect(app.page.locator('#m_t')).toHaveClass(/shake/);
   await app.page.fill('#m_t', 'Delete me');

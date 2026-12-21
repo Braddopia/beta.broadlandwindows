@@ -187,12 +187,9 @@ export function planImport(lines, P) {
 /* ---- counting ---- */
 /** lines in an area, in count-sheet order (sheet order, then location, then code) */
 export function areaLines(P, area) {
-  /* (v19.18.96, the owner's report: the sheet looked random) by sub area, then stock code, then Stock ID */
-  return P.filter((r) => !area || areaOf(r) == area).sort(
-    (a, b) =>
-      String(a.location || '').localeCompare(String(b.location || ''), undefined, { numeric: true }) ||
-      String(a.item).localeCompare(String(b.item), undefined, { numeric: true }) ||
-      String(a.pid).localeCompare(String(b.pid), undefined, { numeric: true })
+  /* (v19.18.98, the owner's request) in Stock ID number order, so a sheet reads 0001, 0002, 0003... */
+  return P.filter((r) => !area || areaOf(r) == area).sort((a, b) =>
+    String(a.pid).localeCompare(String(b.pid), undefined, { numeric: true })
   );
 }
 /** areas in sheet order (the order they were imported), then any others A to Z */

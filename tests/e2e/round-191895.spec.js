@@ -128,3 +128,22 @@ test('reports: money minus before the pound, quantities worded like the Unit col
     ])
   ).toEqual(['B White / A Anthracite', 'B & A White', 'A Black']);
 });
+
+test('count sheets: Stock ID number order and the stock now for every account; My Details rows without labels', async ({
+  app,
+}) => {
+  await app.role('staff');
+  const ids = await app.run(() => areaLines(products(), 'Warehouse').map((r) => r.pid));
+  expect(ids).toEqual([...ids].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
+  await app.call('takePrint');
+  await expect(app.page.locator('#tkS')).toBeChecked();
+  await app.closeAll();
+  await app.call('editProfile');
+  await expect(app.page.locator('#p_emer')).not.toContainText('Person');
+  const w = await app.run(() =>
+    ['#pe_f0', '#pe_l0', '#pe_r0', '#pe_t0'].map((s) =>
+      Math.round(document.querySelector(s).getBoundingClientRect().width)
+    )
+  );
+  expect(Math.max(...w) - Math.min(...w)).toBeLessThanOrEqual(1);
+});

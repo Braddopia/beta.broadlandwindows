@@ -169,7 +169,8 @@ test('supplier window: Request Low Items counts only lines not yet requested, an
   });
   const need = await app.run((n) => supStats(state.suppliers.find((x) => x.name == n)).need.length, name);
   await app.go('suppliers');
-  await page.click(`#main .supw:has-text("${name}")`);
+  /* (v19.18.96) a click on the card opens Edit Supplier; the supplier window is opened directly */
+  await app.call('supWin', name);
   await expect(page.locator('#mbox .rw-bar')).toContainText(`Request Low Items (${need})`);
   await page.click('#mbox button:has-text("Request Low Items")');
   await expect(page.locator('.aski')).toContainText(new RegExp(`Create ${need} stock request`, 'i'));
@@ -198,7 +199,7 @@ test('a supplier window brought back is its own: not the contract opened before 
     () =>
       state.suppliers.find((x) => !state.deliveries.some((d) => d.supplier == x.name && d.status != 'Received')).name
   );
-  await page.click(`#main .supw:has-text("${name}")`);
+  await app.call('supWin', name);
   await page.click('#mbox .ab-tabs button[data-t=deliveries]');
   await expect(page.locator('#mbox .rw-p[data-t=deliveries]')).toContainText('Nothing outstanding');
   await page.click('#mbox .rw-bar button:has-text("New Delivery")');
