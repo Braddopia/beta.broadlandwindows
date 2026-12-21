@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.104",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Remove Stock Shows The Product's Photos",
+          "d": "Picking a product by its Stock ID or item code in Remove Stock or Request Stock now shows that product's saved photos straight away, and picking another product swaps them. There is still nothing to upload or take for a product that already exists."
+        }
+      ]
+    },
+    {
       "version": "19.18.103",
       "date": "2026-12-21",
       "notes": [

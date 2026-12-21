@@ -317,6 +317,18 @@ function ieTrim(mode) {
 }
 /* Add or Request for a code already in stock, with a length, colours or area no product has: asked once */
 let ieNewOk = false;
+/* (v19.18.104) the product whose saved photos are showing because it was picked (not ones added here) */
+let iePhFrom = null;
+/** (v19.18.104, the owner's rule) a picked product's saved photos show by themselves, in place of the last pick's;
+    nothing to upload or take for a product that already exists */
+function pickPhotos(pid) {
+  if (pid ? iePhFrom == pid : !iePhFrom) return;
+  if (tmp.length && !iePhFrom) return;
+  iePhFrom = pid || null;
+  ieIdx = 0;
+  setPhotoList(pid ? pphotos(pid).slice() : [], ieDraw);
+  ieDraw();
+}
 export function itemWindow(mode, k, pre) {
   const view = (ieView = mode == 'view');
   if (view) mode = 'edit';
@@ -327,6 +339,7 @@ export function itemWindow(mode, k, pre) {
   ieKey = r ? r.pid : null;
   iePre = pre || {};
   ieIdx = 0;
+  iePhFrom = r && mode != 'edit' ? r.pid : null;
   setPhotoList(r ? pphotos(r.pid).slice() : [], ieDraw);
   const ed = mode == 'edit',
     clean = (x) => (x && x != '-' ? x : '');
@@ -526,13 +539,11 @@ export function itemWindow(mode, k, pre) {
         fillFrom(ex);
         lenSync();
         barBoxes();
-        if (!tmp.length) {
-          setPhotoList(pphotos(ex.pid).slice(), ieDraw);
-          ieDraw();
-        }
+        pickPhotos(ex.pid);
       } else if (!ex) {
         if (ieKey && mode == 'add') unfill();
         ieKey = null;
+        pickPhotos(null);
       }
       ieStats();
     };
@@ -1276,6 +1287,7 @@ function pickClear(code) {
   pickC('cInName', '', '#8a8a8a');
   pickC('cOutName', '', '#8a8a8a');
   ieKey = null;
+  pickPhotos(null);
   const el = $('#iePick');
   if (el) el.dataset.auto = '';
   ieStats();
@@ -1350,6 +1362,7 @@ export function ieNewSame() {
     if (e) e.value = '';
   });
   ieKey = null;
+  pickPhotos(null);
   /* the new line was asked for here, so saving does not ask again */
   ieNewOk = true;
   pickC('cInName', '', '#8a8a8a');

@@ -169,3 +169,35 @@ test('photos are added only to a new or edited product; the RAL finish pops up u
   await app.call('editItem', pid);
   await expect(app.page.locator('#iePhUp')).toBeVisible();
 });
+
+test("Remove Stock: picking a product by its Stock ID shows that product's saved photos, with nothing to upload", async ({
+  app,
+}) => {
+  await app.role('staff');
+  const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const [a, b] = await app.page.evaluate((dot) => {
+    const L = window.CRM.products().filter((p) => p.pid && p.item);
+    const a = L[0],
+      b = L.find((p) => p.item != a.item && p.pid != a.pid);
+    window.CRM.state.pphotos[a.pid] = [dot];
+    delete window.CRM.state.pphotos[b.pid];
+    return [a.pid, b.pid];
+  }, DOT);
+  await app.call('stockForm', 'remove');
+  const box = app.page.locator('#f_pid');
+  await box.fill(a);
+  await box.dispatchEvent('input');
+  await expect(app.page.locator('#ieMain img')).toHaveCount(1);
+  await expect(app.page.locator('#iePhUp')).toBeHidden();
+  /* another product, with no photos: the last one's photo goes */
+  await box.fill(b);
+  await box.dispatchEvent('input');
+  await expect(app.page.locator('#ieMain img')).toHaveCount(0);
+  await box.fill(a);
+  await box.dispatchEvent('input');
+  await expect(app.page.locator('#ieMain img')).toHaveCount(1);
+  await box.fill('');
+  await box.dispatchEvent('input');
+  await expect(app.page.locator('#ieMain img')).toHaveCount(0);
+  await expect(app.page.locator('#iePhUp')).toBeHidden();
+});
