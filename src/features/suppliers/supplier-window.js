@@ -8,7 +8,7 @@ import { fd, today } from '../../core/dates.js';
 import { $, $$ } from '../../core/dom.js';
 import { on } from '../../core/events.js';
 import { html, raw } from '../../core/html.js';
-import { initials, lines, m0, money } from '../../core/format.js';
+import { lines, m0, money } from '../../core/format.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { audit } from '../../data/audit.js';
@@ -18,8 +18,9 @@ import { state } from '../../data/state.js';
 import { can } from '../../domain/permissions.js';
 import { colTxt, stockParts, stt } from '../../domain/stock.js';
 import { conPhones } from '../contacts/contacts.js';
+import { abList } from '../records/ab-list.js';
 import { abPlace } from '../records/record-page.js';
-import { conOf, supCol, supDiscOf, supLastRise, supOrders, supStats } from './suppliers.js';
+import { conOf, supDiscOf, supLastRise, supOrders, supStats } from './suppliers.js';
 import { closeFpop, openFpop } from '../../ui/components/popover.js';
 import { copyText } from '../../ui/download.js';
 import { dTag, ordTag, reqTag } from '../../ui/components/tags.js';
@@ -40,6 +41,15 @@ const fullPage = () => {
     return false;
   }
 };
+/* a read-only row: text, or a link (phone, email, web) */
+const row = (l, v, g, href) => ({
+  k: 'x' + l.replace(/\W+/g, ''),
+  l,
+  t: 'calc',
+  ...(g ? { g } : {}),
+  calc: () => v || '',
+  ...(href && v ? { href: href } : {}),
+});
 const phonesOf = (x) => {
   const cc = conOf(x.name);
   return cc
@@ -94,8 +104,8 @@ export function supWin(n, tab) {
     ${L.length > 1 ? html`<span class="rw-nav">${navB('first', '&laquo;', 'First supplier', pos <= 0)}${navB(-1, '&lsaquo;', 'Previous supplier', pos <= 0)}<span class="rw-pos">${pos + 1} of ${L.length}</span>${navB(1, '&rsaquo;', 'Next supplier', pos >= last)}${navB('last', '&raquo;', 'Last supplier', pos >= last)}</span>` : ''}
     <div class="rw-find" role="search"><input id="swFind" placeholder="Search Suppliers" aria-label="Search suppliers by name or what they supply" maxlength="60" autocomplete="off" data-onkeydown="supFindKey" data-args-keydown="[{&quot;$&quot;:&quot;event&quot;}]"><button type="button" class="rb1 ic" aria-label="Search" data-act="supFind">${raw(svg(ICONS.search))}</button></div>
     <button class="rb1 ic rw-fp" data-act="recFull" title="Full page" aria-label="Full page" aria-pressed="${String(fullPage())}">${raw(svg('M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'))}</button><button class="rb1 cl" data-act="closeModal">${raw(svg('M6 6l12 12M18 6L6 18'))}Close</button></div>
-   <div class="rw-h sx-h" style="--sc:${supCol(x.name)}"><span class="supw-av" aria-hidden="true">${initials(x.name)}</span><div><small>Supplier${x.hm ? ' · Live Feed' : ''}${L.length > 1 ? ' · ' + (pos + 1) + ' of ' + L.length : ''}</small><h2>${x.name}</h2><div class="rw-hc">${x.cat ? html`<span>${x.cat}</span>` : ''}${ph[0] ? html`<a class="nocap" href="tel:${ph[0].n.replace(/[^\d+]/g, '')}">${raw(svg('M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'))}${ph[0].n}</a>` : ''}${em[0] ? html`<a class="nocap" href="mailto:${em[0]}">${raw(svg('M4 6h16v12H4zM4 7l8 6 8-6'))}${em[0]}</a>` : ''}${s.od.length ? html`<button type="button" class="rw-cust" ${raw(onClick('supTab', 'deliveries'))}>${s.od.length} Late ${s.od.length == 1 ? 'Delivery' : 'Deliveries'}</button>` : ''}</div></div>
-    <div class="rw-hk sx-hk"><span><small>Lines</small><b>${s.L.length}</b></span><span><small>Units</small><b>${s.units}</b></span>${can('money') ? html`<span><small>Value</small><b>${m0(s.value)}</b></span>` : ''}<span class="${s.od.length ? 'x' : s.D.length ? 'w' : ''}"><small>Next Due</small><b>${next ? fd(next.due) : 'None'}</b></span><span class="${s.req.length ? 'w' : ''}"><small>Requests</small><b>${s.req.length}</b></span></div></div>
+   <div class="rw-h"><div><small>Supplier${x.hm ? ' · Live Feed' : ''}${L.length > 1 ? ' · ' + (pos + 1) + ' of ' + L.length : ''}</small><h2>${x.name}</h2><div class="rw-hc">${x.cat ? html`<span>${x.cat}</span>` : ''}${ph[0] ? html`<a class="nocap" href="tel:${ph[0].n.replace(/[^\d+]/g, '')}">${raw(svg('M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'))}${ph[0].n}</a>` : ''}${em[0] ? html`<a class="nocap" href="mailto:${em[0]}">${raw(svg('M4 6h16v12H4zM4 7l8 6 8-6'))}${em[0]}</a>` : ''}${s.od.length ? html`<button type="button" class="rw-cust" ${raw(onClick('supTab', 'deliveries'))}>${s.od.length} Late ${s.od.length == 1 ? 'Delivery' : 'Deliveries'}</button>` : ''}</div></div>
+    <div class="rw-hk">${x.account ? html`<span><small>Account</small><b>${x.account}</b></span>` : ''}${x.lead ? html`<span><small>Lead Time</small><b>${x.lead} days</b></span>` : ''}<span><small>Stock Lines</small><b>${s.L.length}</b></span><span class="${s.od.length ? 'hk-due' : ''}"><small>Next Due</small><b>${next ? fd(next.due) : 'None'}</b></span></div></div>
    <div class="ab-tabs" role="tablist" aria-label="Supplier tabs">${tabs.map(([k, t]) => html`<button type="button" role="tab" data-t="${k}" class="${k == S.tab ? 'on' : ''}" aria-selected="${String(k == S.tab)}" ${raw(onClick('supTab', k))}>${t}</button>`)}</div>
    <div class="rw-b">${tabs.map(([k]) => html`<div class="rw-p ${k == S.tab ? 'on' : ''}" data-t="${k}" role="tabpanel">${raw(supPanel(k, x, s))}</div>`)}</div>
    </div>`),
@@ -112,87 +122,92 @@ export function supWin(n, tab) {
     }
   });
 }
-/* (v19.18.96, the owner's request) the Details tab revamped: what is due from them first, then how to order, then
-   prices and terms, then the company and its other contacts. Each value sits in a small rounded box like the
-   supplier card's Lines / Units / Next Due boxes; an empty value is not drawn but named once under its section. */
-const box = (l, v, href, wide) => ({ l, v: v == null ? '' : String(v), href, wide });
-function sxSec(title, B, cls) {
-  const has = B.filter((b) => b.v.trim()),
-    none = B.filter((b) => !b.v.trim());
-  return html`<section class="sx-s ${cls || ''}"><h3>${title}</h3>${
-    has.length
-      ? html`<div class="sx-f">${has.map((b) => html`<span class="${b.wide ? 'full' : ''}"><small>${b.l}</small>${b.href ? html`<a class="nocap" href="${b.href}"${/^https:/.test(b.href) ? raw(' target="_blank" rel="noopener noreferrer"') : ''}>${b.v}</a>` : html`<b>${b.v}</b>`}</span>`)}</div>`
-      : html`<p class="sx-e">Nothing filled in yet.</p>`
-  }${has.length && none.length ? html`<p class="sx-n">Not filled in yet: ${none.map((b) => b.l).join(', ')}</p>` : ''}</section>`;
-}
-function supDetails(x, s, Ad, url, portal) {
-  const ph = phonesOf(x),
-    em = emailsOf(x),
-    td = today(),
-    D = s.D.slice().sort((a, b) => String(a.due).localeCompare(String(b.due))),
-    tel = (n) => 'tel:' + n.replace(/[^\d+]/g, ''),
-    mail = (e) => (SAFE.email(e || '') ? 'mailto:' + e : '');
-  const B = state.fin.filter((b) => b.status != 'Paid' && b.payee == x.name),
-    owed = B.reduce((a, b) => a + (+b.amount || 0), 0);
-  const due = html`<section class="sx-s sx-due"><h3>Deliveries Due${D.length ? html` <span class="sx-c">${D.length}</span>` : ''}</h3>${
-    D.length
-      ? html`<div class="sx-d">${D.map(
-          (d, j) =>
-            html`<button type="button" class="${d.due < td && d.status != 'In transit' ? 'x' : j == 0 ? 'w' : ''}" ${raw(rowClick('editDel', d.id))}><span><small>Due</small><b>${fd(d.due)}</b></span><span><small>${d.contract ? 'For Contract ' + d.contract : 'Items'}</small><b>${d.items || '-'}</b></span>${raw(dTag(d))}</button>`
-        )}</div>`
-      : html`<p class="sx-e">Nothing due from them.</p>`
-  }<button type="button" class="mini sx-add" ${raw(onClick('editDel', null, x.name))}>+ New Delivery</button></section>`;
-  const order = sxSec('How To Order', [
-    box('Orders Email', x.orderEmail, mail(x.orderEmail), 1),
-    ...ph.map((p) => box(p.t, p.n, tel(p.n))),
-    ...em
-      .filter((e) => e.toLowerCase() != String(x.orderEmail || '').toLowerCase())
-      .map((e, j) => box(j ? 'Email ' + (j + 1) : 'Email', e, mail(e), 1)),
-    box('Account Number', x.account),
-    box('How We Order', x.orderBy),
-    box('Order Cut-Off', x.cutoff),
-    box('Lead Time', x.lead ? x.lead + ' days' : ''),
-    box('Delivery Days', x.days),
-    box('Minimum Order', x.minOrder ? money(x.minOrder) : ''),
-    box('Free Delivery Over', x.carFree ? money(x.carFree) : ''),
-    box('Delivery Charge', x.carCost ? money(x.carCost) : ''),
-    box('Ordering Portal', portal ? portal.replace(/^https?:\/\//, '') : '', portal, 1),
-  ]);
-  const terms = sxSec('Prices And Terms', [
-    box('Payment Terms', x.terms),
-    box('How We Pay', x.payBy),
-    box('Profile Discount', +x.discProfile ? x.discProfile + '%' : ''),
-    box('Component Discount', +x.discComp ? x.discComp + '%' : ''),
-    box('General Discount', supDiscOf(x) ? supDiscOf(x) + '%' : ''),
-    box('Last Price Increase', supLastRise(x)),
-    ...(Ad ? [box('Owed To Them', owed ? money(owed) : 'Nothing owed'), box('Stock Value', m0(s.value))] : []),
-    box('Credit Limit', x.credit ? money(x.credit) : ''),
-  ]);
-  const co = sxSec(
-    'Company And Contacts',
-    [
-      box('What They Supply', x.cat),
-      box('Brands Or Ranges', x.brands),
-      box('Main Contact', [x.contact, x.role].filter(Boolean).join(', ')),
-      box('Area Sales Rep', [x.rep, x.repTel].filter(Boolean).join(', ')),
-      box('Alternative Contact', x.altContact),
-      box('Address', x.address, '', 1),
-      box('Website', url ? url.replace(/^https?:\/\//, '') : '', url),
-      box('VAT Number', x.vat),
-      box('Company Number', x.coNo),
-      box('Insurance Expires', x.insExp ? fd(x.insExp) + (x.insExp < td ? ' (expired)' : '') : ''),
-      box('Our Rating', x.rating),
-      box('Certificates', x.certs, '', 1),
-    ],
-    'sx-co'
-  );
-  return String(html`<div class="sx">${due}${order}${terms}${co}</div>`);
-}
 function supPanel(k, x, s) {
   const Ad = can('money'),
     url = SAFE.url(x.url),
     portal = SAFE.url(x.portal);
-  if (k == 'details') return supDetails(x, s, Ad, url, portal);
+  if (k == 'details') {
+    /* (v19.18.27, the owner's request) square like the rest of the CRM: cards side by side in pairs, the same height
+       across each pair, two boxes a row in every card, labels in Title Case, the orders email the full width */
+    const ph = phonesOf(x),
+      em = emailsOf(x),
+      full = (r) => ({ ...r, w: 'full' });
+    const cards = [
+      [
+        'Company',
+        [
+          row('Supplier', x.name),
+          row('What They Supply', x.cat),
+          row('Brands Or Ranges', x.brands),
+          row('Main Contact', [x.contact, x.role].filter(Boolean).join(', ')),
+        ],
+      ],
+      [
+        'Account',
+        [
+          row('Account Number', x.account),
+          row('Payment Terms', x.terms),
+          row('How We Pay', x.payBy),
+          row('Profile Discount', +x.discProfile ? x.discProfile + '%' : ''),
+          row('Component Discount', +x.discComp ? x.discComp + '%' : ''),
+          row('General Discount', supDiscOf(x) ? supDiscOf(x) + '%' : ''),
+          row('Last Price Increase', supLastRise(x)),
+          row('Credit Limit', x.credit ? money(x.credit) : ''),
+          row('Minimum Order', x.minOrder ? money(x.minOrder) : ''),
+        ],
+      ],
+      [
+        'Phone And Email',
+        [
+          ...ph.map((p) => row(p.t, p.n, '', 'tel:' + p.n.replace(/[^\d+]/g, ''))),
+          ...em.map((e, j) => row(j ? 'Email ' + (j + 1) : 'Email', e, '', SAFE.email(e) ? 'mailto:' + e : '')),
+          full(row('Orders Email', x.orderEmail, '', SAFE.email(x.orderEmail || '') ? 'mailto:' + x.orderEmail : '')),
+        ],
+      ],
+      [
+        'Ordering And Delivery',
+        [
+          row('How We Order', x.orderBy),
+          row('Order Cut-Off', x.cutoff),
+          row('Lead Time', x.lead ? x.lead + ' days' : ''),
+          row('Delivery Days', x.days),
+          row('Free Delivery Over', x.carFree ? money(x.carFree) : ''),
+          row('Delivery Charge', x.carCost ? money(x.carCost) : ''),
+          full(row('Ordering Portal', portal ? portal.replace(/^https?:\/\//, '') : '', '', portal)),
+        ],
+      ],
+      [
+        'Other Contacts And Address',
+        [
+          row('Area Sales Rep', [x.rep, x.repTel].filter(Boolean).join(', ')),
+          row('Alternative Contact', x.altContact),
+          full(row('Address', x.address)),
+          full(row('Website', url ? url.replace(/^https?:\/\//, '') : '', '', url)),
+        ],
+      ],
+      [
+        'Company And Quality',
+        [
+          row('VAT Number', x.vat),
+          row('Company Number', x.coNo),
+          row('Insurance Expires', x.insExp ? fd(x.insExp) + (x.insExp < today() ? ' (expired)' : '') : ''),
+          row('Our Rating', x.rating),
+          full(row('Certificates', x.certs)),
+        ],
+      ],
+      [
+        'Stock And Deliveries',
+        [
+          row('Units In Stock', String(s.units)),
+          ...(Ad ? [row('Stock Value', m0(s.value))] : []),
+          row('Low Or Out Of Stock', s.low.length + ' low, ' + s.out.length + ' out'),
+          row('Open Requests', String(s.req.length)),
+          row('Deliveries Due', s.D.length + (s.od.length ? ' (' + s.od.length + ' late)' : '')),
+        ],
+      ],
+    ];
+    return String(html`<div class="sw-d">${cards.map(([t, rs]) => raw(abList(rs, x, t)))}</div>`);
+  }
   if (k == 'stock')
     /* (v19.18.27) laid out like Inventory's Products: Stock ID, the item with its description, stock with its unit,
        colours, cost, status, then the request or Request button at the right */

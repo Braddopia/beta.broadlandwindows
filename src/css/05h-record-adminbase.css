@@ -449,36 +449,3 @@ body[data-theme=dark] .mb.ab .rw-hc .rw-flash{background:#3a2f0a;border-color:#8
 /* (v19.18.30, the owner's request) every tab of the lead and contract windows uses the full width: Finance, Notes,
    Documents and Appointments stopped at 56rem */
 .mb.ab .rw-p .rcols,.mb.ab .rw-p .fin,.mb.ab .rw-p .fin>*,.mb.ab .rw-p .rw-todo,.mb.ab .rw-p .now{max-width:none;width:100%}
-
-/* (v19.18.96, the owner's request) supplier Details revamped: small rounded boxes like the supplier card's
-   Lines / Units boxes. Deliveries Due first, How To Order and Prices And Terms beside it, then the company below. */
-.rw[data-kind=supplier] .sx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2rem 1.4rem;align-items:start}
-.rw[data-kind=supplier] .sx-co{grid-column:1/-1}
-.rw[data-kind=supplier] .sx-co .sx-f{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sx-s h3{display:flex;align-items:center;gap:.4rem;margin:0 0 .55rem;font:600 .8rem var(--body);color:var(--muted);letter-spacing:.03em;text-transform:none}
-.sx-c{display:inline-grid;place-items:center;min-width:1.25rem;height:1.25rem;padding:0 .3rem;border-radius:99px;background:var(--blue-bg);color:var(--blue);font-size:.72rem}
-.sx-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:.45rem}
-.sx-f>span,.sx-d>button{padding:.45rem .6rem;border-radius:10px;background:var(--card2);border:1px solid var(--line);min-width:0}
-.sx-f>span.full{grid-column:1/-1}
-.sx-f small,.sx-d small{display:block;font-size:.68rem;color:var(--muted);letter-spacing:.03em}
-.sx-f b,.sx-f a,.sx-d b{display:block;font:600 .92rem var(--head);color:var(--navy);overflow-wrap:anywhere}
-.sx-f a{color:var(--blue)}
-.sx-d{display:flex;flex-direction:column;gap:.45rem}
-.sx-d>button{display:grid;grid-template-columns:6rem minmax(0,1fr) auto;gap:.6rem;align-items:center;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.sx-d>button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(1,43,89,.1)}
-.sx-d>button.w{background:var(--amber-bg);border-color:#e0c34d}.sx-d>button.x{background:var(--red-bg);border-color:#e3a0a0}
-.sx-n,.sx-e{font-size:.75rem;color:var(--muted);margin:.5rem 0 0}
-.sx-add{margin-top:.6rem}
-@media(max-width:1100px){.rw[data-kind=supplier] .sx{grid-template-columns:repeat(2,minmax(0,1fr))}.rw[data-kind=supplier] .sx-due{grid-column:1/-1}.rw[data-kind=supplier] .sx-co .sx-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.rw[data-kind=supplier] .sx{grid-template-columns:minmax(0,1fr)}}
-/* the window's heading like the supplier card: its colour, initials, and the same small boxes */
-.rw[data-kind=supplier] .sx-h{display:flex;align-items:center;gap:1rem;position:relative;padding-left:1rem}
-.rw[data-kind=supplier] .sx-h::before{content:"";position:absolute;left:0;top:.2rem;bottom:.2rem;width:5px;border-radius:3px;background:var(--sc)}
-.rw[data-kind=supplier] .sx-h>div:not(.sx-hk){flex:1;min-width:0}
-.rw[data-kind=supplier] .sx-hk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(4.6rem,auto);gap:.4rem}
-.rw[data-kind=supplier] .sx-hk>span{padding:.4rem .6rem;border-radius:10px;background:var(--card2);border:1px solid var(--line);text-align:left}
-.rw[data-kind=supplier] .sx-hk>span.w{background:var(--amber-bg);border-color:#e0c34d}.rw[data-kind=supplier] .sx-hk>span.x{background:var(--red-bg);border-color:#e3a0a0}
-.rw[data-kind=supplier] .sx-hk small{display:block;font-size:.68rem;color:var(--muted);letter-spacing:.03em;text-transform:none}
-.rw[data-kind=supplier] .sx-hk b{font:600 .98rem var(--head);color:var(--navy);white-space:nowrap}
-.sx-f a{text-decoration:none}.sx-f a:hover{text-decoration:underline}
-@media(max-width:900px){.rw[data-kind=supplier] .sx-h{flex-wrap:wrap}.rw[data-kind=supplier] .sx-hk{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(4.6rem,1fr));width:100%}}
