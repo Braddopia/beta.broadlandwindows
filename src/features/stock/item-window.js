@@ -393,7 +393,7 @@ export function itemWindow(mode, k, pre) {
   openModal(
     `<div class="ie-h" ${mode == 'add' || mode == 'edit' ? 'data-guide="all"' : ''}><div><h2>${esc(T)}</h2><span class="muted" id="ieSub">${r ? ieSub(r, s) : mode == 'remove' || mode == 'request' ? 'Type or scan the Stock ID or item code, then pick the product' : 'Type or scan the item code: pick it if it is already in Inventory, or a new product gets a Stock ID automatically'}</span>${!r && mode != 'edit' ? '<div class="ie-pick" id="iePick"></div>' : ''}</div><button class="mx" data-act="closeModal" aria-label="Close">&times;</button></div>
   <div class="ie"><div class="ie-ph"><div class="ie-main" id="ieMain"></div><div class="ie-strip" id="ieStrip"></div>
-     <div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>
+     ${/* (v19.18.101, the owner's rule) taking stock out never adds photos: no Take Photo or Upload Photos */ ''}${mode == 'remove' ? '' : `<div class="prow"><label class="btn ghost sm">${svg(ICONS.photo)}Take photo<input type="file" accept="image/*" capture="environment" hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><label class="btn ghost sm">Upload photos<input type="file" accept="image/*" multiple hidden data-onchange="addPh" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label><span class="muted" style="align-self:center;font-size:.75rem">Up to ${MAX_PHOTOS}, resized automatically</span></div>`}
      <div class="ie-stats" id="ieStats"></div></div>
    <div class="ie-f">${sec('Product', 'p', 'ie-prod')}${sec('Size And Quantity', 's', 'ie-three')}${sec('Barcode', 'b')}${sec('Colours', 'c')}${sec('Location And Supplier', 'l')}${sec('Stock And Ordering', 'o')}${sec('Cutting', 'k')}${sec('Quality Check', 'q')}${sec(mode == 'request' ? 'Request' : 'Notes', 'n')}</div></div>
   ${view ? `<div class="mact"><button class="btn ghost" ${repBtn(r.pid)}>Report</button><button class="btn ghost" ${onClick('stockForm', 'request', r.pid)}>Request stock</button><button class="btn ghost" data-act="closeModal">Close</button><button class="btn" ${onClick('itemWindow', 'edit', r.pid)}>Edit</button>` : `<div class="mact">${ed && can('manage') ? `<button class="btn ghost l" style="color:var(--red)" ${onClick('delProduct', r.pid)}>Delete product</button>` : ''}${r ? `<button class="btn ghost" ${repBtn(r.pid)}>Report</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn ${mode == 'remove' ? 'red' : mode == 'add' ? 'green' : ''}" data-act="ieSave">${B}</button>`}</div>`,
@@ -645,9 +645,12 @@ export function ieDraw() {
     s = $('#ieStrip');
   if (!m) return;
   ieIdx = Math.min(ieIdx, Math.max(0, tmp.length - 1));
+  /* (v19.18.101) Remove Stock shows the product's photo to check it is the right one; on a phone an empty photo box
+     is left out so the quantity is in view */
+  m.classList.toggle('ie-none', ieMode == 'remove' && !tmp.length);
   m.innerHTML = tmp.length
     ? `<img src="${SAFE.img(tmp[ieIdx])}" alt="Product photo ${ieIdx + 1}">`
-    : `<div class="empty">${svg(ICONS.photo)}No photos yet.<br>Take or upload a photo of this product.</div>`;
+    : `<div class="empty">${svg(ICONS.photo)}No photos yet.${ieMode == 'remove' ? '' : '<br>Take or upload a photo of this product.'}</div>`;
   s.innerHTML = tmp
     .map(
       (p, i) =>

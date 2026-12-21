@@ -148,3 +148,26 @@ test('count sheets: Stock ID number order and the stock now for every account; M
   );
   expect(Math.max(...w) - Math.min(...w)).toBeLessThanOrEqual(1);
 });
+
+test('Remove Stock has no Take Photo or Upload Photos; RAL finish has its own labelled row on a phone', async ({
+  app,
+}) => {
+  await app.role('staff');
+  await app.call('stockForm', 'remove', await app.run(() => products()[0].pid));
+  await expect(app.page.locator('#mbox .ie-ph .prow')).toHaveCount(0);
+  await app.closeAll();
+  await app.call('stockForm', 'add');
+  await expect(app.page.locator('#mbox .ie-ph .prow')).toHaveCount(1);
+  await app.closeAll();
+  await app.page.setViewportSize({ width: 390, height: 844 });
+  await app.call('stockForm', 'add');
+  const w = app.page.locator('.sws').first();
+  await w.scrollIntoViewIfNeeded();
+  await w.locator('.sws-t .sgt', { hasText: 'RAL' }).click();
+  await expect(w.locator('.sws-fl')).toHaveText('Finish');
+  const [tabs, fin] = await app.run(() =>
+    ['.sws-t .sws-gs:not(.sws-fin)', '.sws-t .sws-fw'].map((s) => document.querySelector(s).getBoundingClientRect())
+  );
+  expect(fin.top).toBeGreaterThan(tabs.top);
+  expect(Math.round(fin.left)).toBeLessThanOrEqual(Math.round(tabs.left) + 80);
+});

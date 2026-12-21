@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.101",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Remove Stock without photo buttons",
+          "d": "Taking stock out no longer offers Take Photo or Upload Photos. The product's own photo still shows so you can check it's the right one, and on a phone an empty photo box is left out so the quantity is in view."
+        },
+        {
+          "t": "RAL finish on its own row",
+          "d": "The finish buttons (M, S, G, ST, MST, None) now have a Finish label. On a phone they sit on their own row under the tabs instead of in the bottom right corner."
+        },
+        {
+          "t": "Colour headings sit flush",
+          "d": "The KL, SEN, CWD and RAL headings now sit right at the top of the colour cards on a phone, with no gap above them."
+        }
+      ]
+    },
+    {
       "version": "19.18.100",
       "date": "2026-12-21",
       "notes": [

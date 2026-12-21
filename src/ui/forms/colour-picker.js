@@ -87,10 +87,10 @@ const TABS = [...RANGES, ['RAL', 'RAL']];
 /** the finish buttons, in the pill style of the tabs: M Matt, S Satin, G Gloss, ST, MST, or none */
 const FINS = [...RAL_FINISHES, ['', 'None']];
 const finPills = (fin, act) =>
-  `<span class="sws-gs sws-fin" role="group" aria-label="Finish">${FINS.map(
+  `<span class="sws-fw"><em class="sws-fl">Finish</em><span class="sws-gs sws-fin" role="group" aria-label="Finish">${FINS.map(
     ([c, t]) =>
       `<button type="button" class="sgt${c == fin ? ' on' : ''}" aria-pressed="${c == fin}" title="${esc(t)}" data-fin="${esc(c)}" ${act(c)}>${esc(c || 'None')}</button>`
-  ).join('')}</span>`;
+  ).join('')}</span></span>`;
 /** the RAL tab's cards; (v19.18.87, the owner's report: a card pointed at covered them) the finish buttons sit in the
     top row beside the tabs, shown while the RAL tab is open */
 function ralCards(k, on) {
