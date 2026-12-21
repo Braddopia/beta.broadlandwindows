@@ -16,7 +16,7 @@ test('Settings: every card is the same width, group to group', async ({ app }) =
 test('Suppliers: Price Increase raises every stock line from that supplier by the %', async ({ app }) => {
   await app.role('staff');
   const name = await app.run(() => state.suppliers.find((s) => products().some((p) => p.supplier == s.name)).name);
-  await app.call('supOpen', name);
+  await app.call('supWin', name);
   await expect(app.page.locator('#mbox .rw-bar')).toBeVisible();
   await expect(app.page.locator('#mbox .rw-bar button', { hasText: 'Price Increase' })).toHaveCount(0);
   await app.closeAll();
@@ -36,7 +36,7 @@ test('Suppliers: Price Increase raises every stock line from that supplier by th
         .map((p) => [p.pid, +p.cost || 0]),
     name
   );
-  await app.call('supOpen', name);
+  await app.call('supWin', name);
   await app.page.locator('#mbox .rw-bar button', { hasText: 'Price Increase' }).click();
   await expect(app.page.locator('label[for=f_pct]')).toContainText('Price Increase (%)');
   await app.page.fill('#f_pct', '10');

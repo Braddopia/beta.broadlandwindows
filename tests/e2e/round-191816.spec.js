@@ -28,7 +28,7 @@ test('a long website or email stays inside its box in the supplier window', asyn
     s.url = 'https://www.example-profiles-trade-portal.co.uk/accounts/ordering/login?ref=sample';
     s.email = 'accounts.department.orders@profiles.example.com';
   });
-  await app.call('supOpen', await app.run(() => state.suppliers[0].name));
+  await app.call('supWin', await app.run(() => state.suppliers[0].name));
   const r = await app.run(() =>
     [...document.querySelectorAll('#mbox .rf.calc output a')].map((a) => {
       const o = a.closest('output').getBoundingClientRect(),

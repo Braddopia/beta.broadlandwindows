@@ -76,17 +76,18 @@ test('import plan: match by code in the same area, fill in a missing area, other
   assert.equal(plan.withQty, 2);
 });
 
-test('areas keep sheet order; lines keep sheet order', () => {
+test('areas keep sheet order; lines go by sub area, then code, then Stock ID', () => {
   const P = [
-    { pid: '1', item: 'B', area: 'Stores', seq: 5 },
+    { pid: '1', item: 'B', area: 'Stores', seq: 5, location: 'Rack 2' },
     { pid: '2', item: 'A', area: 'MISC', seq: 1 },
-    { pid: '3', item: 'C', area: 'Stores', seq: 2 },
+    { pid: '3', item: 'C', area: 'Stores', seq: 2, location: 'Rack 10' },
+    { pid: '5', item: 'A', area: 'Stores', seq: 9, location: 'Rack 2' },
     { pid: '4', item: 'D' },
   ];
   assert.deepEqual(areaList(P, ['MISC', 'Stores']), ['MISC', 'Stores', 'No Area']);
   assert.deepEqual(
     areaLines(P, 'Stores').map((r) => r.pid),
-    ['3', '1']
+    ['5', '1', '3']
   );
 });
 

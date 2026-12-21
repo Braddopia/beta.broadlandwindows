@@ -314,7 +314,7 @@ test('Fitting shows the Contract Schedule; Deliveries is a table; Advanced dupli
 
 test('supplier window: same frame, tabs with counts, supplier arrows, Search and Clipboard', async ({ app }) => {
   const names = await app.run(() => state.suppliers.map((s) => s.name).sort((a, b) => a.localeCompare(b)));
-  await app.call('supOpen', names[0]);
+  await app.call('supWin', names[0]);
   await expect(app.page.locator('#mbox')).toHaveClass(/ab/);
   await expect(app.page.locator('#mbox .rw-h h2')).toHaveText(names[0]);
   await expect(app.page.locator('#mbox .ab-tabs button').first()).toHaveText('Details');

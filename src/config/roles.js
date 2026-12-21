@@ -25,11 +25,11 @@ export const ROLES = {
     v: [...FOCUS, 'leads', 'contracts', 'fitting', 'service', 'contacts', 'staff', 'holidays', 'reports', 'admin'],
   },
   staff: {
-    n: 'Standard user',
+    n: 'Standard User',
     d: 'Overview, leads, contracts, calendar, service calls, contacts, live analytics, inventory and files',
     v: [...FOCUS, 'leads', 'contracts', 'fitting', 'service', 'contacts'],
   },
-  beta: { n: 'Beta (all features)', d: 'Leads, contracts, finance, staff and everything else', v: '*' },
+  beta: { n: 'Beta (All Features)', d: 'Leads, contracts, finance, staff and everything else', v: '*' },
 };
 /* what each account type may do (checked by can() in domain/permissions.js) */
 export const PERMISSIONS = {

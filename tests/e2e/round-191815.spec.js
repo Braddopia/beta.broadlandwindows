@@ -20,7 +20,7 @@ const showing = (app) =>
 test('Supplier window: Edit Supplier, a stock line and a delivery each close back to the supplier', async ({ app }) => {
   await app.go('suppliers');
   const name = await app.run(() => state.suppliers.find((s) => s.name == 'Example Profiles Ltd' || true).name);
-  await app.call('supOpen', name);
+  await app.call('supWin', name);
   expect(await showing(app)).toMatch(/^rw:supplier:Details/);
   // Edit Supplier
   await app.page.click('#mbox .rw-bar >> text=Edit Supplier');

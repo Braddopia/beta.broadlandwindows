@@ -117,12 +117,23 @@ export function stockParts(r) {
   return [r.stock, '× ' + (mm ? mLabel(mm) : lengthUnit(r) || unitShort(r))];
 }
 export const stockText = (r) => stockParts(r).join(' ');
-/** stock in words for reports and messages: whole bars as "31 × 6.5M" (a bar product counted in Meters (M) still
-    counts bars), everything else with its unit, "22 Each", "180 Meters (M)" */
-export const qtyText = (r) => (barMm(r) ? stockText(r) : r.stock + ' ' + unitOf(r));
+/** stock in words for reports and messages, worded like the Unit column everywhere (v19.18.96): whole bars
+    "31 × 6.5M", everything else "22 × PCS", "9 × Pairs", "180 × M" */
+export const qtyText = (r) => stockText(r);
 /** the size to show under the item when it is not already the Unit (e.g. 4MM packers) */
 export const sizeNote = (r) => (r.length && r.length != '-' && !barMm(r) && !lengthUnit(r) ? String(r.length) : '');
-export const colTxt = (r) => [r.cInName, r.cOutName].filter((x) => x && x != '-').join(' / ') || '-';
+/** a product's colours, always B (inside) then A (outside), each marked, so it reads the same everywhere:
+    "B RAL 9016 / A RAL 7016", one colour both sides "B & A RAL 9016", one side only "B RAL 9016". (v19.18.96, the
+    owner's rule: B = In, A = Out) */
+export const colTxt = (r) => {
+  const b = r && r.cInName && r.cInName != '-' ? r.cInName : '',
+    a = r && r.cOutName && r.cOutName != '-' ? r.cOutName : '';
+  if (!b && !a) return '-';
+  if (b && a && b == a) return 'B & A ' + b;
+  return [b && 'B ' + b, a && 'A ' + a].filter(Boolean).join(' / ');
+};
+/** the key printed with colours on sheets and reports */
+export const COL_KEY = 'Colours: B = Inside, A = Outside';
 export const stt = (r) => (r.stock <= 0 ? ['Out', 'r'] : isLow(r) ? ['Low', 'y'] : ['OK', 'g']);
 export function moveRow(b, kind, qty, stock, extra) {
   return {

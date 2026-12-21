@@ -127,6 +127,7 @@ import * as integrationsHallmark from './integrations/hallmark.js';
 import * as integrationsSmartOrders from './integrations/smart-orders.js';
 import * as startBoot from './start/boot.js';
 import * as featuresAppDesktopApp from './features/app/desktop-app.js';
+import * as featuresAppInstallAsk from './features/app/install-ask.js';
 import * as featuresAppScreenSaver from './features/app/screen-saver.js';
 import * as featuresAppSaverScene from './features/app/saver-scene.js';
 import * as printPrint from './print/print.js';
@@ -175,6 +176,7 @@ const modules = {
   featuresRecordsDelete,
   startMigrations,
   featuresAppDesktopApp,
+  featuresAppInstallAsk,
   featuresAppScreenSaver,
   featuresAppSaverScene,
   dataPersistence,
@@ -379,6 +381,7 @@ featuresSettingsSettings.restoreMotionSetting();
 startBoot.boot();
 featuresHomeReviews.startReviewFeed();
 featuresAppDesktopApp.startDesktopApp();
+featuresAppInstallAsk.startInstallAsk();
 featuresAppScreenSaver.startScreenSaver();
 featuresHomeHome.startOverviewRefresh();
 featuresFilesFiles.startBrochureFeed();

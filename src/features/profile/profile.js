@@ -1,5 +1,4 @@
 /* features/profile/profile: My Details: name, contact numbers and emergency contacts. */
-import { company } from '../../data/company.js';
 import { ROLES } from '../../config/roles.js';
 import { $, esc } from '../../core/dom.js';
 import { initials } from '../../core/format.js';
@@ -26,23 +25,23 @@ export function editProfile() {
     nm = nameParts(p),
     lk = (t) => MARK(0, 1);
   openModal(
-    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><div class="pf"><span class="av2 mav ${esc(avColour(p.name || USER))}">${esc(initials(p.name || USER))}</span><div><h2 style="margin:0">My Details</h2><span class="muted">${esc(ROLES[ROLE].n)} account</span></div></div>
+    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><div class="pf"><span class="av2 mav ${esc(avColour(p.name || USER))}">${esc(initials(p.name || USER))}</span><div><h2 style="margin:0">My Details</h2><span class="muted">${esc(ROLES[ROLE].n)}</span></div></div>
   <div class="grid">
-   <div class="ff"><label for="p_first">First name${MARK(1)}</label><input id="p_first" maxlength="40" autocomplete="given-name" value="${esc(nm.first)}"></div>
-   <div class="ff"><label for="p_last">Last name${MARK(1)}</label><input id="p_last" maxlength="40" autocomplete="family-name" value="${esc(nm.last)}"></div>
-   <div class="ff"><label for="p_email">Email${MARK(1)}</label><input id="p_email" class="nocap" type="email" maxlength="120" value="${esc((window.SSO && SSO.email) || p.email || m.email || '')}" ${window.SSO && SSO.email ? 'readonly' : ''}>${window.SSO && SSO.email ? '<span class="hint">From your Microsoft 365 sign-in</span>' : '<span class="hint">Fills in by itself once you sign in with Microsoft 365</span>'}</div>
-   <div class="ff"><label for="p_phone">Work phone${MARK(1)}</label><input id="p_phone" type="tel" maxlength="30" value="${esc(p.phone || m.phone || company.tel || '01603 483002')}"></div>
-   <div class="ff"><label for="p_mobile">Mobile</label><input id="p_mobile" type="tel" maxlength="30" value="${esc(p.mobile || '')}"></div>
-   <div class="ff full"><label for="p_en">Emergency contacts</label><select id="p_en" data-onchange="emerDraw">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${n == emerList(p).length ? 'selected' : ''}>${n ? n + ' ' + (n == 1 ? 'person' : 'people') : 'None yet'}</option>`).join('')}</select></div>
-   <div class="ff full" id="p_emer">${emerRows(emerList(p))}</div>
-   <div class="ff full"><label for="p_sig">Email signature / sign-off</label><textarea id="p_sig" rows="2" maxlength="400">${esc(p.signature || '')}</textarea></div>
-   <div class="ff"><label for="p_role">Job role ${adm ? '' : lk('Admin only')}</label><input id="p_role" maxlength="60" value="${esc(m.role || '')}" ${adm ? '' : 'readonly'}></div>
+   <div class="ff"><label for="p_first">First Name${MARK(1)}</label><input id="p_first" maxlength="40" autocomplete="given-name" value="${esc(nm.first)}"></div>
+   <div class="ff"><label for="p_last">Last Name${MARK(1)}</label><input id="p_last" maxlength="40" autocomplete="family-name" value="${esc(nm.last)}"></div>
+   <div class="ff"><label for="p_email">Email${MARK(1)}</label><input id="p_email" class="nocap" type="email" maxlength="120" value="${esc((window.SSO && SSO.email) || p.email || m.email || '')}" ${window.SSO && SSO.email ? 'readonly' : ''}>${window.SSO && SSO.email ? '<span class="hint">From your Microsoft 365 sign-in</span>' : ''}</div>
+   <div class="ff"><label for="p_phone">Mobile${MARK(1)}</label><input id="p_phone" type="tel" maxlength="30" autocomplete="tel" value="${esc(p.mobile || p.phone || m.phone || '')}"></div>
+   <div class="full pfe"><label>Emergency Contacts <span class="muted">(Up To 2)</span></label><div id="p_emer">${emerRows(emerList(p))}</div></div>
+   <div class="ff full"><label for="p_sig">Email Signature / Sign-Off</label><textarea id="p_sig" rows="2" maxlength="400">${esc(p.signature || '')}</textarea></div>
+   <div class="ff full pf4w">
+   <div class="ff"><label for="p_role">Job Role ${adm ? '' : lk('Admin only')}</label><input id="p_role" maxlength="60" value="${esc(m.role || '')}" ${adm ? '' : 'readonly'}></div>
    <div class="ff"><label for="p_team">Team ${adm ? '' : lk('Admin only')}</label>${adm ? `<select id="p_team">${['', 'Team A', 'Team B'].map((t) => `<option ${t == (m.team || '') ? 'selected' : ''} value="${esc(t)}">${esc(t || 'None')}</option>`).join('')}</select>` : `<input id="p_team" readonly value="${esc(m.team || 'None')}">`}</div>
-   <div class="ff"><label for="p_start">Start date ${adm ? '' : lk('Admin only')}</label><input id="p_start" type="date" value="${esc(m.start || '')}" ${adm ? '' : 'readonly'}></div>
-   <div class="ff"><label for="p_allow">Holiday allowance ${adm ? '' : lk('Admin only')}</label><input id="p_allow" type="number" min="0" max="60" value="${esc(m.allow ?? '')}" ${adm ? '' : 'readonly'}></div>
+   <div class="ff"><label for="p_start">Start Date ${adm ? '' : lk('Admin only')}</label><input id="p_start" type="date" value="${esc(m.start || '')}" ${adm ? '' : 'readonly'}></div>
+   <div class="ff"><label for="p_allow">Holiday Allowance ${adm ? '' : lk('Admin only')}</label><input id="p_allow" type="number" min="0" max="60" value="${esc(m.allow ?? '')}" ${adm ? '' : 'readonly'}></div>
+   </div>
   </div>
   ${m.id ? '' : '<p class="warn">Your name is not linked to a staff record yet. An administrator can add you under Staff.</p>'}
-  <div class="mact"><button class="btn ghost l" data-act="swRole">${svg(ICONS.switch)}Switch account</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="saveProfile">Save details</button></div>`,
+  <div class="mact"><button class="btn ghost l" data-act="swRole">${svg(ICONS.switch)}Switch Account</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="saveProfile">Save Details</button></div>`,
     'md'
   );
 }
@@ -54,29 +53,36 @@ export const nameParts = (p) => {
     .split(/\s+/);
   return { first: w[0] || '', last: w.slice(1).join(' ') };
 };
-/* emergency contacts: up to three people, each with a name, how they know you and a number */
+/* (v19.18.96, the owner's request) emergency contacts: two people, always shown, each with a first and last name,
+   how they know you and a number. Older details kept one name ("n"); it is split at the first space. */
+export const EMER_MAX = 2;
 export const emerList = (p) =>
-  Array.isArray(p.emer) ? p.emer.slice(0, 3) : p.emergency ? [{ n: p.emergency, r: '', t: '' }] : [];
+  (Array.isArray(p.emer) ? p.emer : p.emergency ? [{ n: p.emergency, r: '', t: '' }] : [])
+    .slice(0, EMER_MAX)
+    .map((e) => {
+      if (e.f != null || e.l != null) return e;
+      const w = String(e.n || '')
+        .trim()
+        .split(/\s+/);
+      return { ...e, f: w[0] || '', l: w.slice(1).join(' ') };
+    });
 export const emerRows = (L) =>
-  L.map(
-    (e, i) =>
-      `<div class="emr"><b>Person ${i + 1}</b><input id="pe_n${i}" maxlength="60" placeholder="Name" aria-label="Name" value="${esc(e.n || '')}"><input id="pe_r${i}" maxlength="40" placeholder="Relationship" aria-label="Relationship" value="${esc(e.r || '')}"><input id="pe_t${i}" type="tel" maxlength="30" placeholder="Phone number" aria-label="Phone number" value="${esc(e.t || '')}"></div>`
-  ).join('');
+  Array.from({ length: EMER_MAX }, (_, i) => L[i] || {})
+    .map(
+      (e, i) =>
+        `<div class="emr"><b>Person ${i + 1}</b><span class="ff"><input id="pe_f${i}" maxlength="40" placeholder="First Name" aria-label="Person ${i + 1} First Name" value="${esc(e.f || '')}"></span><span class="ff"><input id="pe_l${i}" maxlength="40" placeholder="Last Name" aria-label="Person ${i + 1} Last Name" value="${esc(e.l || '')}"></span><span class="ff"><input id="pe_r${i}" maxlength="40" placeholder="Relationship" aria-label="Person ${i + 1} Relationship" value="${esc(e.r || '')}"></span><span class="ff"><input id="pe_t${i}" type="tel" maxlength="30" placeholder="Phone Number" aria-label="Person ${i + 1} Phone Number" value="${esc(e.t || '')}"></span></div>`
+    )
+    .join('');
+/** the emergency contacts typed in; a row left empty is not kept */
 export function emerRead() {
-  const n = +(($('#p_en') || {}).value || 0),
-    o = [];
-  for (let i = 0; i < n; i++) {
-    const g = (k) => SAFE.text(($('#pe_' + k + i) || {}).value, 60);
-    o.push({ n: g('n'), r: g('r'), t: g('t') });
+  const o = [];
+  for (let i = 0; i < EMER_MAX; i++) {
+    const g = (k) => SAFE.text(($('#pe_' + k + i) || {}).value, 60),
+      e = { f: g('f'), l: g('l'), r: g('r'), t: g('t'), i };
+    e.n = [e.f, e.l].filter(Boolean).join(' ');
+    if (e.n || e.r || e.t) o.push(e);
   }
   return o;
-}
-export function emerDraw() {
-  const n = +$('#p_en').value,
-    cur = emerRead().concat([{}, {}, {}]).slice(0, n);
-  $('#p_emer').innerHTML = emerRows(cur);
-  const f = $('#pe_n' + (n - 1));
-  if (f && !f.value) f.focus();
 }
 export function saveProfile() {
   const v = (i) => SAFE.text(($('#' + i) || {}).value, i == 'p_sig' ? 400 : 120),
@@ -109,17 +115,17 @@ export function saveProfile() {
   }
   const ph = v('p_phone');
   if (!ph) {
-    bad('p_phone', 'Enter your work phone');
+    bad('p_phone', 'Enter your mobile number');
     return;
   }
   const E = emerRead();
-  for (let i = 0; i < E.length; i++) {
-    if (!E[i].n) {
-      bad('pe_n' + i, 'Enter the name of person ' + (i + 1));
+  for (const e of E) {
+    if (!e.f) {
+      bad('pe_f' + e.i, 'Enter the first name of person ' + (e.i + 1));
       return;
     }
-    if (!E[i].t) {
-      bad('pe_t' + i, 'Enter a phone number for ' + E[i].n);
+    if (!e.t) {
+      bad('pe_t' + e.i, 'Enter a phone number for ' + e.n);
       return;
     }
   }
@@ -130,8 +136,8 @@ export function saveProfile() {
     last,
     email: em,
     phone: ph,
-    mobile: v('p_mobile'),
-    emer: E,
+    mobile: ph,
+    emer: E.map(({ i, ...e }) => e),
     emergency: E.map((x) => [x.n, x.r ? '(' + x.r + ')' : '', x.t].filter(Boolean).join(' ')).join('; '),
     signature: v('p_sig'),
   });

@@ -119,7 +119,7 @@ test('every item in the More menu works', async ({ app }) => {
   expect((await call()).status).not.toBe('Complete');
 
   await pick('Service report');
-  await expect(app.page.locator('#mbox')).toContainText('Customer copy');
+  await expect(app.page.locator('#mbox')).toContainText('Customer Copy');
   await app.closeAll();
 
   const n = await app.run(() => state.calls.length);

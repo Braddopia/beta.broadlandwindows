@@ -24,16 +24,16 @@ export function reportContract(id, mode) {
       ['reportContract', id, 'i'],
       [
         [
-          'Guarantee certificate',
+          'Guarantee Certificate',
           'The 10 year guarantee with your terms, filled in with this customer, address, contract number and date.',
           ['docOpen', 'guarantee', 'c:' + String(id).replace(/[^\w-]/g, '')],
         ],
         [
-          'Fitting job sheet',
+          'Fitting Job Sheet',
           'For the fitters: site address, access, contacts, every opening and the sign-off.',
           ['reportJob', id],
         ],
-        ['Customer details', 'All phone numbers, emails and addresses on one page.', ['reportCust', 'contract', id]],
+        ['Customer Details', 'All phone numbers, emails and addresses on one page.', ['reportCust', 'contract', id]],
       ]
     );
     return;
@@ -280,12 +280,13 @@ export function reportJob(id) {
         ? [
             {
               t: 'Survey schedule',
-              h: ['Ref', 'Room', 'Type', 'W x H mm', 'Glass', 'Fire escape', 'Vents', 'Colour', 'Notes'],
+              h: ['Ref', 'Room', 'Type', 'W × H mm', 'Glass', 'Fire Escape', 'Vents', 'Colour', 'Notes'],
               r: O.map((x) => [
                 x.ref,
                 x.room,
                 x.type,
-                (x.w || '?') + ' x ' + (x.h || '?'),
+                /* one size format, never split over two lines */
+                (x.w || '?') + '\u00a0×\u00a0' + (x.h || '?'),
                 opSafe(x) ? 'Needs safety glass (' + (x.glaz || 'none') + ')' : x.glaz,
                 x.esc,
                 x.vents,

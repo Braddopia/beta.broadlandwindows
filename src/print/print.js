@@ -388,7 +388,7 @@ export function docPick(fn, ...a) {
 }
 export function docChoice(title, cus, int, more) {
   openModal(
-    `<h2>${esc(title)}</h2><div class="rl"><button class="rb" ${onClick('docPick', ...cus)}><b>Customer copy</b><span>Clean letterhead to send or hand to the customer. No internal costs or notes.</span></button><button class="rb" ${onClick('docPick', ...int)}><b>Internal sheet</b><span>Full details for the team, with reference barcode.</span></button>${(more || []).map((m) => `<button class="rb" ${onClick('docPick', ...m[2])}><b>${esc(m[0])}</b><span>${esc(m[1])}</span></button>`).join('')}</div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button></div>`,
+    `<h2>${esc(title)}</h2><div class="rl"><button class="rb" ${onClick('docPick', ...cus)}><b>Customer Copy</b><span>Clean letterhead to send or hand to the customer. No internal costs or notes.</span></button><button class="rb" ${onClick('docPick', ...int)}><b>Internal Sheet</b><span>Full details for the team, with reference barcode.</span></button>${(more || []).map((m) => `<button class="rb" ${onClick('docPick', ...m[2])}><b>${esc(m[0])}</b><span>${esc(m[1])}</span></button>`).join('')}</div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button></div>`,
     'sm'
   );
 }

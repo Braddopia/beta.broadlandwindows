@@ -1,9 +1,17 @@
 /* core/format: Money, numbers and text formatting. */
 
 /* ---- formatting ---- */
-export const money = (n) =>
-  '£' + (+n || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-export const m0 = (n) => '£' + Math.round(+n || 0).toLocaleString('en-GB');
+/* a minus goes before the pound sign: -£12.50, not £-12.50 (v19.18.96) */
+export const money = (n) => {
+  const v = +n || 0;
+  return (
+    (v < 0 ? '-£' : '£') + Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  );
+};
+export const m0 = (n) => {
+  const v = Math.round(+n || 0);
+  return (v < 0 ? '-£' : '£') + Math.abs(v).toLocaleString('en-GB');
+};
 export const pad = (n) => String(n).padStart(2, '0');
 export const pc = (a, b) => (b ? Math.round((100 * a) / b) + '%' : '0%');
 export const sum = (a, f) => a.reduce((x, y) => x + (+f(y) || 0), 0);

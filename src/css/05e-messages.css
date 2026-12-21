@@ -188,3 +188,9 @@ body[data-theme=dark] .bub.me{background:#1d5fbf;color:#fff}
 /* (v19.18.32) the picture in the side menu takes the person's Messages colour, at its own size */
 #av.mav,.av2.mav{color:#fff;border:0}
 #av.mav.c6,.av2.mav.c6{color:#3a2a00}
+/* (v19.18.96, the owner's report) the People column fits a 12-person chat on a laptop screen without scrolling: a
+   little less space between people and slightly smaller pictures there (the chat list on the left is unchanged) */
+.msn-pl{padding-top:0;padding-bottom:.4rem}
+.msn-pl>.msn-pp{padding-top:.3rem;padding-bottom:.3rem;margin-bottom:.1rem}
+.msn-pl>.msn-pp .mav{width:2.15rem;height:2.15rem;font-size:.78rem}
+.msn-p .msn-ph{margin-top:.3rem}

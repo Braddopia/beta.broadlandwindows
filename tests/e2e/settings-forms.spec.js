@@ -26,19 +26,32 @@ test('numbering can be forced and reset', async ({ app }) => {
   expect(r).toEqual(['2500001', 'L0050', 'S-1000']);
 });
 
-test('my details: email and work phone required, up to 3 emergency contacts', async ({ app }) => {
+test('my details: email and mobile required, two emergency contacts with first and last names', async ({ app }) => {
   await app.call('editProfile');
-  expect(await app.run(() => document.querySelector('#p_phone').value)).toBeTruthy();
-  await app.page.selectOption('#p_en', '2');
+  await expect(app.page.locator('label[for=p_phone]')).toHaveText(/^Mobile/);
+  await expect(app.page.locator('#p_mobile')).toHaveCount(0);
+  if (!(await app.page.inputValue('#p_phone'))) await app.page.fill('#p_phone', '07700 900 000');
+  /* (v19.18.96) always two rows, no drop-down */
+  await expect(app.page.locator('#p_en')).toHaveCount(0);
   expect(await app.run(() => document.querySelectorAll('#p_emer .emr').length)).toBe(2);
-  await app.page.fill('#pe_n0', 'Sample Person');
+  await expect(app.page.locator('#pe_t0')).toHaveAttribute('placeholder', 'Phone Number');
+  await app.page.fill('#pe_f0', 'Sample');
+  await app.page.fill('#pe_l0', 'Person');
   await app.page.fill('#pe_t0', '07700 900 001');
-  await app.page.fill('#pe_n1', 'Sample Two');
+  await app.page.fill('#pe_f1', 'Sample');
+  await app.page.fill('#pe_l1', 'Two');
   await app.page.fill('#pe_t1', '07700 900 002');
   if (!(await app.page.inputValue('#p_email'))) await app.page.fill('#p_email', 'demo@example.com');
-  await app.page.click('text=Save details');
+  /* the whole window fits on a laptop screen without scrolling */
+  expect(
+    await app.run(() => {
+      const b = document.querySelector('#mbox');
+      return b.scrollHeight <= b.clientHeight + 1;
+    })
+  ).toBe(true);
+  await app.page.click('text=Save Details');
   await expect(app.page.locator('.toast.ok')).toContainText('Your details are saved');
-  expect(await app.run(() => state.profile.emer.length)).toBe(2);
+  expect(await app.run(() => state.profile.emer.map((e) => e.n))).toEqual(['Sample Person', 'Sample Two']);
 });
 
 test('contact form: required boxes depend on the type', async ({ app }) => {
@@ -281,21 +294,21 @@ test('settings: only company details that are filled in show, with opening hours
 });
 
 test("drop-downs open the app's own list with a mouse; picking one changes the box as before", async ({ app }) => {
+  await app.role('beta');
   await app.call('editProfile');
-  await app.page.click('#p_en');
+  await app.page.click('#p_team');
   const list = app.page.locator('#pkpop.pk-sel');
   await expect(list).toBeVisible();
-  await list.locator('text=2 people').click();
+  await list.locator('text=Team A').click();
   await expect(list).toBeHidden();
-  await expect(app.page.locator('#p_en')).toHaveValue('2');
-  expect(await app.run(() => document.querySelectorAll('#p_emer .emr').length)).toBe(2);
+  await expect(app.page.locator('#p_team')).toHaveValue('Team A');
   // keyboard: Space opens it, arrows move, Enter picks
-  await app.page.focus('#p_en');
+  await app.page.focus('#p_team');
   await app.page.keyboard.press(' ');
   await expect(list).toBeVisible();
   await app.page.keyboard.press('ArrowDown');
   await app.page.keyboard.press('Enter');
-  await expect(app.page.locator('#p_en')).toHaveValue('3');
+  await expect(app.page.locator('#p_team')).toHaveValue('Team B');
 });
 
 test('save confirmations are one small banner at the bottom: no tick drawn in the window', async ({ app }) => {

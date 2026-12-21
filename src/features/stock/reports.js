@@ -338,7 +338,7 @@ export function invRun(sc) {
       r.desc || '',
       unitLabel(r),
       colTxt(r),
-      qtyText(r),
+      r.stock,
       ...(det ? [ro(r), r.supplier || '-', ...(Ad ? [money(r.cost), money(r.stock * r.cost)] : [])] : []),
     ];
   if (sc == 'find') {
@@ -360,7 +360,7 @@ export function invRun(sc) {
             unitLabel(r),
             colTxt(r),
             where(r).join(' · ') || 'Not set',
-            qtyText(r),
+            r.stock,
           ]),
         },
       ],

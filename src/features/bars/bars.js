@@ -468,7 +468,7 @@ function listDoc(asHtml) {
       tables: [
         {
           t: 'Cut List',
-          h: ['Profile', 'Inside (B)', 'Outside (A)', 'Room / position', 'Ref', 'Length (mm)', 'How many', 'Ends'],
+          h: ['Profile', 'Inside (B)', 'Outside (A)', 'Room / Position', 'Ref', 'Length (mm)', 'How many', 'Ends'],
           align: ['l', 'l', 'l', 'l', 'c', 'c', 'c', 'c'],
           r: P.flatMap(({ p }) =>
             p.cuts
@@ -481,7 +481,7 @@ function listDoc(asHtml) {
                 c.ref || '-',
                 mm(c.len),
                 String(c.qty),
-                c.aL + '° / ' + c.aR + '°',
+                (c.aL ?? 90) + '° / ' + (c.aR ?? 90) + '°',
               ])
           ),
         },

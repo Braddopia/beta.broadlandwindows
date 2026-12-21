@@ -34,7 +34,7 @@ import * as repos from '../../data/repository.js';
 import { form, plugInForms } from '../../ui/forms/form.js';
 import { need } from '../auth/session.js';
 import { celebrate } from '../../ui/success.js';
-import { supRedraw, supWin } from './supplier-window.js';
+import { supRedraw } from './supplier-window.js';
 
 export const sups = () => state.suppliers;
 export const SUPN = (cur) => ['', ...new Set([...sups().map((x) => x.name), cur || ''].filter(Boolean))];
@@ -125,11 +125,11 @@ export function vSuppliers() {
   <div class="kpis"><div class="kpi"><small>Suppliers</small><b>${all.length}</b></div><div class="kpi"><small>Lines Linked</small><b>${tot.lines}</b></div><button class="kpi ${tot.none ? 'warn' : ''}" data-act="stockNoSupplier"><small>Lines Without Supplier</small><b>${tot.none}</b></button><button class="kpi ${tot.re ? 'bad' : ''}" ${onClick('invOpen', 'reorder')}><small>Lines To Reorder</small><b>${tot.re}</b></button><button class="kpi" ${onClick('go', 'deliveries')}><small>Deliveries Due</small><b>${tot.del}</b></button></div>
   <div class="sups">${cards || `<div class="panel sup-none">${emptyArt('van', 'No suppliers match.')}</div>` /* (v19.18.61) full width, like Inventory with no stock */}</div>`;
 }
-/* full supplier details, shown in a popup */
-/* supplier popup: who they are and how to reach them first; stock kept small */
+/** (v19.18.96, the owner's request) a supplier card opens Edit Supplier, as a Contact Book card opens its contact.
+    The older supplier window (supplier-window.js) is still there for its tabs (supWin), but nothing opens it from the page. */
 export function supOpen(n) {
-  /* v19.18: the supplier window is laid out like the lead and contract windows (supplier-window.js) */
-  supWin(n);
+  const i = state.suppliers.findIndex((s) => s.name == n);
+  if (i >= 0) editSup(i);
 }
 export function supReorder(i) {
   const x = state.suppliers[i];

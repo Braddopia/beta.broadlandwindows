@@ -20,7 +20,7 @@ import { found, stockForm } from '../../features/stock/item-window.js';
 import { closeFpop } from '../components/popover.js';
 import { ASKI, closeModal } from '../modal.js';
 import { go, render, setQuery } from './router.js';
-import { setTh } from './theme.js';
+import { setTh, themeStart } from './theme.js';
 import { uiState } from '../ui-state.js';
 
 /* The page area keeps room for its scrollbar so nothing jumps when one appears. That room comes off the
@@ -45,11 +45,7 @@ export function shell() {
   /* (v19.18.42, the owner's choice) the yellow bird sun in the middle of the phone's top bar */
   $('#tsun').src = LOGO_SRC.icon;
   document.documentElement.style.setProperty('--hero-emblem', 'url("' + LOGO_SRC.emblem + '")');
-  let th = 'light';
-  try {
-    th = localStorage.getItem('bb_theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
-  } catch (e) {}
-  setTh(th);
+  themeStart();
   $('#thb').onclick = () => setTh(document.body.dataset.theme == 'dark' ? 'light' : 'dark');
   $('#mnb').onclick = () => document.body.classList.add('sopen');
   $('#scrim').onclick = () => document.body.classList.remove('sopen');

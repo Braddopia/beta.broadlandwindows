@@ -57,3 +57,71 @@ test('Edit Supplier: Price Increase (%) on the Account step raises the costs onc
   await app.call('wzGo', 1);
   await expect(app.page.locator('#f_rise')).toHaveCount(0);
 });
+
+test('Suppliers: a supplier card opens Edit Supplier, as the Contact Book does', async ({ app }) => {
+  await app.role('beta');
+  await app.go('suppliers');
+  const n = await app.run(() => state.suppliers[0].name);
+  await app.page.locator('.sups .supw').first().click();
+  await expect(app.page.locator('#mbox h2')).toHaveText('Edit ' + n);
+  await expect(app.page.locator('#mbox .stp.wz')).toBeVisible();
+  expect(app.errors).toEqual([]);
+});
+
+test('Light or dark: with nothing picked the site follows the device and changes with it; a pick is kept', async ({
+  app,
+}) => {
+  const P = app.page;
+  await app.run(() => setTh('auto'));
+  await P.emulateMedia({ colorScheme: 'dark' });
+  await expect(P.locator('body')).toHaveAttribute('data-theme', 'dark');
+  await P.emulateMedia({ colorScheme: 'light' });
+  await expect(P.locator('body')).toHaveAttribute('data-theme', 'light');
+  await app.run(() => setTh('dark'));
+  await P.emulateMedia({ colorScheme: 'light' });
+  await expect(P.locator('body')).toHaveAttribute('data-theme', 'dark');
+  expect(await app.run(() => themePick())).toBe('dark');
+  await app.role('beta');
+  await app.go('settings');
+  await P.click('.seg >> text=Match Device');
+  expect(await app.run(() => themePick())).toBe('auto');
+  await expect(P.locator('body')).toHaveAttribute('data-theme', 'light');
+});
+
+test('Messages: a 12-person team chat fits in the People column on a laptop screen, no scrolling', async ({ app }) => {
+  await app.page.setViewportSize({ width: 1440, height: 820 });
+  await app.role('beta');
+  await app.go('messages');
+  const [n, ch, sh] = await app.run(() => {
+    const l = document.querySelector('.msn-pl');
+    return [l.children.length, l.clientHeight, l.scrollHeight];
+  });
+  expect(n).toBeGreaterThanOrEqual(12);
+  expect(sh).toBeLessThanOrEqual(ch + 1);
+});
+
+test('Install The Desktop App pop-up: says how, and Not Now waits 14 days', async ({ app }) => {
+  await app.call('installAsk');
+  await expect(app.page.locator('#mbox h2')).toHaveText('Install The Desktop App');
+  await expect(app.page.locator('#mbox .ia-how')).toBeVisible();
+  await app.page.click('#mbox >> text=Not Now');
+  await expect(app.page.locator('#modal')).not.toHaveClass(/open/);
+  const t = await app.run(() => +localStorage.getItem('bb_inst_ask') - Date.now());
+  expect(Math.round(t / 864e5)).toBe(14);
+  expect(app.errors).toEqual([]);
+});
+
+test('reports: money minus before the pound, quantities worded like the Unit column, colours B then A', async ({
+  app,
+}) => {
+  expect(await app.run(() => [money(-12.5), m0(-1234), money(3)])).toEqual(['-£12.50', '-£1,234', '£3.00']);
+  const q = await app.run(() => products().map((r) => qtyText(r)));
+  for (const t of q) expect(t).toMatch(/^-?\d+(\.\d+)? × \S+/);
+  expect(
+    await app.run(() => [
+      colTxt({ cInName: 'White', cOutName: 'Anthracite' }),
+      colTxt({ cInName: 'White', cOutName: 'White' }),
+      colTxt({ cOutName: 'Black' }),
+    ])
+  ).toEqual(['B White / A Anthracite', 'B & A White', 'A Black']);
+});

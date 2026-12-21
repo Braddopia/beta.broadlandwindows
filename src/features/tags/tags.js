@@ -410,11 +410,20 @@ function printTags(L) {
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
 @page{size:A4 landscape;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#dde4ee}
 .pgs{display:flex;flex-direction:column;align-items:center;gap:6mm;padding:6mm 0}
+@media screen{.pgs{zoom:var(--z,1)}}
 .pgs .jt-sheet{font-size:1mm;box-shadow:0 2mm 8mm rgba(1,30,70,.18);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 @media print{html,body{background:#fff}.tb{display:none}.pgs{display:block;padding:0}.pgs .jt-sheet{box-shadow:none;break-after:page}.pgs .jt-sheet:last-child{break-after:auto}}
 ${TAG_CSS}
 ${PRINT_BAR_CSS}</style></head><body>${printBar(title)}<div class="pgs">${pages}</div></body></html>`);
   w.document.close();
   wirePrintBar(w);
+  /* on screen a narrow window shrinks the A4 landscape sheet to fit, so nothing is cut off (printing is unchanged) */
+  const fit = () => {
+    try {
+      w.document.documentElement.style.setProperty('--z', String(Math.min(1, (w.innerWidth - 24) / 1123)));
+    } catch (e) {}
+  };
+  fit();
+  w.addEventListener('resize', fit);
   return true;
 }

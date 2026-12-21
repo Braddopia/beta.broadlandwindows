@@ -48,13 +48,14 @@
       <div class="nw">
         <button class="btn" id="nwb" type="button" aria-haspopup="true"></button>
         <div class="menu" id="nwm" role="menu">
-          <button data-a="lead" data-v="leads">New lead</button>
-          <button data-a="call" data-v="service">New service call</button>
-          <button data-a="contact" data-v="contacts">New contact</button>
-          <button data-a="stock" data-v="stock">Add stock</button>
-          <button data-a="request" data-v="stock">Request stock</button>
-          <button data-a="hol" data-v="holidays">Book holiday</button>
-          <button data-a="doc" data-v="reports">Guarantee certificate</button>
+          <!-- (v19.18.96, the owner's request) Contact before Service Call: a service call is only ever raised from a contract -->
+          <button data-a="lead" data-v="leads">New Lead</button>
+          <button data-a="contact" data-v="contacts">New Contact</button>
+          <button data-a="call" data-v="service">New Service Call</button>
+          <button data-a="stock" data-v="stock">Add Stock</button>
+          <button data-a="request" data-v="stock">Request Stock</button>
+          <button data-a="hol" data-v="holidays">Book Holiday</button>
+          <button data-a="doc" data-v="reports">Guarantee Certificate</button>
         </div>
       </div>
       <span class="tsep" aria-hidden="true"></span>

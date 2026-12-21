@@ -29,7 +29,7 @@ import { leadCsv } from '../leads/leads.js';
 import { form } from '../../ui/forms/form.js';
 import { lookPop } from '../../ui/shell/looks.js';
 import { render } from '../../ui/shell/router.js';
-import { setTh } from '../../ui/shell/theme.js';
+import { setTh, themePick } from '../../ui/shell/theme.js';
 import { toast } from '../../ui/toast.js';
 
 /* ==========================================================================
@@ -133,7 +133,7 @@ function meCard() {
   );
 }
 function computerCard() {
-  const dark = document.body.dataset.theme == 'dark',
+  const pick = themePick(),
     rm = document.body.classList.contains('rm'),
     st = appState(),
     ver = updWaiting()
@@ -155,7 +155,7 @@ function computerCard() {
   return card(
     'layout',
     'This Computer',
-    html`${row('Light Or Dark', 'How the site looks on this screen', `<span class="seg"><button class="${dark ? '' : 'on'}" ${onClick('setThR', 'light')}>Light</button><button class="${dark ? 'on' : ''}" ${onClick('setThR', 'dark')}>Dark</button></span>`)}
+    html`${row('Light Or Dark', "How the site looks on this screen. Match Device follows this computer's own setting", `<span class="seg"><button class="${pick == 'auto' ? 'on' : ''}" ${onClick('setThR', 'auto')}>Match Device</button><button class="${pick == 'light' ? 'on' : ''}" ${onClick('setThR', 'light')}>Light</button><button class="${pick == 'dark' ? 'on' : ''}" ${onClick('setThR', 'dark')}>Dark</button></span>`)}
     ${row('Page Background And Greeting Box', 'Patterns and colours', '<button class="btn ghost sm" data-act="lookOpen" data-stop="1">Change</button>')}
     ${row('Fewer Animations', 'Turns off movement and glow effects', `<label class="tsw"><input type="checkbox" ${rm ? 'checked' : ''} ${onEvent('onchange', 'motionSet', 'this.checked')}><span></span></label>`)}
     ${row(

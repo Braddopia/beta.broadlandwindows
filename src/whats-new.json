@@ -1,6 +1,44 @@
 {
   "releases": [
     {
+      "version": "19.18.96",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Suppliers open straight into Edit Supplier",
+          "d": "Clicking a supplier opens the editing window, like the Contact Book. The separate preview has gone."
+        },
+        {
+          "t": "My Details tidied",
+          "d": "Account types read Standard User and Beta (All Features). First Name and Last Name, one Mobile box, and two emergency contact rows always on show. It all fits without scrolling."
+        },
+        {
+          "t": "Install the desktop app",
+          "d": "On a computer browser without the app installed, a popup offers to install it. Not Now asks again in 14 days; Don't Ask Again stops it."
+        },
+        {
+          "t": "Dark mode follows your device",
+          "d": "The app starts dark unless your device is set to light. Settings has Match Device, Light and Dark."
+        },
+        {
+          "t": "+New menu reordered",
+          "d": "New Contact now comes before New Service Call, as a service call is linked to a contract."
+        },
+        {
+          "t": "Messages fit 12 people",
+          "d": "A group of 12 shows every person on a desktop screen without scrolling."
+        },
+        {
+          "t": "Count sheets in order",
+          "d": "Printed count sheets list lines by location, then item, and explain the colours: B = Inside, A = Outside. Colours read B then A everywhere."
+        },
+        {
+          "t": "Every report checked",
+          "d": "Minus amounts print as -£12.50. Stock quantities use the same wording as the Unit column. Customer certificates and letters use the same Print and Close bar as every other printout. Job Stock Tags fit a narrow window. Sizes on the fitting job sheet no longer split over two lines."
+        }
+      ]
+    },
+    {
       "version": "19.18.95",
       "date": "2026-12-21",
       "notes": [

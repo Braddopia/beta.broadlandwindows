@@ -7,7 +7,8 @@
     var b = document.body,
       t = localStorage.getItem('bb_theme'),
       bg = localStorage.getItem('bb_bg') || (localStorage.getItem('bb_look') == 'aurora' ? 'aurora' : '');
-    if (t != 'dark' && t != 'light') t = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+    /* (v19.18.96) nothing picked: the device's setting, dark when it does not say */
+    if (t != 'dark' && t != 'light') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     b.setAttribute('data-theme', t);
     b.setAttribute('data-bg', bg == 'glow' || bg == 'plain' ? bg : 'aurora');
     var c = getComputedStyle(b).getPropertyValue('--pgc').trim();
