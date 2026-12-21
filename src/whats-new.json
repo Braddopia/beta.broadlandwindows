@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.102",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Finish pops up by the RAL colour",
+          "d": "Click a RAL colour and the finish buttons pop up right under it, in the order M, G, S, ST, MST, None. Pick one, or click anywhere else to keep Matt."
+        },
+        {
+          "t": "No photo buttons on existing products",
+          "d": "Adding, removing or requesting stock of a product that already exists shows its photos but no Take Photo or Upload Photos. Photos are added when a product is made or edited."
+        },
+        {
+          "t": "No colours peeking on iPhone",
+          "d": "On phones and tablets the KL, SEN, CWD and RAL headings now scroll with their cards, so no card tops show above them."
+        }
+      ]
+    },
+    {
       "version": "19.18.101",
       "date": "2026-12-21",
       "notes": [

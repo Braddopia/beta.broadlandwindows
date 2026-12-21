@@ -74,7 +74,7 @@ export function colourField(f, v) {
             : '') +
           `<button type="button" class="sw${cur && cur[0] == c[0] ? ' on' : ''}" data-g="${rangeOf(c)}" data-tip="${esc(codeTip(c))}" aria-label="${esc(codeTip(c))}" ${onClick('pickC', f.k, codeLabel(c), c[4])}>${swatchI(c)}<b>${esc(codeName(c))}</b><small>${esc(c[2] || 'RAL ' + c[3])}</small></button>`
       ).join('') + ralCards(f.k, rt && rt[0]);
-  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}" data-fin="${esc(fin)}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span>${finPills(fin, (c) => onClick('swFin', f.k, c))}</div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
+  return `<div class="inl"><input id="f_${f.k}" autocomplete="off"${f.ro ? ' readonly' : ''} placeholder="${esc(f.ph || 'Colour name or code (optional)')}" maxlength="40" data-onchange="colCodeIn" data-args-change="[${esc(JSON.stringify(f.k))}]" value="${esc(v[f.k] ?? '')}"><input type="hidden" id="f_${f.k}_hex" value="${hx}"><button type="button" class="cbtn" id="cb_${f.k}" style="background:${hx}" title="Pick a colour" aria-label="Pick a colour" ${onClick('cpOpen', f.k)}></button></div><div class="sws" id="sws_${f.k}" data-g="${on}" data-fin="${esc(fin)}"><div class="sws-t"><button type="button" class="mini" ${onClick('pickC', f.k, '', '#8a8a8a', 1)}>No Colour</button><span class="sws-gs">${tabs}</span></div><div class="sws-r">${sw}</div><p class="sws-no muted" hidden>No colour code matches: it is kept as typed</p></div>`;
 }
 /** (v19.18.84, the owner's request, as on the supplier's own picker) a colour code's swatch with its finish: the SEN
     range and the Structured codes (KL14ST, KL15ST) have a fine white fleck, the CWD range a sandy grain */
@@ -84,13 +84,17 @@ const swatchI = (c) => {
 };
 /** (v19.18.86, the owner's request) the tabs over the colour cards: our ranges, then every RAL colour */
 const TABS = [...RANGES, ['RAL', 'RAL']];
-/** the finish buttons, in the pill style of the tabs: M Matt, S Satin, G Gloss, ST, MST, or none */
-const FINS = [...RAL_FINISHES, ['', 'None']];
+/** the finish buttons, in the pill style of the tabs: M Matt, G Gloss, S Satin (v19.18.102, the owner's order), ST,
+    MST, or none */
+const FINS = [
+  ...['M', 'G', 'S', 'ST', 'MST'].map((c) => RAL_FINISHES.find(([x]) => x == c)).filter(Boolean),
+  ['', 'None'],
+];
 const finPills = (fin, act) =>
-  `<span class="sws-fw"><em class="sws-fl">Finish</em><span class="sws-gs sws-fin" role="group" aria-label="Finish">${FINS.map(
+  `<span class="sws-gs sws-fin" role="group" aria-label="Finish">${FINS.map(
     ([c, t]) =>
       `<button type="button" class="sgt${c == fin ? ' on' : ''}" aria-pressed="${c == fin}" title="${esc(t)}" data-fin="${esc(c)}" ${act(c)}>${esc(c || 'None')}</button>`
-  ).join('')}</span></span>`;
+  ).join('')}</span>`;
 /** the RAL tab's cards; (v19.18.87, the owner's report: a card pointed at covered them) the finish buttons sit in the
     top row beside the tabs, shown while the RAL tab is open */
 function ralCards(k, on) {
@@ -102,11 +106,50 @@ function ralCards(k, on) {
     ).join('')
   );
 }
-/** a RAL card picked: written with the finish chosen above the cards ("RAL 7016M") */
+/** a RAL card picked: written with the finish last used ("RAL 7016M"), then (v19.18.102, the owner's request) the
+    finish buttons pop up right under that card, to change it there */
 export function pickRal(k, n) {
   const w = $('#sws_' + k),
     r = RAL.find((x) => x[0] == n);
-  if (r) pickC(k, ralShort(n, w ? w.dataset.fin : 'M'), r[2]);
+  if (!r) return;
+  pickC(k, ralShort(n, w ? w.dataset.fin : 'M'), r[2]);
+  const card = w && w.querySelector('.sw[data-ral="' + n + '"]');
+  if (card) finPop(k, w, card);
+}
+/** the small finish pop-up under a RAL card; it scrolls with the cards and goes when a finish is picked, on Esc or on a
+    click anywhere else */
+function finPop(k, w, card) {
+  finShut(w);
+  const row = card.parentElement,
+    p = document.createElement('div');
+  p.className = 'sws-pop';
+  p.setAttribute('role', 'dialog');
+  p.setAttribute('aria-label', 'Finish for RAL ' + card.dataset.ral);
+  p.innerHTML = `<em class="sws-fl">Finish</em>${finPills(w.dataset.fin || 'M', (c) => onClick('swFin', k, c))}`;
+  row.appendChild(p);
+  const left = Math.max(0, Math.min(card.offsetLeft, row.clientWidth - p.offsetWidth - 2));
+  p.style.left = left + 'px';
+  p.style.top = card.offsetTop + card.offsetHeight + 4 + 'px';
+  /* keep it in view when it opens under the bottom row */
+  const over = p.offsetTop + p.offsetHeight - (row.scrollTop + row.clientHeight);
+  if (over > 0) row.scrollBy({ top: over + 6, behavior: 'smooth' });
+  const off = (e) => {
+    if (e.type == 'keydown' ? e.key == 'Escape' : !p.contains(e.target) && !card.contains(e.target)) finShut(w);
+  };
+  p._off = off;
+  setTimeout(() => {
+    document.addEventListener('pointerdown', off, true);
+    document.addEventListener('keydown', off, true);
+  });
+  const b = p.querySelector('.sgt.on') || p.querySelector('.sgt');
+  if (b) b.focus({ preventScroll: true });
+}
+function finShut(w) {
+  const p = w && w.querySelector('.sws-pop');
+  if (!p) return;
+  document.removeEventListener('pointerdown', p._off, true);
+  document.removeEventListener('keydown', p._off, true);
+  p.remove();
 }
 function finMark(w, c) {
   w.dataset.fin = c;
@@ -120,8 +163,10 @@ export function swFin(k, c) {
   const w = $('#sws_' + k);
   if (!w) return;
   finMark(w, c);
-  const rt = ralTyped(($('#f_' + k) || {}).value);
-  if (rt) pickRal(k, rt[0]);
+  const rt = ralTyped(($('#f_' + k) || {}).value),
+    r = rt && RAL.find((x) => x[0] == rt[0]);
+  if (r) pickC(k, ralShort(r[0], c), r[2]);
+  finShut(w);
 }
 /** (v19.18.43) a colour box's range buttons. (v19.18.50, the owner's request) every range is in one list that scrolls:
     KL, then SEN, then CWD; a range button jumps to its range, and the button lights up for the range in view */

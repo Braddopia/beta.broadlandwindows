@@ -1237,12 +1237,10 @@ i.tx-s{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 /* (v19.18.86, the owner's request) the RAL tab: its heading holds the finish, as pill buttons like the tabs, and stays
    in view as the RAL cards scroll; a Structured finish shows the fleck on every RAL card. The colour picker's finish
    uses the same pills instead of a drop-down */
-.sws:not([data-g='RAL']) .sws-t .sws-fw{display:none}
-.sws-t .sws-fw{margin-left:auto}
 .sws .sws-rh{z-index:2}
 .sws-fin{letter-spacing:0}
 .sws-fin .sgt{padding:.2rem .55rem;font-size:.72rem}
-.cp-finl .sws-fw{margin-left:auto}
+.cp-finl .sws-fin{margin-left:auto}
 /* (v19.18.96, the owner's request) My Details fits without scrolling: two emergency contacts in one line each
    (first name, last name, relationship, number), and the four admin-only boxes in one row */
 .emr{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:.35rem}
@@ -1270,11 +1268,18 @@ i.tx-s{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .pf4w{margin-top:.35rem;padding-top:1rem;border-top:1px solid var(--line)}
 /* (v19.18.101, the owner's report) the RAL finish buttons: a small Finish label in front; on a phone they get a row
    of their own, from the left under the tabs, instead of wrapping into the bottom right corner */
-.sws-fl{align-self:center;padding:0 .45rem 0 .2rem;font:600 .72rem var(--body);font-style:normal;color:var(--muted)}
-.sws-fw{display:inline-flex;align-items:center}
-@media(max-width:700px){.sws .sws-t .sws-fw{flex:1 0 100%;margin-left:0;justify-content:flex-start}}
+.sws-fl{align-self:center;padding:0 .2rem;font:600 .72rem var(--body);font-style:normal;color:var(--muted)}
+/* (v19.18.102, the owner's request) the finish pops up right under the RAL card picked, not up by the tabs */
+.sws-pop{position:absolute;z-index:6;display:flex;align-items:center;gap:.4rem;padding:.35rem .4rem .35rem .55rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 10px 26px -8px rgba(1,20,45,.35);animation:finIn .18s var(--e-out)}
+.sws-pop .sws-fin .sgt{padding:.3rem .6rem;font-size:.78rem}
+@keyframes finIn{from{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.sws-pop{animation:none}}
+/* (v19.18.102, the owner's report from an iPhone: card tops showed above the range heading while scrolling) on touch
+   screens the KL, SEN, CWD and RAL headings scroll with their cards; the tabs above already say which range is in view */
+@media(pointer:coarse){.sws .sws-r .sws-rh{position:static;box-shadow:none}}
 /* (v19.18.101, the owner's report: a gap showed on the phone, as it once did on the computer) the range heading sits
    flush with the top of the scrolling cards, with nothing above it for a card to show through */
 .sws .sws-r.sws-r,.mb .sws .sws-r.sws-r.sws-r{padding-top:0}
 .sws .sws-r .sws-rh{top:0;box-shadow:0 -8px 0 var(--card2)}
 @media(max-width:700px){.ie-main.ie-none{display:none!important}}
+#iePhUp[hidden]{display:none!important}
