@@ -74,5 +74,5 @@ test('suppliers have Profile, Component and General discounts; a product takes t
   await app.go('suppliers');
   await app.call('supWin', sup);
   for (const t of ['Profile Discount', 'Component Discount', 'General Discount'])
-    await expect(p.locator('#mbox .sfp .ff', { hasText: t })).toHaveCount(1);
+    await expect(p.locator('#mbox .sw-d .rf', { hasText: t })).toHaveCount(1);
 });

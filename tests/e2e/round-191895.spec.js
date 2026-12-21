@@ -57,19 +57,3 @@ test('Edit Supplier: Price Increase (%) on the Account step raises the costs onc
   await app.call('wzGo', 1);
   await expect(app.page.locator('#f_rise')).toHaveCount(0);
 });
-
-test('Supplier Details: a preview in the Edit Supplier style; Change opens Edit Supplier at that step', async ({
-  app,
-}) => {
-  await app.role('beta');
-  const n = await app.run(() => {
-    state.suppliers[0].cat = state.suppliers[0].cat || 'Timber';
-    return state.suppliers[0].name;
-  });
-  await app.call('supOpen', n);
-  await expect(app.page.locator('#mbox .sfp-s h3 i')).toHaveText(['1', '2', '3', '4', '5', '6']);
-  await expect(app.page.locator('#mbox .sfp .sfv').first()).toHaveText(n);
-  await app.page.locator('#mbox .sfp-s', { hasText: 'Ordering' }).locator('h3 .mini').click();
-  await expect(app.page.locator('#mbox .wz-d')).toContainText('Step 3 of 6');
-  expect(app.errors).toEqual([]);
-});

@@ -30,8 +30,8 @@ test('a long website or email stays inside its box in the supplier window', asyn
   });
   await app.call('supOpen', await app.run(() => state.suppliers[0].name));
   const r = await app.run(() =>
-    [...document.querySelectorAll('#mbox .sfv a')].map((a) => {
-      const o = a.closest('.sfv').getBoundingClientRect(),
+    [...document.querySelectorAll('#mbox .rf.calc output a')].map((a) => {
+      const o = a.closest('output').getBoundingClientRect(),
         b = a.getBoundingClientRect();
       return b.right <= o.right + 1 && b.height < 30 && !!a.title;
     })
