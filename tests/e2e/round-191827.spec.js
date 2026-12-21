@@ -77,15 +77,15 @@ test('supplier window: square cards with Title Case labels, Products-style table
   await app.go('suppliers');
   const n = await app.run(() => state.suppliers[0].name);
   await app.call('supWin', n);
-  await expect(p.locator('#mbox .sw-d')).toBeVisible();
-  await expect(p.locator('#mbox .sw-d .rf', { hasText: 'What They Supply' })).toHaveCount(1);
-  await expect(p.locator('#mbox .sw-d .rf.full', { hasText: 'Orders Email' })).toHaveCount(1);
-  /* the cards in each pair are the same height */
-  const h = await p
-    .locator('#mbox .sw-d > .abl')
-    .evaluateAll((L) => L.map((e) => Math.round(e.getBoundingClientRect().height)));
-  expect(h[0]).toBe(h[1]);
-  expect(h[2]).toBe(h[3]);
+  /* (v19.18.96) the details are a preview in the Edit Supplier form's style: two sections a row */
+  await expect(p.locator('#mbox .sfp')).toBeVisible();
+  await expect(p.locator('#mbox .sfp .ff', { hasText: 'What They Supply' })).toHaveCount(1);
+  await expect(p.locator('#mbox .sfp .ff.full', { hasText: 'Orders Email' })).toHaveCount(1);
+  const t = await p
+    .locator('#mbox .sfp > .sfp-s')
+    .evaluateAll((L) => L.map((e) => Math.round(e.getBoundingClientRect().top)));
+  expect(t[0]).toBe(t[1]);
+  expect(t[2]).toBe(t[3]);
   await app.call('supTab', 'stock');
   await expect(p.locator('#mbox .sw-t.t-inv thead th').first()).toHaveText('ID');
   await app.call('supTab', 'requests');

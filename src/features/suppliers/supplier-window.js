@@ -18,9 +18,9 @@ import { state } from '../../data/state.js';
 import { can } from '../../domain/permissions.js';
 import { colTxt, stockParts, stt } from '../../domain/stock.js';
 import { conPhones } from '../contacts/contacts.js';
-import { abList } from '../records/ab-list.js';
 import { abPlace } from '../records/record-page.js';
-import { conOf, supDiscOf, supLastRise, supOrders, supStats } from './suppliers.js';
+import { conOf, editSup, supDiscOf, supLastRise, supOrders, supStats } from './suppliers.js';
+import { wzGo } from '../../ui/forms/wizard.js';
 import { closeFpop, openFpop } from '../../ui/components/popover.js';
 import { copyText } from '../../ui/download.js';
 import { dTag, ordTag, reqTag } from '../../ui/components/tags.js';
@@ -41,15 +41,6 @@ const fullPage = () => {
     return false;
   }
 };
-/* a read-only row: text, or a link (phone, email, web) */
-const row = (l, v, g, href) => ({
-  k: 'x' + l.replace(/\W+/g, ''),
-  l,
-  t: 'calc',
-  ...(g ? { g } : {}),
-  calc: () => v || '',
-  ...(href && v ? { href: href } : {}),
-});
 const phonesOf = (x) => {
   const cc = conOf(x.name);
   return cc
@@ -122,92 +113,110 @@ export function supWin(n, tab) {
     }
   });
 }
+/* (v19.18.96, the owner's request) Details is a preview of everything in the same style as Edit Supplier: its steps
+   as numbered headings (Change opens Edit Supplier at that step), labels and solid boxes like the form's, two boxes
+   a row. Empty boxes stay, as in the form. Phone, email and web values are links. */
+const fv = (l, v, o = {}) => ({ l, v: v == null ? '' : String(v), ...o });
+function supPreview(x, s, Ad, url, portal) {
+  const i = state.suppliers.indexOf(x),
+    td = today(),
+    ph = phonesOf(x),
+    em = emailsOf(x),
+    tel = (n) => 'tel:' + n.replace(/[^\d+]/g, ''),
+    mail = (e) => (SAFE.email(e || '') ? 'mailto:' + e : ''),
+    web = (u) => (u ? u.replace(/^https?:\/\//, '') : '');
+  const steps = [
+    [
+      0,
+      'Company',
+      [
+        fv('Supplier Name', x.name),
+        fv('What They Supply', x.cat),
+        fv('Brands Or Ranges', x.brands),
+        fv('VAT Number', x.vat),
+        fv('Company Number', x.coNo),
+        fv('Website', web(url), { href: url }),
+        fv('Address', x.address, { w: 1 }),
+      ],
+    ],
+    [
+      1,
+      'Account',
+      [
+        fv('Account Number', x.account),
+        fv('Payment Terms', x.terms),
+        fv('How We Pay', x.payBy),
+        fv('Profile Discount', +x.discProfile ? x.discProfile + '%' : ''),
+        fv('Component Discount', +x.discComp ? x.discComp + '%' : ''),
+        fv('General Discount', supDiscOf(x) ? supDiscOf(x) + '%' : ''),
+        fv('Last Price Increase', supLastRise(x)),
+        fv('Credit Limit', x.credit ? money(x.credit) : ''),
+        fv('Minimum Order', x.minOrder ? money(x.minOrder) : ''),
+        fv('Free Delivery Over', x.carFree ? money(x.carFree) : ''),
+        fv('Delivery Charge', x.carCost ? money(x.carCost) : ''),
+      ],
+    ],
+    [
+      2,
+      'Ordering',
+      [
+        fv('How We Order', x.orderBy),
+        fv('Order Cut-Off', x.cutoff),
+        fv('Lead Time', x.lead ? x.lead + ' days' : ''),
+        fv('Delivery Days', x.days),
+        fv('Ordering Portal', web(portal), { href: portal, w: 1 }),
+        fv('Orders Email', x.orderEmail, { href: mail(x.orderEmail), w: 1 }),
+      ],
+    ],
+    [
+      3,
+      'People',
+      [
+        fv('Main Contact', [x.contact, x.role].filter(Boolean).join(', ')),
+        ...(ph.length ? ph.map((p) => fv(p.t, p.n, { href: tel(p.n) })) : [fv('Phone', '')]),
+        ...(em.length
+          ? em.map((e, j) => fv(j ? 'Email ' + (j + 1) : 'Email', e, { href: mail(e) }))
+          : [fv('Email', '')]),
+        fv('Area Sales Rep', [x.rep, x.repTel].filter(Boolean).join(', ')),
+        fv('Alternative Contact', x.altContact),
+      ],
+    ],
+    [
+      4,
+      'Quality',
+      [
+        fv('Insurance Expires', x.insExp ? fd(x.insExp) + (x.insExp < td ? ' (expired)' : '') : ''),
+        fv('Our Rating', x.rating),
+        fv('Certificates', x.certs, { w: 1 }),
+      ],
+    ],
+  ];
+  const stock = [
+    fv('Stock Lines', String(s.L.length)),
+    fv('Units In Stock', String(s.units)),
+    ...(Ad ? [fv('Stock Value', m0(s.value))] : []),
+    fv('Low Or Out Of Stock', s.low.length + ' low, ' + s.out.length + ' out'),
+    fv('Open Requests', String(s.req.length)),
+    fv('Deliveries Due', s.D.length + (s.od.length ? ' (' + s.od.length + ' late)' : '')),
+  ];
+  const box = (f) =>
+    html`<div class="ff ${f.w ? 'full' : ''}"><label>${f.l}</label><div class="sfv ${f.v ? '' : 'e'}">${f.href && f.v ? html`<a class="nocap" href="${f.href}" title="${f.v}"${/^https:/.test(f.href) ? raw(' target="_blank" rel="noopener noreferrer"') : ''}>${f.v}</a>` : f.v}</div></div>`;
+  const sec = (n, t, F, ch) =>
+    html`<section class="sfp-s"><h3><span><i>${n}</i>${t}</span>${ch == null ? '' : html`<button type="button" class="mini" ${raw(onClick('supEditAt', i, ch))}>Change</button>`}</h3><div class="grid">${F.map(box)}</div></section>`;
+  return String(
+    html`<div class="sfp">${steps.map(([st, t, F]) => sec(st + 1, t, F, st))}${sec(steps.length + 1, 'Stock And Deliveries', stock)}</div>`
+  );
+}
+/** Edit Supplier opened at one of its steps (the Change buttons on the Details preview) */
+export function supEditAt(i, st) {
+  editSup(i);
+  if (st) wzGo(st);
+}
 function supPanel(k, x, s) {
   const Ad = can('money'),
     url = SAFE.url(x.url),
     portal = SAFE.url(x.portal);
-  if (k == 'details') {
-    /* (v19.18.27, the owner's request) square like the rest of the CRM: cards side by side in pairs, the same height
-       across each pair, two boxes a row in every card, labels in Title Case, the orders email the full width */
-    const ph = phonesOf(x),
-      em = emailsOf(x),
-      full = (r) => ({ ...r, w: 'full' });
-    const cards = [
-      [
-        'Company',
-        [
-          row('Supplier', x.name),
-          row('What They Supply', x.cat),
-          row('Brands Or Ranges', x.brands),
-          row('Main Contact', [x.contact, x.role].filter(Boolean).join(', ')),
-        ],
-      ],
-      [
-        'Account',
-        [
-          row('Account Number', x.account),
-          row('Payment Terms', x.terms),
-          row('How We Pay', x.payBy),
-          row('Profile Discount', +x.discProfile ? x.discProfile + '%' : ''),
-          row('Component Discount', +x.discComp ? x.discComp + '%' : ''),
-          row('General Discount', supDiscOf(x) ? supDiscOf(x) + '%' : ''),
-          row('Last Price Increase', supLastRise(x)),
-          row('Credit Limit', x.credit ? money(x.credit) : ''),
-          row('Minimum Order', x.minOrder ? money(x.minOrder) : ''),
-        ],
-      ],
-      [
-        'Phone And Email',
-        [
-          ...ph.map((p) => row(p.t, p.n, '', 'tel:' + p.n.replace(/[^\d+]/g, ''))),
-          ...em.map((e, j) => row(j ? 'Email ' + (j + 1) : 'Email', e, '', SAFE.email(e) ? 'mailto:' + e : '')),
-          full(row('Orders Email', x.orderEmail, '', SAFE.email(x.orderEmail || '') ? 'mailto:' + x.orderEmail : '')),
-        ],
-      ],
-      [
-        'Ordering And Delivery',
-        [
-          row('How We Order', x.orderBy),
-          row('Order Cut-Off', x.cutoff),
-          row('Lead Time', x.lead ? x.lead + ' days' : ''),
-          row('Delivery Days', x.days),
-          row('Free Delivery Over', x.carFree ? money(x.carFree) : ''),
-          row('Delivery Charge', x.carCost ? money(x.carCost) : ''),
-          full(row('Ordering Portal', portal ? portal.replace(/^https?:\/\//, '') : '', '', portal)),
-        ],
-      ],
-      [
-        'Other Contacts And Address',
-        [
-          row('Area Sales Rep', [x.rep, x.repTel].filter(Boolean).join(', ')),
-          row('Alternative Contact', x.altContact),
-          full(row('Address', x.address)),
-          full(row('Website', url ? url.replace(/^https?:\/\//, '') : '', '', url)),
-        ],
-      ],
-      [
-        'Company And Quality',
-        [
-          row('VAT Number', x.vat),
-          row('Company Number', x.coNo),
-          row('Insurance Expires', x.insExp ? fd(x.insExp) + (x.insExp < today() ? ' (expired)' : '') : ''),
-          row('Our Rating', x.rating),
-          full(row('Certificates', x.certs)),
-        ],
-      ],
-      [
-        'Stock And Deliveries',
-        [
-          row('Units In Stock', String(s.units)),
-          ...(Ad ? [row('Stock Value', m0(s.value))] : []),
-          row('Low Or Out Of Stock', s.low.length + ' low, ' + s.out.length + ' out'),
-          row('Open Requests', String(s.req.length)),
-          row('Deliveries Due', s.D.length + (s.od.length ? ' (' + s.od.length + ' late)' : '')),
-        ],
-      ],
-    ];
-    return String(html`<div class="sw-d">${cards.map(([t, rs]) => raw(abList(rs, x, t)))}</div>`);
-  }
+  if (k == 'details') return supPreview(x, s, Ad, url, portal);
   if (k == 'stock')
     /* (v19.18.27) laid out like Inventory's Products: Stock ID, the item with its description, stock with its unit,
        colours, cost, status, then the request or Request button at the right */

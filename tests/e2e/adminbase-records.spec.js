@@ -331,8 +331,8 @@ test('supplier window: same frame, tabs with counts, supplier arrows, Search and
   await expect(app.page.locator('#mbox .rw-h h2')).toHaveText(names[0]);
   await app.page.click('#swClipB');
   await expect(app.page.locator('#fpop.open')).toContainText('Copy Our Account Number');
-  // (v19.18.27) the details are square cards in pairs, always open
+  // (v19.18.96) the details are a preview in the Edit Supplier form's style, one section a step
   await app.page.click('#mbox .ab-tabs button[data-t=details]');
-  await expect(app.page.locator('#mbox .sw-d .abg.open', { hasText: 'Account' })).toHaveCount(1);
+  await expect(app.page.locator('#mbox .sfp-s h3', { hasText: 'Account' })).toHaveCount(1);
   expect(app.errors).toEqual([]);
 });
