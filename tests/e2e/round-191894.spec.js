@@ -18,7 +18,8 @@ test('Suppliers: Price Increase raises every stock line from that supplier by th
   const name = await app.run(() => state.suppliers.find((s) => products().some((p) => p.supplier == s.name)).name);
   await app.call('supWin', name);
   await expect(app.page.locator('#mbox .rw-bar')).toBeVisible();
-  await expect(app.page.locator('#mbox .rw-bar button', { hasText: 'Price Increase' })).toHaveCount(0);
+  /* (v19.18.99, the owner's choice) every account has it */
+  await expect(app.page.locator('#mbox .rw-bar button', { hasText: 'Price Increase' })).toHaveCount(1);
   await app.closeAll();
 
   await app.role('beta');

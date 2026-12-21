@@ -49,13 +49,13 @@ test('Edit Supplier: Price Increase (%) on the Account step raises the costs onc
   const s = await app.run((n) => state.suppliers.find((x) => x.name == n), name);
   expect(s.rises[0].pct).toBe(5);
   expect(s.rise).toBeUndefined();
-  /* staff never sees the box */
+  /* (v19.18.99, the owner's choice) staff sees the box too */
   await app.closeAll();
   await app.role('staff');
   await app.call('editSup', i);
   if (!(await app.page.inputValue('#f_cat'))) await app.page.selectOption('#f_cat', { index: 1 });
   await app.call('wzGo', 1);
-  await expect(app.page.locator('#f_rise')).toHaveCount(0);
+  await expect(app.page.locator('#f_rise')).toBeVisible();
 });
 
 test('Suppliers: a supplier card opens Edit Supplier, as the Contact Book does', async ({ app }) => {

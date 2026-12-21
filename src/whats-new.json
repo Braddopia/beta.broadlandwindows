@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.99",
+      "date": "2026-12-21",
+      "notes": [
+        {
+          "t": "Price Increase for every account",
+          "d": "Standard users can now raise a supplier's prices: Edit Supplier, Account step, Price Increase (%), or the Price Increase button on the supplier window."
+        },
+        {
+          "t": "Plainer count sheet heading",
+          "d": "The dark band has gone. Each sheet starts with a small Stock Take · Count Sheet label, the area as the title and the logo at the top right."
+        }
+      ]
+    },
+    {
       "version": "19.18.98",
       "date": "2026-12-21",
       "notes": [

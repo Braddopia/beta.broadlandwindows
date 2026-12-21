@@ -32,7 +32,6 @@ import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import * as repos from '../../data/repository.js';
 import { form, plugInForms } from '../../ui/forms/form.js';
-import { need } from '../auth/session.js';
 import { celebrate } from '../../ui/success.js';
 import { supRedraw } from './supplier-window.js';
 
@@ -370,8 +369,9 @@ export function editSup(i, pre) {
             dp: 1,
             hint: 'Used when the profile or component discount is empty',
           },
-          /* (v19.18.95, the owner's request) the price increase can be typed here too: applied once on save, not kept */
-          ...(i != null && can('money')
+          /* (v19.18.95, the owner's request) the price increase can be typed here too: applied once on save, not kept.
+             (v19.18.99, the owner's choice) every account can use it, like the discounts */
+          ...(i != null
             ? [
                 {
                   k: 'rise',
@@ -535,7 +535,7 @@ export function editSup(i, pre) {
         }
         audit('Supplier edited', o.name, old != o.name ? 'Renamed from ' + old : '');
         const pct = +v.rise || 0;
-        if (pct && can('money')) {
+        if (pct) {
           const n = supPriceApply(x, pct);
           toast(
             'Saved. ' +
@@ -561,7 +561,6 @@ const r2 = (n) => Math.round(n * 100) / 100;
 /** the stock lines (products) a supplier's price increase changes */
 export const supPriced = (x) => products().filter((p) => p.supplier == x.name);
 export function supPriceRise(i) {
-  if (!need('money', 'Price Increase')) return;
   const x = state.suppliers[i];
   if (!x) return;
   const L = supPriced(x);
@@ -616,7 +615,7 @@ export function supPriceRise(i) {
 }
 /** apply a price increase of pct % to every stock line from supplier x; returns how many lines changed */
 export function supPriceApply(x, pct) {
-  if (!need('money', 'Price Increase')) return 0;
+  if (!x || !(Math.abs(pct) > 0)) return 0;
   const f = 1 + pct / 100,
     L = supPriced(x);
   L.forEach((p) =>
