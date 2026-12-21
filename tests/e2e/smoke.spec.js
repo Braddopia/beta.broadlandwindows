@@ -129,7 +129,7 @@ test('Inventory columns (v19.13): ID, Item, Stock with its unit, Location, Colou
     'Colour A',
     'Description',
     'Our Cost',
-    'Value',
+    'Stock Value', // v19.18.95: named Stock Value, shown to every account
     'Status',
   ]);
   // stock carries its unit, always count × unit: full bars "24 × 6.5M", handles "46 × EA", hinges "38 × Pairs"
