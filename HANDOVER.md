@@ -14,7 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-94 (latest)
+## Added in v19.18.63-95 (latest)
+
+- v19.18.95: Inventory table shows Stock Value for every account (column header renamed from Value). Company hours default "Sun Closed (By Appointment)"; `coLoad` rewrites an older saved "Sun closed". Edit Supplier Account step has `rise` (Price Increase %, money only, existing suppliers) applied via `supPriceApply` on save and never stored. Supplier window layout: three mock-ups (A contact sidebar, B dashboard, C one sheet) shown to the owner, waiting for a choice.
 
 - v19.18.94: Settings groups all use two equal columns (`.set` in 05c-refinements.css). Supplier window toolbar has Price Increase (`supPriceRise`/`supPriceApply` in suppliers.js, money only): multiplies `cost` and `listCost` on every stock row of that supplier's products, keeps `x.rises` [{pct, at, lines}] newest first; Account card shows Last Price Increase. Contract prices already quoted are not touched.
 - **v19.18.93:** Remove/Request Stock ID box matches the short number (`padId()` in `item-window.js`: "3" is 0003); the

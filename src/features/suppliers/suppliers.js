@@ -370,6 +370,24 @@ export function editSup(i, pre) {
             dp: 1,
             hint: 'Used when the profile or component discount is empty',
           },
+          /* (v19.18.95, the owner's request) the price increase can be typed here too: applied once on save, not kept */
+          ...(i != null && can('money')
+            ? [
+                {
+                  k: 'rise',
+                  l: 'Price Increase (%)',
+                  t: 'number',
+                  min: -50,
+                  max: 100,
+                  dp: 2,
+                  ph: x.rises && x.rises[0] ? 'Last: ' + supLastRise(x) : '',
+                  hint:
+                    'Raises the cost of all ' +
+                    supPriced(x).length +
+                    ' stock lines from this supplier when you save. Leave empty for no change',
+                },
+              ]
+            : []),
           { k: 'credit', l: 'Credit Limit (£)', t: 'number', max: 1e7 },
           { k: 'minOrder', l: 'Minimum Order (£)', t: 'number', max: 1e6 },
           { k: 'carFree', l: 'Free Delivery Over (£)', t: 'number', max: 1e6 },
@@ -516,7 +534,21 @@ export function editSup(i, pre) {
           });
         }
         audit('Supplier edited', o.name, old != o.name ? 'Renamed from ' + old : '');
-        toast('Saved');
+        const pct = +v.rise || 0;
+        if (pct && can('money')) {
+          const n = supPriceApply(x, pct);
+          toast(
+            'Saved. ' +
+              n +
+              ' stock line' +
+              (n == 1 ? '' : 's') +
+              ' ' +
+              (pct > 0 ? 'up' : 'down') +
+              ' ' +
+              Math.abs(pct) +
+              '%'
+          );
+        } else toast('Saved');
       }
     },
     del: i != null ? () => delSup(i) : null,
