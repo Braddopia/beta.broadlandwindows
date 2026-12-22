@@ -475,7 +475,7 @@ export function fileHidden() {
       Object.entries(H)
         .map(
           ([u, t]) =>
-            `<div class="row"><span>${esc(t)}</span><button class="mini pri" ${onClick('fileShow', u)}>Bring back</button></div>`
+            `<div class="row"><span>${esc(t)}</span><button class="mini pri" ${onClick('fileShow', u)}>Bring Back</button></div>`
         )
         .join('') || '<p class="empty">Nothing removed.</p>'
     }`,

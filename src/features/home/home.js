@@ -403,7 +403,7 @@ export function dashDraw() {
       .join('')}</section>`;
   openModal(
     `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>${esc(LAY[DZ.w].t)}</h2><p class="muted">${esc(LAY[DZ.w].d)}</p><div class="dzg">${L('k', 'Number Tiles')}${L('p', 'Panels')}</div>
-   <div class="mact"><button class="btn ghost l" data-act="dashReset">Reset to default</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="dashSave">Save layout</button></div>`,
+   <div class="mact"><button class="btn ghost l" data-act="dashReset">Reset To Default</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="dashSave">Save Layout</button></div>`,
     'md'
   );
 }

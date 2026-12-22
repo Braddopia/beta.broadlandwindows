@@ -624,7 +624,7 @@ export function reportPhotos(id, mode) {
               : ''
         )}</div>`
     )}
-    <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" ${raw(onClick('reportCallGo', id, mode))}>Print report</button></div>`),
+    <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" ${raw(onClick('reportCallGo', id, mode))}>Print Report</button></div>`),
     'md'
   );
 }
