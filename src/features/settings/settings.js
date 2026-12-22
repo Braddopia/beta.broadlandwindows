@@ -42,7 +42,7 @@ export const SET_CO = [
   { k: 'addr', l: 'Business address', w: 'full', max: 200 },
   { k: 'hours', l: 'Opening hours', w: 'full', max: 160, hint: 'For example: Mon to Fri 9am to 5pm, Sat 10am to 2pm' },
   { k: 'tel', l: 'Main phone', t: 'tel', max: 30 },
-  { k: 'web', l: 'Website', max: 120 },
+  { k: 'web', l: 'Website', t: 'url', max: 120 },
   { k: 'em', l: 'Sales email', t: 'email', max: 120 },
   { k: 'em2', l: 'Second email', t: 'email', max: 120 },
   { k: 'vatNo', l: 'VAT number', max: 30 },
@@ -157,12 +157,12 @@ function computerCard() {
     'This Computer',
     html`${row('Light Or Dark', "How the site looks on this screen. Match Device follows this computer's own setting", `<span class="seg"><button class="${pick == 'auto' ? 'on' : ''}" ${onClick('setThR', 'auto')}>Match Device</button><button class="${pick == 'light' ? 'on' : ''}" ${onClick('setThR', 'light')}>Light</button><button class="${pick == 'dark' ? 'on' : ''}" ${onClick('setThR', 'dark')}>Dark</button></span>`)}
     ${row('Page Background And Greeting Box', 'Patterns and colours', '<button class="btn ghost sm" data-act="lookOpen" data-stop="1">Change</button>')}
-    ${row('Fewer Animations', 'Turns off movement and glow effects', `<label class="tsw"><input type="checkbox" ${rm ? 'checked' : ''} ${onEvent('onchange', 'motionSet', 'this.checked')}><span></span></label>`)}
+    ${row('Fewer Animations', 'Turns off movement and glow effects', `<label class="tsw"><input type="checkbox" aria-label="Fewer animations" ${rm ? 'checked' : ''} ${onEvent('onchange', 'motionSet', 'this.checked')}><span></span></label>`)}
     ${row(
       /* (v19.17.6) one drop-down the size of the other buttons, so the row is no taller than the rest */
       'Screen Saver',
       'Starts when this computer is left idle · <button type="button" class="sv-pv" data-act="saverTry">Preview</button>',
-      `<span class="sv-sel" ${onEvent('onchange', 'saverPick', 'event')}>${fieldControl({ k: 'saver', t: 'select', o: SAVER_CHOICES }, String(saverMinutes()), { id: 'saverSel' })}</span>`
+      `<span class="sv-sel" ${onEvent('onchange', 'saverPick', 'event')}>${fieldControl({ k: 'saver', t: 'select', o: SAVER_CHOICES }, String(saverMinutes()), { id: 'saverSel', ariaLabel: 'Screen saver after' })}</span>`
     )}
     ${row(
       'Desktop App',
@@ -232,7 +232,7 @@ function dataCards() {
       )}
       ${row('Backup', 'Everything, with photos, as one file. Keep it safe: it holds customer and staff details.', btn('Download', 'backupDl'))}
       ${row('Restore', 'Load a backup file in place of what is in this browser', fileBtn('Choose File', 'backupLoad'))}
-      ${row('Spreadsheet', 'One list as a CSV file to open in Excel', `<span class="sv-sel">${fieldControl({ k: 'csvKind', t: 'select', o: CSV_KINDS }, 'leads', { id: 'csvKind' })}</span>${btn('Export', 'csvPick')}`)}
+      ${row('Spreadsheet', 'One list as a CSV file to open in Excel', `<span class="sv-sel">${fieldControl({ k: 'csvKind', t: 'select', o: CSV_KINDS }, 'leads', { id: 'csvKind', ariaLabel: 'Which list to export' })}</span>${btn('Export', 'csvPick')}`)}
       ${row('Photo Storage', `${phRefs().length} photos kept in their own store, so years of jobs stay quick`, btn('Tidy Up', 'phTidyGo'))}`
     ),
     card(

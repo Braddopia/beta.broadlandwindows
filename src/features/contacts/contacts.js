@@ -15,7 +15,7 @@ import { can } from '../../domain/permissions.js';
 import { pcNorm } from '../../domain/postcode.js';
 import { supFromContact } from '../suppliers/suppliers.js';
 import { emptyArt } from '../../ui/components/art.js';
-import { MARK } from '../../ui/forms/form.js';
+import { MARK, fieldErr } from '../../ui/forms/form.js';
 import { askYes, closeModal, doneIn, openModal } from '../../ui/modal.js';
 import { hit, render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
@@ -197,7 +197,7 @@ export function editContact(id, draft, after) {
    <div class="cform">
     <section><h3>Who</h3><div class="grid">${fld('type', 'Type', { sel: CT })}${fld('co', 'Company', { max: 80 })}${fld('name', 'Contact Name', { max: 60 })}${fld('role', 'Job Title', { max: 60 })}${fld('cat', 'What They Supply', { sel: ['', ...SUPCAT] })}${fld('acc', 'Our Account Number', { max: 40 })}${fld('trade', 'Trade', { sel: ['', ...TRADES] })}</div></section>
     <section><h3>Phone Numbers And Emails <small>At least one number *</small></h3><div class="cphh" aria-hidden="true"><span>For</span><span>Phone</span><span>Email<span data-rq="email"></span></span></div><div id="cphs" class="cphs">${raw((v.lines || []).map(cphRow).join(''))}</div><p class="hint">One line each for Accounts, Sales and so on.</p></section>
-    <section data-sec="web"><h3>Web</h3><div class="grid">${fld('web', 'Website', { w: 'full', max: 200, ph: 'https://' })}</div></section>
+    <section data-sec="web"><h3>Web</h3><div class="grid">${fld('web', 'Website', { t: 'url', w: 'full', max: 200, ph: 'https://' })}</div></section>
     <section><h3>Address</h3><div class="grid">${fld('addr', 'Address', { w: 'full', max: 200 })}${fld('town', 'Town', { max: 60 })}${fld('pc', 'Postcode', { max: 10 })}</div></section>
     <section><h3>Notes</h3>${fld('notes', 'Notes', { area: 1, w: 'full' })}</section>
    </div>
@@ -253,10 +253,14 @@ export function editContact(id, draft, after) {
     /* the first email is the main one; an Accounts line's email is the accounts email */
     o.email = (o.lines.find((p) => p.e) || {}).e || '';
     o.email2 = (o.lines.find((p) => p.e && p.t == 'Accounts' && p.e != o.email) || {}).e || '';
+    /* a problem with one box is shown next to that box (and as a message at the bottom) */
     const bad = (m, k) => {
-      toast(m);
       const e = k ? $('#c_' + k) : $('#cphs input');
-      e && e.focus();
+      if (k && e) fieldErr(e, m);
+      else {
+        toast(m);
+        e && e.focus();
+      }
       return false;
     };
     const R = cReq(o.type);

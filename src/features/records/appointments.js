@@ -131,7 +131,7 @@ export const apptBtns = (i) =>
 export const apptTab = (W) => `<div class="rcols"><section class="rg"><h4>Next Visit</h4>${APPTF()
   .map((f) => rfH(f, W.v))
   .join('')}${apptBtns(-1)}</section>
-  <section class="rg"><h4>Other Visits And Calls</h4><div class="radd"><select id="ra_ty">${ATYPES.map((x) => `<option>${x}</option>`).join('')}</select><input id="ra_d" type="date"><input id="ra_tm" type="time"><select id="ra_w">${staffNames()
+  <section class="rg"><h4>Other Visits And Calls</h4><div class="radd"><select id="ra_ty" aria-label="Visit type">${ATYPES.map((x) => `<option>${x}</option>`).join('')}</select><input id="ra_d" type="date" aria-label="Visit date"><input id="ra_tm" type="time" aria-label="Visit time"><select id="ra_w" aria-label="With">${staffNames()
     .filter(Boolean)
     .map((x) => `<option>${esc(x)}</option>`)
     .join(
