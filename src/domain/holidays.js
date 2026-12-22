@@ -51,15 +51,22 @@ export const svcExtra = (s) => Math.min(3, Math.floor(svcYears(s) / 5));
 /* +1 day at 5, 10 and 15 years, 3 max */
 export const allowTot = (s) => (+s.allow || 0) + svcExtra(s) + (+s.pension || 0) + (+s.carry || 0);
 export function absCode(s, k) {
+  return codeOn(s, k, null, null);
+}
+/* (optimisation) mine: this person's bookings that are not rejected, and shut: the shutdown days of k's year, when the
+   caller has already worked them out (a whole year of days at once); null to look them up here */
+function codeOn(s, k, mine, shut) {
   const m = (state.abs[s.id] || {})[k];
   if (m !== undefined) return m;
   if (!isWk(k)) return '';
   if (BH[k]) return 'B';
-  const on = state.hols.filter((h) => h.sid == s.id && h.status != 'Rejected' && h.from <= k && h.to >= k),
+  const on = (mine || state.hols).filter(
+      (h) => (mine || (h.sid == s.id && h.status != 'Rejected')) && h.from <= k && h.to >= k
+    ),
     h = on.find((x) => !x.half) || on[0];
   /* unpaid leave does not use the allowance: it shows as U (voluntary unpaid). A half day is H1 (morning) or H2
      (afternoon); both halves of the same day booked and approved make a whole day, H. */
-  if (!h) return shutDays(+k.slice(0, 4)).includes(k) ? 'H' : '';
+  if (!h) return (shut || shutDays(+k.slice(0, 4))).includes(k) ? 'H' : '';
   if (h.status != 'Approved') return 'P';
   if (h.paid === false) return 'U';
   if (!h.half) return 'H';
@@ -68,9 +75,11 @@ export function absCode(s, k) {
 }
 export function yearCounts(s, y) {
   const c = {},
-    d = new Date(y, 0, 1);
+    d = new Date(y, 0, 1),
+    mine = state.hols.filter((h) => h.sid == s.id && h.status != 'Rejected'),
+    shut = shutDays(y);
   while (d.getFullYear() == y) {
-    const x = absCode(s, iso(d));
+    const x = codeOn(s, iso(d), mine, shut);
     if (x && HC[x]) c[x] = (c[x] || 0) + 1;
     d.setDate(d.getDate() + 1);
   }

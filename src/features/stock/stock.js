@@ -143,7 +143,10 @@ export function invSearch(v) {
   const t = SAFE.text(v, 80);
   uiState.inv.q = t && /\s$/.test(String(v)) && t.length < 80 ? t + ' ' : t;
   uiState.inv.page = 1;
-  render(true);
+  /* (optimisation) the list is redrawn once typing pauses, as the top search does, not on every key: on a phone each
+     redraw of a long list took longer than the gap between two keys. Enter still finds the match straight away. */
+  clearTimeout(invSearch.t);
+  invSearch.t = setTimeout(() => render(true), 120);
 }
 /* Enter in the Inventory search box opens the exact match */
 export function invSearchKey(e) {

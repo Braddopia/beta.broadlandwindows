@@ -2,7 +2,7 @@
 import { test, mock, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { replaceState } from '../../src/data/state.js';
-import { absCode, bookedDays, holClash, holLen } from '../../src/domain/holidays.js';
+import { HC, absCode, bookedDays, holClash, holLen, yearCounts } from '../../src/domain/holidays.js';
 
 beforeEach(() => mock.timers.enable({ apis: ['Date'], now: new Date('2026-11-18T10:00:00') }));
 afterEach(() => mock.timers.reset());
@@ -55,4 +55,26 @@ test('how long a booking is, in words', () => {
   assert.equal(holLen({ days: 2 }), '2 days');
   assert.equal(holLen({ days: 1 }), '1 day');
   assert.equal(holLen({ days: 0.5, half: 'pm' }), 'Half day (afternoon)');
+});
+test('a whole year counted at once gives the same codes as asking day by day', () => {
+  const O = { id: 'U2', name: 'Other Person' };
+  const hols = [
+    H({ from: '2026-03-02', to: '2026-03-06', days: 5 }),
+    H({ from: '2026-04-14', to: '2026-04-14', days: 0.5, half: 'am' }),
+    H({ from: '2026-04-14', to: '2026-04-14', days: 0.5, half: 'pm', status: 'Pending' }),
+    H({ from: '2026-05-11', to: '2026-05-12', days: 2, paid: false }),
+    H({ from: '2026-06-01', to: '2026-06-05', days: 5, status: 'Rejected' }),
+    H({ from: '2026-07-01', to: '2026-07-03', days: 3, sid: 'U2' }),
+  ];
+  replaceState({ staff: [S, O], hols, abs: { U1: { '2026-08-03': 'S' } }, shut: {}, contracts: [] });
+  for (const P of [S, O]) {
+    const byDay = {};
+    for (let d = new Date(2026, 0, 1); d.getFullYear() == 2026; d.setDate(d.getDate() + 1)) {
+      const k =
+        d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const c = absCode(P, k);
+      if (c && HC[c]) byDay[c] = (byDay[c] || 0) + 1;
+    }
+    assert.deepEqual(yearCounts(P, 2026), byDay);
+  }
 });
