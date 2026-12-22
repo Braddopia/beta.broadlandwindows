@@ -1,7 +1,7 @@
 /* features/auth/session: The current account type, switching account and the idle sign-out. */
 import { IDLE_MIN, ROLES } from '../../config/roles.js';
 import { ROLE, setRoleValue } from '../../data/session.js';
-import { can, canSee } from '../../domain/permissions.js';
+import { can, canSee, isRole } from '../../domain/permissions.js';
 import { onClick, onEvent } from '../../core/actions.js';
 import { $, esc } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
@@ -33,7 +33,7 @@ export function swRole() {
   );
 }
 export function pickRole(k) {
-  if (!ROLES[k]) return;
+  if (!isRole(k)) return;
   if (k == 'staff' || k == ROLE) {
     closeModal();
     setRole(k);
@@ -49,6 +49,7 @@ export function pickRole(k) {
   }, 50);
 }
 export function setRole(r) {
+  if (!isRole(r)) return;
   setRoleValue(r);
   try {
     sessionStorage.setItem('bb_role', r);
@@ -60,6 +61,10 @@ export function setRole(r) {
   render();
   toast('Signed in as ' + ROLES[r].n);
 }
+/** the Leave Admin Mode button: back to the Standard account */
+export function leaveAdmin() {
+  setRole('staff');
+}
 /* ---- idle timeout: privileged accounts drop back to Standard user ---- */
 export let lastAct = Date.now();
 /* start-up step (run once by main.js) */
@@ -67,7 +72,7 @@ export function restoreRole() {
   try {
     const r = sessionStorage.getItem('bb_role'),
       at = +sessionStorage.getItem('bb_role_at') || 0;
-    if (ROLES[r] && (r == 'staff' || Date.now() - at < IDLE_MIN * 6e4)) setRoleValue(r);
+    if (isRole(r) && (r == 'staff' || Date.now() - at < IDLE_MIN * 6e4)) setRoleValue(r);
   } catch (e) {}
 }
 /* start-up step (run once by main.js) */
@@ -77,7 +82,8 @@ export function watchForIdle() {
       t,
       () => {
         lastAct = Date.now();
-        if (ROLE != 'staff') {
+        /* a signed-in person's last use is kept too, so a reload after a long idle asks them to sign in again */
+        if (ROLE != 'staff' || window.SSO) {
           try {
             sessionStorage.setItem('bb_role_at', Date.now());
           } catch (e) {}

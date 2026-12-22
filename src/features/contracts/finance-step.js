@@ -188,6 +188,7 @@ export function recPayDel(i) {
   askIn('Remove this payment?', money(p.amt) + ' from ' + fd(p.date) + '.', 'Remove', () => recPayGo(i), true);
 }
 export function recPayGo(i) {
+  if (!need('money', 'Removing payments')) return;
   const p = (recordWin.v.pay || [])[i];
   if (!p || !finKeep()) return;
   recordWin.v.pay.splice(i, 1);

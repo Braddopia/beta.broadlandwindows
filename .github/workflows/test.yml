@@ -1,12 +1,16 @@
 name: Tests
 on: [push, pull_request]
+# the tests only read the code: the token they get cannot push or change anything
+permissions:
+  contents: read
 jobs:
   e2e:
     # a fixed machine version: ubuntu-latest is moving to a new Ubuntu release
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with: { node-version: 22 }
       - run: npm ci
       # the browser itself, then the system packages it likes to have. The package servers are sometimes

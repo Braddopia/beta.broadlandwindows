@@ -62,7 +62,7 @@ export function vAdmin() {
   const auditRow = (e) =>
     html`<tr><td>${new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>${e.by}</td><td class="c-sm">${(ROLES[e.role] || {}).n || e.role}</td><td><b>${e.a}</b></td><td>${e.t}${e.d ? html` <span class="muted">${e.d}</span>` : ''}</td></tr>`;
   const secure = window.isSecureContext;
-  return String(html`<div class="head"><h1>Admin Console</h1><div class="tools"><button class="btn ghost" ${raw(onClick('setRole', 'staff'))}>Leave Admin Mode</button><button class="btn" ${raw(onClick('go', 'finance'))}>Open Finance</button></div></div>
+  return String(html`<div class="head"><h1>Admin Console</h1><div class="tools"><button class="btn ghost" data-act="leaveAdmin">Leave Admin Mode</button><button class="btn" ${raw(onClick('go', 'finance'))}>Open Finance</button></div></div>
   <div class="kpis">${kpis.map((k) => html`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b></div>`)}</div>
   <div class="two">
    <div class="panel"><h2>Stock Requests To Approve</h2>${reqs.length ? reqs.map(reqRow) : empty('No requests waiting.')}</div>

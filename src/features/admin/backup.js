@@ -12,18 +12,17 @@ import { askIn } from '../../ui/modal.js';
 import { toast } from '../../ui/toast.js';
 import { parseJson, safeKey } from '../../core/safe-json.js';
 
+/* the backup leaves out the PIN hashes (state.sec): a restore never takes PINs from a file, and a copied
+   backup then gives nothing to guess PINs against */
 export function backupDl() {
   if (!need('manage', 'Backups')) return;
   audit('Backup downloaded', 'All data', '');
   store();
   toast('Getting the backup ready');
   phLoad(phRefs()).then(() => {
-    download(
-      'broadland-crm-backup-' + today() + '.json',
-      new Blob([JSON.stringify(state, (k, v) => (typeof v == 'string' && phIsRef(v) ? PHC.get(v.slice(3)) || v : v))], {
-        type: 'application/json',
-      })
-    );
+    const copy = { ...state, sec: undefined },
+      json = JSON.stringify(copy, (k, v) => (typeof v == 'string' && phIsRef(v) ? PHC.get(v.slice(3)) || v : v));
+    download('broadland-crm-backup-' + today() + '.json', new Blob([json], { type: 'application/json' }));
     toast('Backup downloaded. Keep it somewhere safe: it contains customer and staff details.');
   });
 }
@@ -79,6 +78,7 @@ export function backupApply(n) {
     } catch (e) {}
     /* a backup never brings its own PINs */
     n.sec = state.sec;
+    n.auth = state.auth; /* nor its own sign-in list: who may sign in, and as what, stays as set here */
     try {
       const j = JSON.stringify(n);
       /* (v19.18.32) saves still on their way land first, then no more from this window: none can overwrite the backup */

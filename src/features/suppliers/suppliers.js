@@ -22,6 +22,7 @@ import {
   qtyText,
 } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
+import { need as needPerm } from '../auth/session.js';
 import { conPhones, editContact } from '../contacts/contacts.js';
 import { emptyArt } from '../../ui/components/art.js';
 import { dTag, ordTag, reqTag } from '../../ui/components/tags.js';
@@ -549,7 +550,7 @@ export function editSup(i, pre) {
         } else toast('Saved');
       }
     },
-    del: i != null ? () => delSup(i) : null,
+    del: i != null && can('manage') ? () => delSup(i) : null,
   });
 }
 /* ---- (v19.18.94, the owner's request) a supplier's price increase: one % raises the cost of every stock line that
@@ -635,6 +636,7 @@ export const supLastRise = (x) => {
   return r ? (r.pct > 0 ? '+' : '') + r.pct + '% on ' + fd(r.at) : '';
 };
 export function delSup(i) {
+  if (!needPerm('manage', 'Deleting suppliers')) return;
   const x = state.suppliers[i];
   if (!x) return;
   askYes(
