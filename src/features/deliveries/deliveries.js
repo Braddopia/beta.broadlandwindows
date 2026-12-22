@@ -2,6 +2,7 @@
 import { onClick, rowClick } from '../../core/actions.js';
 import { addDays, fd, today } from '../../core/dates.js';
 import { $, $$, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { csvDownload } from '../../ui/download.js';
 import { shortId } from '../../core/ids.js';
 import { audit } from '../../data/audit.js';
@@ -46,47 +47,49 @@ export function vDeliveries() {
       (i.total && i.total != i.n ? '. Page says ' + i.total + ' jobs but ' + i.n + ' were read' : '')
     : 'Snapshot. Live sync is blocked by the browser, use the relay file or paste.';
   const ch = (k, v, t) =>
-    `<button class="chip ${F[k] == v ? 'on' : ''}" ${onClick('setUI', 'del.' + k, v)}>${esc(t)}</button>`;
+    html`<button class="chip ${F[k] == v ? 'on' : ''}" ${raw(onClick('setUI', 'del.' + k, v))}>${t}</button>`;
+  const acts = (x, del) =>
+    html`${x.status != 'Received' ? html`<button class="mini pri" ${raw(onClick('recvD', x.id))}>Received</button>` : ''}<button class="mini" ${raw(onClick('editDel', x.id))}>Edit</button>${del ? html`<button class="mini del" ${raw(onClick('delDel', x.id))}>Delete</button>` : ''}`;
   const card = (x) =>
-    `<div class="dcard clk-r" ${rowClick('editDel', x.id)}><div class="dtop"><span class="dsup"><i style="background:${supCol(x.supplier)}"></i>${esc(x.supplier)}</span>${dTag(x)}</div><b>${esc(x.items)}</b><div class="muted">${esc(x.contract || 'No Job Ref')}</div>${x.stage ? `<div class="dst">${esc(x.stage)}${msDots(x)}</div>` : ''}<div class="dact">${x.status != 'Received' ? `<button class="mini pri" ${onClick('recvD', x.id)}>Received</button>` : ''}<button class="mini" ${onClick('editDel', x.id)}>Edit</button></div></div>`;
-  const LN = DWIN;
-  const board =
-    LN.map(([k, t, cl]) => {
-      const L = list.filter((x) => lane(x) == k);
-      return L.length || ((k == 'od' || k == 'td') && F.f != 'rec')
-        ? `<div class="dlane"><h2><span>${t}</span><span class="tag ${cl}">${L.length}</span></h2>${
-            L.slice(0, k == 'rec' ? 8 : 99)
-              .map(card)
-              .join('') || '<p class="empty">Nothing here.</p>'
-          }</div>`
-        : '';
-    }).join('') || emptyArt('van', 'No deliveries match.');
-  const table = `<div class="tw"><table class="dtb"><thead><tr><th>Due</th><th>Supplier</th><th>Description</th><th class="c-sm">Job Or Ref</th><th class="c-md">Stage</th><th>Status</th><th class="ac"></th></tr></thead><tbody>${
-    DWIN.map(([k, t2, cl]) => {
-      const G = list.filter((x) => lane(x) == k);
-      return G.length
-        ? `<tr class="dgrp"><td colspan="7"><b>${t2}</b> <span class="tag ${cl}">${G.length}</span></td></tr>` +
-            G.map(
-              (x) =>
-                `<tr class="clk-r" ${rowClick('editDel', x.id)}><td>${fd(x.due)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.items)}</td><td class="c-sm">${esc(x.contract || '-')}</td><td class="c-md">${esc(x.stage || '-')}${msDots(x)}</td><td>${dTag(x)}</td><td class="ac"><div class="acts r">${x.status != 'Received' ? `<button class="mini pri" ${onClick('recvD', x.id)}>Received</button>` : ''}<button class="mini" ${onClick('editDel', x.id)}>Edit</button><button class="mini del" ${onClick('delDel', x.id)}>Delete</button></div></td></tr>`
-            ).join('')
-        : '';
-    }).join('') || '<tr><td colspan="7" class="empty">No deliveries match.</td></tr>'
-  }</tbody></table></div>`;
-  return `<div class="head"><div><h1>Deliveries</h1><span class="muted">${n('od') + n('td') + n('wk') + n('mo') + n('lt')} outstanding from ${sn.length} suppliers</span></div><div class="tools"><div class="seg2"><button class="${F.v == 'cal' ? 'on' : ''}" ${onClick('setUI', 'del.v', 'cal')}>Calendar</button><button class="${F.v == 'list' ? 'on' : ''}" ${onClick('setUI', 'del.v', 'list')}>List</button><button class="${F.v == 'board' ? 'on' : ''}" ${onClick('setUI', 'del.v', 'board')}>Board</button></div><span class="vs"></span><button class="btn sm" data-act="editDel">New Delivery</button><button class="mini" data-act="syncHM">Sync Hallmark</button><button class="mini" data-act="expDel">Export CSV</button><button class="mini" data-act="delReports">Reports</button></div></div>
-  <div class="kpis">${[
+    html`<div class="dcard clk-r" ${raw(rowClick('editDel', x.id))}><div class="dtop"><span class="dsup"><i style="background:${supCol(x.supplier)}"></i>${x.supplier}</span>${raw(dTag(x))}</div><b>${x.items}</b><div class="muted">${x.contract || 'No Job Ref'}</div>${x.stage ? html`<div class="dst">${x.stage}${raw(msDots(x))}</div>` : ''}<div class="dact">${acts(x)}</div></div>`;
+  const lanes = DWIN.map(([k, t, cl]) => {
+    const L = list.filter((x) => lane(x) == k);
+    return L.length || ((k == 'od' || k == 'td') && F.f != 'rec')
+      ? html`<div class="dlane"><h2><span>${t}</span><span class="tag ${cl}">${L.length}</span></h2>${L.length ? L.slice(0, k == 'rec' ? 8 : 99).map(card) : raw('<p class="empty">Nothing here.</p>')}</div>`
+      : '';
+  }).filter(Boolean);
+  const board = lanes.length ? lanes : raw(emptyArt('van', 'No deliveries match.'));
+  const groups = DWIN.map(([k, t2, cl]) => {
+    const G = list.filter((x) => lane(x) == k);
+    return G.length
+      ? html`<tr class="dgrp"><td colspan="7"><b>${t2}</b> <span class="tag ${cl}">${G.length}</span></td></tr>${G.map(
+          (x) =>
+            html`<tr class="clk-r" ${raw(rowClick('editDel', x.id))}><td>${fd(x.due)}</td><td><b>${x.supplier}</b></td><td>${x.items}</td><td class="c-sm">${x.contract || '-'}</td><td class="c-md">${x.stage || '-'}${raw(msDots(x))}</td><td>${raw(dTag(x))}</td><td class="ac"><div class="acts r">${acts(x, 1)}</div></td></tr>`
+        )}`
+      : '';
+  }).filter(Boolean);
+  const table = html`<div class="tw"><table class="dtb"><thead><tr><th>Due</th><th>Supplier</th><th>Description</th><th class="c-sm">Job Or Ref</th><th class="c-md">Stage</th><th>Status</th><th class="ac"></th></tr></thead><tbody>${groups.length ? groups : raw('<tr><td colspan="7" class="empty">No deliveries match.</td></tr>')}</tbody></table></div>`;
+  const seg = (v, t) =>
+    html`<button class="${F.v == v ? 'on' : ''}" ${raw(onClick('setUI', 'del.v', v))}>${t}</button>`;
+  const K = [
     ['Overdue', n('od'), n('od') ? 'bad' : ''],
     ['Due Today', n('td'), n('td') ? 'warn' : ''],
     ['This Week', n('wk'), ''],
     ['This Month', n('mo'), ''],
     ['Later', n('lt'), ''],
     ['In Transit', all.filter((x) => dAuto(x) == 'In transit').length, ''],
-  ]
-    .map((k) => `<div class="kpi ${k[2]}"><small>${k[0]}</small><b>${k[1]}</b></div>`)
-    .join('')}</div>
-  ${/* (v19.18.4, the owner's choice) the Hallmark Feed bar shows in the List view only, so the calendar fits on one screen; Sync Hallmark stays in the toolbar */ ''}${F.v == 'list' ? `<div class="panel" style="margin-bottom:.9rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center"><span><b>Hallmark Feed</b> <span class="muted">${H.length} jobs. ${esc(msg)}</span></span><span class="acts"><span class="tag">Not Started ${c('Not Started')}</span><span class="tag">In Factory ${c('In Factory')}</span><span class="tag">QC Done ${c('QC Done')}</span><span class="tag g">Delivered ${c('Delivered')}</span><button class="mini" data-act="syncHM">Sync Now</button></span></div>` : ''}
-  <div class="sg2">${ch('f', 'out', 'Outstanding')}${ch('f', 'rec', 'Received')}${ch('f', 'all', 'All')}<span class="vs"></span>${ch('s', 'all', 'All Suppliers')}${sn.map((x) => ch('s', x, x)).join('')}</div>
-  ${F.v == 'cal' ? delCal(list) : F.v == 'list' ? table : `<div class="dlanes">${board}</div>`}`;
+  ];
+  /* (v19.18.4, the owner's choice) the Hallmark Feed bar shows in the List view only, so the calendar fits on one
+     screen; Sync Hallmark stays in the toolbar */
+  const feed =
+    F.v == 'list'
+      ? html`<div class="panel" style="margin-bottom:.9rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center"><span><b>Hallmark Feed</b> <span class="muted">${H.length} jobs. ${msg}</span></span><span class="acts"><span class="tag">Not Started ${c('Not Started')}</span><span class="tag">In Factory ${c('In Factory')}</span><span class="tag">QC Done ${c('QC Done')}</span><span class="tag g">Delivered ${c('Delivered')}</span><button class="mini" data-act="syncHM">Sync Now</button></span></div>`
+      : '';
+  return String(html`<div class="head"><div><h1>Deliveries</h1><span class="muted">${n('od') + n('td') + n('wk') + n('mo') + n('lt')} outstanding from ${sn.length} suppliers</span></div><div class="tools"><div class="seg2">${seg('cal', 'Calendar')}${seg('list', 'List')}${seg('board', 'Board')}</div><span class="vs"></span><button class="btn sm" data-act="editDel">New Delivery</button><button class="mini" data-act="syncHM">Sync Hallmark</button><button class="mini" data-act="expDel">Export CSV</button><button class="mini" data-act="delReports">Reports</button></div></div>
+  <div class="kpis">${K.map((k) => html`<div class="kpi ${k[2]}"><small>${k[0]}</small><b>${k[1]}</b></div>`)}</div>
+  ${feed}
+  <div class="sg2">${ch('f', 'out', 'Outstanding')}${ch('f', 'rec', 'Received')}${ch('f', 'all', 'All')}<span class="vs"></span>${ch('s', 'all', 'All Suppliers')}${sn.map((x) => ch('s', x, x))}</div>
+  ${F.v == 'cal' ? raw(delCal(list)) : F.v == 'list' ? table : html`<div class="dlanes">${board}</div>`}`);
 }
 /* ---- v19.17 the Deliveries calendar (the page opens on it): a Monday-to-Sunday month with each delivery as a chip on
    its due day, coloured by where it stands (overdue red, due today amber, in transit and due blue, received green).
@@ -113,21 +116,20 @@ export function delCal(list) {
   /* only as many weeks as the month needs */
   const weeks = days.slice(35).some((d) => d.getMonth() == month) ? 6 : 5;
   const chip = (x) =>
-    `<button type="button" class="dcal-c ${DCOL[dAuto(x)] || 'du'} ${dToSort(x) ? 'sort' : ''}" title="${esc(x.supplier + ': ' + x.items + ' · ' + dAuto(x) + (dToSort(x) ? ' · To Sort Out' : ''))}" ${onClick('editDel', x.id)}><i style="background:${supCol(x.supplier)}"></i><b>${esc(x.supplier)}</b><span>${esc(x.items)}</span></button>`;
+    html`<button type="button" class="dcal-c ${DCOL[dAuto(x)] || 'du'} ${dToSort(x) ? 'sort' : ''}" title="${x.supplier + ': ' + x.items + ' · ' + dAuto(x) + (dToSort(x) ? ' · To Sort Out' : '')}" ${raw(onClick('editDel', x.id))}><i style="background:${supCol(x.supplier)}"></i><b>${x.supplier}</b><span>${x.items}</span></button>`;
   const cell = (d) => {
     const k = iso(d),
       L = byDay[k] || [],
       out = d.getMonth() != month,
       we = d.getDay() == 0 || d.getDay() == 6;
-    return `<div class="dcal-d ${out ? 'out' : ''} ${we ? 'we' : ''} ${k == td ? 'td' : ''}" ${onClick('editDel', '', '', '', k)} title="New delivery due ${esc(fd(k))}"><span class="dcal-n">${d.getDate()}</span>${L.slice(0, 4).map(chip).join('')}${L.length > 4 ? `<span class="dcal-more">+${L.length - 4} more</span>` : ''}</div>`;
+    return html`<div class="dcal-d ${out ? 'out' : ''} ${we ? 'we' : ''} ${k == td ? 'td' : ''}" ${raw(onClick('editDel', '', '', '', k))} title="New delivery due ${fd(k)}"><span class="dcal-n">${d.getDate()}</span>${L.slice(0, 4).map(chip)}${L.length > 4 ? html`<span class="dcal-more">+${L.length - 4} more</span>` : ''}</div>`;
   };
-  const nodate = list.filter((x) => !x.due);
-  return `<div class="panel dcal"><div class="dcal-h"><div class="dcal-nav"><button class="btn ghost sm" aria-label="Previous month" ${onClick('setUI', 'del.m', (+F.m || 0) - 1)}>&lsaquo;</button><button class="btn ghost sm" ${onClick('setUI', 'del.m', 0)}>Today</button><button class="btn ghost sm" aria-label="Next month" ${onClick('setUI', 'del.m', (+F.m || 0) + 1)}>&rsaquo;</button></div><h2>${esc(base.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }))}</h2><div class="dcal-key"><span class="od">Overdue</span><span class="td">Due today</span><span class="tr">In transit</span><span class="du">Due</span><span class="rc">Received</span></div></div><div class="dcal-g" style="--wk:${weeks}">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => `<div class="dcal-w">${w}</div>`).join('')}${days
-    .slice(0, weeks * 7)
-    .map(cell)
-    .join(
-      ''
-    )}</div>${nodate.length ? `<div class="dcal-nd"><b>No due date yet</b>${nodate.map(chip).join('')}</div>` : ''}</div>`;
+  const nodate = list.filter((x) => !x.due),
+    nav = (step, label, text) =>
+      html`<button class="btn ghost sm" ${label ? raw(`aria-label="${label}"`) : ''} ${raw(onClick('setUI', 'del.m', step))}>${raw(text)}</button>`;
+  return String(
+    html`<div class="panel dcal"><div class="dcal-h"><div class="dcal-nav">${nav((+F.m || 0) - 1, 'Previous month', '&lsaquo;')}${nav(0, '', 'Today')}${nav((+F.m || 0) + 1, 'Next month', '&rsaquo;')}</div><h2>${base.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2><div class="dcal-key"><span class="od">Overdue</span><span class="td">Due today</span><span class="tr">In transit</span><span class="du">Due</span><span class="rc">Received</span></div></div><div class="dcal-g" style="--wk:${weeks}">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((w) => html`<div class="dcal-w">${w}</div>`)}${days.slice(0, weeks * 7).map(cell)}</div>${nodate.length ? html`<div class="dcal-nd"><b>No due date yet</b>${nodate.map(chip)}</div>` : ''}</div>`
+  );
 }
 /* start-up step (run once by main.js): the month fits again when the window changes size */
 export function watchDelCalSize() {
