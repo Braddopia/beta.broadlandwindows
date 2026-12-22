@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-106 (latest)
+## Added in v19.18.63-107 (latest)
 
+- v19.18.107: `closeModal()` blurs whatever kept the focus on a full close (also a box inside the closed window) unless it hands the focus back to the keyboard opener; the stacked/parked restore paths return before this.
 - v19.18.106: the owner's choice: delDel, delSup, ordImport, ordGo and ordClear are open to every account again (bugDel and recPayGo keep their checks). The item window's figure under the photos is Stock Value for everyone (was Our Cost Each for staff).
 - v19.18.105: eight parallel clean-up passes merged. Front end (html`` moves, Title Case, empty states, dead code incl. optimiser saved lists); CSS (unused rules and 692 overridden declarations removed, map z-index under pop-ups, reduced motion runs once, dark print uses light colours); fields-and-links sweep test (`tests/e2e/fields-and-links.spec.js`, `fieldControl` `ariaLabel`, url inputs); security (`core/safe-json.js` parseJson drops __proto__/constructor, CSP lists exact scripts, `NOT_BUTTONS` in main.js keeps setRole/setRoleValue/ssoAccept off buttons, `leaveAdmin`, `ssoRole()` re-checks on reload, `isRole()`, need(money/manage) on recPayGo, delDel, delSup, bugDel, Smart Orders import/clear, backups drop `sec` and restore keeps `auth`, CI actions pinned with read-only tokens); optimisation (store() joins a waiting save, tail check skips re-parse, site index built in idle time, yearCounts once per year, faster SHA-256, 120ms search debounce).
 - v19.18.104: Remove/Request/Add on an existing product: picking it (Stock ID or item code) loads its saved photos (`pickPhotos` in item-window.js), replacing the last pick's and clearing when the pick is cleared; upload buttons stay hidden.

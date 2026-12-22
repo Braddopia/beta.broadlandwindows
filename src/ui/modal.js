@@ -243,7 +243,8 @@ export function closeModal() {
   if (back && a === back) return;
   if (back && back.isConnected && back.offsetParent !== null && (!a || a === document.body || a.closest('#modal')))
     back.focus({ preventScroll: true });
-  else if (a && a !== document.body && !a.closest('#modal')) a.blur();
+  /* otherwise nothing keeps the focus, also not a box inside the window that has just closed */
+  else if (a && a !== document.body) a.blur();
 }
 /* start-up step (run once by main.js) */
 export function listenForBackdropClicks() {
