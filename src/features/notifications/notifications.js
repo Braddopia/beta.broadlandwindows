@@ -5,6 +5,7 @@ import { $ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
+import * as repos from '../../data/repository.js';
 import { dToSort } from '../../domain/deliveries.js';
 import { byUid, colTxt, hasLoc, isLow, isMove, products, stockText } from '../../domain/stock.js';
 import { can } from '../../domain/permissions.js';
@@ -22,7 +23,7 @@ import { uiState } from '../../ui/ui-state.js';
 /* ==========================================================================
    14 · Notification centre: stock requests, alerts, stock in/out, mentions
    ========================================================================== */
-export const NCTABS_ALL = ['All', 'Requests', 'Stock In/Out', 'Alerts'],
+const NCTABS_ALL = ['All', 'Requests', 'Stock In/Out', 'Alerts'],
   NCTABS_STD = ['All', 'My Requests', 'Alerts'];
 export const ncTabs = () => (can('money') ? NCTABS_ALL : NCTABS_STD);
 export let ncAlerts = [];
@@ -198,7 +199,7 @@ export function ncDraw() {
     .map((t) => `<button class="chip ${T == t ? 'on' : ''}" ${onClick('ncTab', t)}>${t}</button>`)
     .join(
       ''
-    )}</div><div class="nc-t"><button class="mini" ${onClick('ncAct', 'readall')}>Mark all read</button><button class="mini" ${onClick('ncAct', 'clrall')}>Clear all</button><button class="mini pri" data-act="ncGoMessages">Messages</button></div><div class="nc-b">${iv ? sec('Group Invites (' + d.inv.length + ')', iv) : ''}${show('Requests') ? sec((can('money') ? 'Stock Requests' : 'My Stock Requests') + ' (' + d.req.length + ')', rq) : ''}${show('Alerts') ? sec('Alerts (' + d.alr.length + ')', al) : ''}${can('money') && show('Stock In/Out') ? sec('Stock In And Out', mv) : ''}</div>`;
+    )}</div><div class="nc-t"><button class="mini" ${onClick('ncAct', 'readall')}>Mark All Read</button><button class="mini" ${onClick('ncAct', 'clrall')}>Clear All</button><button class="mini pri" data-act="ncGoMessages">Messages</button></div><div class="nc-b">${iv ? sec('Group Invites (' + d.inv.length + ')', iv) : ''}${show('Requests') ? sec((can('money') ? 'Stock Requests' : 'My Stock Requests') + ' (' + d.req.length + ')', rq) : ''}${show('Alerts') ? sec('Alerts (' + d.alr.length + ')', al) : ''}${can('money') && show('Stock In/Out') ? sec('Stock In And Out', mv) : ''}</div>`;
 }
 export function ncTab(t) {
   uiState.nc.t = t;
@@ -250,7 +251,7 @@ export function ncAct(a, x) {
   } else if (a == 'read') {
     const n = state.notes.find((n) => n.id == x);
     if (n) n.read = true;
-  } else if (a == 'del') state.notes = state.notes.filter((n) => n.id != x);
+  } else if (a == 'del') repos.messages.remove((n) => n.id == x);
   else if (a == 'readall') {
     /* everything on the tab being looked at (or everything, on All) is marked read: the rows stay, dimmed,
        and stop counting on the bell */
@@ -284,7 +285,7 @@ export function ncAct(a, x) {
           }
         } else if (q.key) state.dis[q.key] = q.stock;
       });
-    if (all || T == 'Mentions') state.notes = state.notes.filter((n) => n.to != USER);
+    if (all || T == 'Mentions') repos.messages.remove((n) => n.to == USER);
     if (all || T == 'Stock In/Out') d.mov.forEach((m) => (state.seen[m.r.uid] = 1));
   }
   /* keep the seen-list from growing forever */

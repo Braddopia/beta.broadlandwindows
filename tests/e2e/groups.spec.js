@@ -17,7 +17,7 @@ test('start a group, add people, run it, and delete it', async ({ app }) => {
   await expect(app.page.locator('.grp-card')).toContainText('Invite only');
   await expect(app.page.locator('.grp-m', { hasText: me })).toContainText('Owner');
   // add two people from the Add People list
-  await app.page.click('.grp-tools button:text-is("Add people")');
+  await app.page.click('.grp-tools button:text-is("Add People")');
   await app.page.locator('.grp-ar', { hasText: 'Fitter A' }).locator('button').click();
   await app.page.locator('.grp-ar', { hasText: 'Fitter B' }).locator('button').click();
   await app.call('closeModal');

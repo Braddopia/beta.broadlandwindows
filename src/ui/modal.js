@@ -36,6 +36,29 @@ function setAside(b) {
   REC_STASH = true;
   b.replaceChildren();
 }
+/* what had the keyboard's focus when a window opened over the page, to hand it back on close */
+let OPENER = null;
+function keyboardFocus() {
+  const a = document.activeElement;
+  try {
+    return a && a !== document.body && !a.closest('#modal') && a.matches(':focus-visible') ? a : null;
+  } catch (e) {
+    return null;
+  }
+}
+/* the page may have been drawn again while the window was open (a save): find the same button in the new page */
+function openerNow() {
+  const o = OPENER;
+  if (!o || o.isConnected) return o;
+  const act = o.getAttribute('data-act');
+  if (!act) return null;
+  const args = o.getAttribute('data-args');
+  return (
+    [...document.querySelectorAll('[data-act]')].find(
+      (e) => e.getAttribute('data-act') == act && e.getAttribute('data-args') == args && !e.closest('#modal')
+    ) || null
+  );
+}
 export function openModal(h, size) {
   const b = $('#mbox'),
     isRec = /^\s*<div class="rw[ "]/.test(h),
@@ -49,12 +72,16 @@ export function openModal(h, size) {
       isAsk = /^\s*<div class="ask">/.test(h);
     if (!isRec && (curRec || (curItem && !newItem && !isAsk))) setAside(b);
   }
+  /* a keyboard user (the button showed its focus ring) gets the focus back on that button when the window closes */
+  if (!open) OPENER = keyboardFocus();
   b.className = 'mb ' + (size || 'md');
   /* one standard width unless a window needs another */ b.innerHTML = h;
   $('#modal').classList.add('open');
   b.scrollTop = 0;
   if (size != 'full')
     setTimeout(() => {
+      /* closed again before this ran (Esc straight away): never put the cursor in a window that has gone */
+      if (!$('#modal').classList.contains('open')) return;
       /* (v19.18.70, the owner's report) the first box that can be seen: a hidden photo upload box was picked, so
          typing straight away went to the page behind */
       const f = [
@@ -209,8 +236,12 @@ export function closeModal() {
   }
   $('#modal').classList.remove('open');
   syncIfPending();
-  const a = document.activeElement;
-  if (a && a !== document.body && !a.closest('#modal')) a.blur();
+  const a = document.activeElement,
+    back = openerNow();
+  OPENER = null;
+  if (back && back.isConnected && back.offsetParent !== null && (!a || a === document.body || a.closest('#modal')))
+    back.focus({ preventScroll: true });
+  else if (a && a !== document.body && !a.closest('#modal')) a.blur();
 }
 /* start-up step (run once by main.js) */
 export function listenForBackdropClicks() {

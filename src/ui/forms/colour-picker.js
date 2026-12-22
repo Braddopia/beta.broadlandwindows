@@ -338,7 +338,6 @@ export const RAL =
       const [n, m, h] = x.split('|');
       return [n, m, '#' + h.toLowerCase()];
     });
-export const ralLabel = (r) => r[1].replace(/\b\w/g, (c) => c.toUpperCase()) + ' (RAL ' + r[0] + ')';
 export const ralNear = (hx) => {
   const c = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)),
     a = c(hx);
@@ -416,10 +415,10 @@ export function cpOpen(k) {
   p.innerHTML = `<div class="cp-h"><b>Pick a colour</b><button type="button" class="cp-x" aria-label="Close" data-act="cpClose">&times;</button></div>
    ${codesH(cur)}
    <small class="cp-l">Any colour</small><div class="cp-sv" id="cpSv"><i id="cpKnob"></i></div><input type="range" class="cp-hue" id="cpHue" min="0" max="359" value="${Math.round(CP.h)}" data-oninput="cpHue" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" aria-label="Hue">
-   <div class="cp-row"><span class="cp-pv" id="cpPv"></span><label class="cp-hx">RAL<input id="cpRal" maxlength="30" aria-label="RAL number or name" data-oninput="cpRalIn" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" autocomplete="off"></label><button type="button" class="btn sm" data-act="cpUse">Use colour</button></div>
+   <div class="cp-row"><span class="cp-pv" id="cpPv"></span><label class="cp-hx">RAL<input id="cpRal" maxlength="30" aria-label="RAL number or name" data-oninput="cpRalIn" data-args-input="[{&quot;$&quot;:&quot;value&quot;}]" autocomplete="off"></label><button type="button" class="btn sm" data-act="cpUse">Use Colour</button></div>
    <div class="cp-finl" id="cpFin" data-v="M">Finish${finPills('M', (c) => onClick('cpFinSet', c))}</div>
    <div class="cp-nm" id="cpNm"></div><div class="cp-sug" id="cpSug"></div>
-   <button type="button" class="cp-none" ${onClick('cpPick', '', '#8a8a8a')}>No colour</button>`;
+   <button type="button" class="cp-none" ${onClick('cpPick', '', '#8a8a8a')}>No Colour</button>`;
   p.classList.add('open');
   const b = $('#cb_' + k).getBoundingClientRect();
   p.style.left = Math.max(8, Math.min(innerWidth - p.offsetWidth - 8, b.right - p.offsetWidth)) + 'px';

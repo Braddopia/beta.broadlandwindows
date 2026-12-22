@@ -4,6 +4,7 @@ import { ROLE, setRoleValue } from '../../data/session.js';
 import { can, canSee } from '../../domain/permissions.js';
 import { onClick, onEvent } from '../../core/actions.js';
 import { $, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { closeModal, openModal } from '../../ui/modal.js';
 import { render, setView, view } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
@@ -23,15 +24,12 @@ export function setPendView(v) {
   pendView = v;
 }
 export function swRole() {
+  const opt = ([k, r]) =>
+    html`<button class="rb ${k == ROLE ? 'on' : ''}" ${raw(onClick('pickRole', k))}><b>${r.n}</b><span>${r.d}</span></button>`;
   openModal(
-    `<h2>Switch Account</h2><div class="rl">${Object.entries(ROLES)
-      .map(
-        ([k, r]) =>
-          `<button class="rb ${k == ROLE ? 'on' : ''}" ${onClick('pickRole', k)}><b>${esc(r.n)}</b><span>${esc(r.d)}</span></button>`
-      )
-      .join(
-        ''
-      )}</div><div class="mact">${window.SSO ? `<button class="btn ghost l" style="color:var(--red)" data-act="ssoOut">Sign out ${esc(SSO.email || USER)}</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button></div>`
+    String(
+      html`<h2>Switch Account</h2><div class="rl">${Object.entries(ROLES).map(opt)}</div><div class="mact">${window.SSO ? html`<button class="btn ghost l" style="color:var(--red)" data-act="ssoOut">Sign Out ${SSO.email || USER}</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button></div>`
+    )
   );
 }
 export function pickRole(k) {
@@ -42,7 +40,7 @@ export function pickRole(k) {
     return;
   }
   openModal(
-    `<h2>${esc(ROLES[k].n)} PIN</h2><div class="mf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" ${onEvent('onkeydown', 'pinKey', 'this')} data-r="${esc(k)}"><button class="btn" ${onClick('chkPin', k)}>Sign in</button></div><p class="muted" id="pinMsg" style="margin:0"></p><div class="mact"><button class="btn ghost" data-act="swRole">Back</button></div>`,
+    `<h2>${esc(ROLES[k].n)} PIN</h2><div class="mf"><input id="pin" type="password" aria-label="PIN" inputmode="numeric" autocomplete="off" maxlength="12" ${onEvent('onkeydown', 'pinKey', 'this')} data-r="${esc(k)}"><button class="btn" ${onClick('chkPin', k)}>Sign In</button></div><p class="muted" id="pinMsg" style="margin:0"></p><div class="mact"><button class="btn ghost" data-act="swRole">Back</button></div>`,
     'sm'
   );
   setTimeout(() => {

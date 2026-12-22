@@ -2,6 +2,7 @@
 import { onClick } from '../../core/actions.js';
 import { today } from '../../core/dates.js';
 import { $, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { initials } from '../../core/format.js';
 import { svg } from '../../core/icons.js';
 import { shortId } from '../../core/ids.js';
@@ -106,7 +107,7 @@ export function vMessages() {
       ? `<span class="mav grp" aria-hidden="true">${esc(initials(label(n)))}</span>`
       : `<span class="mav ${n == 'Everyone' ? 'all' : n == SYSTEM ? 'sys' : avColour(n)}">${n == 'Everyone' ? '★' : n == SYSTEM ? svg('M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z') : esc(initials(n))}</span>`;
   let lastDay = '';
-  return `<div class="msn"><aside class="msn-l"><div class="msn-lh"><h1>Chats</h1><select aria-label="New chat" data-onchange="msgNewChat" data-args-change="[{&quot;$&quot;:&quot;value&quot;}]"><option value="" hidden>+ New chat</option><option value="__group">+ New group</option>${people.map((p) => `<option>${esc(p)}</option>`).join('')}</select></div>
+  return `<div class="msn"><aside class="msn-l"><div class="msn-lh"><h1>Chats</h1><select aria-label="New chat" data-onchange="msgNewChat" data-args-change="[{&quot;$&quot;:&quot;value&quot;}]"><option value="" hidden>+ New Chat</option><option value="__group">+ New Group</option>${people.map((p) => `<option>${esc(p)}</option>`).join('')}</select></div>
    <div class="msn-list">${chats.map((c) => `<button class="msn-c ${c.w == cur ? 'on' : ''} ${c.un ? 'un' : ''}" ${onClick('setUI', 'msg.to', c.w)}>${av(c.w)}<span class="msn-ct"><b>${esc(c.w == 'Everyone' ? 'Everyone (team chat)' : isGroupKey(c.w) || c.w == SYSTEM ? c.name : nickOf(c.w, '') || c.name)}</b><small>${c.last ? esc((c.last.ev ? '' : c.last.by == me2 ? 'You: ' : shared(c.w) ? c.last.by.split(' ')[0] + ': ' : '') + c.last.t) : 'No messages yet'}</small></span><span class="msn-m">${c.last ? ago(c.last.at) : ''}${c.un ? `<i>${c.un}</i>` : ''}</span></button>`).join('')}${toJoin.length ? `<p class="msn-ph">Groups You Can Join</p>${toJoin.map((x) => `<div class="msn-c grp-j">${av(groupKey(x))}<span class="msn-ct"><b>${esc(x.name)}</b><small>${esc(x.desc || x.members.length + ' people')}</small></span><button class="mini pri" ${onClick('grpJoin', x.id)}>Join</button></div>`).join('')}` : ''}</div></aside>
    <section class="msn-r"><header class="msn-h">${av(cur)}<div><b>${esc(cur == 'Everyone' ? 'Everyone' : g ? g.name : nickOf(cur, '') || cur)}</b><small>${cur == 'Everyone' ? 'Messages here go to the whole team' : g ? esc(g.members.map((m) => (m == me2 ? 'You' : nickOf(m, cur) || m)).join(', ')) : cur == SYSTEM ? 'Automatic messages from the CRM' : esc((state.staff.find((s) => s.name == cur) || {}).role || '')}</small></div></header>
     <div class="msn-t" id="msnT">${
@@ -156,18 +157,19 @@ function peopleH(cur, me2, av) {
   const row = (s) => {
     const you = s.name == me2,
       away = off(s),
-      here = s.name == cur;
-    return `<button type="button" class="msn-c msn-pp ${you ? 'you' : ''} ${here ? 'here' : ''}" ${you || here ? 'disabled' : onClick('setUI', 'msg.to', s.name)} title="${you ? 'You' : here ? 'This chat' : 'Message ' + esc(s.name) + ' on their own'}">${av(s.name)}<span class="msn-ct"><b>${esc(nickOf(s.name, cur) || s.name)}${you ? ' <i class="msn-you">You</i>' : ''}</b><small class="${away ? 'away' : ''}">${away ? 'On holiday today' : esc([nickOf(s.name, cur) ? s.name : '', s.role || s.cat || ''].filter(Boolean).join(' · '))}</small></span>${you || here ? '' : `<span class="msn-go" aria-hidden="true">${svg('M4 12h12M12 6l6 6-6 6')}</span>`}</button>`;
+      here = s.name == cur,
+      nick = nickOf(s.name, cur);
+    return html`<button type="button" class="msn-c msn-pp ${you ? 'you' : ''} ${here ? 'here' : ''}" ${raw(you || here ? 'disabled' : onClick('setUI', 'msg.to', s.name))} title="${you ? 'You' : here ? 'This chat' : 'Message ' + s.name + ' on their own'}">${raw(av(s.name))}<span class="msn-ct"><b>${nick || s.name}${you ? raw(' <i class="msn-you">You</i>') : ''}</b><small class="${away ? 'away' : ''}">${away ? 'On holiday today' : [nick ? s.name : '', s.role || s.cat || ''].filter(Boolean).join(' · ')}</small></span>${you || here ? '' : html`<span class="msn-go" aria-hidden="true">${raw(svg('M4 12h12M12 6l6 6-6 6'))}</span>`}</button>`;
   };
   /* a chat with one person: their card first (job, team, how to reach them), then who is in the chat */
   const card = one
-    ? `<div class="msn-pc">${av(one.name)}<b>${esc(one.name)}</b><small>${esc([one.role, one.team].filter(Boolean).join(' · ') || one.cat || '')}</small>${off(one) ? '<span class="tag y">On holiday today</span>' : ''}<div class="msn-pa">${one.phone ? `<a class="mini" href="tel:${esc(one.phone.replace(/[^\d+]/g, ''))}">${svg('M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2')}Call</a>` : ''}${one.email ? `<a class="mini" href="mailto:${esc(one.email)}">${svg('M4 6h16v12H4zM4 7l8 6 8-6')}Email</a>` : ''}</div>${one.phone || one.email ? `<p class="nocap">${[one.phone, one.email].filter(Boolean).map(esc).join('<br>')}</p>` : ''}</div>`
+    ? html`<div class="msn-pc">${raw(av(one.name))}<b>${one.name}</b><small>${[one.role, one.team].filter(Boolean).join(' · ') || one.cat || ''}</small>${off(one) ? raw('<span class="tag y">On holiday today</span>') : ''}<div class="msn-pa">${one.phone ? html`<a class="mini" href="tel:${one.phone.replace(/[^\d+]/g, '')}">${raw(svg('M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2'))}Call</a>` : ''}${one.email ? html`<a class="mini" href="mailto:${one.email}">${raw(svg('M4 6h16v12H4zM4 7l8 6 8-6'))}Email</a>` : ''}</div>${one.phone || one.email ? html`<p class="nocap">${[one.phone, one.email].filter(Boolean).map((x, i) => (i ? html`<br>${x}` : x))}</p>` : ''}</div>`
     : '';
-  return `<aside class="msn-p" aria-label="People in this chat"><div class="msn-lh"><h1>${cur == SYSTEM ? 'Automatic' : 'People'}</h1><span class="msn-pn" title="People in this chat">${who.length}</span></div>
-    ${cur == SYSTEM ? '<p class="msn-pnote">Messages from the CRM itself, such as a holiday being approved. Only you see these.</p>' : ''}
-    ${card}<p class="msn-ph">${cur == 'Everyone' ? 'Everyone In The Team Chat' : 'In This Chat'}</p><div class="msn-pl">${who.map(row).join('')}</div>
+  return String(html`<aside class="msn-p" aria-label="People in this chat"><div class="msn-lh"><h1>${cur == SYSTEM ? 'Automatic' : 'People'}</h1><span class="msn-pn" title="People in this chat">${who.length}</span></div>
+    ${cur == SYSTEM ? raw('<p class="msn-pnote">Messages from the CRM itself, such as a holiday being approved. Only you see these.</p>') : ''}
+    ${card}<p class="msn-ph">${cur == 'Everyone' ? 'Everyone In The Team Chat' : 'In This Chat'}</p><div class="msn-pl">${who.map(row)}</div>
     <div class="msn-rp"><button type="button" class="btn ghost sm" data-act="bugHere"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Report A Problem</button></div>
-  </aside>`;
+  </aside>`);
 }
 /** while typing: the send button lights up when there is something to send, and the box grows with the text */
 export function msgTyping(el) {
@@ -244,7 +246,8 @@ export function msgDel(id) {
     'Delete',
     () => {
       const at = state.notes.indexOf(n);
-      state.notes = state.notes.filter((x) => x.id != id);
+      repos.messages.remove((x) => x.id == id);
+      audit('Message deleted', n.to, '');
       store();
       render();
       toast('Message deleted', {
