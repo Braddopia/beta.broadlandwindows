@@ -555,7 +555,13 @@ export function callWizard(cid, id, pre) {
       if (st == 0) {
         if (/^Yes/.test(v.existing)) {
           const x = state.contracts.find((z) => z.id == String(v.contract || '').trim());
-          if (!x) return 'Pick the contract for this customer';
+          /* a contract number that is no longer on the system (deleted since) says so, or the person is stuck here */
+          if (!x)
+            return String(v.contract || '').trim()
+              ? 'Contract ' +
+                  String(v.contract).trim() +
+                  ' is not on the system: pick another, or choose No, new customer'
+              : 'Pick the contract for this customer';
           v.contract = x.id;
         } else {
           v.contract = '';

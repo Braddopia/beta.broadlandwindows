@@ -16,9 +16,15 @@ const keepsCase = (f) => f.t == 'email' || /url|web|portal|feed|link/i.test(f.k)
 const when = (test, markup) => raw(test ? String(markup) : '');
 
 /** options: id (default f_<key>), rows (text areas, default 3), lockedAsText (admin-only/read-only shown as plain text
-    box), rec (the whole record, for boxes that need more than their own value: a colour box's saved colour) */
-export function fieldControl(f, value, { id = 'f_' + f.k, rows = 3, lockedAsText = false, rec = null } = {}) {
-  const val = value ?? '';
+    box), rec (the whole record, for boxes that need more than their own value: a colour box's saved colour),
+    ariaLabel (a spoken name for a box drawn without its own <label>) */
+export function fieldControl(
+  f,
+  value,
+  { id = 'f_' + f.k, rows = 3, lockedAsText = false, rec = null, ariaLabel = '' } = {}
+) {
+  const val = value ?? '',
+    aria = when(ariaLabel, html` aria-label="${ariaLabel}"`);
   if (lockedAsText && (f.ro || (f.adm && !can('money'))))
     return String(html`<input id="${id}" value="${val}" readonly tabindex="-1">`);
   /* a tick box (v19.18), saved as Yes / No */
@@ -44,19 +50,19 @@ export function fieldControl(f, value, { id = 'f_' + f.k, rows = 3, lockedAsText
       return html`<option value="${v}"${when(String(v) == String(val), ' selected')}>${label}</option>`;
     });
     return String(
-      html`<select id="${id}"${when(f.ro, ' disabled')}${when(f.create, html` data-create="${f.create}"`)}>${opts}</select>`
+      html`<select id="${id}"${aria}${when(f.ro, ' disabled')}${when(f.create, html` data-create="${f.create}"`)}>${opts}</select>`
     );
   }
   if (f.t == 'area')
     return String(
-      html`<textarea id="${id}" rows="${f.rows || rows}" maxlength="${f.max || 2000}"${when(f.ph, html` placeholder="${f.ph}"`)}>${val}</textarea>`
+      html`<textarea id="${id}"${aria} rows="${f.rows || rows}" maxlength="${f.max || 2000}"${when(f.ph, html` placeholder="${f.ph}"`)}>${val}</textarea>`
     );
   const size =
     f.t == 'number'
       ? html` step="any" min="${f.min ?? 0}"${when(f.max, html` max="${f.max}"`)} inputmode="decimal"`
       : html` maxlength="${f.max || 120}"${when(f.digits, ' inputmode="numeric" pattern="[0-9]*"')}`;
   return String(
-    html`<input id="${id}" type="${f.t || 'text'}"${size} value="${val}"${when(f.ro, ' readonly')}${when(f.list, html` list="${f.list}"`)}${when(f.combo, html` data-combo="${f.combo}"`)}${when(f.ph, html` placeholder="${f.ph}"`)}${when(keepsCase(f), ' class="nocap"')} autocomplete="off">`
+    html`<input id="${id}"${aria} type="${f.t || 'text'}"${size} value="${val}"${when(f.ro, ' readonly')}${when(f.list, html` list="${f.list}"`)}${when(f.combo, html` data-combo="${f.combo}"`)}${when(f.ph, html` placeholder="${f.ph}"`)}${when(keepsCase(f), ' class="nocap"')} autocomplete="off">`
   );
 }
 

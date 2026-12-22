@@ -24,7 +24,7 @@ export const MARK = (req, adm) =>
     phone, a note box) and is not locked shows its note there, faint, instead of under it. Drop-downs, dates and locked
     boxes keep the note underneath. */
 export const inField = (f) =>
-  f && f.hint && !f.ph && !f.ro && (!f.t || ['text', 'number', 'email', 'tel', 'area'].includes(f.t))
+  f && f.hint && !f.ph && !f.ro && (!f.t || ['text', 'number', 'email', 'tel', 'url', 'area'].includes(f.t))
     ? { ...f, ph: f.hint, hint: '' }
     : f;
 /* "next" fields: Mobile 2 shows once Mobile 1 has something in it, and so on */

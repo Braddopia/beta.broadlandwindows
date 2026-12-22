@@ -456,7 +456,8 @@ export function itemWindow(mode, k, pre) {
   /* Remove Stock: a Stock ID typed or scanned picks that product. (v19.18.93, the owner's report) the number alone is
      enough, as on the bar label: "9" or "09" finds 0009 */
   const pidBox = $('#f_pid');
-  if ((mode == 'remove' || mode == 'request') && !r && pidBox) {
+  /* (also when the window was opened from a product: the Stock ID box can still be changed, and it was ignored) */
+  if ((mode == 'remove' || mode == 'request') && pidBox) {
     pidBox.setAttribute('inputmode', 'numeric');
     pidBox.setAttribute('autocomplete', 'off');
     pidBox.addEventListener('input', () => {
@@ -880,11 +881,13 @@ export function ieSave() {
     pid = ex ? ex.pid : stkId(),
     cur = ex ? ex.stock : 0;
   if ((kind == 'remove' || kind == 'request') && !ex) {
-    toast(
+    const m =
       kind == 'request'
         ? 'Only a product already in Inventory can be requested: pick it by its Stock ID or code'
-        : 'Pick the product to take stock from: nothing matches this code, length, colours and area'
-    );
+        : 'Pick the product to take stock from: nothing matches this code, length, colours and area';
+    /* shown next to the Stock ID box, where the product is picked */
+    if ($('#f_pid')) fieldErr($('#f_pid'), m);
+    else toast(m);
     return;
   }
   /* the code is in stock but nothing matches this length, colours and area: a second line is made only when meant */

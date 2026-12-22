@@ -325,7 +325,14 @@ export function editSup(i, pre) {
           { k: 'brands', l: 'Brands Or Ranges', max: 120, hint: 'e.g. Rehau, Residence 9' },
           { k: 'vat', l: 'VAT Number', max: 20 },
           { k: 'coNo', l: 'Company Number', max: 20 },
-          { k: 'url', l: 'Website Or Status Page', max: 300, w: 'full', hint: 'Optional. Must start with https://' },
+          {
+            k: 'url',
+            l: 'Website Or Status Page',
+            t: 'url',
+            max: 300,
+            w: 'full',
+            hint: 'Optional. Must start with https://',
+          },
           {
             k: 'address',
             l: 'Address (From The Contact Book)',
@@ -404,7 +411,7 @@ export function editSup(i, pre) {
             t: 'select',
             o: ['', 'Email', 'Online portal', 'Phone', 'Rep visit', 'EDI'],
           },
-          { k: 'portal', l: 'Ordering Portal Link', max: 300, hint: 'Optional. Must start with https://' },
+          { k: 'portal', l: 'Ordering Portal Link', t: 'url', max: 300, hint: 'Optional. Must start with https://' },
           { k: 'cutoff', l: 'Order Cut-Off Time', t: 'time' },
           { k: 'lead', l: 'Lead Time (Days)', t: 'number', max: 365, dp: 0 },
           /* (v19.18.63, the owner's request) any of Monday to Sunday, not a fixed list of choices */
@@ -439,7 +446,7 @@ export function editSup(i, pre) {
           { k: 'insExp', l: 'Insurance Expires', t: 'date' },
           { k: 'rating', l: 'Our Rating', t: 'select', o: ['', 'Excellent', 'Good', 'OK', 'Poor'] },
           { k: 'notes', l: 'Notes', t: 'area', max: 1000, w: 'full' },
-          { k: 'feed', l: 'Feed Relay URL (Optional, For Live Order Feeds)', max: 300, w: 'full' },
+          { k: 'feed', l: 'Feed Relay URL (Optional, For Live Order Feeds)', t: 'url', max: 300, w: 'full' },
         ],
       },
       { t: 'Review', d: 'Check and save', review: 1 },
