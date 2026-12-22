@@ -160,7 +160,12 @@ try {
     format: 'iife',
     target: BROWSERS,
     charset: 'utf8',
-    minifyWhitespace: true, // smaller file; names are kept so errors stay readable
+    /* smaller file: spaces and comments go, and simple code is written shorter (minifySyntax), but names are kept so
+       errors stay readable (no minifyIdentifiers) */
+    minifyWhitespace: true,
+    minifySyntax: true,
+    /* the map library's own ready-made small copy (the same version), not its readable source: about 50 KB less */
+    alias: { leaflet: 'leaflet/dist/leaflet.js' },
     legalComments: 'none',
     logLevel: 'silent',
     banner: {

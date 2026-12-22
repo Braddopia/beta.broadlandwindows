@@ -27,15 +27,33 @@ const clean = (t) =>
 /* (v19.18.6) drawing every page takes a moment (a fifth of a second on a fast computer), so it is never done while
    someone types: a search uses the last index, and an older one is refreshed when the computer is next idle */
 const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
+/* the next batch soon after (Safari has no idle callback: a short pause between batches lets taps through) */
+const soon = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 30));
 let pending = false;
+/* (optimisation) the idle refresh draws the pages a few at a time, each batch in its own idle moment, so a phone is
+   never held up for the whole index at once (it was one long pause of half a second or more just after start-up).
+   A search that needs the index before it is finished still builds it all at once, as before. */
 function refreshSoon() {
   if (pending) return;
   pending = true;
-  idle(() => {
+  const B = startIndex(),
+    todo = pagesToIndex();
+  const step = (deadline) => {
+    /* the account changed part-way: start again for the new one */
+    if (B.role != ROLE) {
+      pending = false;
+      return refreshSoon();
+    }
+    const more = () => todo.length > 0 && !!deadline && deadline.timeRemaining() > 8;
+    noQuery(() => {
+      if (todo.length) addPage(B, ...todo.shift());
+      while (more()) addPage(B, ...todo.shift());
+      if (!todo.length) finishIndex(B);
+    });
+    if (todo.length) return soon(step);
     pending = false;
-    AT = 0;
-    buildIndex();
-  });
+  };
+  idle(step);
 }
 export function siteIndex() {
   if (IDX && FOR == ROLE) {
@@ -48,36 +66,42 @@ export function siteIndex() {
 export function warmSiteIndex() {
   refreshSoon();
 }
-function buildIndex() {
-  const out = [],
-    seen = new Set(),
-    tpl = document.createElement('template'),
-    /* draw each page as it looks with no search typed, so its numbers are the real totals */
-    was = pageQuery;
+/** draw each page as it looks with no search typed, so its numbers are the real totals */
+function noQuery(fn) {
+  const was = pageQuery;
   setQuery('');
-  Object.entries(VIEWS).forEach(([v, V]) => {
-    if (SKIP.has(v) || !canSee(v) || (v == 'admin' && !can('manage'))) return;
-    let h = '';
-    try {
-      h = String(V.fn());
-    } catch (e) {
-      return;
-    }
-    tpl.innerHTML = h;
-    tpl.content.querySelectorAll(PICK).forEach((e) => {
-      const t = clean(
-        e.firstChild && e.firstChild.nodeType == 3 && e.tagName == 'LABEL' ? e.firstChild.textContent : e.textContent
-      );
-      if (t.length < 3 || t.length > 48 || /^\d/.test(t)) return;
-      const key = v + '|' + t.toLowerCase();
-      if (seen.has(key)) return;
-      seen.add(key);
-      /* the value that goes with the label, where there is one: a number card's figure, a setting's value */
-      const sib =
-        e.tagName == 'DT' ? e.nextElementSibling : e.tagName == 'SMALL' ? e.parentElement.querySelector('b') : null;
-      out.push({ t, s: sib ? clean(sib.textContent).slice(0, 60) : '', v });
-    });
+  try {
+    fn();
+  } finally {
+    setQuery(was);
+  }
+}
+const startIndex = () => ({ out: [], seen: new Set(), tpl: document.createElement('template'), role: ROLE });
+const pagesToIndex = () =>
+  Object.entries(VIEWS).filter(([v]) => !SKIP.has(v) && canSee(v) && !(v == 'admin' && !can('manage')));
+function addPage({ out, seen, tpl }, v, V) {
+  let h = '';
+  try {
+    h = String(V.fn());
+  } catch (e) {
+    return;
+  }
+  tpl.innerHTML = h;
+  tpl.content.querySelectorAll(PICK).forEach((e) => {
+    const t = clean(
+      e.firstChild && e.firstChild.nodeType == 3 && e.tagName == 'LABEL' ? e.firstChild.textContent : e.textContent
+    );
+    if (t.length < 3 || t.length > 48 || /^\d/.test(t)) return;
+    const key = v + '|' + t.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    /* the value that goes with the label, where there is one: a number card's figure, a setting's value */
+    const sib =
+      e.tagName == 'DT' ? e.nextElementSibling : e.tagName == 'SMALL' ? e.parentElement.querySelector('b') : null;
+    out.push({ t, s: sib ? clean(sib.textContent).slice(0, 60) : '', v });
   });
+}
+function finishIndex({ out, seen, tpl }) {
   /* the boxes inside lead, contract and service call windows: "trickle vents", "postcode", "guarantee" */
   const box = (L, where, v) => {
     if (!canSee(v)) return;
@@ -104,12 +128,20 @@ function buildIndex() {
   } catch (e) {
     /* a list that cannot be read here is simply left out */
   }
-  setQuery(was);
   tpl.innerHTML = '';
   IDX = out;
   AT = Date.now();
   FOR = ROLE;
   return out;
+}
+/** the whole index in one go */
+function buildIndex() {
+  const B = startIndex();
+  noQuery(() => {
+    pagesToIndex().forEach(([v, V]) => addPage(B, v, V));
+    finishIndex(B);
+  });
+  return B.out;
 }
 /** does a label on some page match? Only looks if the index is already built: safe to call while a page draws */
 export const siteKnows = (q) => {

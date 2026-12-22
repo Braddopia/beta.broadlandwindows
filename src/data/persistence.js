@@ -14,7 +14,10 @@ import { savedBase, savedStamp, setBase, state } from './state.js';
 
 let chain = Promise.resolve(),
   queued = 0,
-  held = false;
+  held = false,
+  /** (optimisation) a save waiting its turn, not started yet. It writes the data as it is when it starts, so a store()
+      made while it waits joins it instead of queueing a second, identical write */
+  waiting = null;
 /** (v19.18.32) a backup is being restored: no more saves from this window until it reloads */
 export function holdSaves() {
   held = true;
@@ -23,6 +26,10 @@ export function holdSaves() {
 /** when the copy on disk (raw) is newer than the one this window last loaded or saved, merge it in */
 function mergeFrom(raw) {
   if (typeof raw != 'string') return;
+  /* (optimisation) a copy this window wrote ends with its save time and save number, so most saves can see that nothing
+     new is on disk from the last few characters, without reading the whole copy back in */
+  const tail = /"_saved":(\d+),"_rev":(\d+)}$/.exec(raw.slice(-80));
+  if (tail && +tail[2] <= savedBase && +tail[1] == savedStamp) return;
   let other;
   try {
     other = parseJson(raw);
@@ -60,16 +67,25 @@ export function store(opt) {
   try {
     delete state._saved;
     state._saved = Date.now();
-    const N = phOut();
+    const fresh = phOut();
+    if (waiting && waiting.replace === replace) {
+      waiting.N.push(...fresh);
+      return;
+    }
+    const me = { replace, N: fresh };
+    waiting = me;
     queued++;
-    const job = () =>
-      (N.length
-        ? phPutMany(N).catch(() => {
-            /* new photos could not go to the photo store: they stay inside the record */
-            photosOff();
-            phBack(N);
-          })
-        : Promise.resolve()
+    const job = () => {
+      if (waiting === me) waiting = null;
+      const N = me.N;
+      return (
+        N.length
+          ? phPutMany(N).catch(() => {
+              /* new photos could not go to the photo store: they stay inside the record */
+              photosOff();
+              phBack(N);
+            })
+          : Promise.resolve()
       )
         .then(() => {
           if (held) return;
@@ -96,6 +112,7 @@ export function store(opt) {
           queued--;
           if (!queued) emit('saves-done');
         });
+    };
     chain = chain.then(job, job);
   } catch (e) {
     emit('notice', 'Could not save: ' + e.message);

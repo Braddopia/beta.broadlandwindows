@@ -191,7 +191,9 @@ export function takeArea(a) {
 export function takeSearch(v) {
   uiState.take.q = SAFE.text(v, 80);
   uiState.take.page = 1;
-  render(true);
+  /* (optimisation) redrawn once typing pauses, not on every key (as the top search does) */
+  clearTimeout(takeSearch.t);
+  takeSearch.t = setTimeout(() => render(true), 120);
 }
 export function takeShow() {
   if (!need('manage', 'Showing system quantities')) return;

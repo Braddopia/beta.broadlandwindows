@@ -31,23 +31,29 @@ export function sha256(str) {
   w[(((l + 64) >> 9) << 4) + 15] = l;
   const r = (x, k) => (x >>> k) | (x << (32 - k));
   for (let j = 0; j < w.length; j += 16) {
-    const W = [];
+    const W = new Int32Array(64);
     for (let k = 0; k < 16; k++) W[k] = w[j + k] | 0;
-    const h = H.slice();
+    /* (optimisation) the eight working values in plain variables: PIN checks hash thousands of times over, and moving
+       them along an array (unshift and pop) on every step made that several times slower. Same result. */
+    let [A, B, C, D, E, F, G, X] = H;
     for (let i = 0; i < 64; i++) {
       if (i >= 16) {
         const a = W[i - 15],
           d = W[i - 2];
         W[i] = (W[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + W[i - 7] + (r(d, 17) ^ r(d, 19) ^ (d >>> 10))) | 0;
       }
-      const e = h[4],
-        t1 = (h[7] + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & h[5]) ^ (~e & h[6])) + K[i] + W[i]) | 0,
-        a0 = h[0],
-        t2 = ((r(a0, 2) ^ r(a0, 13) ^ r(a0, 22)) + ((a0 & h[1]) ^ (a0 & h[2]) ^ (h[1] & h[2]))) | 0;
-      h.unshift((t1 + t2) | 0);
-      h[4] = (h[4] + t1) | 0;
-      h.pop();
+      const t1 = (X + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + ((E & F) ^ (~E & G)) + K[i] + W[i]) | 0,
+        t2 = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0;
+      X = G;
+      G = F;
+      F = E;
+      E = (D + t1) | 0;
+      D = C;
+      C = B;
+      B = A;
+      A = (t1 + t2) | 0;
     }
+    const h = [A, B, C, D, E, F, G, X];
     for (let i = 0; i < 8; i++) H[i] = (H[i] + h[i]) | 0;
   }
   return H.map((x) => (x >>> 0).toString(16).padStart(8, '0')).join('');
