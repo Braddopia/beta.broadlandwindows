@@ -121,6 +121,7 @@ export function bugView(id) {
   );
 }
 export function bugDel(id) {
+  if (!need('manage', 'Deleting reported problems')) return;
   askIn(
     'Delete this report?',
     'It is removed for everyone.',

@@ -6,7 +6,7 @@ import { $, esc } from '../../core/dom.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
-import { can } from '../../domain/permissions.js';
+import { can, isRole } from '../../domain/permissions.js';
 import { need, setRole } from './session.js';
 import { form } from '../../ui/forms/form.js';
 import { closeModal, openModal } from '../../ui/modal.js';
@@ -45,6 +45,7 @@ export function pinState() {
   }
 }
 export function chkPin(k) {
+  if (!isRole(k) || k == 'staff') return;
   const st = pinState(),
     wait = Math.ceil((st.until - Date.now()) / 1000);
   if (wait > 0) {
@@ -98,7 +99,7 @@ export function chPin() {
   );
 }
 export function setPin(k) {
-  if (!need('manage', 'Changing PINs')) return;
+  if (!need('manage', 'Changing PINs') || !isRole(k) || k == 'staff') return;
   form(
     'New PIN: ' + ROLES[k].n,
     [

@@ -303,10 +303,12 @@ const modules = {
   uiUiState,
 };
 
-/* every exported function can be named by a button (data-act="name") */
+/* every exported function can be named by a button (data-act="name"), except these, which change the signed-in
+   account without asking for a PIN or a sign-in: only the sign-in code calls them (buttons use leaveAdmin, pickRole) */
+const NOT_BUTTONS = new Set(['setRole', 'setRoleValue', 'ssoAccept']);
 for (const mod of Object.values(modules))
   for (const [name, value] of Object.entries(mod))
-    if (typeof value === 'function' && !ACTIONS[name]) ACTIONS[name] = value;
+    if (typeof value === 'function' && !ACTIONS[name] && !NOT_BUTTONS.has(name)) ACTIONS[name] = value;
 
 /* window.CRM: one read-only handle on the app for debugging and the browser tests (live values) */
 const CRM = {};

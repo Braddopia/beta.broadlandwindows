@@ -162,6 +162,8 @@ export function defineContractRecord() {
       delete o.id;
       delete o.lead;
       delete o.createdBy;
+      /* payments are money: an account without it keeps the saved payments, whatever the window holds */
+      if (!can('money')) W.v.pay = c.pay || [];
       const np = (W.v.pay || []).length - (c.pay || []).length,
         dp = Math.round(((+o.paid || 0) - (+c.paid || 0)) * 100) / 100,
         a0 = c.stage;

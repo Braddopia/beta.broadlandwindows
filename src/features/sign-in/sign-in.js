@@ -10,7 +10,7 @@ import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
 import { staffName } from '../../domain/people.js';
 import { ROLE, setRoleValue } from '../../data/session.js';
-import { can } from '../../domain/permissions.js';
+import { can, isRole } from '../../domain/permissions.js';
 import { lastAct, need, pickRole } from '../auth/session.js';
 import { closeModal, openModal } from '../../ui/modal.js';
 import { render } from '../../ui/shell/router.js';
@@ -178,7 +178,7 @@ export function ssoAccept(email, name, via) {
     email: e,
     name: nm,
     sid: st ? st.id : '',
-    role: ROLES[u.role] ? u.role : 'staff',
+    role: isRole(u.role) ? u.role : 'staff',
     via,
     exp: Date.now() + SSO_HOURS * 36e5,
   };
@@ -232,26 +232,40 @@ export function gatePin() {
     }
   }, 400);
 }
+/** the account a saved sign-in may have now: the approved list is read again, so a person whose account was
+    changed or removed since does not keep the old one. null means the sign-in no longer counts */
+export function ssoRole(s, A_ = authCfg(), now = Date.now(), at = now) {
+  if (!s || typeof s != 'object' || !(s.exp > now) || now - (+at || 0) >= IDLE_MIN * 6e4) return null;
+  if (s.via == 'PIN') return ['admin', 'beta'].includes(s.role) ? s.role : null;
+  const e = String(s.email || '').toLowerCase(),
+    u = A_.users.find((x) => x.email == e),
+    dom = (A_.domain || '').toLowerCase().replace(/^@/, '');
+  if (u) return isRole(u.role) ? u.role : 'staff';
+  return A_.autoStd && dom && e.endsWith('@' + dom) ? 'staff' : null;
+}
 export function ssoBoot() {
   const A_ = authCfg();
   if (!A_.on) return;
-  let s = null;
+  let s = null,
+    at = 0;
   try {
     s = JSON.parse(sessionStorage.getItem('bb_sso') || 'null');
+    at = +sessionStorage.getItem('bb_role_at') || 0;
   } catch (e) {}
-  if (
-    s &&
-    s.exp > Date.now() &&
-    (s.via == 'PIN' ||
-      A_.users.some((u) => u.email == s.email) ||
-      (A_.autoStd && A_.domain && s.email.endsWith('@' + A_.domain.replace(/^@/, ''))))
-  ) {
-    window.SSO = s;
-    setRoleValue(ROLES[s.role] ? s.role : 'staff');
+  const r = ssoRole(s, A_, Date.now(), at);
+  if (r) {
+    window.SSO = Object.assign(s, { role: r });
+    setRoleValue(r);
+    try {
+      sessionStorage.setItem('bb_role', r);
+    } catch (e) {}
     return;
   }
+  /* not signed in: drop any account kept from earlier in this tab, so the PIN button asks for the PIN */
+  setRoleValue('staff');
   try {
     sessionStorage.removeItem('bb_sso');
+    sessionStorage.setItem('bb_role', 'staff');
   } catch (e) {}
   gateShow();
 }
@@ -308,7 +322,7 @@ export function azSet(i, k, val) {
     k == 'email'
       ? SAFE.text(val, 120).trim().toLowerCase()
       : k == 'role'
-        ? ROLES[val]
+        ? isRole(val)
           ? val
           : 'staff'
         : SAFE.text(val, 40);

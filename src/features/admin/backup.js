@@ -11,18 +11,17 @@ import { need } from '../auth/session.js';
 import { askIn } from '../../ui/modal.js';
 import { toast } from '../../ui/toast.js';
 
+/* the backup leaves out the PIN hashes (state.sec): a restore never takes PINs from a file, and a copied
+   backup then gives nothing to guess PINs against */
 export function backupDl() {
   if (!need('manage', 'Backups')) return;
   audit('Backup downloaded', 'All data', '');
   store();
   toast('Getting the backup ready');
   phLoad(phRefs()).then(() => {
-    download(
-      'broadland-crm-backup-' + today() + '.json',
-      new Blob([JSON.stringify(state, (k, v) => (typeof v == 'string' && phIsRef(v) ? PHC.get(v.slice(3)) || v : v))], {
-        type: 'application/json',
-      })
-    );
+    const copy = { ...state, sec: undefined },
+      json = JSON.stringify(copy, (k, v) => (typeof v == 'string' && phIsRef(v) ? PHC.get(v.slice(3)) || v : v));
+    download('broadland-crm-backup-' + today() + '.json', new Blob([json], { type: 'application/json' }));
     toast('Backup downloaded. Keep it somewhere safe: it contains customer and staff details.');
   });
 }

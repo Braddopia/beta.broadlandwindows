@@ -34,9 +34,12 @@ core/  config/  generic helpers and fixed settings
    `onClick('saveThing', id)`, which writes `data-act` / `data-args` attributes; there are no inline
    handlers.
 2. `core/actions.js` has one click/change/input listener for the whole page. It looks the name up
-   in the action registry. `main.js` registers every exported function.
+   in the action registry. `main.js` registers every exported function, except the few in `NOT_BUTTONS`
+   that change the signed-in account without a PIN or sign-in (`setRole`, `setRoleValue`, `ssoAccept`).
 3. The action checks permission with `can('money')` / `can('manage')` (or `need()`, which also
-   explains a refusal), validates input with `SAFE.*`, and changes records through
+   explains a refusal) at the top of the action itself, including the "Go" step that a confirm box calls
+   (e.g. `recPayGo`, `delSup`): every exported function can be run by name, so hiding a button is not enough.
+   Deleting records needs `manage` (service calls excepted). It validates input with `SAFE.*`, and changes records through
    `data/repository.js`, which stamps `_meta` (created, updated, by whom, version).
 4. It saves with `store()` and records the change with `audit()`. `store()` moves new photos to the
    photo store, then hands the whole copy to the data source.

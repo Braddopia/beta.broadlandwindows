@@ -46,7 +46,7 @@ export function vAdmin() {
       .map(([k]) => ROLES[k].n);
   const AU = uiState.audit,
     pg = paginate(AU, state.audit.filter(hit));
-  return `<div class="head"><h1>Admin Console</h1><div class="tools"><button class="btn ghost" ${onClick('setRole', 'staff')}>Leave Admin Mode</button><button class="btn" ${onClick('go', 'finance')}>Open Finance</button></div></div>
+  return `<div class="head"><h1>Admin Console</h1><div class="tools"><button class="btn ghost" data-act="leaveAdmin">Leave Admin Mode</button><button class="btn" ${onClick('go', 'finance')}>Open Finance</button></div></div>
   <div class="kpis">${[
     ['Contract value', m0(rev)],
     ['Collected', m0(paid)],
