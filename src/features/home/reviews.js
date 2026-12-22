@@ -1,6 +1,7 @@
 /* features/home/reviews: Review scores and quotes shown on the overview and documents. */
 import { fdl, today } from '../../core/dates.js';
 import { esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { SAFE } from '../../data/sanitize.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
@@ -64,19 +65,18 @@ export function startReviewFeed() {
    an admin in Admin Console > Reviews.
    On a phone only the stars and the platform show (the score and the number of reviews are hidden in CSS). */
 export function ratingsH() {
-  const r = (x, n) => {
+  /* out = what the score is out of (5, or 10 for ReferenceLine); the stars always show out of 5 */
+  const r = (x, n, out = 5) => {
     const u = SAFE.url(x.url),
-      t = `${stars(x.score)} <b class="rt-n">${(+x.score).toFixed(1)}/5</b> <span class="rt-on">on</span> ${n}${x.count ? ' <span class="rt-c">(' + esc(x.count) + ' reviews)</span>' : ''}`;
-    return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : `<span>${t}</span>`;
+      sc = +x.score || 0,
+      t = html`${raw(stars((sc * 5) / out))} <b class="rt-n">${sc.toFixed(1)}/${out}</b> <span class="rt-on">on</span> ${n}${x.count ? html` <span class="rt-c">(${x.count} reviews)</span>` : ''}`;
+    return u ? html`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>` : html`<span>${t}</span>`;
   };
   const tt = state.brand.tt,
-    rl = state.brand.rl,
-    r10 = (x, n) => {
-      const u = SAFE.url(x.url),
-        t = `${stars((+x.score || 0) / 2)} <b class="rt-n">${(+x.score || 0).toFixed(1)}/10</b> <span class="rt-on">on</span> ${n}${x.count ? ' <span class="rt-c">(' + esc(x.count) + ' reviews)</span>' : ''}`;
-      return u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>` : `<span>${t}</span>`;
-    };
-  return `<div class="rate">${r(state.brand.g, 'Google')}${r(state.brand.tp, 'Trustpilot')}${tt ? r(tt, 'Trusted Trader') : ''}${rl ? r10(rl, 'ReferenceLine') : ''}</div>`;
+    rl = state.brand.rl;
+  return String(
+    html`<div class="rate">${r(state.brand.g, 'Google')}${r(state.brand.tp, 'Trustpilot')}${tt ? r(tt, 'Trusted Trader') : ''}${rl ? r(rl, 'ReferenceLine', 10) : ''}</div>`
+  );
 }
 export function editRatings() {
   if (!need('manage', 'Review scores')) return;

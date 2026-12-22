@@ -84,7 +84,7 @@ test('contact form: required boxes depend on the type', async ({ app }) => {
   await expect(app.page.locator('#c_co')).toBeHidden();
   await expect(app.page.locator('#c_role')).toBeHidden();
   await expect(app.page.locator('#c_web')).toBeHidden();
-  await expect(app.page.locator('#mbox label[for="c_name"]')).toContainText('Customer name');
+  await expect(app.page.locator('#mbox label[for="c_name"]')).toContainText('Customer Name');
   /* a sub-contractor picks their trade */
   await app.page.selectOption('#c_type', 'Sub-contractor');
   await expect(app.page.locator('#c_trade')).toBeVisible();

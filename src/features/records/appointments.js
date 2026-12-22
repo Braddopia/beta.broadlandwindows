@@ -127,7 +127,7 @@ export function apptSend(i, how) {
   }
 }
 export const apptBtns = (i) =>
-  `<div class="apb"><button type="button" class="mini pri" ${onClick('apptSend', i, 'email')}>Email reminder</button><button type="button" class="mini" ${onClick('apptSend', i, 'sms')}>Text reminder</button><button type="button" class="mini" ${onClick('apptSend', i, 'ics')}>Add to calendar</button><button type="button" class="mini" ${onClick('apptSend', i, 'copy')}>Copy</button></div>`;
+  `<div class="apb"><button type="button" class="mini pri" ${onClick('apptSend', i, 'email')}>Email Reminder</button><button type="button" class="mini" ${onClick('apptSend', i, 'sms')}>Text Reminder</button><button type="button" class="mini" ${onClick('apptSend', i, 'ics')}>Add To Calendar</button><button type="button" class="mini" ${onClick('apptSend', i, 'copy')}>Copy</button></div>`;
 export const apptTab = (W) => `<div class="rcols"><section class="rg"><h4>Next Visit</h4>${APPTF()
   .map((f) => rfH(f, W.v))
   .join('')}${apptBtns(-1)}</section>

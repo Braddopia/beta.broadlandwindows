@@ -449,7 +449,7 @@ export function vCalendar() {
     un = state.contracts.filter((c) => !c.fit && c.stage != 'Complete'),
     sd = C.sd;
   const day = sd
-    ? `<div class="panel cal-day" style="margin-top:1rem"><h2><span>${new Date(sd + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span class="acts"><button class="mini pri" ${onClick('holBook', '', sd, true)}>Book holiday</button><button class="mini" ${onClick('setUI', 'cal.sd', null)}>Close</button></span></h2>${BH[sd] ? `<span class="tag y">${esc(BH[sd])}</span>` : ''}${
+    ? `<div class="panel cal-day" style="margin-top:1rem"><h2><span>${new Date(sd + 'T00:00').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><span class="acts"><button class="mini pri" ${onClick('holBook', '', sd, true)}>Book Holiday</button><button class="mini" ${onClick('setUI', 'cal.sd', null)}>Close</button></span></h2>${BH[sd] ? `<span class="tag y">${esc(BH[sd])}</span>` : ''}${
         evs(sd)
           .map(
             (e) =>
@@ -458,7 +458,7 @@ export function vCalendar() {
           .join('') || '<p class="empty">Nothing scheduled.</p>'
       }</div>`
     : '';
-  return `<div class="head"><div><h1>${can('manage') ? 'Calendar' : 'My Calendar'}</h1>${can('manage') ? '' : '<span class="muted">Your holidays and your jobs</span>'}</div><div class="tools">${can('manage') ? '' : '<button class="btn" data-act="bookMine">Book holiday</button>'}<div class="seg">${[
+  return `<div class="head"><div><h1>${can('manage') ? 'Calendar' : 'My Calendar'}</h1>${can('manage') ? '' : '<span class="muted">Your holidays and your jobs</span>'}</div><div class="tools">${can('manage') ? '' : '<button class="btn" data-act="bookMine">Book Holiday</button>'}<div class="seg">${[
     ['month', 'Month'],
     ['week', 'Week'],
     ['agenda', 'Agenda'],
@@ -470,8 +470,8 @@ export function vCalendar() {
   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-bottom:.6rem;align-items:center"><h2 style="margin:0">${esc(title)}</h2><div class="cal-f">${can('manage') ? `<label class="cal-who"><span>Person</span><select aria-label="Show one person's diary" ${onEvent('onchange', 'setUI', 'cal.who', 'this.value')}><option value="">Everyone</option>${state.staff.map((x) => `<option value="${esc(x.id)}" ${uiState.cal.who == x.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>` : ''}</div></div>${layerBar()}${grid}${day}
   ${
     can('manage')
-      ? `<div class="two" style="margin-top:1rem"><div class="panel"><h2>Upcoming Fittings</h2>${fits.map((c) => `<div class="row"><span><b>${fd(c.fit)}</b> ${esc(jobTitle(c.id, c.name))}<br><span class="muted">${esc(c.product)}, ${esc(c.town)} (${esc(c.fitter || 'no fitter')})</span></span><button class="mini pri" ${onClick('markFit', c.id)}>Mark fitted</button></div>`).join('') || '<p class="empty">No fittings booked.</p>'}</div>
-  <div class="panel"><h2>Needs A Fit Date</h2>${un.map((c) => `<div class="row"><span><b>${esc(jobTitle(c.id, c.name))}</b><br><span class="muted">${esc(c.product)}</span></span><button class="mini" ${onClick('editContract', c.id)}>Set date</button></div>`).join('') || '<p class="empty">Everything has a date.</p>'}</div></div>`
+      ? html`<div class="two" style="margin-top:1rem"><div class="panel"><h2>Upcoming Fittings</h2>${fits.length ? fits.map((c) => html`<div class="row"><span><b>${fd(c.fit)}</b> ${jobTitle(c.id, c.name)}<br><span class="muted">${c.product}, ${c.town} (${c.fitter || 'no fitter'})</span></span><button class="mini pri" ${raw(onClick('markFit', c.id))}>Mark Fitted</button></div>`) : raw('<p class="empty">No fittings booked.</p>')}</div>
+  <div class="panel"><h2>Needs A Fit Date</h2>${un.length ? un.map((c) => html`<div class="row"><span><b>${jobTitle(c.id, c.name)}</b><br><span class="muted">${c.product}</span></span><button class="mini" ${raw(onClick('editContract', c.id))}>Set Date</button></div>`) : raw('<p class="empty">Everything has a date.</p>')}</div></div>`
       : calMine()
   }
   ${calNotesH()}`;

@@ -383,7 +383,7 @@ export function recClose() {
     w.insertAdjacentHTML(
       'beforeend',
       `<div class="rw-ask" id="rwAsk" role="alertdialog" aria-modal="true" aria-labelledby="rwAskT"><div class="rw-ask-b"><h3 id="rwAskT">Save your changes?</h3><p>You have changed this ${esc(RECORDS[recordWin.kind].label.toLowerCase())}. If you close without saving, the changes are lost.</p>
-    <div class="rw-ask-a"><button class="btn green" data-act="rwAskSave">Save and close</button><button class="btn ghost" data-act="closeModal">Close without saving</button><button class="btn ghost" data-act="rwAskKeep">Keep editing</button></div></div></div>`
+    <div class="rw-ask-a"><button class="btn green" data-act="rwAskSave">Save And Close</button><button class="btn ghost" data-act="closeModal">Close Without Saving</button><button class="btn ghost" data-act="rwAskKeep">Keep Editing</button></div></div></div>`
     );
     a = $('#rwAsk');
   }

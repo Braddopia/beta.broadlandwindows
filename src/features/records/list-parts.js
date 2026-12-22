@@ -41,7 +41,7 @@ export function stgPipe(kind) {
       on = U.st == x.s;
     return `<button type="button" class="pp ${on ? 'on' : ''} ${x.s == 'Lost' ? 'pl' : ''} ${x.s == 'Won' || x.s == 'Complete' ? 'pw' : ''}" aria-pressed="${on}" ${onClick('pipeSet', key, x.s)}><i>${x.s == 'Lost' ? '×' : i + 1}</i><span><b>${esc(x.n)}</b><small>${B.length} · ${m0(sum(B, (r) => +r.value || 0))}</small></span></button>`;
   }).join('')}</div>
-   ${U.st ? `<p class="pipe-f">Showing only <b>${esc((L.find((x) => x.s == U.st) || {}).n || U.st)}</b> <button type="button" class="mini" ${onClick('pipeSet', key, U.st)}>Show all stages</button></p>` : ''}`;
+   ${U.st ? `<p class="pipe-f">Showing only <b>${esc((L.find((x) => x.s == U.st) || {}).n || U.st)}</b> <button type="button" class="mini" ${onClick('pipeSet', key, U.st)}>Show All Stages</button></p>` : ''}`;
 }
 /** a list row's stage: its name with a thin bar under it showing how far along it is */
 export function stDots(kind, s) {

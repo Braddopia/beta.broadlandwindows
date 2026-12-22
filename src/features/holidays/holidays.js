@@ -74,7 +74,7 @@ export function shutEdit() {
     days = Array.from({ length: 17 }, (_, i) => y + '-12-' + pad(15 + i)).filter((k) => isWk(k));
   openModal(
     `<h2>Christmas Shutdown ${y}</h2><p class="muted">These days are booked as holiday for everyone and come off their allowance.</p><div class="rck-g">${days.map((k) => `<label class="rckl"><input type="checkbox" class="shd" value="${k}" ${cur.includes(k) ? 'checked' : ''} ${BH[k] ? 'disabled' : ''}><span>${new Date(k + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}${BH[k] ? ' (bank holiday)' : ''}</span></label>`).join('')}</div>
-  <div class="mact"><button class="btn ghost" ${onClick('shutReset', y)}>Use default</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" ${onClick('shutSave', y)}>Save</button></div>`,
+  <div class="mact"><button class="btn ghost" ${onClick('shutReset', y)}>Use Default</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" ${onClick('shutSave', y)}>Save</button></div>`,
     'sm'
   );
 }
@@ -229,7 +229,7 @@ export function vHolidays() {
       .map(([k, t]) => `<button class="${H.v == k ? 'on' : ''}" ${onClick('setUI', 'hol.v', k)}>${t}</button>`)
       .join(
         ''
-      )}</div><button class="btn ghost" aria-label="Previous year" ${onClick('setUI', 'hol.y', H.y - 1)}>&lsaquo;</button><b style="min-width:3rem;text-align:center">${H.y}</b><button class="btn ghost" aria-label="Next year" ${onClick('setUI', 'hol.y', H.y + 1)}>&rsaquo;</button>${Ad ? '<button class="btn ghost" data-act="shutEdit">Christmas shutdown</button>' : ''}<button class="btn" data-act="holBook">Book holiday</button></div></div>
+      )}</div><button class="btn ghost" aria-label="Previous year" ${onClick('setUI', 'hol.y', H.y - 1)}>&lsaquo;</button><b style="min-width:3rem;text-align:center">${H.y}</b><button class="btn ghost" aria-label="Next year" ${onClick('setUI', 'hol.y', H.y + 1)}>&rsaquo;</button>${Ad ? '<button class="btn ghost" data-act="shutEdit">Christmas Shutdown</button>' : ''}<button class="btn" data-act="holBook">Book Holiday</button></div></div>
     ${holSheet()}
     ${pend.length ? `<div class="panel" style="margin-top:1rem"><h2>Waiting For Approval</h2>${pend.map((h) => `<div class="row"><span><b>${esc(staffName(h.sid))}</b> <span class="muted">${fd(h.from)} to ${fd(h.to)}, ${h.days} day${h.days == 1 ? '' : 's'}${h.cancelReq ? ' · wants to cancel' : ''}</span></span><span class="acts">${Ad ? holDecideBtns(h) : holTag(h)}</span></div>`).join('')}</div>` : ''}`;
   }
@@ -307,7 +307,7 @@ export function vHolidays() {
     .map(([k, t]) => `<button class="${H.v == k ? 'on' : ''}" ${onClick('setUI', 'hol.v', k)}>${t}</button>`)
     .join(
       ''
-    )}</div><button class="btn ghost" aria-label="Previous" ${onClick('setUI', 'hol.m', H.m - step)}>&lsaquo;</button><button class="btn ghost" ${onClick('setUI', 'hol.m', 0)}>Today</button><button class="btn ghost" aria-label="Next" ${onClick('setUI', 'hol.m', H.m + step)}>&rsaquo;</button><button class="btn" data-act="holBook">Book holiday</button></div></div>
+    )}</div><button class="btn ghost" aria-label="Previous" ${onClick('setUI', 'hol.m', H.m - step)}>&lsaquo;</button><button class="btn ghost" ${onClick('setUI', 'hol.m', 0)}>Today</button><button class="btn ghost" aria-label="Next" ${onClick('setUI', 'hol.m', H.m + step)}>&rsaquo;</button><button class="btn" data-act="holBook">Book Holiday</button></div></div>
   <div class="kpis">${[
     ['Off today', off],
     ['Pending requests', pend.length],

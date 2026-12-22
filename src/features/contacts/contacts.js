@@ -2,7 +2,8 @@
 import { fieldControl } from '../../ui/forms/fields.js';
 import { CPH, CPH_ALL, CT, SUPCAT } from '../../config/constants.js';
 import { onClick, rowClick } from '../../core/actions.js';
-import { $, $$, esc } from '../../core/dom.js';
+import { $, $$ } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { initials } from '../../core/format.js';
 import { svg } from '../../core/icons.js';
 import { shortId } from '../../core/ids.js';
@@ -37,28 +38,28 @@ export function vContacts() {
   const have = new Set(L.map(letter)),
     AZ = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
   let last = '';
-  const card = (
-    c
-  ) => `<div class="cc2 clk-r" ${rowClick('editContact', c.id)}><div class="cc2-h"><span class="cav" style="--h:${[...(c.co || c.name || '?')].reduce((a, x) => a + x.charCodeAt(0), 0) % 360}">${esc(initials(c.co || c.name))}</span><div><b>${esc(c.co || c.name)}</b><small>${esc([c.name && c.name != c.co ? c.name : '', c.role, c.cat, c.trade].filter(Boolean).join(' · ') || ' ')}</small></div><span class="tag">${esc(c.type || '')}</span></div>
-    <div class="cc2-b">${conLines(c)
-      .map(
-        (p) =>
-          `<div class="cpr"><span class="cpl">${esc(p.t)}</span><span class="cpv">${p.n ? `<a class="nocap" href="${esc(telHref(p.n))}">${svg('M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2')}${esc(p.n)}</a>` : ''}${p.e ? `<a class="nocap" href="mailto:${esc(p.e)}">${svg('M4 6h16v12H4zM4 7l8 6 8-6')}${esc(p.e)}</a>` : ''}</span></div>`
-      )
-      .join(
-        ''
-      )}${c.addr || c.town || c.pc ? `<span>${svg('M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z')}${esc([c.addr, c.town, c.pc].filter(Boolean).join(', '))}</span>` : ''}${!conLines(c).length && !c.addr ? '<span class="muted">No details yet</span>' : ''}</div>
-    <div class="cc2-f"><button class="mini" ${onClick('editContact', c.id)}>Edit</button>${can('manage') ? `<button class="mini del" ${onClick('del', 'contacts', c.id)}>Delete</button>` : ''}</div></div>`;
-  return `<div class="head"><div><h1>Contact Book</h1><span class="muted">${L.length} of ${state.contacts.length} contacts</span></div><div class="tools">${can('manage') ? '<button class="mini" data-act="impCust">Import customers</button>' : ''}<button class="btn" data-act="editContact">New contact</button></div></div>
-  <div class="subbar"><span class="sb-l">Show</span><div class="views">${['all', ...CT].map((k) => `<button class="chip ${F == k ? 'on' : ''}" ${onClick('setUI', 'con.f', k)}>${k == 'all' ? 'All' : esc(k)} <i>${k == 'all' ? state.contacts.length : state.contacts.filter((c) => c.type == k).length}</i></button>`).join('')}</div></div>
-  <div class="azbar">${AZ.map((x) => (have.has(x) ? `<button ${onClick('azGo', x)}>${x}</button>` : `<span>${x}</span>`)).join('')}</div>
+  const PHONE = 'M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2',
+    MAIL = 'M4 6h16v12H4zM4 7l8 6 8-6',
+    PIN = 'M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11zM12 12a2 2 0 100-4 2 2 0 000 4z';
+  const card = (c) => {
+    const lines = conLines(c),
+      where = [c.addr, c.town, c.pc].filter(Boolean).join(', ');
+    return html`<div class="cc2 clk-r" ${raw(rowClick('editContact', c.id))}><div class="cc2-h"><span class="cav" style="--h:${[...(c.co || c.name || '?')].reduce((a, x) => a + x.charCodeAt(0), 0) % 360}">${initials(c.co || c.name)}</span><div><b>${c.co || c.name}</b><small>${[c.name && c.name != c.co ? c.name : '', c.role, c.cat, c.trade].filter(Boolean).join(' · ') || ' '}</small></div><span class="tag">${c.type || ''}</span></div>
+    <div class="cc2-b">${lines.map((p) => html`<div class="cpr"><span class="cpl">${p.t}</span><span class="cpv">${p.n ? html`<a class="nocap" href="${telHref(p.n)}">${raw(svg(PHONE))}${p.n}</a>` : ''}${p.e ? html`<a class="nocap" href="mailto:${p.e}">${raw(svg(MAIL))}${p.e}</a>` : ''}</span></div>`)}${where ? html`<span>${raw(svg(PIN))}${where}</span>` : ''}${!lines.length && !where ? raw('<span class="muted">No details yet</span>') : ''}</div>
+    <div class="cc2-f"><button class="mini" ${raw(onClick('editContact', c.id))}>Edit</button>${can('manage') ? html`<button class="mini del" ${raw(onClick('del', 'contacts', c.id))}>Delete</button>` : ''}</div></div>`;
+  };
+  return String(html`<div class="head"><div><h1>Contact Book</h1><span class="muted">${L.length} of ${state.contacts.length} contacts</span></div><div class="tools">${can('manage') ? raw('<button class="mini" data-act="impCust">Import Customers</button>') : ''}<button class="btn" data-act="editContact">New Contact</button></div></div>
+  <div class="subbar"><span class="sb-l">Show</span><div class="views">${['all', ...CT].map((k) => html`<button class="chip ${F == k ? 'on' : ''}" ${raw(onClick('setUI', 'con.f', k))}>${k == 'all' ? 'All' : k} <i>${k == 'all' ? state.contacts.length : state.contacts.filter((c) => c.type == k).length}</i></button>`)}</div></div>
+  <div class="azbar">${AZ.map((x) => (have.has(x) ? html`<button ${raw(onClick('azGo', x))}>${x}</button>` : html`<span>${x}</span>`))}</div>
   <div class="cbook">${
-    L.map((c) => {
-      const x = letter(c),
-        hd = x != last ? ((last = x), `<div class="az2" id="az-${x == '#' ? '0' : x}">${x}</div>`) : '';
-      return hd + card(c);
-    }).join('') || emptyArt('team', 'No contacts match.')
-  }</div>`;
+    L.length
+      ? L.map((c) => {
+          const x = letter(c),
+            hd = x != last ? ((last = x), html`<div class="az2" id="az-${x == '#' ? '0' : x}">${x}</div>`) : '';
+          return html`${hd}${card(c)}`;
+        })
+      : raw(emptyArt('team', 'No contacts match.'))
+  }</div>`);
 }
 export function azGo(x) {
   const e = document.getElementById('az-' + (x == '#' ? '0' : x));
@@ -91,7 +92,9 @@ export function conLines(c) {
 export const telHref = (n) => 'tel:' + String(n).replace(/[^\d+]/g, '');
 export function cphRow(p) {
   const t = (p && p.t) || '';
-  return `<div class="cphr"><select aria-label="What this line is for">${(t && !CPH_ALL.includes(t) ? [t, ...CPH] : CPH).map((x) => `<option${x == t ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><input type="tel" inputmode="tel" maxlength="30" placeholder="Phone number" aria-label="Phone number" value="${esc((p && p.n) || '')}"><input type="email" class="nocap" maxlength="120" placeholder="Email" aria-label="Email" value="${esc((p && p.e) || '')}"><button type="button" class="cphx" title="Remove this line" aria-label="Remove this line">&times;</button></div>`;
+  return String(
+    html`<div class="cphr"><select aria-label="What this line is for">${(t && !CPH_ALL.includes(t) ? [t, ...CPH] : CPH).map((x) => html`<option${x == t ? raw(' selected') : ''}>${x}</option>`)}</select><input type="tel" inputmode="tel" maxlength="30" placeholder="Phone number" aria-label="Phone number" value="${(p && p.n) || ''}"><input type="email" class="nocap" maxlength="120" placeholder="Email" aria-label="Email" value="${(p && p.e) || ''}"><button type="button" class="cphx" title="Remove this line" aria-label="Remove this line">&times;</button></div>`
+  );
 }
 const filled = (r) => [...r.querySelectorAll('input')].some((i) => i.value.trim());
 /* always one empty row at the end: the next box only appears once the last one is filled */
@@ -182,23 +185,23 @@ export function cReqDraw() {
     (sec) => (sec.hidden = ![...sec.querySelectorAll('.ff')].some((f) => !f.hidden))
   );
   const nm = $('#mbox label[for="c_name"]');
-  if (nm && nm.firstChild) nm.firstChild.textContent = t == 'Customer' ? 'Customer name' : 'Contact name';
+  if (nm && nm.firstChild) nm.firstChild.textContent = t == 'Customer' ? 'Customer Name' : 'Contact Name';
 }
 export function editContact(id, draft, after) {
   const c = state.contacts.find((x) => x.id == id),
     v = draft || (c ? { ...c, lines: conLines(c) } : { type: 'Supplier', lines: [] });
   const fld = (k, l, o = {}) =>
-    `<div class="ff ${o.w || ''}" ${ONLY[k] ? `data-only="${ONLY[k].join('|')}"` : ''}><label for="c_${k}">${esc(l)}<span data-rq="${k}"></span>${MARK(0, o.adm)}</label>${fieldControl({ k, t: o.sel ? 'select' : o.area ? 'area' : o.t || 'text', o: o.sel, max: o.max || (o.area ? 600 : 120), ph: o.ph }, v[k] || '', { id: 'c_' + k, rows: 2 })}</div>`;
+    html`<div class="ff ${o.w || ''}" ${ONLY[k] ? html`data-only="${ONLY[k].join('|')}"` : ''}><label for="c_${k}">${l}<span data-rq="${k}"></span>${raw(MARK(0, o.adm))}</label>${raw(fieldControl({ k, t: o.sel ? 'select' : o.area ? 'area' : o.t || 'text', o: o.sel, max: o.max || (o.area ? 600 : 120), ph: o.ph }, v[k] || '', { id: 'c_' + k, rows: 2 }))}</div>`;
   openModal(
-    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>${c ? 'Edit Contact' : 'New Contact'}</h2>
+    String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>${c ? 'Edit Contact' : 'New Contact'}</h2>
    <div class="cform">
-    <section><h3>Who</h3><div class="grid">${fld('type', 'Type', { sel: CT })}${fld('co', 'Company', { max: 80 })}${fld('name', 'Contact name', { max: 60 })}${fld('role', 'Job title', { max: 60 })}${fld('cat', 'What they supply', { sel: ['', ...SUPCAT] })}${fld('acc', 'Our account number', { max: 40 })}${fld('trade', 'Trade', { sel: ['', ...TRADES] })}</div></section>
-    <section><h3>Phone Numbers And Emails <small>At least one number *</small></h3><div class="cphh" aria-hidden="true"><span>For</span><span>Phone</span><span>Email<span data-rq="email"></span></span></div><div id="cphs" class="cphs">${(v.lines || []).map(cphRow).join('')}</div><p class="hint">One line each for Accounts, Sales and so on.</p></section>
+    <section><h3>Who</h3><div class="grid">${fld('type', 'Type', { sel: CT })}${fld('co', 'Company', { max: 80 })}${fld('name', 'Contact Name', { max: 60 })}${fld('role', 'Job Title', { max: 60 })}${fld('cat', 'What They Supply', { sel: ['', ...SUPCAT] })}${fld('acc', 'Our Account Number', { max: 40 })}${fld('trade', 'Trade', { sel: ['', ...TRADES] })}</div></section>
+    <section><h3>Phone Numbers And Emails <small>At least one number *</small></h3><div class="cphh" aria-hidden="true"><span>For</span><span>Phone</span><span>Email<span data-rq="email"></span></span></div><div id="cphs" class="cphs">${raw((v.lines || []).map(cphRow).join(''))}</div><p class="hint">One line each for Accounts, Sales and so on.</p></section>
     <section data-sec="web"><h3>Web</h3><div class="grid">${fld('web', 'Website', { w: 'full', max: 200, ph: 'https://' })}</div></section>
     <section><h3>Address</h3><div class="grid">${fld('addr', 'Address', { w: 'full', max: 200 })}${fld('town', 'Town', { max: 60 })}${fld('pc', 'Postcode', { max: 10 })}</div></section>
     <section><h3>Notes</h3>${fld('notes', 'Notes', { area: 1, w: 'full' })}</section>
    </div>
-   <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" id="saveBtn">${c ? 'Save changes' : 'Add contact'}</button></div>`,
+   <div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" id="saveBtn">${c ? 'Save Changes' : 'Add Contact'}</button></div>`),
     'md'
   );
   const tsel = $('#c_type');
@@ -307,7 +310,7 @@ export function editContact(id, draft, after) {
                 ? ', and on the supplier page too.'
                 : '.')
           : 'Everyone will be able to see this contact.',
-        'Yes, save',
+        'Yes, Save',
         () => {
           go();
           done();

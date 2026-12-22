@@ -223,7 +223,7 @@ function schedForm(d, col, x, fresh) {
       <fieldset class="ff full fs-set"><legend>Days</legend><div class="fs-chks">${days}</div></fieldset>
       <fieldset class="ff full fs-set"><legend>Installers</legend><div class="fs-chks">${who}</div></fieldset>
     </div>
-    <div class="mact">${has ? html`<button class="btn ghost l red-t" data-act="schedDel">Remove booking</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="schedSave">${has ? 'Save changes' : 'Book job'}</button></div>`),
+    <div class="mact">${has ? html`<button class="btn ghost l red-t" data-act="schedDel">Remove Booking</button>` : ''}<button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="schedSave">${has ? 'Save changes' : 'Book job'}</button></div>`),
     'md'
   );
   const j = $('#fs_job');
@@ -316,7 +316,7 @@ export function schedInstallers() {
     String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Installers</h2>
     <p class="muted">One name per line, in the order they go across the sheet. Other Installers is always added at the end.</p>
     <div class="ff"><label for="fs_cols">Installers</label><textarea id="fs_cols" rows="10" maxlength="800">${C.join('\n')}</textarea></div>
-    <div class="mact"><button class="btn ghost l" data-act="schedColsReset">Use the staff list</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="schedColsSave">Save</button></div>`),
+    <div class="mact"><button class="btn ghost l" data-act="schedColsReset">Use The Staff List</button><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="schedColsSave">Save</button></div>`),
     'sm'
   );
 }
