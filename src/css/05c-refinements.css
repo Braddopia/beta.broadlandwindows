@@ -638,7 +638,7 @@ body[data-theme=dark] .bar-pn{color:#e8eef8}
 .bar-svg{min-width:0}
 .bar-s{display:block;width:100%;height:auto}
 .bar-s .bb{fill:rgba(1,20,45,.35);stroke:rgba(255,255,255,.12)}
-.bar-s .bo{fill:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(255,255,255,.1) 4px,rgba(255,255,255,.1) 6px);fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.25);stroke-dasharray:3 2}
+.bar-s .bo{fill:rgba(255,255,255,.06);stroke:rgba(255,255,255,.25);stroke-dasharray:3 2}
 .bar-s polygon{stroke-width:1.2}
 .bar-s text{font-family:var(--body);fill:var(--ink)}
 .bar-s .bl{font-size:8px;letter-spacing:.06em;text-anchor:middle;font-weight:700;fill:var(--muted)}

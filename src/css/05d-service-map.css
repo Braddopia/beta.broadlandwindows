@@ -5,7 +5,8 @@
    ========================================================================== */
 .lmap{grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr)}
 .lmap-m{padding:0!important;overflow:hidden}
-.lmap-stage{position:relative}
+/* (the map's frosted cards sit at z-index 500 over Leaflet's panes; isolating the stage keeps them under pop-ups, the top bar and menus) */
+.lmap-stage{position:relative;isolation:isolate}
 .lmap-c{height:clamp(26rem,calc(100vh - 23rem),820px);background:#e9eef2;z-index:0}
 .lmap .leaflet-container{font:500 .8rem var(--body);background:#e9eef2}
 /* the map pictures, softened: less saturated, a touch lighter, so the coloured pins carry the eye */
