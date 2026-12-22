@@ -77,7 +77,7 @@ test('Suppliers with none: the empty card spans the page', async ({ app }) => {
   });
   await app.go('suppliers');
   const card = app.page.locator('#main .sups > .sup-none');
-  await expect(card).toContainText('No suppliers match.');
+  await expect(card).toContainText('No suppliers yet.');
   const [c, s] = await Promise.all([card.boundingBox(), app.page.locator('#main .sups').boundingBox()]);
   expect(Math.abs(c.width - s.width)).toBeLessThan(2);
 });

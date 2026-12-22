@@ -54,7 +54,14 @@ export const R = {
       );
       state.hols
         .filter((h) => h.status == 'Pending')
-        .forEach((h) => att.push(['Holiday', staffName(h.sid), fd(h.from) + ' to ' + fd(h.to), 'Awaiting approval']));
+        .forEach((h) =>
+          att.push([
+            'Holiday',
+            staffName(h.sid),
+            h.to && h.to != h.from ? fd(h.from) + ' to ' + fd(h.to) : fd(h.from),
+            'Awaiting approval',
+          ])
+        );
       state.fin
         .filter((b) => b.status == 'Unpaid' && b.due < td)
         .forEach((b) => att.push(['Bill', b.payee, m0(b.amount) + ' ' + b.ref, 'Overdue ' + fd(b.due)]));
@@ -639,7 +646,7 @@ export function vReports() {
         ? `<div class="two" style="margin-bottom:1rem">${d.bars
             .map((b) => {
               const mx = Math.max(1, ...b.rows.map((r) => +r[1] || 0));
-              return `<div class="panel"><h2>${esc(b.t)}</h2>${b.rows.map((r) => `<div class="hb"><span>${esc(r[0])}</span><div class="bar2"><i style="width:${Math.round((100 * (+r[1] || 0)) / mx)}%"></i></div><b>${esc(r[2](r[1]))}</b></div>`).join('') || '<p class="empty">No data.</p>'}</div>`;
+              return `<div class="panel"><h2>${esc(b.t)}</h2>${b.rows.map((r) => `<div class="hb"><span>${esc(r[0])}</span><div class="bar2"><i style="width:${Math.round((100 * (+r[1] || 0)) / mx)}%"></i></div><b>${esc(r[2](r[1]))}</b></div>`).join('') || '<p class="empty">Nothing to show.</p>'}</div>`;
             })
             .join('')}</div>`
         : '') +

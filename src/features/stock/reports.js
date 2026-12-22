@@ -33,6 +33,9 @@ import { takeReport } from './stock-take.js';
 import { toast } from '../../ui/toast.js';
 import { stockLists } from '../../domain/stock-lists.js';
 
+/* a movement's kind in words, as the Movements tab shows it */
+const moveKind = (x) => ({ add: 'In', remove: 'Out', request: 'Request', import: 'Imported' })[x.type] || x.type;
+
 /* ---------------- stock reports ---------------- */
 /** (v19.18.17) a product's report: Basic (where it is kept, how many, what it is) or Detailed (adds the supplier,
     reorder figures, cost for administrators, the movement history and requests). The owner asked for the basic one
@@ -141,7 +144,7 @@ export function prodReport(k, detailed) {
               r: rows
                 .filter((x) => x.type != 'request')
                 .slice(0, 25)
-                .map((x) => [x.time, x.type, '-', x.user, x.qty, x.stock]),
+                .map((x) => [x.time, moveKind(x), '-', x.user, x.qty + ' ' + unitOf(x), x.stock]),
             },
             ...(reqs.length
               ? [
@@ -400,7 +403,7 @@ export function invRun(sc) {
       r: state.items
         .filter((x) => keys.has(key(x)) && isMove(x))
         .slice(0, 30)
-        .map((x) => [x.pid, x.time, x.type, x.item, x.qty + ' ' + unitOf(x), x.user, x.stock]),
+        .map((x) => [x.pid, x.time, moveKind(x), x.item, x.qty + ' ' + unitOf(x), x.user, x.stock]),
     });
   const imgs = ph
     ? L.map((r) => pphotos(r.pid)[0])

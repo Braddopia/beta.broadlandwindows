@@ -42,8 +42,6 @@ export const supCol = (n) =>
   ['#034ea2', '#a16207', '#12794c', '#7a3fc4', '#b33a0a', '#0e6a84'][
     [...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % 6
   ];
-export const telA = (n) => `<a href="tel:${esc(n.replace(/[^\d+]/g, ''))}">${esc(n)}</a>`,
-  mailA = (e) => (SAFE.email(e) ? `<a href="mailto:${esc(e)}">${esc(e)}</a>` : esc(e));
 export function supStats(x) {
   const P = products(),
     L = P.filter((r) => r.supplier == x.name),
@@ -79,7 +77,7 @@ export function suppliersPanel() {
     })
     .join('');
   const none = products().filter((r) => !r.supplier).length;
-  return `<div class="panel"><h2><span>Suppliers</span><span class="acts"><button class="mini" ${onClick('go', 'suppliers')}>Manage</button><button class="mini pri" data-act="editSup">Add Supplier</button></span></h2>${rows}${none ? `<p class="muted" style="margin:.6rem 0 0">${none} lines have no supplier yet.</p>` : ''}</div>`;
+  return `<div class="panel"><h2><span>Suppliers</span><span class="acts"><button class="mini" ${onClick('go', 'suppliers')}>Manage</button><button class="mini pri" data-act="editSup">Add Supplier</button></span></h2>${rows || '<p class="empty">No suppliers yet.</p>'}${none ? `<p class="muted" style="margin:.6rem 0 0">${none} line${none == 1 ? ' has' : 's have'} no supplier yet.</p>` : ''}</div>`;
 }
 export function vSuppliers() {
   const Ad = can('money'),
@@ -120,9 +118,9 @@ export function vSuppliers() {
       <span class="supw-go">Open ${svg('M9 6l6 6-6 6')}</span></button>`;
     })
     .join('');
-  return `<div class="head"><div><h1>Suppliers</h1><span class="muted">${all.length} suppliers linked to ${tot.lines} stock lines</span></div><div class="tools"><button class="btn" data-act="editSup">Add Supplier</button></div></div>
+  return `<div class="head"><div><h1>Suppliers</h1><span class="muted">${all.length} supplier${all.length == 1 ? '' : 's'} linked to ${tot.lines} stock line${tot.lines == 1 ? '' : 's'}</span></div><div class="tools"><button class="btn" data-act="editSup">Add Supplier</button></div></div>
   <div class="kpis"><div class="kpi"><small>Suppliers</small><b>${all.length}</b></div><div class="kpi"><small>Lines Linked</small><b>${tot.lines}</b></div><button class="kpi ${tot.none ? 'warn' : ''}" data-act="stockNoSupplier"><small>Lines Without Supplier</small><b>${tot.none}</b></button><button class="kpi ${tot.re ? 'bad' : ''}" ${onClick('invOpen', 'reorder')}><small>Lines To Reorder</small><b>${tot.re}</b></button><button class="kpi" ${onClick('go', 'deliveries')}><small>Deliveries Due</small><b>${tot.del}</b></button></div>
-  <div class="sups">${cards || `<div class="panel sup-none">${emptyArt('van', 'No suppliers match.')}</div>` /* (v19.18.61) full width, like Inventory with no stock */}</div>`;
+  <div class="sups">${cards || `<div class="panel sup-none">${emptyArt('van', all.length ? 'No suppliers match.' : 'No suppliers yet. Press Add Supplier to add the first one.')}</div>` /* (v19.18.61) full width, like Inventory with no stock */}</div>`;
 }
 /** (v19.18.96, the owner's request) a supplier card opens Edit Supplier, as a Contact Book card opens its contact.
     The older supplier window (supplier-window.js) is still there for its tabs (supWin), but nothing opens it from the page. */

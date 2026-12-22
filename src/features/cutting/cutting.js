@@ -1,9 +1,7 @@
 /* features/cutting/cutting: Panel Optimiser. Enter the boards in stock and the pieces to cut; the plan
    (domain/cutlist.js) shows each board with its pieces drawn to scale, how many boards are needed and
-   the waste. Everything updates as you type. The current list is kept, named cut lists can be saved
-   and opened, and the plan prints on the company's standard A4 report. */
+   the waste. Everything updates as you type. The current list is kept, and the plan prints on the company's standard A4 report. */
 import { onClick, onEvent } from '../../core/actions.js';
-import { fd, today } from '../../core/dates.js';
 import { $ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { audit } from '../../data/audit.js';
@@ -17,7 +15,7 @@ import { canSee } from '../../domain/permissions.js';
 import { printDoc } from '../../print/print.js';
 import { fieldControl } from '../../ui/forms/fields.js';
 import { form } from '../../ui/forms/form.js';
-import { askIn, closeModal, openModal } from '../../ui/modal.js';
+import { askIn } from '../../ui/modal.js';
 import { render } from '../../ui/shell/router.js';
 import { shortId } from '../../core/ids.js';
 import { toast } from '../../ui/toast.js';
@@ -448,90 +446,6 @@ export function cutNew() {
     cutClear();
     render();
   });
-}
-/* save under a name (saving again with the same name replaces it) */
-export function cutSave() {
-  const D = cutData();
-  form(
-    'Save Cut List',
-    [{ k: 'name', l: 'Name', req: 1, max: 60 }],
-    { name: D.name || jobTitle(D.jobNo, D.jobName) },
-    (o) => {
-      const name = SAFE.text(o.name, 60),
-        copy = JSON.parse(
-          JSON.stringify({
-            name,
-            jobNo: D.jobNo,
-            jobName: D.jobName,
-            kerf: D.kerf,
-            trim: D.trim,
-            sheets: D.sheets,
-            parts: D.parts,
-          })
-        );
-      D.name = name;
-      D.jobs = D.jobs.filter((j) => j.name != name);
-      D.jobs.unshift({ ...copy, at: today(), by: USER });
-      D.jobs = D.jobs.slice(0, 100);
-      audit('Cut list saved', name, D.parts.length + ' piece types');
-      toast('Saved ' + name);
-    }
-  );
-}
-export function cutJobs() {
-  const D = cutData();
-  openModal(
-    String(
-      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Saved Cut Lists</h2><div class="cut-jobs">${
-        D.jobs.length
-          ? D.jobs.map(
-              (j, i) =>
-                html`<div class="row"><span><b>${j.name}</b><br><span class="muted">${j.parts.length} piece types · saved ${fd(j.at)} by ${j.by || '-'}</span></span><span class="acts"><button class="mini pri" ${raw(onClick('cutOpen', i))}>Open</button><button class="mini del" ${raw(onClick('cutForget', i))}>Delete</button></span></div>`
-            )
-          : html`<p class="empty">Nothing saved yet. Use Save on the Panel Optimiser to keep a list.</p>`
-      }</div><div class="mact"><button class="btn ghost" data-act="closeModal">Close</button></div>`
-    )
-  );
-}
-export function cutOpen(i) {
-  const D = cutData(),
-    j = D.jobs[i];
-  if (!j) return;
-  Object.assign(
-    D,
-    JSON.parse(
-      JSON.stringify({
-        name: j.name,
-        jobNo: j.jobNo || '',
-        jobName: j.jobName || '',
-        kerf: j.kerf,
-        trim: j.trim,
-        sheets: j.sheets,
-        parts: j.parts,
-      })
-    )
-  );
-  store();
-  closeModal();
-  render();
-  toast('Opened ' + j.name);
-}
-export function cutForget(i) {
-  const D = cutData(),
-    j = D.jobs[i];
-  if (!j) return;
-  askIn(
-    'Delete ' + j.name + '?',
-    'The saved cut list is removed for everyone.',
-    'Delete',
-    () => {
-      D.jobs.splice(i, 1);
-      audit('Cut list deleted', j.name, '');
-      store();
-      cutJobs();
-    },
-    true
-  );
 }
 /* the plan on the company's standard A4 report: job first, totals, the cut list, then each board.
    asHtml: hand the page back (to keep on the contract) instead of opening it */

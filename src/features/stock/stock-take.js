@@ -96,7 +96,7 @@ export function vTake(tog) {
         `<div class="tk-step"><span class="tk-n">${n}</span><b>${t}</b><p>${d}</p>${btn || ''}</div>`;
     return `${head}<div class="take-home">
     <div class="panel tk-hero"><div><h2>Stock Take</h2><p class="muted">Count everything area by area, check the differences, then put the counts into stock in one go.</p></div>
-      <dl class="tk-facts"><div><dt>Products</dt><dd>${P.length}</dd></div><div><dt>Locations</dt><dd>${A.length}</dd></div>${Ad ? `<div><dt>Stock value</dt><dd>${money(P.reduce((s2, r) => s2 + (+r.stock || 0) * (+r.cost || 0), 0))}</dd></div>` : ''}<div><dt>Last stock take</dt><dd>${last ? esc(fd(last.date)) : 'None yet'}</dd></div></dl></div>
+      <dl class="tk-facts"><div><dt>Products</dt><dd>${P.length}</dd></div><div><dt>Locations</dt><dd>${A.length}</dd></div>${Ad ? `<div><dt>Stock Value</dt><dd>${money(P.reduce((s2, r) => s2 + (+r.stock || 0) * (+r.cost || 0), 0))}</dd></div>` : ''}<div><dt>Last Stock Take</dt><dd>${last ? esc(fd(last.date)) : 'None yet'}</dd></div></dl></div>
     <div class="tk-steps">
       ${step(1, 'Import The Stock Sheet', 'The office Excel file, one sheet per area. Or add products as usual.', '<button class="btn ghost sm" data-act="takeImport">Import Stock Sheet</button>')}
       ${step(2, 'Print Count Sheets', 'One sheet per area for the team to fill in by hand, or count on a tablet.', '<button class="btn ghost sm" data-act="takePrint">Print Count Sheets</button>')}

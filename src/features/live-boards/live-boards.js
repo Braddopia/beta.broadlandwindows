@@ -4,6 +4,7 @@ import { CSTAGES, STAGES } from '../../config/constants.js';
 import { onClick, onEvent, rowClick } from '../../core/actions.js';
 import { addDays, fd, inWeek, today } from '../../core/dates.js';
 import { $, $$, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { m0, sum } from '../../core/format.js';
 import { state } from '../../data/state.js';
 import { ORDDONE, dAuto, dDueToday, dLate } from '../../domain/deliveries.js';
@@ -42,7 +43,7 @@ export function liveData() {
 }
 /** the top of every board: title, a line under it, the clock, the board picker and the board's own buttons */
 export const flHead = (t, sub, acts = '') =>
-  `<div class="fl-head"><div>${boardTabs()}<h1>${esc(t)}</h1><span class="muted"><i class="live"></i>${esc(sub)} &middot; Updated <span id="upd">${new Date().toLocaleTimeString('en-GB')}</span></span></div><div class="clk" id="clk">${new Date().toLocaleTimeString('en-GB')}</div><div class="acts">${boardPick()}${acts}<button class="btn" data-act="toggleTV">${document.body.classList.contains('tv') ? 'Exit Full Screen' : 'Full Screen'}</button></div></div>`;
+  `<div class="fl-head"><div><h1>${esc(t)}</h1><span class="muted"><i class="live"></i>${esc(sub)} &middot; Updated <span id="upd">${new Date().toLocaleTimeString('en-GB')}</span></span></div><div class="clk" id="clk">${new Date().toLocaleTimeString('en-GB')}</div><div class="acts">${boardPick()}${acts}<button class="btn" data-act="toggleTV">${document.body.classList.contains('tv') ? 'Exit Full Screen' : 'Full Screen'}</button></div></div>`;
 export function vLive() {
   if (uiState.board == 'schedule') return vSchedule(flHead);
   if (uiState.board != 'factory') return vBoard(uiState.board);
@@ -141,7 +142,7 @@ export function vLive() {
         .join('') || emptyArt('team', 'Everyone is in today.')
     }</div>`,
   };
-  return `<div class="fl"><div class="fl-head"><div>${boardTabs()}<h1>Factory Floor</h1><span class="muted"><i class="live"></i>Live &middot; Updated <span id="upd">${new Date().toLocaleTimeString('en-GB')}</span></span></div><div class="clk" id="clk">${new Date().toLocaleTimeString('en-GB')}</div><div class="acts">${boardPick()}${can('manage') ? '<button class="btn ghost" data-act="flEdit">Customise</button>' : ''}<button class="btn ghost" data-act="liveReport">Factory Report</button><button class="btn" data-act="toggleTV">${tv ? 'Exit Full Screen' : 'Full Screen'}</button></div></div>
+  return `<div class="fl"><div class="fl-head"><div><h1>Factory Floor</h1><span class="muted"><i class="live"></i>Live &middot; Updated <span id="upd">${new Date().toLocaleTimeString('en-GB')}</span></span></div><div class="clk" id="clk">${new Date().toLocaleTimeString('en-GB')}</div><div class="acts">${boardPick()}${can('manage') ? '<button class="btn ghost" data-act="flEdit">Customise</button>' : ''}<button class="btn ghost" data-act="liveReport">Factory Report</button><button class="btn" data-act="toggleTV">${tv ? 'Exit Full Screen' : 'Full Screen'}</button></div></div>
   <div class="kpis">${T.filter((k, n) => FL.k.includes(TK[n]))
     .sort((a, b) => FL.k.indexOf(TK[T.indexOf(a)]) - FL.k.indexOf(TK[T.indexOf(b)]))
     .map(
@@ -164,9 +165,10 @@ export const BOARDS = [
   ['office', 'Office floor'],
   ['schedule', 'Fitting Schedule'],
 ];
-export const boardTabs = () => '';
 export const boardPick = () =>
-  `<label class="bpick"><span>Board</span><select aria-label="Choose board" ${onEvent('onchange', 'setUI', 'board', 'this.value')}>${BOARDS.map(([k, t]) => `<option value="${k}" ${uiState.board == k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  String(
+    html`<label class="bpick"><span>Board</span><select aria-label="Choose board" ${raw(onEvent('onchange', 'setUI', 'board', 'this.value'))}>${BOARDS.map(([k, t]) => html`<option value="${k}" ${uiState.board == k ? 'selected' : ''}>${t}</option>`)}</select></label>`
+  );
 export const isHW = (c) =>
   c.contractType == 'Domestic Timber' ||
   /hardwood|timber|\boak\b|accoya|sapele|sash/i.test((c.product || '') + ' ' + (c.notes || ''));
@@ -374,7 +376,7 @@ export function vBoard(b) {
   const d = boardData(b),
     L = boardLay(b),
     tv = document.body.classList.contains('tv');
-  return `<div class="fl"><div class="fl-head"><div>${boardTabs()}<h1>${esc(d.t)}</h1><span class="muted"><i class="live"></i>${esc(d.s)} &middot; Updated <span id="upd">${new Date().toLocaleTimeString('en-GB')}</span></span></div><div class="clk" id="clk">${new Date().toLocaleTimeString('en-GB')}</div><div class="acts">${boardPick()}${can('manage') ? `<button class="btn ghost" ${onClick('boardEdit', b)}>Customise</button>` : ''}<button class="btn" data-act="toggleTV">${tv ? 'Exit Full Screen' : 'Full Screen'}</button></div></div>
+  return `<div class="fl"><div class="fl-head"><div><h1>${esc(d.t)}</h1><span class="muted"><i class="live"></i>${esc(d.s)} &middot; Updated <span id="upd">${new Date().toLocaleTimeString('en-GB')}</span></span></div><div class="clk" id="clk">${new Date().toLocaleTimeString('en-GB')}</div><div class="acts">${boardPick()}${can('manage') ? `<button class="btn ghost" ${onClick('boardEdit', b)}>Customise</button>` : ''}<button class="btn" data-act="toggleTV">${tv ? 'Exit Full Screen' : 'Full Screen'}</button></div></div>
   <div class="kpis">${L.k
     .filter((k) => d.K[k])
     .map((k) => {

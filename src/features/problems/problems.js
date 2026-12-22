@@ -2,6 +2,7 @@
 import { BUG_SEV } from '../../config/constants.js';
 import { onClick } from '../../core/actions.js';
 import { $ } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -111,16 +112,18 @@ export function bugView(id) {
     (o) => {
       const was = b.status;
       Object.assign(b, o);
+      repos.problems.changed(b);
       audit('Problem updated', b.id, was != o.status ? was + ' to ' + o.status : '');
     },
     true
   );
   $('#mbox .mact').insertAdjacentHTML(
     'afterbegin',
-    `<button class="btn ghost l" style="color:var(--red)" ${onClick('bugDel', id)}>Delete</button>`
+    String(html`<button class="btn ghost l" style="color:var(--red)" ${raw(onClick('bugDel', id))}>Delete</button>`)
   );
 }
 export function bugDel(id) {
+  if (!need('manage', 'Deleting reported problems')) return;
   askIn(
     'Delete this report?',
     'It is removed for everyone.',

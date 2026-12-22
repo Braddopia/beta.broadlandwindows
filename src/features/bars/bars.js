@@ -2,11 +2,10 @@
    length and the cuts (room or position, frame reference, length, how many, end angles). The plan
    (domain/barcut.js) shows every bar with its cuts drawn as they come off the saw, the offcut and the
    waste, updating as you type. It prints as a saw cutting list on the company's A4 report, can be kept
-   on the contract, and lists can be saved and opened again. Profiles can come from Inventory once they
+   on the contract. Profiles can come from Inventory once they
    are marked in their Inventory window (Cutting: "Cut from full bars?"). */
 import { plugInCombo } from '../../ui/components/pickers.js';
 import { onClick, onEvent } from '../../core/actions.js';
-import { fd, today } from '../../core/dates.js';
 import { $ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
 import { audit } from '../../data/audit.js';
@@ -19,7 +18,8 @@ import { canSee } from '../../domain/permissions.js';
 import { products, stockText } from '../../domain/stock.js';
 import { SIDE } from '../../config/colours.js';
 import { printDoc } from '../../print/print.js';
-import { askIn, closeModal, openModal } from '../../ui/modal.js';
+import { askIn } from '../../ui/modal.js';
+import { fieldControl } from '../../ui/forms/fields.js';
 import { form } from '../../ui/forms/form.js';
 import { render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
@@ -137,8 +137,8 @@ export function barSvg(b, bar, trim, print) {
 /* ---- the page ---- */
 const cutRow = (pi, c, ci) =>
   html`<div class="bar-r"><span class="cut-dot" style="--h:${hue(c.label)}"></span>
-    <label class="bar-f bar-room"><span>Room / Position</span><input id="bar_c_${pi}_${ci}_label" maxlength="40" value="${c.label}" autocomplete="off"></label>
-    <label class="bar-f bar-ref"><span>Ref</span><input id="bar_c_${pi}_${ci}_ref" maxlength="12" value="${c.ref}" autocomplete="off"></label>
+    <label class="bar-f bar-room"><span>Room / Position</span>${raw(fieldControl({ k: '', max: 40 }, c.label, { id: `bar_c_${pi}_${ci}_label` }))}</label>
+    <label class="bar-f bar-ref"><span>Ref</span>${raw(fieldControl({ k: '', max: 12 }, c.ref, { id: `bar_c_${pi}_${ci}_ref` }))}</label>
     <label class="bar-f bar-n"><span>Length <i class="nocap">(mm)</i></span><input id="bar_c_${pi}_${ci}_len" type="number" min="0" max="20000" step="0.5" inputmode="decimal" value="${c.len}"></label>
     <label class="bar-f bar-q"><span>How Many</span><input id="bar_c_${pi}_${ci}_qty" type="number" min="0" max="1000" step="1" inputmode="numeric" value="${c.qty}"></label>
     <label class="bar-f bar-a"><span>Left End °</span><input id="bar_c_${pi}_${ci}_aL" type="number" min="15" max="90" step="0.5" inputmode="decimal" list="barAngles" value="${c.aL}"></label>
@@ -182,16 +182,16 @@ export function vBars() {
     <div class="tools"><button class="mini" ${raw(onClick('barNew'))}>Start Again</button><button class="mini" id="barSet" ${raw(onClick('barSettings'))}>Saw Settings</button><button class="btn" id="barGo" ${raw(onClick('barPrint'))}>Print Cutting List</button></div></div>
   <div class="cut-in bar-in" ${raw(onEvent('oninput', 'barEdit', 'event'))} ${raw(onEvent('onchange', 'barEdit', 'event'))}>
     <div class="panel cut-job"><h2><span>Job</span><small class="muted nocap" id="barJobHint">${k ? 'Contract ' + k.id + ' found' : 'Type the contract number to link the list to it'}</small></h2><div class="cut-og cut-eq">
-      <div class="ff"><label for="bar_job_no">Job Number</label><input id="bar_job_no" maxlength="30" data-combo="jobs" value="${D.jobNo || ''}" autocomplete="off"></div>
-      <div class="ff"><label for="bar_job_name">Job Name</label><input id="bar_job_name" maxlength="80" value="${D.jobName || ''}" autocomplete="off"></div>
+      <div class="ff"><label for="bar_job_no">Job Number</label>${raw(fieldControl({ k: '', max: 30, combo: 'jobs' }, D.jobNo || '', { id: 'bar_job_no' }))}</div>
+      <div class="ff"><label for="bar_job_name">Job Name</label>${raw(fieldControl({ k: '', max: 80 }, D.jobName || '', { id: 'bar_job_name' }))}</div>
     </div><datalist id="barAngles"><option value="90"></option><option value="45"></option><option value="67.5"></option><option value="60"></option><option value="30"></option><option value="22.5"></option></datalist><datalist id="barLens"><option value="6000">6M</option><option value="6500">6.5M (most bars)</option><option value="7000">7M</option></datalist></div>
     ${D.profiles.map(
       (p, pi) => html`<div class="panel bar-p">
         <div class="bar-ph"><span class="bar-pn">Profile ${pi + 1}</span>
-          <label class="bar-f bar-code"><span>Profile Code</span><input id="bar_p_${pi}_code" maxlength="40" data-combo="profiles" value="${p.code}" autocomplete="off"></label>
-          <label class="bar-f bar-desc"><span>Description</span><input id="bar_p_${pi}_desc" maxlength="80" value="${p.desc}" autocomplete="off"></label>
-          <label class="bar-f bar-col"><span>Colour Inside (B)</span><input id="bar_p_${pi}_cIn" maxlength="40" data-combo="colours" value="${p.cIn || ''}" placeholder="${SIDE.B}" autocomplete="off"></label>
-          <label class="bar-f bar-col"><span>Colour Outside (A)</span><input id="bar_p_${pi}_cOut" maxlength="40" data-combo="colours" value="${p.cOut || ''}" placeholder="${SIDE.A}" autocomplete="off"></label>
+          <label class="bar-f bar-code"><span>Profile Code</span>${raw(fieldControl({ k: '', max: 40, combo: 'profiles' }, p.code, { id: `bar_p_${pi}_code` }))}</label>
+          <label class="bar-f bar-desc"><span>Description</span>${raw(fieldControl({ k: '', max: 80 }, p.desc, { id: `bar_p_${pi}_desc` }))}</label>
+          <label class="bar-f bar-col"><span>Colour Inside (B)</span>${raw(fieldControl({ k: '', max: 40, combo: 'colours', ph: SIDE.B }, p.cIn || '', { id: `bar_p_${pi}_cIn` }))}</label>
+          <label class="bar-f bar-col"><span>Colour Outside (A)</span>${raw(fieldControl({ k: '', max: 40, combo: 'colours', ph: SIDE.A }, p.cOut || '', { id: `bar_p_${pi}_cOut` }))}</label>
           <label class="bar-f bar-n"><span>Bar Length <i class="nocap">(mm)</i></span><input id="bar_p_${pi}_bar" type="number" min="500" max="20000" step="1" list="barLens" value="${p.bar}"></label>
           ${D.profiles.length > 1 ? html`<button class="mini del" ${raw(onClick('barProfDel', pi))}>Remove Profile</button>` : ''}</div>
         <div class="bar-cuts">${p.cuts.map((c, ci) => cutRow(pi, c, ci))}</div>
@@ -345,76 +345,6 @@ export function barNew() {
       store();
       render();
     }
-  );
-}
-const copyOf = (D) =>
-  JSON.parse(
-    JSON.stringify({
-      name: D.name,
-      jobNo: D.jobNo,
-      jobName: D.jobName,
-      kerf: D.kerf,
-      trim: D.trim,
-      keep: D.keep,
-      profiles: D.profiles,
-    })
-  );
-export function barSave() {
-  const D = barData();
-  form(
-    'Save Cutting List',
-    [{ k: 'name', l: 'Name', req: 1, max: 60 }],
-    { name: D.name || jobTitle(D.jobNo, D.jobName) },
-    (o) => {
-      const name = SAFE.text(o.name, 60);
-      D.name = name;
-      D.jobs = D.jobs.filter((j) => j.name != name);
-      D.jobs.unshift({ ...copyOf(D), name, at: today(), by: USER });
-      D.jobs = D.jobs.slice(0, 100);
-      audit('Cutting list saved', name, D.profiles.length + ' profiles');
-      toast('Saved ' + name);
-    }
-  );
-}
-export function barJobs() {
-  const D = barData();
-  openModal(
-    String(
-      html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Saved Cutting Lists</h2><div class="cut-jobs">${
-        D.jobs.length
-          ? D.jobs.map(
-              (j, i) =>
-                html`<div class="row"><span><b>${j.name}</b><br><span class="muted">${j.profiles.length} profile${j.profiles.length == 1 ? '' : 's'} · saved ${fd(j.at)} by ${j.by || '-'}</span></span><span class="acts"><button class="mini pri" ${raw(onClick('barOpen', i))}>Open</button><button class="mini del" ${raw(onClick('barForget', i))}>Delete</button></span></div>`
-            )
-          : html`<p class="empty">Nothing saved yet. Use Save on the Cutting Optimiser to keep a list.</p>`
-      }</div><div class="mact"><button class="btn ghost" data-act="closeModal">Close</button></div>`
-    )
-  );
-}
-export function barOpen(i) {
-  const D = barData(),
-    j = D.jobs[i];
-  if (!j) return;
-  Object.assign(D, copyOf(j), { bookedAt: '', bookedBy: '' });
-  store();
-  closeModal();
-  render();
-}
-export function barForget(i) {
-  const D = barData(),
-    j = D.jobs[i];
-  if (!j) return;
-  askIn(
-    'Delete ' + j.name + '?',
-    'The saved cutting list is removed for everyone.',
-    'Delete',
-    () => {
-      D.jobs.splice(i, 1);
-      audit('Cutting list deleted', j.name, '');
-      store();
-      barJobs();
-    },
-    true
   );
 }
 
