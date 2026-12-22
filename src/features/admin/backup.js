@@ -10,6 +10,7 @@ import { state } from '../../data/state.js';
 import { need } from '../auth/session.js';
 import { askIn } from '../../ui/modal.js';
 import { toast } from '../../ui/toast.js';
+import { parseJson, safeKey } from '../../core/safe-json.js';
 
 export function backupDl() {
   if (!need('manage', 'Backups')) return;
@@ -26,6 +27,14 @@ export function backupDl() {
     toast('Backup downloaded. Keep it somewhere safe: it contains customer and staff details.');
   });
 }
+/* record ids are used as keys of plain objects (holiday charts, photos by stock id, deletion lists), so a file whose
+   records are called "__proto__" or "constructor" is not a backup this app made */
+const backupIdsOk = (n) =>
+  Object.values(n).every(
+    (L) =>
+      !Array.isArray(L) ||
+      L.every((r) => !r || typeof r != 'object' || ['id', 'uid', 'pid'].every((k) => r[k] == null || safeKey(r[k])))
+  );
 export function backupLoad(inp) {
   if (!need('manage', 'Restoring backups')) return;
   const f = inp.files[0];
@@ -38,13 +47,17 @@ export function backupLoad(inp) {
   f.text().then((t) => {
     let n;
     try {
-      n = JSON.parse(t);
+      /* a backup file comes from outside: "__proto__" / "constructor" keys are dropped at every depth */
+      n = parseJson(t);
     } catch (e) {
       toast('That is not a valid backup file');
       return;
     }
     const ok =
-      n && typeof n == 'object' && ['items', 'leads', 'contracts', 'calls', 'staff'].every((k) => Array.isArray(n[k]));
+      n &&
+      typeof n == 'object' &&
+      ['items', 'leads', 'contracts', 'calls', 'staff'].every((k) => Array.isArray(n[k])) &&
+      backupIdsOk(n);
     if (!ok) {
       toast('That file is not a Broadland CRM backup');
       return;
@@ -64,9 +77,8 @@ export function backupApply(n) {
     try {
       localStorage.setItem(KEY + '_before_restore', JSON.stringify(state));
     } catch (e) {}
+    /* a backup never brings its own PINs */
     n.sec = state.sec;
-    delete n.__proto__;
-    delete n.constructor; /* a backup never brings its own PINs */
     try {
       const j = JSON.stringify(n);
       /* (v19.18.32) saves still on their way land first, then no more from this window: none can overwrite the backup */

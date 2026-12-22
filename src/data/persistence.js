@@ -5,6 +5,7 @@
    open) has saved since this window last loaded, the two are merged record by record (domain/merge.js) and this
    window takes in the other's records too. Saves run one after another, and a restart waits for them (whenSaved). */
 import { emit } from '../core/events.js';
+import { parseJson } from '../core/safe-json.js';
 import { takeChanges, noteSeen } from './changes.js';
 import { mergeState } from './merge.js';
 import { phBack, phOut, phPutMany, photosOff } from './photos.js';
@@ -24,7 +25,7 @@ function mergeFrom(raw) {
   if (typeof raw != 'string') return;
   let other;
   try {
-    other = JSON.parse(raw);
+    other = parseJson(raw);
   } catch (e) {
     return;
   }
