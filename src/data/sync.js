@@ -5,6 +5,7 @@ import { source } from './sources/data-source.js';
 import { noteSeen } from './changes.js';
 import { replaceState, setBase } from './state.js';
 import { saving } from './persistence.js';
+import { parseJson } from '../core/safe-json.js';
 
 let pending = false,
   busy = () => false;
@@ -16,7 +17,7 @@ export function setBusyCheck(fn) {
 
 const apply = (json) => {
   try {
-    const n = JSON.parse(json);
+    const n = parseJson(json);
     if (!n || !Array.isArray(n.items)) return;
     /* (v19.18.32) a save of this window's is still on its way: it merges the other copy in, so wait for it */
     if (saving()) {
@@ -34,7 +35,7 @@ const apply = (json) => {
 export function syncPull() {
   source.readAll().then((json) => {
     try {
-      const n = JSON.parse(json);
+      const n = parseJson(json);
       if (!n || !Array.isArray(n.items)) return;
       if (busy() || saving()) {
         pending = true;

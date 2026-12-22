@@ -4,6 +4,7 @@ import { blank, seed } from './seed.js';
 import { replaceState, setBase, state } from './state.js';
 import { emit } from '../core/events.js';
 import { noteSeen } from './changes.js';
+import { parseJson } from '../core/safe-json.js';
 
 export function load() {
   /* two copies may exist (browser database and localStorage): use the most recently saved one */
@@ -20,7 +21,7 @@ export function load() {
   if (!raw || (ls && at(ls) > at(raw))) raw = ls || raw;
   if (raw) {
     try {
-      replaceState(JSON.parse(raw));
+      replaceState(parseJson(raw));
     } catch (e) {
       /* never silently throw data away: keep the unreadable copy */
       try {

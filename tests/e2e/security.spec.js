@@ -218,3 +218,53 @@ test('PINs are stored stretched with their own salt; an old-style PIN still work
   expect([r.right, r.wrong, r.otherRole, r.differs]).toEqual([true, false, false, true]);
   expect([r.oldWrong, r.stillOld, r.oldRight, r.upgraded]).toEqual([false, true, true, true]);
 });
+
+test('a backup file cannot reach Object.prototype: "__proto__" keys are dropped, "__proto__" record ids refused', async ({
+  app,
+}) => {
+  await app.role('beta');
+  const pick = (text) =>
+    app.run(
+      (t) => backupLoad({ files: [new File([t], 'backup.json', { type: 'application/json' })], value: '' }),
+      text
+    );
+  // a record called "__proto__" is not a backup this app made
+  const bad = await app.run(() => {
+    const c = JSON.parse(JSON.stringify(state));
+    c.leads[0].id = '__proto__';
+    return JSON.stringify(c);
+  });
+  await pick(bad);
+  await expect(app.page.locator('.toast, #toast').last()).toContainText('not a Broadland CRM backup');
+  await expect(app.page.locator('.aski')).toHaveCount(0);
+  // "__proto__" / "constructor" keys anywhere in the file are dropped before it is restored
+  const evil = await app.run(() => {
+    const c = JSON.parse(JSON.stringify(state));
+    c._deleted = { leads: { L0: Date.now() } };
+    return JSON.stringify(c)
+      .replace('"_deleted":{', `"_deleted":{"__proto__":{"polluted":${Date.now()}},`)
+      .replace('"leads":[{', '"leads":[{"__proto__":{"polluted":1},"constructor":{"prototype":{"polluted":1}},')
+      .replace(/^\{/, '{"__proto__":{"polluted":1},');
+  });
+  expect(evil).toContain('"__proto__"');
+  await pick(evil);
+  const reloaded = app.page.waitForEvent('load');
+  await app.page.locator('.aski [data-a="1"]').click();
+  await reloaded;
+  await app.page.waitForFunction(() => window.CRM && document.querySelector('#main').children.length > 0);
+  const r = await app.run(() => {
+    let bad = 0;
+    const walk = (o) => {
+      if (!o || typeof o != 'object') return;
+      for (const k of Object.keys(o)) {
+        if (k == '__proto__' || k == 'constructor') bad++;
+        walk(o[k]);
+      }
+      if (Object.getPrototypeOf(o) !== Object.prototype && Object.getPrototypeOf(o) !== Array.prototype) bad++;
+    };
+    walk(state);
+    store();
+    return { bad, polluted: {}.polluted, kept: !!state._deleted && !!state._deleted.leads };
+  });
+  expect(r).toEqual({ bad: 0, polluted: undefined, kept: true });
+});

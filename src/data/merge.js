@@ -10,7 +10,10 @@
    Anything that is not a list of records (settings, counters) keeps this window's value, as a save always did; keys
    only in the saved copy are kept. The two deletion lists are joined. */
 
+import { safeKey } from '../core/safe-json.js';
+
 export const idOf = (r) => (r && typeof r == 'object' ? (r.id ?? r.uid ?? null) : null);
+const hasKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const changedAt = (r) => (r && r._meta ? +r._meta.updatedAt || +r._meta.createdAt || 0 : 0);
 
 /** a list whose items are all records with an id */
@@ -47,13 +50,16 @@ export function mergeList(saved, mine, goneSaved = {}, goneMine = {}) {
 export function mergeGone(a = {}, b = {}, now = Date.now()) {
   const out = {},
     old = now - 60 * 864e5;
+  /* the lists come from saved data: a key such as "__proto__" would otherwise write onto Object.prototype */
   [a, b].forEach((G) =>
-    Object.entries(G || {}).forEach(([list, ids]) =>
-      Object.entries(ids || {}).forEach(([id, at]) => {
-        if (+at < old) return;
-        (out[list] = out[list] || {})[id] = Math.max(+at || 0, (out[list] && out[list][id]) || 0);
-      })
-    )
+    Object.entries(G && typeof G == 'object' ? G : {}).forEach(([list, ids]) => {
+      if (!safeKey(list)) return;
+      Object.entries(ids && typeof ids == 'object' ? ids : {}).forEach(([id, at]) => {
+        if (+at < old || !safeKey(id)) return;
+        const L = hasKey(out, list) ? out[list] : (out[list] = {});
+        L[id] = Math.max(+at || 0, (hasKey(L, id) && L[id]) || 0);
+      });
+    })
   );
   return out;
 }
@@ -61,12 +67,12 @@ export function mergeGone(a = {}, b = {}, now = Date.now()) {
 /** merge this window's data (`mine`) into the copy saved by another window (`saved`). Returns the merged data and
     how many records came from the other copy. */
 export function mergeState(saved, mine) {
-  const out = { ...saved },
+  const out = Object.fromEntries(Object.entries(saved).filter(([k]) => safeKey(k))),
     gS = saved._deleted || {},
     gM = mine._deleted || {};
   let theirs = 0;
   Object.keys(mine).forEach((k) => {
-    if (k == '_deleted') return;
+    if (k == '_deleted' || !safeKey(k)) return;
     const a = saved[k],
       b = mine[k];
     if (Array.isArray(a) && Array.isArray(b) && (a.length || b.length) && isRecords(a) && isRecords(b)) {
