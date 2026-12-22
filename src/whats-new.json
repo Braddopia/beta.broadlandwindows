@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.106",
+      "date": "2026-12-22",
+      "notes": [
+        {
+          "t": "Staff Can Delete Deliveries And Suppliers Again",
+          "d": "Every account can delete a delivery or a supplier, and import or clear Smart Orders, as before v19.18.105."
+        },
+        {
+          "t": "Stock Value In The Product Window",
+          "d": "The figure under the photos in a product's window now shows its Stock Value (stock times our cost) for every account, in place of Our Cost Each."
+        }
+      ]
+    },
+    {
       "version": "19.18.105",
       "date": "2026-12-22",
       "notes": [

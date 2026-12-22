@@ -22,8 +22,6 @@ import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import * as repos from '../../data/repository.js';
 import { celebrate } from '../../ui/success.js';
-import { can } from '../../domain/permissions.js';
-import { need } from '../auth/session.js';
 
 export function vDeliveries() {
   const F = uiState.del,
@@ -356,8 +354,8 @@ export function editDel(id, supName, con, due) {
     },
     'Photograph any damage when it arrives. Photos print with the delivery report.'
   );
-  /* deleting records is for administrators (roles.js); delDel checks again */
-  if (x && can('manage'))
+  /* (v19.18.106, the owner's choice) every account can delete a delivery */
+  if (x)
     $('#mbox .mact').insertAdjacentHTML(
       'afterbegin',
       `<button class="btn ghost l" style="color:var(--red)" ${onClick('delDel', x.id)}>Delete</button>`
@@ -395,7 +393,6 @@ export function delShow() {
   document.dispatchEvent(new Event('fields-changed'));
 }
 export function delDel(id) {
-  if (!need('manage', 'Deleting deliveries')) return;
   const x = state.deliveries.find((d) => d.id == id);
   if (!x) return;
   askYes(

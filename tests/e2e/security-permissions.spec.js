@@ -23,12 +23,9 @@ test('a standard account calling money and delete actions directly is refused', 
     recSave(true);
     const c = state.contracts.find((x) => x.id == id);
     closeModal();
-    const n = { d: state.deliveries.length, s: state.suppliers.length };
     state.bugs = state.bugs || [];
     state.bugs.push({ id: 'P9999', what: 'Sample problem', status: 'New' });
     const b = state.bugs.length;
-    delDel(state.deliveries[0].id);
-    delSup(0);
     bugDel('P9999');
     // nothing asked "are you sure?": the refusal comes first
     const asked = !!document.querySelector('#modal.open');
@@ -37,28 +34,27 @@ test('a standard account calling money and delete actions directly is refused', 
       keptInWindow,
       pay: c.pay.length,
       paid: c.paid,
-      same: [state.deliveries.length === n.d, state.suppliers.length === n.s, state.bugs.length === b],
+      same: state.bugs.length === b,
       asked,
     };
   });
   expect(r.keptInWindow).toBe(1);
   expect(r.pay).toBe(1);
   expect(r.paid).toBe(100);
-  expect(r.same).toEqual([true, true, true]);
+  expect(r.same).toBe(true);
   expect(r.asked).toBe(false);
 });
 
-test('a standard account sees no delete on deliveries; an administrator still can delete', async ({ app }) => {
+test("(the owner's choice) a standard account can delete a delivery and a supplier", async ({ app }) => {
   await app.role('staff');
-  await app.run(() => editDel(state.deliveries[0].id));
-  await expect(app.page.locator('#mbox [data-act=delDel]')).toHaveCount(0);
-  await app.closeAll();
-  await app.role('admin');
   const before = await app.run(() => state.deliveries.length);
   await app.run(() => editDel(state.deliveries[0].id));
   await app.page.click('#mbox [data-act=delDel]');
   await app.page.locator('#modal.open button', { hasText: 'Delete delivery' }).click();
   expect(await app.run(() => state.deliveries.length)).toBe(before - 1);
+  await app.closeAll();
+  await app.run(() => delSup(0));
+  await expect(app.page.locator('#modal.open')).toHaveCount(1);
 });
 
 test('a button cannot switch the account without the PIN', async ({ app }) => {
@@ -186,7 +182,7 @@ test('a downloaded backup leaves out the PIN hashes', async ({ app }) => {
   expect(await app.run(() => !!state.sec.pins.admin)).toBe(true);
 });
 
-test('a standard account cannot import or clear Smart Orders, even by calling the action', async ({ app }) => {
+test("(the owner's choice) a standard account can import and clear Smart Orders", async ({ app }) => {
   await app.run(() => {
     state.orders = [{ ref: 'SO1', desc: 'Sample order', due: '2026-11-20', status: 'Ordered' }];
     ordSync();
@@ -194,17 +190,8 @@ test('a standard account cannot import or clear Smart Orders, even by calling th
   });
   await app.role('staff');
   await app.go('live');
-  await expect(app.page.locator('#main [data-act=ordImport], #main [data-act=ordClear]')).toHaveCount(0);
-  const r = await app.run(() => {
-    ordImport();
-    const opened = !!document.querySelector('#modal.open');
-    ordClear();
-    const asked = !!document.querySelector('#modal.open');
-    closeModal();
-    return { opened, asked, orders: state.orders.length, so: state.deliveries.filter((d) => d.so).length };
-  });
-  expect(r).toEqual({ opened: false, asked: false, orders: 1, so: 1 });
-  await app.role('admin');
+  await expect(app.page.locator('#main [data-act=ordImport]')).toHaveCount(1);
+  await expect(app.page.locator('#main [data-act=ordClear]')).toHaveCount(1);
   await app.run(() => ordImport());
   await expect(app.page.locator('#modal.open #ordTxt')).toHaveCount(1);
 });

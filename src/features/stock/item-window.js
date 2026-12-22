@@ -658,7 +658,7 @@ export function ieStats() {
   paintSync();
   const r = ieKey && prod(ieKey);
   el.innerHTML = r
-    ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>${can('money') ? 'Stock Value' : 'Our Cost Each'}</small><b>${can('money') ? m0(r.stock * r.cost) : money(r.cost)}</b></div>`
+    ? `<div><small>In Stock</small><b>${esc(stockText(r))}</b></div><div><small>Reorder At</small><b>${ro(r)}</b></div><div><small>Stock Value</small><b>${m0((+r.stock || 0) * (+r.cost || 0))}</b></div>`
     : pickOnly()
       ? `<div style="grid-column:1/-1"><small>${ieMode == 'request' ? 'Request Stock' : 'Remove Stock'}</small><b>Pick a product first</b></div>`
       : `<div style="grid-column:1/-1"><small>New Product</small><b>Not in stock yet</b></div>`;
