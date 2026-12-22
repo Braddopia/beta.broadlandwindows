@@ -185,3 +185,26 @@ test('a downloaded backup leaves out the PIN hashes', async ({ app }) => {
   expect(Array.isArray(j.contracts)).toBe(true);
   expect(await app.run(() => !!state.sec.pins.admin)).toBe(true);
 });
+
+test('a standard account cannot import or clear Smart Orders, even by calling the action', async ({ app }) => {
+  await app.run(() => {
+    state.orders = [{ ref: 'SO1', desc: 'Sample order', due: '2026-11-20', status: 'Ordered' }];
+    ordSync();
+    store();
+  });
+  await app.role('staff');
+  await app.go('live');
+  await expect(app.page.locator('#main [data-act=ordImport], #main [data-act=ordClear]')).toHaveCount(0);
+  const r = await app.run(() => {
+    ordImport();
+    const opened = !!document.querySelector('#modal.open');
+    ordClear();
+    const asked = !!document.querySelector('#modal.open');
+    closeModal();
+    return { opened, asked, orders: state.orders.length, so: state.deliveries.filter((d) => d.so).length };
+  });
+  expect(r).toEqual({ opened: false, asked: false, orders: 1, so: 1 });
+  await app.role('admin');
+  await app.run(() => ordImport());
+  await expect(app.page.locator('#modal.open #ordTxt')).toHaveCount(1);
+});

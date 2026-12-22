@@ -10,6 +10,14 @@ import { askYes, closeModal, openModal } from '../ui/modal.js';
 import { render } from '../ui/shell/router.js';
 import { toast } from '../ui/toast.js';
 import * as repos from '../data/repository.js';
+import { can } from '../domain/permissions.js';
+
+/* importing or clearing replaces every Smart Orders delivery at once: administrators only, checked in each action */
+const mayImport = () => {
+  if (can('manage')) return true;
+  toast('Importing Smart Orders needs an administrator account');
+  return false;
+};
 
 /* ---------------- Smart Orders import (CSV with column mapping) ---------------- */
 export const OF = [
@@ -71,6 +79,7 @@ export const ordDate = (v) => {
 };
 export let ordRows = null;
 export function ordImport() {
+  if (!mayImport()) return;
   openModal(
     `<h2>Import Smart Orders</h2><p class="muted">Upload the order export (CSV) or paste the table. The next step lets you check which column is which.</p><div class="ff full"><label class="btn ghost sm" style="cursor:pointer">Choose CSV file<input type="file" accept=".csv,.tsv,.txt" hidden data-onchange="ordFile" data-args-change="[{&quot;$&quot;:&quot;this&quot;}]"></label></div><div class="ff full"><textarea id="ordTxt" rows="8" placeholder="Or paste here, first row = column headings"></textarea></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="ordNext">Next</button></div>`
   );
@@ -150,6 +159,7 @@ export function ordPrev() {
       .join('') || '<p class="empty">Nothing found, check the columns.</p>';
 }
 export function ordGo() {
+  if (!mayImport()) return;
   const O = ordBuild();
   if (!O.length) {
     toast('Nothing found, check the columns');
@@ -188,6 +198,7 @@ export function ordSync() {
   });
 }
 export function ordClear() {
+  if (!mayImport()) return;
   askYes(
     'Clear imported orders?',
     'The Smart Orders list will be emptied. Import again to bring them back.',

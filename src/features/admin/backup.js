@@ -64,6 +64,7 @@ export function backupApply(n) {
       localStorage.setItem(KEY + '_before_restore', JSON.stringify(state));
     } catch (e) {}
     n.sec = state.sec;
+    n.auth = state.auth; /* nor its own sign-in list: who may sign in, and as what, stays as set here */
     delete n.__proto__;
     delete n.constructor; /* a backup never brings its own PINs */
     try {
