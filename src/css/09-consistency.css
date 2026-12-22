@@ -110,12 +110,11 @@ body[data-theme=dark] .rv-feed.off{background:#3a3220;color:#ffd98a}
 /* ---- v19.17 ---- */
 /* Settings: every button in a settings row is the same size; switches (Light/Dark, Screen Saver) are the same height */
 .set-r .set-a{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap}
-.set-r .set-a>.btn,.set-r .set-a>label.btn{width:auto;height:2.3rem;padding:0 1.1rem;justify-content:center;font-size:.82rem;white-space:nowrap}
-.set-r .set-a .seg2{height:2.3rem}.set-r .set-a .seg2 button{height:100%;padding:0 .8rem}
-.set-r .set-a>.tag{padding:0 1.1rem;height:2.3rem;display:inline-flex;align-items:center;justify-content:center}
+.set-r .set-a>.btn,.set-r .set-a>label.btn{width:auto;justify-content:center;white-space:nowrap}.set-r .set-a .seg2 button{height:100%;padding:0 .8rem}
+.set-r .set-a>.tag{padding:0 1.1rem;display:inline-flex;align-items:center;justify-content:center}
 .set-r .set-a>.tsw{display:flex;justify-content:center}
 /* Screen Saver: a drop-down the size of the buttons, Preview as a link after the description (v19.17.6) */
-.set-r .sv-sel select{width:auto;padding-right:2rem!important;height:2.3rem;padding:0 .6rem;border:1px solid var(--line);border-radius:10px;background-color:var(--card);color:var(--blue);font-size:.82rem;font-weight:600}
+.set-r .sv-sel select{width:auto;padding-right:2rem!important;padding:0 .6rem;border:1px solid var(--line);border-radius:10px;background-color:var(--card);color:var(--blue);font-weight:600}
 .set-r .sv-pv{display:inline;padding:0;border:0;background:none;color:var(--blue);font:inherit;font-weight:600;cursor:pointer}
 .set-r .sv-pv:hover{text-decoration:underline}
 .set-r>span:first-child{min-width:0}
@@ -165,7 +164,7 @@ body[data-theme=dark] .rv-feed.off{background:#3a3220;color:#ffd98a}
 .dcal-key span::before{content:"";width:.7rem;height:.7rem;border-radius:3px;background:var(--dc)}
 .dcal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .dcal-w{padding:.45rem .6rem;background:var(--card2);color:var(--muted);font:600 .72rem var(--body);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line)}
-.dcal-d{min-height:7.2rem;padding:.35rem .4rem .5rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:.25rem;cursor:pointer;min-width:0;transition:box-shadow .15s}
+.dcal-d{padding:.35rem .4rem .5rem;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:.25rem;cursor:pointer;min-width:0;transition:box-shadow .15s}
 .dcal-d:nth-child(7n){border-right:0}
 .dcal-d:hover{box-shadow:inset 0 0 0 1.5px rgba(3,78,162,.3)}
 .dcal-d.we{background:rgba(127,142,166,.06)}
@@ -215,9 +214,9 @@ body[data-theme=dark] .rv-feed.off{background:#3a3220;color:#ffd98a}
    Put away, it leaves a small chip at the bottom of the screen. */
 .updw{position:fixed;inset:0;z-index:4200;display:grid;place-items:center;padding:1rem;background:rgba(1,20,45,.42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;transition:opacity .25s var(--e-out)}
 .updw.in{opacity:1}.updw.out{opacity:0;transition-duration:.2s}
-.updw-card{position:relative;width:min(25rem,100%);padding:2rem 1.75rem 1.25rem;border-radius:22px;background:var(--card);color:var(--ink);text-align:center;box-shadow:0 30px 80px -20px rgba(1,20,45,.55),0 0 0 1px rgba(255,255,255,.06) inset;transform:translateY(14px) scale(.96);transition:transform .45s var(--e-spring)}
+.updw-card{position:relative;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 30px 80px -20px rgba(1,20,45,.55),0 0 0 1px rgba(255,255,255,.06) inset;transform:translateY(14px) scale(.96);transition:transform .45s var(--e-spring)}
 .updw.in .updw-card{transform:none}
-.updw-card::before{content:"";position:absolute;inset:0 0 auto;height:7rem;border-radius:22px 22px 0 0;background:radial-gradient(70% 100% at 50% 0,rgba(255,208,2,.22),transparent 70%);pointer-events:none}
+.updw-card::before{content:"";position:absolute;inset:0 0 auto;border-radius:22px 22px 0 0;background:radial-gradient(70% 100% at 50% 0,rgba(255,208,2,.22),transparent 70%);pointer-events:none}
 .updw-ic{position:relative;width:4.4rem;height:4.4rem;margin:0 auto 1.1rem;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 6px rgba(255,208,2,.18),0 10px 24px -8px rgba(1,43,89,.45)}
 .updw-ic img{width:3.6rem;height:3.6rem;border-radius:50%}
 .updw.in .updw-ic{animation:updGlow 2.6s ease-in-out .5s infinite}
@@ -229,9 +228,9 @@ body[data-theme=dark] .updw-card h2{color:var(--ink)}
 .updw-go{width:100%;height:2.9rem;margin-top:1.25rem;border-radius:12px;font-size:.95rem;font-weight:600}
 .updw-l{margin-top:.55rem;padding:.4rem .6rem;border:0;border-radius:8px;background:none;color:var(--muted);font:500 .82rem var(--body);cursor:pointer}
 .updw-l:hover,.updw-l:focus-visible{color:var(--blue);background:var(--blue-bg)}
-.updc{position:fixed;left:50%;bottom:calc(1.1rem + var(--safe-b,0px));z-index:4100;display:flex;align-items:center;gap:.6rem;padding:.35rem .35rem .35rem .85rem;border-radius:99px;background:#13233a;color:#fff;font:500 .84rem var(--body);box-shadow:0 10px 28px rgba(1,20,45,.35);transform:translateX(-50%);animation:tpArc .42s var(--e-out) both}
+.updc{position:fixed;left:50%;z-index:4100;display:flex;align-items:center;gap:.6rem;border-radius:99px;background:#13233a;color:#fff;font:500 .84rem var(--body);box-shadow:0 10px 28px rgba(1,20,45,.35);transform:translateX(-50%);animation:tpArc .42s var(--e-out) both}
 .updc-dot{width:.55rem;height:.55rem;border-radius:50%;background:#ffd002;box-shadow:0 0 0 3px rgba(255,208,2,.25)}
-.updc button{height:1.9rem;padding:0 .85rem;border:0;border-radius:99px;background:#ffd002;color:#012b59;font:700 .8rem var(--body);cursor:pointer}
+.updc button{padding:0 .85rem;border:0;border-radius:99px;background:#ffd002;color:#012b59;font:700 .8rem var(--body);cursor:pointer}
 .updc button:hover{background:#ffdc3d}
 body.upd-going .updw-card{opacity:.7}
 
@@ -245,7 +244,7 @@ body.upd-going .updw-card{opacity:.7}
 .jt-shared h3{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .jt-shared h3 span{display:inline-flex;align-items:center;gap:.35rem}
 .jt-shared h3 svg{width:.9rem;height:.9rem}
-.jt-shared.locked input{background:var(--card2);color:var(--muted);border-style:dashed;cursor:default}
+.jt-shared.locked input{background:var(--card2);border-style:dashed;cursor:default}
 /* Deliveries calendar (v19.18.4): the whole month fits on one screen, however many weeks it has */
 .dcal-d{min-height:var(--rowh,7.2rem)}
 /* Suppliers cards (v19.18.4): the content spaced evenly. Wide screens: one row of equal columns. Laptop widths: two
@@ -372,9 +371,7 @@ body:not([data-theme=dark]) .cut-b{background:#e9eef6}
 body:not([data-theme=dark]) .cut-b .bd{fill:#f4f7fb}
 body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}
 /* (v19.18.24) Settings, Change Log: the release notes, newest first */
-.chlog{max-height:min(65vh,40rem);overflow:auto;padding-right:.3rem}
-.chlog .updw-rel{margin-top:1.1rem;padding-top:.9rem;border-top:1px solid var(--line)}.chlog .updw-rel:first-child{border-top:0;padding-top:0;margin-top:.6rem}
-.chlog .updw-rel h4{margin:0;font:700 .95rem var(--body);color:var(--ink)}
+.chlog{overflow:auto;padding-right:.3rem}.chlog .updw-rel:first-child{border-top:0;padding-top:0}
 /* (v19.18.30) Job Stock Tags: the preview follows the pointer like a magnet, and springs back */
 .jt-stage .jt-pv{transition:transform .45s cubic-bezier(.2,.9,.3,1.25),box-shadow .3s}
 .jt-stage .jt-pv.mag{transition:transform .12s ease-out,box-shadow .3s;box-shadow:0 26px 50px -16px rgba(1,30,70,.45)}
@@ -383,8 +380,8 @@ body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}
    the edge and the text has the same room on the right as on the left; each version is a heading that stays at the
    top while its notes scroll past, with the number in a badge and the date beside it */
 .chlog{margin:0 -1.4rem;padding:0 1.4rem 1.2rem;max-height:min(68vh,42rem)}
-.chlog .updw-rel{margin-top:1.4rem;padding-top:0;border-top:0}.chlog .updw-rel:first-child{margin-top:.4rem}
-.chlog .updw-rel h4{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.7rem;margin:0 -1.4rem .2rem;padding:.6rem 1.4rem;background:var(--card);border-bottom:1px solid var(--line);font:600 .9rem var(--body);color:var(--muted)}
+.chlog .updw-rel{margin-top:1.4rem;padding-top:0;border-top:0}
+.chlog .updw-rel h4{top:0;z-index:1;align-items:center;gap:.7rem;border-bottom:1px solid var(--line)}
 @media(max-width:560px){.chlog{margin:0 -1rem;padding:0 1rem 1rem}.chlog .updw-rel h4{margin:0 -1rem .2rem;padding:.55rem 1rem;flex-wrap:wrap}}
 /* (v19.18.46, the owner's request) the Change Log reads like the What's New window: title, then the version and date
    in grey under it, then the notes; no dark version badge or banded heading */

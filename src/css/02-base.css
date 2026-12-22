@@ -10,7 +10,7 @@ html,body{height:100%;margin:0}
    (WebKit bug 301108), so the app stopped above the bottom of the screen; there only 100lvh is the real full height. */
 :root{--vh:100vh}
 @supports(width:1dvw){:root{--vh:100dvh}@media(display-mode:standalone){:root{--vh:100lvh}html,body{height:100lvh}}}
-body{background:var(--bg);color:var(--ink);font:400 1rem/1.45 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{color:var(--ink);font:400 1rem/1.45 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
 img{max-width:100%}
