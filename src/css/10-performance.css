@@ -9,10 +9,7 @@
      recalculations a second on a still page). It now moves only while the box is pointed at or being typed in; the
      rest of the time it shows the same colours, still.
    Change here, not in the older files, so the trade-off stays in one place. */
-.side,.top,.panel,.kpi,.tw,.cc,.bc,.dlane,.supw,.col,.lc,.dcard,
-.top .ib,.top #thb,.top #bell,.top .sb,.seg2,.views .chip,.pager select,
-.subbar,.azbar,.cc2,.nav.on,.ck-b,.phb,.pda-b,.flist>.fhead,.mact,.lmap-g,
-.mb.full .rw-rail,.mb.full .rg.fg.gc,.mb.full .fin-sum,.mb.full .rw-foot{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.side,.top,.panel,.kpi,.tw,.cc,.bc,.dlane,.supw,.col,.lc,.dcard,.top .ib,.top #thb,.top #bell,.top .sb,.seg2,.views .chip,.pager select,.subbar,.azbar,.cc2,.nav.on,.ck-b,.phb,.pda-b,.flist>.fhead,.mact,.lmap-g,.mb.full .fin-sum{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 /* the side menu and top bar were blurred and very see-through; without the blur they get a little more white (or
    dark) so they read the same */
@@ -28,7 +25,7 @@ body[data-theme=dark] .side,body[data-theme=dark] .top{background:linear-gradien
 body:has(#sres.open) .top .sb::before,body:has(#sres.open) .top .sb::after{animation-play-state:running!important}
 /* (v19.18.72, the owner's report from an iPhone) the Exact Match row in a table holds a solid RGB line top and bottom
    and down its left edge: the sliding colours left gaps that strobed, and repainting the row every frame flickered */
-tr.xhit{background-image:var(--rgb),var(--rgb)!important;background-size:100% 2px,100% 2px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important;animation:none!important}
+
 tr.xhit td:first-child{background:linear-gradient(180deg,#ff6ec4,#ffc46b,#9cf59a,#5ab8ff,#b67cf0) 0 0/3px 100% no-repeat!important;animation:none!important}
 tr.xhit .xtag{animation:none!important;background-size:100% 100%!important}
 /* (v19.18.72, the owner's choice) every RGB edge holds still as a solid ring: the search bar, an Exact Match result in
@@ -39,7 +36,7 @@ tr.xhit .xtag{animation:none!important;background-size:100% 100%!important}
 .srg.xm,.xtag{background-size:100% 100%!important}
 /* (v19.18.73) the matched row's RGB is clear: 3px lines that the cell borders no longer cover, a soft tint, and the
    same edge on the row picked in the search list */
-tr.xhit,tr.xsel{background-color:rgba(90,168,255,.07)!important;background-image:var(--rgb),var(--rgb)!important;background-size:100% 3px,100% 3px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important;animation:none!important}
+tr.xhit,tr.xsel{background-size:100% 3px,100% 3px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important;animation:none!important}
 tr.xhit td,tr.xsel td{border-bottom-color:transparent!important}
 tr.xsel td:first-child{background:linear-gradient(180deg,#ff6ec4,#ffc46b,#9cf59a,#5ab8ff,#b67cf0) 0 0/3px 100% no-repeat!important}
 tr.xhit td:first-child{background-size:4px 100%!important}

@@ -98,7 +98,7 @@
 .tk-t .cnt-st button:hover{background:var(--blue-bg);color:var(--blue)}
 .tk-t tr.tk-done td.i-id code{background:color-mix(in srgb,var(--green) 14%,transparent)}
 .tk-t td small.tk-loc{display:none}
-@media(max-width:600px){.tk-t td small.tk-loc{display:block}}
+
 .ptb.fx.t-inv.tk-t td.i-item>small.tk-loc{display:none}
 /* stock take on a phone: the item, its count and the difference; ID and colours step aside (the Stock ID is in the
    product window), where it is kept shows under the item */
@@ -107,7 +107,6 @@
   .ptb.fx.t-inv.tk-t td.i-item>small.tk-loc,.tk-t td small.tk-loc{display:block}
   .tk-t .cnt-w input.cnt{width:3.6rem}
   .tk-t td.i-item,.tk-t td.i-item>*,.tk-t td.i-loc>*{white-space:normal;overflow-wrap:anywhere}
-  .tk-t th,.tk-t td{padding-left:.4rem;padding-right:.4rem}
 }
 /* (v19.18.26) Import, step by step */
 .imp-steps{list-style:none;margin:.6rem 0 .8rem;padding:0;display:flex;flex-direction:column;gap:.55rem}
@@ -158,8 +157,6 @@ body[data-theme=dark] code.sid{color:#fff}
 .t-dmg tr.m-faded td{opacity:.6}
 .t-dmg .i-item small,.t-dmg .d-job small{display:block;color:var(--muted);font-size:.76rem}
 /* (v19.18.50) Report Damaged: what the Stock ID or code matched, or that the code is a new product */
-.dmg-note{grid-column:1/-1;margin:0;align-self:center;padding:.55rem .8rem;border-radius:12px;background:var(--blue-bg,rgba(1,43,89,.06));color:var(--ink);font-size:.9rem}
-.mb .ff.dmg-new[hidden]{display:none}
 .ie-f fieldset[hidden],.ie-f .ff[hidden]{display:none!important}
 /* (v19.18.50, the owner's request: "our colour options ... it gets mixed") each colour code is a card: a block of the
    colour, the code, and its name, in a tidy grid that scrolls; pointing at one rings it, nothing grows or jumps */
@@ -198,7 +195,7 @@ body[data-theme=dark] code.sid{color:#fff}
 .mb.ie-win{transform:translateZ(0)}
 /* (v19.18.71) an Inventory result in the search list: code and length, both colours with a swatch, stock and place */
 .sri-p{gap:.18rem}
-.sri-p b{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap}
+.sri-p b{display:flex;gap:.4rem;flex-wrap:wrap}
 .sri-p b em{font-style:normal;font-weight:500;font-size:.8rem;color:var(--muted)}
 .sri-len{font-size:.74rem;font-weight:800;padding:.05rem .4rem;border-radius:6px;background:rgba(3,78,162,.1);color:var(--blue)}
 body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}

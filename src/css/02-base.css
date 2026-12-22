@@ -10,7 +10,7 @@ html,body{height:100%;margin:0}
    (WebKit bug 301108), so the app stopped above the bottom of the screen; there only 100lvh is the real full height. */
 :root{--vh:100vh}
 @supports(width:1dvw){:root{--vh:100dvh}@media(display-mode:standalone){:root{--vh:100lvh}html,body{height:100lvh}}}
-body{background:var(--bg);color:var(--ink);font:400 1rem/1.45 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{color:var(--ink);font:400 1rem/1.45 var(--body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--yellow);outline-offset:1px}
 img{max-width:100%}
@@ -55,6 +55,7 @@ code{font:500 .76rem ui-monospace,SFMono-Regular,Menlo,monospace;background:var(
 @keyframes hintOut{0%,70%{opacity:.9}100%{opacity:0}}
 .main.enter .kpi,.main.enter .panel,.main.enter .col,.main.enter .cc,.main.enter .bc,.main.enter .hero,.main.enter .dlane{animation:up .45s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i,0)*35ms)}
 body.ready .side .nav{animation:navIn .45s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--n,0)*30ms + 200ms)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}#splash{display:none}}
+/* (an endless animation cut to .01ms would loop thousands of times a second and flicker, so each one also runs once) */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#splash{display:none}}
 /* focusable page area must not draw the yellow ring (it showed round the page after closing a popup) */
 #main:focus,#main:focus-visible,[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}

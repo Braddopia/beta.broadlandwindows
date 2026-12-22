@@ -47,8 +47,7 @@
 button.kpi{transition:transform .3s var(--e-spring),box-shadow .2s var(--e-out),background-color .15s var(--e-out)}
 button.kpi:hover{transform:translateY(-3px);box-shadow:0 14px 28px -16px rgba(1,43,89,.45)}
 button.kpi:active{transform:scale(.98);transition-duration:.08s}
-.hol2.clk-r{border-radius:12px;transition:background-color .15s var(--e-out),transform .3s var(--e-spring)}
-.hol2.clk-r:hover{background:var(--blue-bg)}.hol2.clk-r:active{transform:scale(.985)}
+.hol2.clk-r{border-radius:12px;transition:background-color .15s var(--e-out),transform .3s var(--e-spring)}.hol2.clk-r:active{transform:scale(.985)}
 .ce{transition:transform .25s var(--e-spring),box-shadow .2s var(--e-out),filter .15s var(--e-out)}
 .ce:hover{transform:translateY(-1px);box-shadow:0 4px 10px -5px rgba(1,20,45,.45);filter:saturate(1.3) brightness(.97)}
 .ce:active{transform:scale(.96);transition-duration:.08s}

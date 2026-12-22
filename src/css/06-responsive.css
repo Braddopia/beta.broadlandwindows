@@ -80,7 +80,6 @@
 
 /* touch devices: bigger hit areas */
 @media(pointer:coarse){
-  .mini{height:2.1rem;padding:0 .75rem}
   .chip{padding:.38rem .8rem}
   .nav{height:2.6rem}
   .ptb input[type=checkbox]{width:1.3rem;height:1.3rem}
@@ -135,10 +134,6 @@ body.pda-on header.top .ib{width:3.2rem;height:3.2rem}body.pda-on header.top .ib
 .pda-w .pda-b b{font-size:1.45rem}
 .pda-w .pda-b small{font-size:.95rem}
 .pda-w .pda-b.g{border-left:6px solid var(--green)}.pda-w .pda-b.r{border-left:6px solid var(--red)}.pda-w .pda-b.y{border-left:6px solid var(--yellow)}.pda-w .pda-b.b{border-left:6px solid var(--blue)}
-.pda-p{margin-top:1rem}
-.pda-p .row b{font-size:1.1rem}
-.pda-more{text-align:center;margin:1.4rem 0 .5rem}
-.pda-more .btn{min-height:3.2rem;font-size:1.05rem}
 body[data-theme=dark] .pda-hit,body[data-theme=dark] .pda-q{background:rgba(255,255,255,.05)}
 body[data-theme=dark] .pda-hit-t b{color:#fff}
 
@@ -154,12 +149,12 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   body.pda-on #main>*:not(.pda-w){flex:none}
   body.pda-on #main::after{display:none}
   body.pda-on .pda-w{display:flex;flex-direction:column;flex:1 1 auto;width:100%;height:auto;min-height:0;padding-bottom:max(.7rem,env(safe-area-inset-bottom))}
-  .pda-w .pda-head{flex-direction:row;align-items:baseline;justify-content:space-between;gap:.6rem;margin:0 0 .6rem}
+  .pda-w .pda-head{flex-direction:row;justify-content:space-between;gap:.6rem;margin:0 0 .6rem}
   .pda-w .pda-head h1{font-size:1.6rem}
   .pda-w .pda-head span{font-size:.92rem;white-space:nowrap;margin-left:auto}
   .pda-w .pda-head{align-items:center}
   .pda-w .pda-head b.y{color:#8a6100}.pda-w .pda-head b.r{color:var(--red)}
-  .pda-w .pda-q{min-height:3.6rem;margin-bottom:.7rem;flex:none}
+  .pda-w .pda-q{min-height:3.6rem;flex:none}
   .pda-x{flex:none;width:2.4rem;height:2.4rem;border:0;border-radius:50%;background:var(--line);color:var(--ink);font-size:1.5rem;line-height:1;cursor:pointer}
   .pda-w:not(.pda-finding) .pda-x{visibility:hidden}
   .pda-w .pda{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr minmax(4.4rem,.62fr);gap:.9rem;margin:0}
@@ -170,7 +165,7 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .pda-w .pda-b.g{--pda-c:var(--green)}.pda-w .pda-b.r{--pda-c:var(--red)}.pda-w .pda-b.y{--pda-c:var(--yellow)}.pda-w .pda-b.b{--pda-c:var(--blue)}
   .pda-w .pda-b b{font-size:1.5rem}
   .pda-w .pda-b small{font-size:.88rem}
-  .pda-w .pda-b.d{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;border:2px solid var(--red)!important;background:var(--red-bg);box-shadow:none}
+  .pda-w .pda-b.d{grid-column:1/-1;flex-direction:row;border:2px solid var(--red)!important;background:var(--red-bg);box-shadow:none}
   .pda-w .pda-b.d::before{content:none}
   .pda-w .pda-b.d b{font-size:1.15rem;color:var(--red)}
   .pda-w .pda-b.d .pda-i{background:var(--red);color:#fff;width:2.8rem;height:2.8rem}
@@ -192,7 +187,6 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   .pda-w .pda-b:not(.d) .pda-t{align-items:center}
   .pda-w .pda-b:not(.d) .pda-i{width:4rem;height:4rem;border-radius:20px}
   .pda-w .pda-b:not(.d) .pda-i svg{width:2rem;height:2rem}
-  .pda-w .pda-b.d{justify-content:flex-start;text-align:left}
 }
 /* (v19.18.39, the owner's request) iPhone 7 to iPhone 18: every pop-up is the same full-width sheet from the bottom,
    with the same 1.25rem padding inside, so nothing hangs over an edge and the words line up from window to window.
@@ -208,7 +202,7 @@ body[data-theme=dark] .pda-hit-t b{color:#fff}
   input[type=search]::-webkit-search-cancel-button{display:none}
 }
 @media(max-width:700px){.mb:not(.xl):not(.full) .mact{margin-left:-1.25rem;margin-right:-1.25rem;padding-left:1.25rem;padding-right:1.25rem}}
-@media(max-width:700px){.mb.xl .ie-main{height:7.5rem!important;min-height:0!important;max-height:7.5rem}.mb.xl .ie-main>*{max-height:100%}}
+@media(max-width:700px){.mb.xl .ie-main{min-height:0!important}.mb.xl .ie-main>*{max-height:100%}}
 /* (v19.18.41, the owner's requests) phone: a little more room between the Warehouse screen's parts; the damage tile's
    warning sign centred by eye (a triangle's weight sits low, so it is lifted a touch); form boxes further apart; the
    colour presets on one line, never wrapped */

@@ -5,14 +5,15 @@
    ========================================================================== */
 .lmap{grid-template-columns:minmax(0,1.5fr) minmax(18rem,1fr)}
 .lmap-m{padding:0!important;overflow:hidden}
-.lmap-stage{position:relative}
+/* (the map's frosted cards sit at z-index 500 over Leaflet's panes; isolating the stage keeps them under pop-ups, the top bar and menus) */
+.lmap-stage{position:relative;isolation:isolate}
 .lmap-c{height:clamp(26rem,calc(100vh - 23rem),820px);background:#e9eef2;z-index:0}
 .lmap .leaflet-container{font:500 .8rem var(--body);background:#e9eef2}
 /* the map pictures, softened: less saturated, a touch lighter, so the coloured pins carry the eye */
 .lmap .leaflet-tile-pane{filter:saturate(.55) brightness(1.05) contrast(.94)}
 
 /* frosted cards floating on the map */
-.lmap-g{position:absolute;z-index:500;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 10px 30px -12px rgba(1,20,45,.35),0 1px 2px rgba(1,20,45,.08);color:#13233a}
+.lmap-g{position:absolute;z-index:500;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9);border-radius:14px;box-shadow:0 10px 30px -12px rgba(1,20,45,.35),0 1px 2px rgba(1,20,45,.08);color:#13233a}
 .lmap-sum{top:14px;left:14px;display:flex;align-items:center;gap:.7rem;padding:.55rem .95rem .55rem .6rem;max-width:calc(100% - 28rem);font-size:.8rem}
 .lmap-sum span{display:flex;flex-direction:column;line-height:1.25}.lmap-sum small{color:#4a5870;font-size:.74rem}
 .lmap-n{display:grid;place-items:center;min-width:2.3rem;height:2.3rem;padding:0 .4rem;border-radius:10px;background:linear-gradient(135deg,#034ea2,#2f7fdb);color:#fff;font-size:1.1rem}
