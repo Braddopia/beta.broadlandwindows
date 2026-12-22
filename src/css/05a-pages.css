@@ -44,7 +44,6 @@ body[data-theme=dark] .ce.del{background:#2a2140;color:#d9c9ff}
 .more{font-size:.68rem;color:var(--muted)}
 .ag{display:grid;grid-template-columns:7rem 1fr;gap:.4rem 1rem;align-items:start}
 .ag .ce{margin-bottom:3px;padding:.3rem .6rem;font-size:.82rem}
-.ldot{display:inline-block;width:.6rem;height:.6rem;margin-right:.35rem;border-radius:50%}
 
 /* ---- holiday planner ---- */
 .tl{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card)}

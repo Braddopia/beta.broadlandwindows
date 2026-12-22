@@ -173,7 +173,6 @@ body[data-theme=dark] .bub.me{background:#1d5fbf;color:#fff}
 .bub-n.n5{color:#1f9d4c}.bub-n.n6{color:#b88400}.bub-n.n7{color:#0b8fc2}.bub-n.n8{color:#c2352d}.bub-n.n9{color:#5a4bd1}
 /* delete sits beside the bubble and shows on hover */
 .bw .bub-x{align-self:center;opacity:0;color:var(--muted)}.bw:hover .bub-x{opacity:.8}
-.bub-t{display:none}
 
 /* the chat list and header; unread counts in the app's blue, like the side menu */
 .msn-c .msn-m i{background:var(--blue);color:#fff}body[data-theme=dark] .msn-c .msn-m i{background:var(--yellow);color:#0c1a2e}

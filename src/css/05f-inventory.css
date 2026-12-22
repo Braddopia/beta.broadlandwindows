@@ -158,8 +158,6 @@ body[data-theme=dark] code.sid{color:#fff}
 .t-dmg tr.m-faded td{opacity:.6}
 .t-dmg .i-item small,.t-dmg .d-job small{display:block;color:var(--muted);font-size:.76rem}
 /* (v19.18.50) Report Damaged: what the Stock ID or code matched, or that the code is a new product */
-.dmg-note{grid-column:1/-1;margin:0;align-self:center;padding:.55rem .8rem;border-radius:12px;background:var(--blue-bg,rgba(1,43,89,.06));color:var(--ink);font-size:.9rem}
-.mb .ff.dmg-new[hidden]{display:none}
 .ie-f fieldset[hidden],.ie-f .ff[hidden]{display:none!important}
 /* (v19.18.50, the owner's request: "our colour options ... it gets mixed") each colour code is a card: a block of the
    colour, the code, and its name, in a tidy grid that scrolls; pointing at one rings it, nothing grows or jumps */

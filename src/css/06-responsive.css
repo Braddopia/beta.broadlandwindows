@@ -135,10 +135,6 @@ body.pda-on header.top .ib{width:3.2rem;height:3.2rem}body.pda-on header.top .ib
 .pda-w .pda-b b{font-size:1.45rem}
 .pda-w .pda-b small{font-size:.95rem}
 .pda-w .pda-b.g{border-left:6px solid var(--green)}.pda-w .pda-b.r{border-left:6px solid var(--red)}.pda-w .pda-b.y{border-left:6px solid var(--yellow)}.pda-w .pda-b.b{border-left:6px solid var(--blue)}
-.pda-p{margin-top:1rem}
-.pda-p .row b{font-size:1.1rem}
-.pda-more{text-align:center;margin:1.4rem 0 .5rem}
-.pda-more .btn{min-height:3.2rem;font-size:1.05rem}
 body[data-theme=dark] .pda-hit,body[data-theme=dark] .pda-q{background:rgba(255,255,255,.05)}
 body[data-theme=dark] .pda-hit-t b{color:#fff}
 

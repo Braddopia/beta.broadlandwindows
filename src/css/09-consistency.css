@@ -226,11 +226,6 @@ body[data-theme=dark] .rv-feed.off{background:#3a3220;color:#ffd98a}
 .updw-card h2{margin:.55rem 0 .35rem;font-size:1.3rem;color:var(--navy)}
 body[data-theme=dark] .updw-card h2{color:var(--ink)}
 .updw-card>p{margin:0 auto;max-width:20rem;color:var(--muted);font-size:.88rem;line-height:1.45}
-.updw-n{margin:1.1rem 0 0;padding:.8rem 1rem;border-radius:14px;background:var(--card2);text-align:left}
-.updw-n b{display:block;margin-bottom:.35rem;font-size:.74rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.updw-n ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.35rem}
-.updw-n li{position:relative;padding-left:1.15rem;font-size:.86rem;line-height:1.35}
-.updw-n li::before{content:"";position:absolute;left:0;top:.28em;width:.62rem;height:.36rem;border:solid var(--blue);border-width:0 0 2px 2px;transform:rotate(-45deg)}
 .updw-go{width:100%;height:2.9rem;margin-top:1.25rem;border-radius:12px;font-size:.95rem;font-weight:600}
 .updw-l{margin-top:.55rem;padding:.4rem .6rem;border:0;border-radius:8px;background:none;color:var(--muted);font:500 .82rem var(--body);cursor:pointer}
 .updw-l:hover,.updw-l:focus-visible{color:var(--blue);background:var(--blue-bg)}
@@ -274,7 +269,6 @@ body.upd-going .updw-card{opacity:.7}
 #pkpop .pk-s input:focus{outline:none;border-color:var(--blue);background:var(--card)}
 #pkpop .pk-none{margin:.4rem .6rem;color:var(--muted);font-size:.85rem}
 #pkpop .pk-new{color:var(--blue);font-weight:700;border-top:1px dashed var(--line);margin-top:.2rem}
-#pkpop .pk-hint{margin:.35rem .6rem .25rem;color:var(--muted);font-size:.78rem}
 /* the faint (A) / (B) note under colour boxes */
 .bar-f .hint,.cut-r .hint{display:block;margin-top:.15rem;font-size:.7rem;color:var(--muted);font-weight:400}
 /* (v19.18.11) the Settings buttons fit their words again (the owner preferred that to one width for all), same height */
@@ -391,18 +385,12 @@ body:not([data-theme=dark]) .cut-b .gl{stroke:rgba(3,78,162,.12)}
 .chlog{margin:0 -1.4rem;padding:0 1.4rem 1.2rem;max-height:min(68vh,42rem)}
 .chlog .updw-rel{margin-top:1.4rem;padding-top:0;border-top:0}.chlog .updw-rel:first-child{margin-top:.4rem}
 .chlog .updw-rel h4{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:.7rem;margin:0 -1.4rem .2rem;padding:.6rem 1.4rem;background:var(--card);border-bottom:1px solid var(--line);font:600 .9rem var(--body);color:var(--muted)}
-.chlog .chl-v{display:inline-flex;align-items:center;padding:.22rem .65rem;border-radius:8px;background:var(--navy,#012b59);color:#fff;font:700 .9rem var(--head);letter-spacing:.01em}
-.chlog .chl-d{color:var(--ink);font-weight:600}
-.chlog .chl-new{margin-left:auto;padding:.15rem .55rem;border-radius:999px;background:rgba(18,121,76,.12);color:#12794c;font:700 .7rem var(--body);letter-spacing:.05em;text-transform:uppercase}
-body[data-theme=dark] .chlog .chl-v{background:#2b8fe0}
-body[data-theme=dark] .chlog .chl-new{color:#5fd39b;background:rgba(95,211,155,.14)}
 @media(max-width:560px){.chlog{margin:0 -1rem;padding:0 1rem 1rem}.chlog .updw-rel h4{margin:0 -1rem .2rem;padding:.55rem 1rem;flex-wrap:wrap}}
 /* (v19.18.46, the owner's request) the Change Log reads like the What's New window: title, then the version and date
    in grey under it, then the notes; no dark version badge or banded heading */
 .chlog .updw-rel h2{margin:0 0 .15rem}
 .chlog .updw-rel h4{position:static;display:block;margin:0 0 .5rem;padding:0;background:none;border:0;font:500 .85rem var(--body);color:var(--muted)}
 .chlog .updw-rel:first-child{margin-top:0}
-
 
 /* ==== v19.18.83 Settings in plain groups (the owner's request): a heading over each group, with a short line saying
    what it is for; the groups sit apart so it is clear where one ends ==== */
