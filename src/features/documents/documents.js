@@ -3,6 +3,7 @@ import { company } from '../../data/company.js';
 import { LOGO_SRC } from '../../core/assets.js';
 import { dslash, fdl, today } from '../../core/dates.js';
 import { $, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { SAFE } from '../../data/sanitize.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
@@ -75,14 +76,14 @@ export function openLetter(title, body) {
 }
 export function docOpen(k, pref) {
   DK = DOCS[k] ? k : 'guarantee';
-  const cs = state.contracts
-      .map((c) => `<option value="c:${esc(c.id)}">#${esc(c.id)} ${esc(c.name)}</option>`)
-      .join(''),
-    ks = state.contacts
-      .map((c) => `<option value="k:${esc(c.id)}">${esc(c.name)}${c.co ? ' (' + esc(c.co) + ')' : ''}</option>`)
-      .join('');
+  const cs = state.contracts.map((c) => html`<option value="c:${c.id}">#${c.id} ${c.name}</option>`),
+    ks = state.contacts.map((c) => html`<option value="k:${c.id}">${c.name}${c.co ? ' (' + c.co + ')' : ''}</option>`),
+    gt = DK == 'guarantee',
+    fit = DK == 'fitting';
   openModal(
-    `<h2>${esc(DOCS[DK][0])}</h2><div class="dfm"><label>Customer Or Contact<select id="dc" data-onchange="docFill"><option value="">Type The Details Below</option><optgroup label="Contracts">${cs}</optgroup><optgroup label="Contact Book">${ks}</optgroup></select></label><label>Name<input id="dn" maxlength="80"></label><label>Address<input id="da" maxlength="200"></label><label>Product Or Work<input id="dp" maxlength="160"></label><label>${DK == 'fitting' ? 'Fitting Date' : DK == 'guarantee' ? 'Installation Date' : 'Date'}<input id="dd" type="date" value="${today()}"></label>${DK == 'guarantee' ? `<label>Guarantee Period (Years)<input id="dy" type="number" min="1" max="50" value="10"></label><label>Signed By<input id="ds" maxlength="60" placeholder="Name of the person signing"></label><label>Terms And Conditions (One Per Line)<textarea id="dt" rows="6">${esc(GT)}</textarea></label><label>General Maintenance Instructions<textarea id="dmi" rows="4">${esc(GM)}</textarea></label>` : ''}${DK == 'fitting' ? '<label>Fitting Team<input id="dtm" maxlength="60"></label>' : ''}<label>Extra Note (Optional)<input id="dm" maxlength="300"></label></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="docGo">Open Document</button></div>`
+    String(
+      html`<h2>${DOCS[DK][0]}</h2><div class="dfm"><label>Customer Or Contact<select id="dc" data-onchange="docFill"><option value="">Type The Details Below</option><optgroup label="Contracts">${cs}</optgroup><optgroup label="Contact Book">${ks}</optgroup></select></label><label>Name<input id="dn" maxlength="80"></label><label>Address<input id="da" maxlength="200"></label><label>Product Or Work<input id="dp" maxlength="160"></label><label>${fit ? 'Fitting Date' : gt ? 'Installation Date' : 'Date'}<input id="dd" type="date" value="${today()}"></label>${gt ? html`<label>Guarantee Period (Years)<input id="dy" type="number" min="1" max="50" value="10"></label><label>Signed By<input id="ds" maxlength="60" placeholder="Name of the person signing"></label><label>Terms And Conditions (One Per Line)<textarea id="dt" rows="6">${GT}</textarea></label><label>General Maintenance Instructions<textarea id="dmi" rows="4">${GM}</textarea></label>` : ''}${fit ? raw('<label>Fitting Team<input id="dtm" maxlength="60"></label>') : ''}<label>Extra Note (Optional)<input id="dm" maxlength="300"></label></div><div class="mact"><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="docGo">Open Document</button></div>`
+    )
   );
   if (pref) {
     $('#dc').value = pref;
@@ -94,8 +95,7 @@ export function docFill() {
     r = t == 'c' ? state.contracts.find((c) => String(c.id) == id) : state.contacts.find((c) => String(c.id) == id);
   if (!r) return;
   $('#dn').value = [r.title, r.name].filter(Boolean).join(' ');
-  $('#da').value =
-    t == 'c' && typeof siteOf == 'function' ? siteOf(r) : [r.addr || r.address, r.town].filter(Boolean).join(', ');
+  $('#da').value = t == 'c' ? siteOf(r) : [r.addr || r.address, r.town].filter(Boolean).join(', ');
   $('#dp').value = r.product || r.co || '';
   if (t == 'c' && r.fit) $('#dd').value = r.fit;
 }
