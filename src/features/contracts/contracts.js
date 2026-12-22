@@ -6,7 +6,7 @@ import { ccolStyle } from '../calendar/calendar.js';
 import { CSTAGES, CTYPES, SOURCES } from '../../config/constants.js';
 import { onClick } from '../../core/actions.js';
 import { fd, iso, today, weekRange } from '../../core/dates.js';
-import { esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { m0, sum } from '../../core/format.js';
 import { SAFE } from '../../data/sanitize.js';
 import { audit } from '../../data/audit.js';
@@ -26,6 +26,7 @@ import { hit, render } from '../../ui/shell/router.js';
 import { toast } from '../../ui/toast.js';
 import { uiState } from '../../ui/ui-state.js';
 import * as repos from '../../data/repository.js';
+import { need } from '../auth/session.js';
 import { celebrate } from '../../ui/success.js';
 import { custPick, custToBook, wzCustomer } from '../contacts/customer-book.js';
 
@@ -33,8 +34,17 @@ export function ckpi(L) {
   const v = sum(L, (c) => c.value),
     p = sum(L, (c) => c.paid),
     wc = L.filter((c) => c.cost),
-    mg = wc.length ? Math.round(100 * (1 - sum(wc, (c) => c.cost) / sum(wc, (c) => c.value))) : '-';
-  return `<div class="kpis">${[['Contracts', L.length], ['Total value', m0(v)], ['Collected', m0(p)], ['Outstanding', m0(v - p)], ...(can('money') ? [['Avg margin', mg == '-' ? '-' : mg + '%']] : [])].map((k) => `<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}</div>`;
+    mg = wc.length ? Math.round(100 * (1 - sum(wc, (c) => c.cost) / sum(wc, (c) => c.value))) : '-',
+    K = [
+      ['Contracts', L.length],
+      ['Total Value', m0(v)],
+      ['Collected', m0(p)],
+      ['Outstanding', m0(v - p)],
+      ...(can('money') ? [['Avg Margin', mg == '-' ? '-' : mg + '%']] : []),
+    ];
+  return String(
+    html`<div class="kpis">${K.map((k) => html`<div class="kpi"><small>${k[0]}</small><b>${k[1]}</b></div>`)}</div>`
+  );
 }
 export const fensaDue = (c) =>
   ['Fitted', 'Complete'].includes(c.stage) && c.fensaExported != 'Yes' && c.supplyOnly != 'Yes' && c.cancelled != 'Yes';
@@ -52,8 +62,11 @@ export function ctrSteps(c) {
   ];
 }
 export function markFit(id) {
+  if (!need('manage', 'Marking fittings done')) return;
   const c = state.contracts.find((x) => x.id == id);
+  if (!c) return;
   c.stage = 'Fitted';
+  repos.contracts.changed(c);
   audit('Marked fitted', id, '');
   store();
   render();
@@ -217,21 +230,28 @@ export function vContracts() {
       U.f = f;
       return n;
     };
-  const tog = `<div class="seg2"><button class="${U.v == 'list' ? 'on' : ''}" ${onClick('setUI', 'ctr.v', 'list')}>List</button><button class="${U.v == 'board' ? 'on' : ''}" ${onClick('setUI', 'ctr.v', 'board')}>Board</button></div>`;
-  const board = `<div class="kan" style="grid-template-columns:repeat(${CSTAGES.length},minmax(11rem,1fr))">${CSTAGES.map(
+  const tog = html`<div class="seg2"><button class="${U.v == 'list' ? 'on' : ''}" ${raw(onClick('setUI', 'ctr.v', 'list'))}>List</button><button class="${U.v == 'board' ? 'on' : ''}" ${raw(onClick('setUI', 'ctr.v', 'board'))}>Board</button></div>`;
+  const card = (c) =>
+    html`<div class="lc"><div class="lt"><b ${raw(onClick('openContract', c.id))}>${c.name} <small class="muted">${c.id}</small></b><span>${m0(c.value)}</span></div><p>${c.product}</p><p class="muted">${c.town || ''}${c.fit ? ', fit ' + fd(c.fit) : ''}</p>${c.value - c.paid > 0 ? html`<p class="muted">Balance ${m0(c.value - c.paid)}</p>` : raw('<p><span class="tag g">Paid</span></p>')}</div>`;
+  const board = html`<div class="kan" style="grid-template-columns:repeat(${CSTAGES.length},minmax(11rem,1fr))">${CSTAGES.map(
     (s) => {
       const B = L.filter((c) => c.stage == s);
-      return `<div class="col"><div class="colh"><b>${esc(s)}</b><span>${B.length}, ${m0(sum(B, (c) => c.value))}</span></div>${B.map((c) => `<div class="lc"><div class="lt"><b ${onClick('openContract', c.id)}>${esc(c.name)} <small class="muted">${esc(c.id)}</small></b><span>${m0(c.value)}</span></div><p>${esc(c.product)}</p><p class="muted">${esc(c.town || '')}${c.fit ? ', fit ' + fd(c.fit) : ''}</p>${c.value - c.paid > 0 ? `<p class="muted">Balance ${m0(c.value - c.paid)}</p>` : '<p><span class="tag g">Paid</span></p>'}</div>`).join('') || '<p class="empty">Nothing here.</p>'}</div>`;
+      return html`<div class="col"><div class="colh"><b>${s}</b><span>${B.length}, ${m0(sum(B, (c) => c.value))}</span></div>${B.length ? B.map(card) : raw('<p class="empty">Nothing here.</p>')}</div>`;
     }
-  ).join('')}</div>`;
-  const list = `<div class="tw"><table class="ptb abt ctb fx t-ctr"><thead><tr>${thS('ctr', 'id', 'Contract No')}${thS('ctr', 'name', 'Cust Name')}<th class="stcol" data-col="stage"><span class="srt" ${onClick('sortBy', 'ctr', 'stage')} style="cursor:pointer">Stage${U.sort == 'stage' ? `<span class="ar">${U.dir > 0 ? '▲' : '▼'}</span>` : ''}</span></th>${thS('ctr', 'addr', 'Address', 'c-md')}${thS('ctr', 'sold', 'Sold By', 'c-sm')}${thS('ctr', 'office', 'Office Ref', 'c-xl')}${thS('ctr', 'site', 'Site Address', 'c-xl')}${thS('ctr', 'fit', 'Fit Date', 'c-sm')}${thS('ctr', 'value', 'Value', 'n')}${thS('ctr', 'bal', 'Balance', 'n c-sm')}</tr></thead><tbody>
-   ${pg.rows.map((c) => `<tr ${onClick('openContract', c.id)} class="clk-r"><td ${ccolStyle(c.ccol)}><b class="lref">${esc(c.id)}</b>${c.lead ? `<br><span class="muted" style="font-size:.7rem">From ${esc(c.lead)}</span>` : ''}</td><td><b>${esc(jobTitle('', c.name))}</b>${c.flash ? `<br><span class="flash">${esc(c.flash)}</span>` : ''}</td><td class="stcol">${stDots('contract', c.stage)}</td><td class="c-md wrapc">${esc(addrOf(c) || '-')}</td><td class="c-sm">${esc(c.soldBy || '-')}</td><td class="c-xl">${esc(c.officeRef || '')}</td><td class="c-xl wrapc">${esc(siteOf(c) || '-')}</td><td class="c-sm">${fd(c.fit)}</td><td class="n">${m0(c.value)}</td><td class="n c-sm">${m0(c.value - c.paid)}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">' + emptyArt('files', 'No contracts in this view.') + '</td></tr>'}</tbody></table></div>${pagerH('ctr', pg, 'contracts')}`;
-  return `<div class="head"><div><h1>Contracts</h1><span class="muted">${esc((CVIEWS.find((x) => x[0] == U.f) || ['', 'All'])[1])}: ${L.length} records, ${m0(tv)} total, ${m0(bal)} to collect</span></div><div class="tools"><button class="mini" data-act="contactList" data-args="[&quot;contract&quot;]">Contact list</button><button class="btn" data-act="editContract">New contract</button></div></div>
-  <div class="subbar"><span class="sb-l">Show</span><div class="views">${CVIEWS.map(([k, t]) => `<button class="chip ${U.f == k ? 'on' : ''}" ${onClick('setUI', 'ctr.f', k)}>${esc(t)} <i>${cnt(k)}</i></button>`).join('')}<span class="vs"></span>${yrSel(
-    'ctr',
-    state.contracts.map((c) => c.cdate)
+  )}</div>`;
+  const row = (c) =>
+    html`<tr ${raw(onClick('openContract', c.id))} class="clk-r"><td ${raw(ccolStyle(c.ccol))}><b class="lref">${c.id}</b>${c.lead ? html`<br><span class="muted" style="font-size:.7rem">From ${c.lead}</span>` : ''}</td><td><b>${jobTitle('', c.name)}</b>${c.flash ? html`<br><span class="flash">${c.flash}</span>` : ''}</td><td class="stcol">${raw(stDots('contract', c.stage))}</td><td class="c-md wrapc">${addrOf(c) || '-'}</td><td class="c-sm">${c.soldBy || '-'}</td><td class="c-xl">${c.officeRef || ''}</td><td class="c-xl wrapc">${siteOf(c) || '-'}</td><td class="c-sm">${fd(c.fit)}</td><td class="n">${m0(c.value)}</td><td class="n c-sm">${m0(c.value - c.paid)}</td></tr>`;
+  const th = (...a) => raw(thS('ctr', ...a));
+  const list = html`<div class="tw"><table class="ptb abt ctb fx t-ctr"><thead><tr>${th('id', 'Contract No')}${th('name', 'Cust Name')}<th class="stcol" data-col="stage"><span class="srt" ${raw(onClick('sortBy', 'ctr', 'stage'))} style="cursor:pointer">Stage${U.sort == 'stage' ? html`<span class="ar">${U.dir > 0 ? '▲' : '▼'}</span>` : ''}</span></th>${th('addr', 'Address', 'c-md')}${th('sold', 'Sold By', 'c-sm')}${th('office', 'Office Ref', 'c-xl')}${th('site', 'Site Address', 'c-xl')}${th('fit', 'Fit Date', 'c-sm')}${th('value', 'Value', 'n')}${th('bal', 'Balance', 'n c-sm')}</tr></thead><tbody>
+   ${pg.rows.length ? pg.rows.map(row) : html`<tr><td colspan="10" class="empty">${raw(emptyArt('files', 'No contracts in this view.'))}</td></tr>`}</tbody></table></div>${raw(pagerH('ctr', pg, 'contracts'))}`;
+  return String(html`<div class="head"><div><h1>Contracts</h1><span class="muted">${(CVIEWS.find((x) => x[0] == U.f) || ['', 'All'])[1]}: ${L.length} records, ${m0(tv)} total, ${m0(bal)} to collect</span></div><div class="tools"><button class="mini" data-act="contactList" data-args="[&quot;contract&quot;]">Contact List</button><button class="btn" data-act="editContract">New Contract</button></div></div>
+  <div class="subbar"><span class="sb-l">Show</span><div class="views">${CVIEWS.map(([k, t]) => html`<button class="chip ${U.f == k ? 'on' : ''}" ${raw(onClick('setUI', 'ctr.f', k))}>${t} <i>${cnt(k)}</i></button>`)}<span class="vs"></span>${raw(
+    yrSel(
+      'ctr',
+      state.contracts.map((c) => c.cdate)
+    )
   )}</div><span class="sb-sp"></span>${tog}</div>
-  ${stgPipe('contract')}${ckpi(L)}${U.v == 'board' ? board : list}`;
+  ${raw(stgPipe('contract'))}${raw(ckpi(L))}${U.v == 'board' ? board : list}`);
 }
 
 /* start-up step (run once by main.js): the job lists that drop down under a Job Number or Contract Number box.
