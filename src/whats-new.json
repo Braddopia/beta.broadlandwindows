@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.105",
+      "date": "2026-12-22",
+      "notes": [
+        {
+          "t": "A Tidier, Safer, Faster Site",
+          "d": "A full clean-up across every page: Title Case buttons and labels, clearer empty pages, every box labelled, and website boxes that expect a web address. Saving the same data many times in a row now writes it once, Inventory and Stock Take search wait until you stop typing, and the site is smaller."
+        },
+        {
+          "t": "Fixes",
+          "d": "Remove or Request Stock opened from a product now follows a changed Stock ID. Messages you delete no longer come back from another tab. A service call whose contract has gone now says why. The Service Calls map no longer shows through pop-ups. Printing a page in dark mode prints in light colours."
+        },
+        {
+          "t": "Security",
+          "d": "Deleting payments, deliveries, suppliers and reported problems, and importing or clearing Smart Orders, now need an administrator account. A restored backup keeps this device's PINs and sign-in list. A kept Microsoft or Google sign-in is checked again on reload, and backups no longer contain PIN codes."
+        }
+      ]
+    },
+    {
       "version": "19.18.104",
       "date": "2026-12-21",
       "notes": [

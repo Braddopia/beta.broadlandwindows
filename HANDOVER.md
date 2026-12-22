@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-104 (latest)
+## Added in v19.18.63-105 (latest)
 
+- v19.18.105: eight parallel clean-up passes merged. Front end (html`` moves, Title Case, empty states, dead code incl. optimiser saved lists); CSS (unused rules and 692 overridden declarations removed, map z-index under pop-ups, reduced motion runs once, dark print uses light colours); fields-and-links sweep test (`tests/e2e/fields-and-links.spec.js`, `fieldControl` `ariaLabel`, url inputs); security (`core/safe-json.js` parseJson drops __proto__/constructor, CSP lists exact scripts, `NOT_BUTTONS` in main.js keeps setRole/setRoleValue/ssoAccept off buttons, `leaveAdmin`, `ssoRole()` re-checks on reload, `isRole()`, need(money/manage) on recPayGo, delDel, delSup, bugDel, Smart Orders import/clear, backups drop `sec` and restore keeps `auth`, CI actions pinned with read-only tokens); optimisation (store() joins a waiting save, tail check skips re-parse, site index built in idle time, yearCounts once per year, faster SHA-256, 120ms search debounce).
 - v19.18.104: Remove/Request/Add on an existing product: picking it (Stock ID or item code) loads its saved photos (`pickPhotos` in item-window.js), replacing the last pick's and clearing when the pick is cleared; upload buttons stay hidden.
 - v19.18.103: `phUpOff()` is always true for remove and request. `.sws-pop` has the `nxGlow` rainbow outline. round-191856's phone test now checks the headings scroll (static) on touch.
 - v19.18.102: RAL finish is a pop-up (`.sws-pop`, `finPop`/`finShut` in colour-picker.js) under the clicked RAL card; the pills left the tab row; order M, G, S, ST, MST, None. Photo buttons `#iePhUp` hidden by `phUp()` whenever the product already exists, except in edit. Range headings not sticky on `pointer:coarse` (iOS showed card tops above them).

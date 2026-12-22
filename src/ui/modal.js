@@ -239,6 +239,8 @@ export function closeModal() {
   const a = document.activeElement,
     back = openerNow();
   OPENER = null;
+  /* (also when the focus never left the button: the window was closed before its first box took the focus) */
+  if (back && a === back) return;
   if (back && back.isConnected && back.offsetParent !== null && (!a || a === document.body || a.closest('#modal')))
     back.focus({ preventScroll: true });
   else if (a && a !== document.body && !a.closest('#modal')) a.blur();
