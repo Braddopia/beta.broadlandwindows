@@ -7,16 +7,20 @@ on:
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:
-permissions:
-  contents: write
-  pages: write
+# nothing by default; the one job below asks only for what it uses (push the figures, ask Pages to republish)
+permissions: {}
 jobs:
   fetch:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pages: write
+    # never two runs pushing at once
+    concurrency: { group: website-figures, cancel-in-progress: false }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with: { ref: main }
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with: { node-version: 22 }
       - run: node scripts/fetch-reviews.mjs
         env:
