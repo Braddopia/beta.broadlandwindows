@@ -2,7 +2,8 @@
 import { PIN_LOCK_S, PIN_TRIES, ROLES } from '../../config/roles.js';
 import { onClick } from '../../core/actions.js';
 import { randomSalt, sha256, stretch } from '../../core/crypto.js';
-import { $, esc } from '../../core/dom.js';
+import { $ } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { audit } from '../../data/audit.js';
 import { store } from '../../data/persistence.js';
 import { state } from '../../data/state.js';
@@ -85,16 +86,13 @@ export function chkPin(k) {
 /* ---- PIN management (owner accounts) ---- */
 export function chPin() {
   if (!need('manage', 'Changing PINs')) return;
+  const row = ([k, r]) =>
+    html`<div class="row"><span><b>${r.n}</b><br><span class="muted">${state.sec.pins[k].def ? raw('<span class="tag y">Default PIN</span>') : 'Custom PIN set'}</span></span><button class="mini pri" ${raw(onClick('setPin', k))}>Change</button></div>`;
+  const accounts = Object.entries(ROLES).filter(([k]) => k != 'staff');
   openModal(
-    `<h2>Account PINs</h2><p class="muted">PINs are never stored as typed: each is scrambled thousands of times with its own random salt. Use 4 to 12 digits; longer is safer.</p>${Object.entries(
-      ROLES
+    String(
+      html`<h2>Account PINs</h2><p class="muted">PINs are never stored as typed: each is scrambled thousands of times with its own random salt. Use 4 to 12 digits; longer is safer.</p>${accounts.map(row)}<div class="mact"><button class="btn" data-act="closeModal">Done</button></div>`
     )
-      .filter(([k]) => k != 'staff')
-      .map(
-        ([k, r]) =>
-          `<div class="row"><span><b>${esc(r.n)}</b><br><span class="muted">${state.sec.pins[k].def ? '<span class="tag y">Default PIN</span>' : 'Custom PIN set'}</span></span><button class="mini pri" ${onClick('setPin', k)}>Change</button></div>`
-      )
-      .join('')}<div class="mact"><button class="btn" data-act="closeModal">Done</button></div>`
   );
 }
 export function setPin(k) {
@@ -103,7 +101,7 @@ export function setPin(k) {
     'New PIN: ' + ROLES[k].n,
     [
       { k: 'a', l: 'New PIN', t: 'password', req: 1, max: 12 },
-      { k: 'b', l: 'Repeat new PIN', t: 'password', req: 1, max: 12 },
+      { k: 'b', l: 'Repeat New PIN', t: 'password', req: 1, max: 12 },
     ],
     {},
     (o) => {

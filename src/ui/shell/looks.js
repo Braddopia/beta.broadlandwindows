@@ -76,11 +76,13 @@ export function lookPop(open) {
   }
   const show = open ?? !p.classList.contains('open');
   p.classList.toggle('open', show);
+  const btn = $('#lookBtn');
+  if (btn) btn.setAttribute('aria-expanded', show);
   if (show) {
     const n = lookNow();
     setLook('bg', n.bg);
     setLook('hero', n.hero);
-    const r = $('#lookBtn').getBoundingClientRect(),
+    const r = btn.getBoundingClientRect(),
       w = p.offsetWidth;
     p.style.top = r.bottom + 8 + 'px';
     p.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px';
@@ -98,6 +100,7 @@ export function looks() {
   b.type = 'button';
   b.title = 'Look';
   b.setAttribute('aria-label', 'Look: page background and greeting box');
+  b.setAttribute('aria-expanded', 'false');
   b.innerHTML = svg(
     'M12 3a9 9 0 100 18c1 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.5-.7-.5-1.1 0-1 .8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.4-9-7.4zM7.5 11.5h.01M9.5 7.5h.01M14.5 7.5h.01M17 11h.01'
   );

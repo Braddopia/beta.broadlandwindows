@@ -23,7 +23,7 @@ export function editProfile() {
     m = me() || {},
     adm = can('manage'),
     nm = nameParts(p),
-    lk = (t) => MARK(0, 1);
+    lock = adm ? '' : MARK(0, 1);
   openModal(
     `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><div class="pf"><span class="av2 mav ${esc(avColour(p.name || USER))}">${esc(initials(p.name || USER))}</span><div><h2 style="margin:0">My Details</h2><span class="muted">${esc(ROLES[ROLE].n)}</span></div></div>
   <div class="grid">
@@ -34,10 +34,10 @@ export function editProfile() {
    <details class="full pfe" id="p_emd"><summary><span class="pfe-t">Emergency Contacts <span class="muted">(Up To 2)</span></span><span class="pfe-s">${esc(emerSum(emerList(p)))}</span><span class="pfe-c" aria-hidden="true"></span></summary><div id="p_emer">${emerRows(emerList(p))}</div></details>
    <div class="ff full"><label for="p_sig">Email Signature / Sign-Off</label><textarea id="p_sig" rows="2" maxlength="400">${esc(p.signature || '')}</textarea></div>
    <div class="ff full pf4w">
-   <div class="ff"><label for="p_role">Job Role ${adm ? '' : lk('Admin only')}</label><input id="p_role" maxlength="60" value="${esc(m.role || '')}" ${adm ? '' : 'readonly'}></div>
-   <div class="ff"><label for="p_team">Team ${adm ? '' : lk('Admin only')}</label>${adm ? `<select id="p_team">${['', 'Team A', 'Team B'].map((t) => `<option ${t == (m.team || '') ? 'selected' : ''} value="${esc(t)}">${esc(t || 'None')}</option>`).join('')}</select>` : `<input id="p_team" readonly value="${esc(m.team || 'None')}">`}</div>
-   <div class="ff"><label for="p_start">Start Date ${adm ? '' : lk('Admin only')}</label><input id="p_start" type="date" value="${esc(m.start || '')}" ${adm ? '' : 'readonly'}></div>
-   <div class="ff"><label for="p_allow">Holiday Allowance ${adm ? '' : lk('Admin only')}</label><input id="p_allow" type="number" min="0" max="60" value="${esc(m.allow ?? '')}" ${adm ? '' : 'readonly'}></div>
+   <div class="ff"><label for="p_role">Job Role ${lock}</label><input id="p_role" maxlength="60" value="${esc(m.role || '')}" ${adm ? '' : 'readonly'}></div>
+   <div class="ff"><label for="p_team">Team ${lock}</label>${adm ? `<select id="p_team">${['', 'Team A', 'Team B'].map((t) => `<option ${t == (m.team || '') ? 'selected' : ''} value="${esc(t)}">${esc(t || 'None')}</option>`).join('')}</select>` : `<input id="p_team" readonly value="${esc(m.team || 'None')}">`}</div>
+   <div class="ff"><label for="p_start">Start Date ${lock}</label><input id="p_start" type="date" value="${esc(m.start || '')}" ${adm ? '' : 'readonly'}></div>
+   <div class="ff"><label for="p_allow">Holiday Allowance ${lock}</label><input id="p_allow" type="number" min="0" max="60" value="${esc(m.allow ?? '')}" ${adm ? '' : 'readonly'}></div>
    </div>
   </div>
   ${m.id ? '' : '<p class="warn">Your name is not linked to a staff record yet. An administrator can add you under Staff.</p>'}

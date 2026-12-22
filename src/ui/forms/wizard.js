@@ -50,7 +50,7 @@ export function wzDraw() {
    <div class="stp wz">${W.steps.map((x, i) => `<span class="${i <= W.st ? 'on' : ''} ${i <= W.seen || W.edit || W.free ? 'go' : ''}" ${i <= W.seen || W.edit || W.free ? onClick('wzGo', i) : ''}><i>${i < W.st ? '&#10003;' : i + 1}</i>${esc(x.t)}</span>`).join('')}</div>
    <p class="muted wz-d">Step ${W.st + 1} of ${W.steps.length}: ${esc(st.d || '')}</p>
    <div class="wz-b">${st.html ? st.html(W.v) : ''}${st.review ? revWrap() : `<div class="grid">${st.f.map((f) => fieldH(f, W.v)).join('')}</div>`}</div>
-   <div class="mact">${W.del ? `<button class="btn ghost l" style="color:var(--red)" data-act="wzDel">Delete</button>` : ''}${W.st ? '<button class="btn ghost" data-act="wzStep" data-args="[-1]">Back</button>' : '<button class="btn ghost" data-act="closeModal">Cancel</button>'}${(W.edit || W.free) && !last ? '<button class="btn ghost" data-act="wzSave">Save now</button>' : ''}${last ? `<button class="btn green" data-act="wzSave">${esc(W.saveLabel || 'Save')}</button>` : '<button class="btn" data-act="wzStep" data-args="[1]">Next</button>'}</div>`,
+   <div class="mact">${W.del ? `<button class="btn ghost l" style="color:var(--red)" data-act="wzDel">Delete</button>` : ''}${W.st ? '<button class="btn ghost" data-act="wzStep" data-args="[-1]">Back</button>' : '<button class="btn ghost" data-act="closeModal">Cancel</button>'}${(W.edit || W.free) && !last ? '<button class="btn ghost" data-act="wzSave">Save Now</button>' : ''}${last ? `<button class="btn green" data-act="wzSave">${esc(W.saveLabel || 'Save')}</button>` : '<button class="btn" data-act="wzStep" data-args="[1]">Next</button>'}</div>`,
     'md'
   );
   if (st.after) st.after(W.v);

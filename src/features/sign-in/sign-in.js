@@ -3,6 +3,7 @@ import { IDLE_MIN, ROLES } from '../../config/roles.js';
 import { onClick, onEvent } from '../../core/actions.js';
 import { LOGO_SRC } from '../../core/assets.js';
 import { $, esc } from '../../core/dom.js';
+import { html, raw } from '../../core/html.js';
 import { svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
 import { audit } from '../../data/audit.js';
@@ -257,8 +258,11 @@ export function ssoBoot() {
 }
 /* ---- admin set-up ---- */
 export function authPanel() {
-  const A_ = authCfg();
-  return `<div class="panel"><h2><span>Staff Sign-In</span><span class="tag ${A_.on ? 'g' : ''}">${A_.on ? 'On' : 'Off'}</span></h2><p class="muted" style="font-size:.84rem;margin:.2rem 0 .7rem">Staff sign in with their work Google or Microsoft account. ${A_.users.length} approved email${A_.users.length == 1 ? '' : 's'}${A_.domain ? ', domain ' + esc(A_.domain) : ''}.${A_.google ? ' Google set up.' : ''}${A_.ms ? ' Microsoft set up.' : ''}</p><button class="btn ghost sm" data-act="authEdit">Set up sign-in</button></div>`;
+  const A_ = authCfg(),
+    n = A_.users.length;
+  return String(
+    html`<div class="panel"><h2><span>Staff Sign-In</span><span class="tag ${A_.on ? 'g' : ''}">${A_.on ? 'On' : 'Off'}</span></h2><p class="muted" style="font-size:.84rem;margin:.2rem 0 .7rem">Staff sign in with their work Google or Microsoft account. ${n} approved email${n == 1 ? '' : 's'}${A_.domain ? ', domain ' + A_.domain : ''}.${A_.google ? ' Google set up.' : ''}${A_.ms ? ' Microsoft set up.' : ''}</p><button class="btn ghost sm" data-act="authEdit">Set Up Sign-In</button></div>`
+  );
 }
 export let AZD = null;
 export function authEdit() {
@@ -269,26 +273,15 @@ export function authEdit() {
 export function authDraw() {
   const d = AZD,
     st = ['', ...state.staff.map((s) => s.id)];
+  const userRow = (u, i) =>
+    html`<div class="azr"><input class="nocap" value="${u.email}" maxlength="120" ${raw(onEvent('onchange', 'azSet', i, 'email', 'this.value'))} aria-label="Email"><select ${raw(onEvent('onchange', 'azSet', i, 'sid', 'this.value'))} aria-label="Staff Member">${st.map((s) => html`<option value="${s}" ${s == u.sid ? 'selected' : ''}>${s ? staffName(s) : 'Not linked'}</option>`)}</select><select ${raw(onEvent('onchange', 'azSet', i, 'role', 'this.value'))} aria-label="Account">${Object.keys(ROLES).map((r) => html`<option value="${r}" ${r == u.role ? 'selected' : ''}>${ROLES[r].n}</option>`)}</select><button class="mini del" ${raw(onClick('azDel', i))} aria-label="Remove">&times;</button></div>`;
   openModal(
-    `<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Staff Sign-In</h2><p class="muted">Get the client IDs from Google Cloud (OAuth client, Web application) and Microsoft Entra (App registration, single-page app). Add this site's address as an allowed origin / redirect: <b class="nocap">${esc(location.origin + location.pathname)}</b></p>
-   <div class="grid"><div class="ff w"><label for="az_g">Google client ID</label><input id="az_g" class="nocap" maxlength="200" value="${esc(d.google)}" placeholder="....apps.googleusercontent.com"></div>
-    <div class="ff"><label for="az_m">Microsoft client (application) ID</label><input id="az_m" class="nocap" maxlength="80" value="${esc(d.ms)}"></div><div class="ff"><label for="az_t">Microsoft tenant</label><input id="az_t" class="nocap" maxlength="80" value="${esc(d.tenant)}"><span class="hint">Your tenant ID or domain, or "organizations"</span></div>
-    <div class="ff"><label for="az_d">Company email domain</label><input id="az_d" class="nocap" maxlength="80" value="${esc(d.domain)}" placeholder="example.co.uk"></div><div class="ff"><label class="tsw" style="margin-top:1.6rem"><input type="checkbox" id="az_a" ${d.autoStd ? 'checked' : ''}><span>Anyone on this domain can sign in as Standard</span></label></div></div>
-   <h3 style="margin:1rem 0 .4rem">Approved People</h3><div class="azu">${
-     d.users
-       .map(
-         (u, i) =>
-           `<div class="azr"><input class="nocap" value="${esc(u.email)}" maxlength="120" ${onEvent('onchange', 'azSet', i, 'email', 'this.value')} aria-label="Email"><select ${onEvent('onchange', 'azSet', i, 'sid', 'this.value')} aria-label="Staff member">${st.map((s) => `<option value="${esc(s)}" ${s == u.sid ? 'selected' : ''}>${s ? esc(staffName(s)) : 'Not linked'}</option>`).join('')}</select><select ${onEvent('onchange', 'azSet', i, 'role', 'this.value')} aria-label="Account">${Object.keys(
-             ROLES
-           )
-             .map((r) => `<option value="${r}" ${r == u.role ? 'selected' : ''}>${esc(ROLES[r].n)}</option>`)
-             .join(
-               ''
-             )}</select><button class="mini del" ${onClick('azDel', i)} aria-label="Remove">&times;</button></div>`
-       )
-       .join('') || '<p class="muted">Nobody added yet.</p>'
-   }</div><button class="mini pri" data-act="azAdd">+ Add person</button>
-   <div class="mact"><label class="tsw l"><input type="checkbox" id="az_on" ${d.on ? 'checked' : ''}><span>Sign-in required</span></label><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="azSave">Save</button></div>`,
+    String(html`<button class="mx" data-act="closeModal" aria-label="Close">&times;</button><h2>Staff Sign-In</h2><p class="muted">Get the client IDs from Google Cloud (OAuth client, Web application) and Microsoft Entra (App registration, single-page app). Add this site's address as an allowed origin / redirect: <b class="nocap">${location.origin + location.pathname}</b></p>
+   <div class="grid"><div class="ff w"><label for="az_g">Google Client ID</label><input id="az_g" class="nocap" maxlength="200" value="${d.google}" placeholder="....apps.googleusercontent.com"></div>
+    <div class="ff"><label for="az_m">Microsoft Client (Application) ID</label><input id="az_m" class="nocap" maxlength="80" value="${d.ms}"></div><div class="ff"><label for="az_t">Microsoft Tenant</label><input id="az_t" class="nocap" maxlength="80" value="${d.tenant}"><span class="hint">Your tenant ID or domain, or "organizations"</span></div>
+    <div class="ff"><label for="az_d">Company Email Domain</label><input id="az_d" class="nocap" maxlength="80" value="${d.domain}" placeholder="example.co.uk"></div><div class="ff"><label class="tsw" style="margin-top:1.6rem"><input type="checkbox" id="az_a" ${d.autoStd ? 'checked' : ''}><span>Anyone on this domain can sign in as Standard</span></label></div></div>
+   <h3 style="margin:1rem 0 .4rem">Approved People</h3><div class="azu">${d.users.length ? d.users.map(userRow) : raw('<p class="muted">Nobody added yet.</p>')}</div><button class="mini pri" data-act="azAdd">+ Add Person</button>
+   <div class="mact"><label class="tsw l"><input type="checkbox" id="az_on" ${d.on ? 'checked' : ''}><span>Sign-in required</span></label><button class="btn ghost" data-act="closeModal">Cancel</button><button class="btn" data-act="azSave">Save</button></div>`),
     'lg'
   );
 }

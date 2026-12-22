@@ -1,6 +1,6 @@
 /* ui/forms/photos: Adding, showing and removing photos in a form. */
 import { MAX_PHOTOS } from '../../config/constants.js';
-import { onClick } from '../../core/actions.js';
+import { onClick, onEvent } from '../../core/actions.js';
 import { $ } from '../../core/dom.js';
 import { ICONS, svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
@@ -16,6 +16,9 @@ export function setPhotoList(list, draw) {
 export let tmp = null,
   tmpDraw = null;
 /* ---- photos: resized + compressed before storing, capped per record ---- */
+/** the two buttons under a form's photos: take one with the camera, or pick some from the gallery */
+export const photoPickH = () =>
+  `<div class="prow"><label class="btn ghost sm">Take Photo<input type="file" accept="image/*" capture="environment" hidden ${onEvent('onchange', 'addPh', 'this')}></label><label class="btn ghost sm">Choose From Gallery<input type="file" accept="image/*" multiple hidden ${onEvent('onchange', 'addPh', 'this')}></label></div>`;
 /* photos as a grid of 8 glass boxes (2 rows of 4): filled ones show the photo, the next empty one adds more */
 export function drawThumbs() {
   const t = $('#thumbs');
