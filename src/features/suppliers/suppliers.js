@@ -1,6 +1,7 @@
 /* features/suppliers/suppliers: The Suppliers page and supplier details. */
 import { SUPCAT } from '../../config/constants.js';
 import { onClick } from '../../core/actions.js';
+import { html } from '../../core/html.js';
 import { fd, today } from '../../core/dates.js';
 import { $, esc } from '../../core/dom.js';
 import { initials, lines, m0, sum } from '../../core/format.js';
@@ -34,6 +35,7 @@ import * as repos from '../../data/repository.js';
 import { form, plugInForms } from '../../ui/forms/form.js';
 import { celebrate } from '../../ui/success.js';
 import { supRedraw } from './supplier-window.js';
+import { pplCheck, pplEditH, pplRead, supPeople } from './supplier-people.js';
 
 export const sups = () => state.suppliers;
 export const SUPN = (cur) => ['', ...new Set([...sups().map((x) => x.name), cur || ''].filter(Boolean))];
@@ -283,7 +285,7 @@ export function editSup(i, pre) {
     saveLabel: 'Save supplier',
     title: i == null ? 'Add Supplier' : 'Edit ' + x.name,
     /* (v19.18.31, the owner's request) a new supplier's discounts start at 0 */
-    v: i == null ? { discProfile: 0, discComp: 0, disc: 0, ...x } : { ...x },
+    v: i == null ? { discProfile: 0, discComp: 0, disc: 0, ...x } : { ...x, people: supPeople(x).slice() },
     edit: i != null,
     /* (v19.18.62, the owner's request) a new supplier can go straight to any step (discounts are on Account) and be
        saved once the company and what they supply are picked */
@@ -374,7 +376,11 @@ export function editSup(i, pre) {
             dp: 1,
             hint: 'Used when the profile or component discount is empty',
           },
-          /* (v19.18.95, the owner's request) the price increase can be typed here too: applied once on save, not kept.
+          { k: 'credit', l: 'Credit Limit (£)', t: 'number', max: 1e7 },
+          { k: 'minOrder', l: 'Minimum Order (£)', t: 'number', max: 1e6 },
+          { k: 'carFree', l: 'Free Delivery Over (£)', t: 'number', max: 1e6 },
+          { k: 'carCost', l: 'Delivery Charge (£)', t: 'number', max: 1e5 },
+          /* (v19.18.95, the owner's request) the price increase can be typed here too. (v19.18.108, the owner's request) at the bottom of the step, with its history under it: applied once on save, not kept.
              (v19.18.99, the owner's choice) every account can use it, like the discounts */
           ...(i != null
             ? [
@@ -385,19 +391,14 @@ export function editSup(i, pre) {
                   min: -50,
                   max: 100,
                   dp: 2,
-                  ph: x.rises && x.rises[0] ? 'Last: ' + supLastRise(x) : '',
+                  w: 'full',
                   hint:
-                    'Raises the cost of all ' +
-                    supPriced(x).length +
-                    ' stock lines from this supplier when you save. Leave empty for no change',
+                    'e.g. 3.5 raises all ' + supPriced(x).length + ' stock lines once, when you save',
                 },
               ]
             : []),
-          { k: 'credit', l: 'Credit Limit (£)', t: 'number', max: 1e7 },
-          { k: 'minOrder', l: 'Minimum Order (£)', t: 'number', max: 1e6 },
-          { k: 'carFree', l: 'Free Delivery Over (£)', t: 'number', max: 1e6 },
-          { k: 'carCost', l: 'Delivery Charge (£)', t: 'number', max: 1e5 },
         ],
+        foot: () => (i != null ? riseInfoH(x) : ''),
       },
       {
         t: 'Ordering',
@@ -419,16 +420,20 @@ export function editSup(i, pre) {
       },
       {
         t: 'People',
-        d: 'Who you speak to. Phone numbers live in the Contact Book.',
+        d: 'Who you speak to: the main contact, then everyone else at the company',
         f: [
           { k: 'contact', l: 'Main Contact Name', max: 60 },
           { k: 'role', l: 'Their Role', max: 60 },
           { k: 'email', l: 'Main Email', t: 'email' },
-          { k: 'rep', l: 'Area Sales Rep', max: 60 },
-          { k: 'repTel', l: 'Rep Mobile', t: 'tel', max: 30 },
-          { k: 'altContact', l: 'Alternative Contact (Name And Number)', max: 120 },
           { k: 'emails', l: 'Other Emails (One Per Line)', t: 'area', max: 600, w: 'full' },
         ],
+        /* (v19.18.108, the owner's request) as many people as needed, each with a role: the supplier window's People
+           tab shows them as a contact tree */
+        foot: (v) => pplEditH(v),
+        read: (v) => {
+          v.people = pplRead();
+          return pplCheck(v.people);
+        },
       },
       {
         t: 'Quality',
@@ -506,9 +511,7 @@ export function editSup(i, pre) {
           'role',
           'email',
           'orderEmail',
-          'rep',
-          'repTel',
-          'altContact',
+          'people',
           'emails',
           'certs',
           'insExp',
@@ -520,6 +523,8 @@ export function editSup(i, pre) {
       keys.forEach((k) => {
         if (v[k] !== undefined) o[k] = v[k];
       });
+      /* the older single rep and alternative contact are now in the people list */
+      if (o.people) Object.assign(o, { rep: '', repTel: '', altContact: '' });
       if (i == null) {
         repos.suppliers.add(o);
         celebrate('Supplier Added', o.name);
@@ -637,6 +642,19 @@ export function supPriceApply(x, pct) {
   return L.length;
 }
 /** the supplier's last price increase as text, e.g. "5% on 12 Mar 2026" */
+/** (v19.18.108, the owner's request) Edit Supplier, Account: what the price increase does, and the last ones */
+function riseInfoH(x) {
+  const R = Array.isArray(x.rises) ? x.rises : [],
+    n = supPriced(x).length,
+    pc = (p) => (p > 0 ? '+' : '') + p + '%';
+  return String(
+    html`<div class="rise-i"><h3 class="fsec">Price Increases</h3><div class="rise-k"><span><small>Last Increase</small><b>${R[0] ? pc(R[0].pct) : 'None yet'}</b></span><span><small>When</small><b>${R[0] ? fd(R[0].at) : '-'}</b></span><span><small>Stock Lines It Changes</small><b>${n}</b></span></div>${
+      R.length > 1
+        ? html`<div class="rise-h"><small>Earlier</small>${R.slice(1, 6).map((r) => html`<span>${pc(r.pct)} on ${fd(r.at)}${r.lines ? ' (' + r.lines + ' line' + (r.lines == 1 ? '' : 's') + ')' : ''}</span>`)}</div>`
+        : ''
+    }</div>`
+  );
+}
 export const supLastRise = (x) => {
   const r = Array.isArray(x.rises) && x.rises[0];
   return r ? (r.pct > 0 ? '+' : '') + r.pct + '% on ' + fd(r.at) : '';

@@ -42,6 +42,19 @@ export const guessCat = (r) =>
         : 'Office';
 export const UNITS = ['Each', 'Units', 'Pair', 'Single', 'Bulk', 'Kit', 'PCS', 'Meters (M)'];
 export const CT = ['Supplier', 'Customer', 'Sub-contractor', 'Trade', 'Other'];
+/** (v19.18.108, the owner's request) the people at a supplier, top of the company first: each group is a level of the
+    contact tree, and its roles are the choices in Edit Supplier, People */
+export const SUP_TIERS = [
+  ['Leadership', ['CEO', 'Managing Director', 'Director']],
+  ['Management', ['General Manager', 'Sales Manager', 'Operations Manager']],
+  ['Sales', ['Area Sales Rep', 'Internal Sales', 'Estimator']],
+  ['Technical', ['Technical', 'Design / CAD']],
+  ['Support', ['Support', 'Customer Services']],
+  ['Accounts', ['Accounts', 'Credit Control']],
+  ['Delivery', ['Despatch / Transport', 'Warehouse']],
+  ['Other', ['Other']],
+];
+export const SUP_ROLES = SUP_TIERS.flatMap(([, r]) => r);
 export const SUPCAT = [
   'Sealed units and glass',
   'uPVC profiles',

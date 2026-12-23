@@ -100,7 +100,7 @@ export function vTake(tog) {
     <div class="tk-steps">
       ${step(1, 'Import The Stock Sheet', 'The office Excel file, one sheet per area. Or add products as usual.', '<button class="btn ghost sm" data-act="takeImport">Import Stock Sheet</button>')}
       ${step(2, 'Print Count Sheets', 'One sheet per area for the team to fill in by hand, or count on a tablet.', '<button class="btn ghost sm" data-act="takePrint">Print Count Sheets</button>')}
-      ${step(3, 'Count', 'Type in the counts area by area. Standard users count blind, without the system figure.', Own ? '<button class="btn sm" data-act="takeStart">Start Stock Take</button>' : '<span class="muted">A manager starts the stock take</span>')}
+      ${step(3, 'Count', 'Type in the counts area by area. Standard users count blind, without the system figure.', Own ? '<button class="btn sm" data-act="takeStart">Start Stock Take</button>' : '<span class="muted">An Administrator starts the stock take</span>')}
       ${step(4, 'Check And Apply', 'Look over the differences, then a manager applies the counts to stock.', '')}
     </div>
     <div class="panel tk-areas-home"><h2><span>Locations To Count</span><small class="muted nocap">${P.length} lines</small></h2>${

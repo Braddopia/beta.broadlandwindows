@@ -21,6 +21,7 @@ import { conPhones } from '../contacts/contacts.js';
 import { abList } from '../records/ab-list.js';
 import { abPlace } from '../records/record-page.js';
 import { conOf, supDiscOf, supLastRise, supOrders, supStats } from './suppliers.js';
+import { pplTreeH, supPeople } from './supplier-people.js';
 import { closeFpop, openFpop } from '../../ui/components/popover.js';
 import { copyText } from '../../ui/download.js';
 import { dTag, ordTag, reqTag } from '../../ui/components/tags.js';
@@ -92,6 +93,8 @@ export function supWin(n, tab) {
     html`<button class="rb1 ic" title="${label}" aria-label="${label}" ${raw(onClick('supNav', d))}${dis ? raw(' disabled') : ''}>${raw(t)}</button>`;
   const tabs = [
     ['details', 'Details'],
+    /* (v19.18.108, the owner's request) everyone at the company as a contact tree */
+    ['people', supPeople(x).length ? supPeople(x).length + (x.contact ? 1 : 0) + ' People' : 'People'],
     ['stock', s.L.length ? s.L.length + ' Stock Lines' : 'Stock'],
     ['deliveries', s.D.length ? s.D.length + (s.D.length == 1 ? ' Delivery Due' : ' Deliveries Due') : 'Deliveries'],
     ['requests', s.req.length ? s.req.length + (s.req.length == 1 ? ' Request' : ' Requests') : 'Requests'],
@@ -179,8 +182,14 @@ function supPanel(k, x, s) {
       [
         'Other Contacts And Address',
         [
-          row('Area Sales Rep', [x.rep, x.repTel].filter(Boolean).join(', ')),
-          row('Alternative Contact', x.altContact),
+          row(
+            'Area Sales Rep',
+            supPeople(x)
+              .filter((p) => p.role == 'Area Sales Rep')
+              .map((p) => [p.name, p.tel].filter(Boolean).join(', '))
+              .join('; ')
+          ),
+          row('Other People', supPeople(x).length ? supPeople(x).length + ' on the People tab' : ''),
           full(row('Address', x.address)),
           full(row('Website', url ? url.replace(/^https?:\/\//, '') : '', '', url)),
         ],
@@ -208,6 +217,7 @@ function supPanel(k, x, s) {
     ];
     return String(html`<div class="sw-d">${cards.map(([t, rs]) => raw(abList(rs, x, t)))}</div>`);
   }
+  if (k == 'people') return pplTreeH(x);
   if (k == 'stock')
     /* (v19.18.27) laid out like Inventory's Products: Stock ID, the item with its description, stock with its unit,
        colours, cost, status, then the request or Request button at the right */

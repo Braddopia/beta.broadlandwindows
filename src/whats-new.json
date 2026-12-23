@@ -1,6 +1,24 @@
 {
   "releases": [
     {
+      "version": "19.18.108",
+      "date": "2026-12-23",
+      "notes": [
+        {
+          "t": "Everyone At A Supplier",
+          "d": "Edit Supplier, People now takes as many people as you need, each with a role (CEO, Managing Director, Area Sales Rep, Technical, Support, Accounts and more), a name, a phone and an email. The supplier window has a new People tab showing them as a contact tree, top of the company first. An older Area Sales Rep or Alternative Contact becomes the first person."
+        },
+        {
+          "t": "Price Increase At The Bottom Of Account",
+          "d": "The Price Increase box is now last on Edit Supplier, Account, with the last increase, when it was, how many stock lines it changes and the earlier increases under it."
+        },
+        {
+          "t": "Stock Take Wording",
+          "d": "Standard users now read \"An Administrator starts the stock take\"."
+        }
+      ]
+    },
+    {
       "version": "19.18.107",
       "date": "2026-12-22",
       "notes": [
