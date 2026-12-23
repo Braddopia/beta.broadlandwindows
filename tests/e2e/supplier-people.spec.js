@@ -12,15 +12,20 @@ test('Edit Supplier: people with roles save, and the People tab shows them as a 
     delete state.suppliers[i].people;
     return i;
   });
+  const x0 = await app.page.evaluate((i) => window.CRM.state.suppliers[i], i);
   await app.call('editSup', i);
   await app.call('wzGo', 3);
-  /* the older single Area Sales Rep is the first person */
-  await expect(app.page.locator('#supPpl .ppl-r [data-f=name]').first()).toHaveValue('Old Rep');
+  /* the main contact is the first person, then the older single Area Sales Rep */
+  const names = app.page.locator('#supPpl .ppl-r [data-f=name]');
+  await expect(names.nth(0)).toHaveValue(x0.contact);
+  await expect(names.nth(1)).toHaveValue('Old Rep');
+  await expect(app.page.locator('#f_contact, #f_email, #f_emails')).toHaveCount(0);
   await app.call('supPplAdd');
   await app.call('supPplAdd');
   await app.page.evaluate(() => {
     const R = [...document.querySelectorAll('#supPpl .ppl-r')];
     const D = [
+      ['Customer Services', 'Max Main', '01603 000009', 'main@example.com'],
       ['Area Sales Rep', 'Alex Example', '07700 900123', 'alex@example.com'],
       ['Technical', 'Jo Tester', '01603 000002', 'tech@example.com'],
       ['CEO', 'Sam Sample', '01603 000001', 'ceo@example.com'],
@@ -29,8 +34,10 @@ test('Edit Supplier: people with roles save, and the People tab shows them as a 
   });
   await app.call('wzSave');
   const x = await app.page.evaluate((i) => window.CRM.state.suppliers[i], i);
-  expect(x.people.map((p) => p.role)).toEqual(['Area Sales Rep', 'Technical', 'CEO']);
+  expect(x.people.map((p) => p.role)).toEqual(['Customer Services', 'Area Sales Rep', 'Technical', 'CEO']);
   expect(x.rep).toBe('');
+  /* the first person is kept as the supplier's main contact */
+  expect([x.contact, x.role, x.email]).toEqual(['Max Main', 'Customer Services', 'main@example.com']);
   await app.closeAll();
   await app.call('supWin', x.name);
   await app.call('supTab', 'people');
@@ -43,7 +50,7 @@ test('Edit Supplier: a person needs a name and a role', async ({ app }) => {
   await app.role('staff');
   const i = await app.run(() => {
     const i = 0;
-    Object.assign(state.suppliers[i], { cat: SUPCAT[0], people: [] });
+    Object.assign(state.suppliers[i], { cat: SUPCAT[0], people: [], contact: '', emails: '' });
     return i;
   });
   await app.call('editSup', i);
@@ -99,10 +106,11 @@ test('Edit Supplier, People: no Other Emails box; emails kept there become peopl
   await app.call('wzGo', 3);
   await expect(app.page.locator('#f_emails')).toHaveCount(0);
   const em = app.page.locator('#supPpl .ppl-r [data-f=email]');
-  await expect(em).toHaveCount(2);
-  await expect(em.first()).toHaveValue('sales@example.com');
+  const n = await em.count();
+  await expect(em.nth(n - 2)).toHaveValue('sales@example.com');
+  await expect(em.nth(n - 1)).toHaveValue('accounts@example.com');
   await app.call('wzSave');
   const x = await app.page.evaluate(() => window.CRM.state.suppliers[0]);
   expect(x.emails).toBe('');
-  expect(x.people.map((p) => p.email)).toEqual(['sales@example.com', 'accounts@example.com']);
+  expect(x.people.map((p) => p.email).slice(-2)).toEqual(['sales@example.com', 'accounts@example.com']);
 });

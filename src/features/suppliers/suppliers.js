@@ -35,7 +35,7 @@ import * as repos from '../../data/repository.js';
 import { form, plugInForms } from '../../ui/forms/form.js';
 import { celebrate } from '../../ui/success.js';
 import { supRedraw } from './supplier-window.js';
-import { pplCheck, pplEditH, pplRead, supPeople } from './supplier-people.js';
+import { pplCheck, pplEditH, pplMain, pplRead, supPeople } from './supplier-people.js';
 
 export const sups = () => state.suppliers;
 export const SUPN = (cur) => ['', ...new Set([...sups().map((x) => x.name), cur || ''].filter(Boolean))];
@@ -420,12 +420,9 @@ export function editSup(i, pre) {
       },
       {
         t: 'People',
-        d: 'Who you speak to: the main contact, then everyone else at the company',
-        f: [
-          { k: 'contact', l: 'Main Contact Name', max: 60 },
-          { k: 'role', l: 'Their Role', max: 60 },
-          { k: 'email', l: 'Main Email', t: 'email' },
-        ],
+        d: 'Who you speak to: the main contact first, then everyone else at the company',
+        /* (v19.18.112, the owner's request) the main contact is the first person, no boxes of its own */
+        f: [],
         /* (v19.18.108, the owner's request) as many people as needed, each with a role: the supplier window's People
            tab shows them as a contact tree */
         foot: (v) => pplEditH(v),
@@ -524,7 +521,7 @@ export function editSup(i, pre) {
       });
       /* the older single rep and alternative contact are now in the people list */
       /* (v19.18.111) and so are the other emails: each is a person's email now */
-      if (o.people) Object.assign(o, { rep: '', repTel: '', altContact: '', emails: '' });
+      if (o.people) Object.assign(o, { rep: '', repTel: '', altContact: '', emails: '' }, pplMain(o.people));
       if (i == null) {
         repos.suppliers.add(o);
         celebrate('Supplier Added', o.name);

@@ -12,14 +12,24 @@ import { WZ } from '../../ui/forms/wizard.js';
 export const PPL_MAX = 40;
 const blank = () => ({ role: '', name: '', tel: '', email: '' });
 
-/** the supplier's people. Older suppliers kept one Area Sales Rep and an Alternative Contact: they become the first
-    people until the list is saved */
+/** the supplier's people; (v19.18.112, the owner's request) the first is the main contact. Older suppliers kept the
+    main contact in boxes of its own, one Area Sales Rep and an Alternative Contact: they become people until saved */
 export function supPeople(x) {
-  if (Array.isArray(x.people)) return withEmails(x.people, x);
-  const L = [];
-  if (x.rep || x.repTel) L.push({ role: 'Area Sales Rep', name: x.rep || '', tel: x.repTel || '', email: '' });
-  if (x.altContact) L.push({ role: 'Other', name: x.altContact, tel: '', email: '' });
+  let L = Array.isArray(x.people) ? x.people : [];
+  if (!Array.isArray(x.people)) {
+    if (x.rep || x.repTel) L.push({ role: 'Area Sales Rep', name: x.rep || '', tel: x.repTel || '', email: '' });
+    if (x.altContact) L.push({ role: 'Other', name: x.altContact, tel: '', email: '' });
+  }
+  const nm = String(x.contact || '').toLowerCase();
+  if (nm && !L.some((p) => String(p.name || '').toLowerCase() == nm))
+    L = [{ role: SUP_ROLES.includes(x.role) ? x.role : 'Other', name: x.contact, tel: '', email: x.email || '' }, ...L];
   return withEmails(L, x);
+}
+/** the main contact's name, role and email, kept on the supplier too: the supplier cards, search, reports and the
+    Contact Book use them */
+export function pplMain(L) {
+  const p = L[0] || {};
+  return { contact: p.name || '', role: p.role || '', email: p.email || '' };
 }
 /* (v19.18.111, the owner's request) the old Other Emails box is gone: each email kept there is a person until saved */
 function withEmails(L, x) {
@@ -71,9 +81,10 @@ function rowH(p, i) {
 }
 /** Edit Supplier, People: the list of people under the main contact */
 export function pplEditH(v) {
-  const L = v.people && v.people.length ? v.people : [blank()];
+  const P = Array.isArray(v.people) ? v.people : supPeople(v),
+    L = P.length ? P : [blank()];
   return String(
-    html`<div class="ppl"><h3 class="fsec">More People <small>${'CEO, Area Sales Rep, Technical, Support and so on'}</small></h3><div class="ppl-h" aria-hidden="true"><span>Role</span><span>Name</span><span>Phone</span><span>Email</span><span></span></div><div id="supPpl">${L.map(rowH)}</div><button type="button" class="mini" ${raw(onClick('supPplAdd'))}>+ Add Person</button></div>`
+    html`<div class="ppl"><p class="hint ppl-n">The first person is the main contact. Add the CEO, Area Sales Rep, Technical, Support and anyone else.</p><div class="ppl-h" aria-hidden="true"><span>Role</span><span>Name</span><span>Phone</span><span>Email</span><span></span></div><div id="supPpl">${L.map(rowH)}</div><button type="button" class="mini" ${raw(onClick('supPplAdd'))}>+ Add Person</button></div>`
   );
 }
 function redraw(L) {
@@ -107,15 +118,17 @@ export function pplTreeH(x) {
   const L = supPeople(x),
     tel = (t) => String(t || '').replace(/[^\d+]/g, ''),
     card = (p) =>
-      html`<div class="ptr-p"><small>${p.role}</small><b>${p.name || p.email}</b>${p.tel ? html`<a href="${'tel:' + tel(p.tel)}">${p.tel}</a>` : ''}${p.email && SAFE.email(p.email) ? html`<a class="nocap" href="${'mailto:' + p.email}">${p.email}</a>` : ''}</div>`;
-  const levels = SUP_TIERS.map(([t, roles]) => [t, L.filter((p) => roles.includes(p.role))]).filter(([, P]) => P.length);
-  const main = x.contact
-    ? html`<div class="ptr-l ptr-main"><h4>Main Contact</h4><div class="ptr-row">${card({ role: x.role || 'Main Contact', name: x.contact, tel: x.phone, email: x.email })}</div></div>`
+      html`<div class="ptr-p"><small>${p.role || 'Main Contact'}</small><b>${p.name || p.email}</b>${p.tel ? html`<a href="${'tel:' + tel(p.tel)}">${p.tel}</a>` : ''}${p.email && SAFE.email(p.email) ? html`<a class="nocap" href="${'mailto:' + p.email}">${p.email}</a>` : ''}</div>`;
+  /* the first person is the main contact; with no phone of their own, the company's number from the Contact Book */
+  const rest = L.slice(1),
+    levels = SUP_TIERS.map(([t, roles]) => [t, rest.filter((p) => roles.includes(p.role))]).filter(([, P]) => P.length);
+  const main = L[0]
+    ? html`<div class="ptr-l ptr-main"><h4>Main Contact</h4><div class="ptr-row">${card({ ...L[0], tel: L[0].tel || x.phone })}</div></div>`
     : '';
   return String(
     html`<div class="ptr">${main}${levels.map(([t, P]) => html`<div class="ptr-l"><h4>${t}</h4><div class="ptr-row">${P.map(card)}</div></div>`)}${
       !L.length
-        ? html`<p class="empty">No other people yet. Add the CEO, Area Sales Rep, Technical, Support and others in Edit Supplier, People.</p>`
+        ? html`<p class="empty">No people yet. Add the CEO, Area Sales Rep, Technical, Support and others in Edit Supplier, People.</p>`
         : ''
     }</div>`
   );

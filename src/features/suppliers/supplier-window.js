@@ -95,7 +95,7 @@ export function supWin(n, tab) {
   const tabs = [
     ['details', 'Details'],
     /* (v19.18.108, the owner's request) everyone at the company as a contact tree */
-    ['people', supPeople(x).length ? supPeople(x).length + (x.contact ? 1 : 0) + ' People' : 'People'],
+    ['people', supPeople(x).length ? supPeople(x).length + ' People' : 'People'],
     ['stock', s.L.length ? s.L.length + ' Stock Lines' : 'Stock'],
     ['deliveries', s.D.length ? s.D.length + (s.D.length == 1 ? ' Delivery Due' : ' Deliveries Due') : 'Deliveries'],
     ['requests', s.req.length ? s.req.length + (s.req.length == 1 ? ' Request' : ' Requests') : 'Requests'],
@@ -190,7 +190,7 @@ function supPanel(k, x, s) {
               .map((p) => [p.name, p.tel].filter(Boolean).join(', '))
               .join('; ')
           ),
-          row('Other People', supPeople(x).length ? supPeople(x).length + ' on the People tab' : ''),
+          row('Other People', supPeople(x).length > 1 ? supPeople(x).length - 1 + ' on the People tab' : ''),
           full(row('Address', x.address)),
           full(row('Website', url ? url.replace(/^https?:\/\//, '') : '', '', url)),
         ],
