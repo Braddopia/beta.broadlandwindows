@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.108",
+      "date": "2026-12-23",
+      "notes": [
+        {
+          "t": "Signatures Look The Same Everywhere",
+          "d": "The handwritten signature on the Guarantee Certificate now uses a font built into the CRM, so it looks the same on every computer, phone and tablet, and in every saved PDF."
+        }
+      ]
+    },
+    {
       "version": "19.18.107",
       "date": "2026-12-22",
       "notes": [

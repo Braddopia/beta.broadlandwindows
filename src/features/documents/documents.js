@@ -1,6 +1,6 @@
 /* features/documents/documents: Customer documents: guarantee, handover, letters. */
 import { company } from '../../data/company.js';
-import { LOGO_SRC } from '../../core/assets.js';
+import { LOGO_SRC, SIGN_CSS } from '../../core/assets.js';
 import { dslash, fdl, today } from '../../core/dates.js';
 import { $, esc } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
@@ -44,7 +44,7 @@ export function openCert(title, body) {
   .lg{display:block;margin:0 auto 9mm;width:78mm}.gt{font:700 26pt/1.05 Arial,sans-serif;text-align:center;margin:0 0 8mm}.gt span{display:block;font-size:20pt}
   .gp{font-size:10.5pt;line-height:1.3;text-align:center;margin:0 auto 5mm;max-width:132mm}.gn{font-size:7.5pt;font-weight:700;text-decoration:underline;text-align:center;margin:0 0 5mm}.gs{font-size:7.5pt;text-align:center;margin:0 auto 5mm;max-width:135mm}
   .gc{font-size:10pt;text-align:center;margin:0 0 3.5mm}.gd{margin-top:5mm}
-  .gr{display:flex;justify-content:space-between;align-items:flex-end;margin:6mm 2mm 5mm;font-size:10pt}.gr small{font-size:7.5pt}.sn{font:italic 15pt 'Segoe Script','Brush Script MT',cursive}
+  .gr{display:flex;justify-content:space-between;align-items:flex-end;margin:6mm 2mm 5mm;font-size:10pt}.gr small{font-size:7.5pt}${SIGN_CSS}
   hr{border:0;border-top:.3mm solid #000;margin:0 0 6mm}.gb{border:.3mm solid #000;padding:5mm 4mm;font-size:8.6pt;line-height:1.4}.gb h4{margin:0 0 1mm;font-size:10.5pt}.gb ol{margin:0 0 5mm;padding-left:6mm}.gb p{margin:0}
   .ft{margin-top:auto;padding-top:8mm;text-align:center;font-size:7.5pt;line-height:1.4}@media print{body{background:#fff}.pg{width:auto}}${PRINT_BAR_CSS}</style></head><body>
   ${printBar(title)}<div class="pg"><img class="lg" src="${LOGO_SRC.full}" alt="Broadland">${body}<div class="ft">${esc(company.tel)}<br>${esc(company.em)} &bull; ${esc(company.web)}<br>${esc(company.addr)}${company.vatNo ? '<br>VAT No. ' + esc(company.vatNo) : ''}${company.coNo ? ' &bull; Company No. ' + esc(company.coNo) : ''}</div></div></body></html>`);
@@ -63,7 +63,7 @@ export function openLetter(title, body) {
   .dl{padding:10mm 16mm 8mm;flex:1;text-align:center;display:flex;flex-direction:column;align-items:center}
   .dl h1{font:700 40pt "Segoe UI",Arial,sans-serif;margin:4mm 0 8mm;line-height:1;color:#012b59;letter-spacing:-.02em}.dl h1 small{display:block;font-size:14pt;letter-spacing:.42em;font-weight:600;color:#034ea2;margin-top:3mm}
   .dl p{font-size:10.2pt;line-height:1.5;margin:0 0 4mm;max-width:150mm}.dl p.nt{font-size:8.4pt;font-weight:700;margin:2mm 0 5mm;padding:0 0 0 3mm;border-left:1mm solid #ffd002;text-align:left}.dl p.sm{font-size:8.4pt;color:#5a6a82}
-  .dl .row2{display:flex;justify-content:space-between;width:100%;align-items:flex-end;margin-top:6mm;font-size:10pt;text-align:left}.sn{font:italic 15pt 'Segoe Script','Brush Script MT',cursive;color:#012b59}
+  .dl .row2{display:flex;justify-content:space-between;width:100%;align-items:flex-end;margin-top:6mm;font-size:10pt;text-align:left}${SIGN_CSS}.sn{color:#012b59}
   .dl hr{width:100%;border:0;border-top:.3mm solid #e4eaf2;margin:6mm 0}
   .tc{width:100%;text-align:left;font-size:8.2pt;line-height:1.42;column-count:2;column-gap:8mm}.tc h4{margin:0 0 1.5mm;font-size:7pt;color:#034ea2;letter-spacing:.18em;text-transform:uppercase;break-after:avoid}.tc ol{margin:0 0 4mm;padding-left:4mm}.tc li{margin-bottom:1mm}.tc p{margin:0 0 1.2mm;font-size:8.2pt;line-height:1.42;max-width:none}
   .dl .ft2{margin-top:auto;padding-top:5mm;font-size:7.4pt;line-height:1.5;color:#8593a7;border-top:.3mm solid #e4eaf2;width:100%}

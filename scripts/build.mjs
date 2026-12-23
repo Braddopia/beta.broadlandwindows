@@ -8,7 +8,7 @@
  *   src/index.html       page skeleton with the placeholders <!-- @@CSS@@ --> and <!-- @@JS@@ -->
  *   src/css/*.css        styles, joined in file-name order
  *   src/main.js          app entry point; esbuild bundles it and every module it imports
- *   src/assets/*.txt     base64 image data URIs, exposed to the app as ASSETS.<camelCaseName>
+ *   src/assets/*.txt     base64 image (or font) data URIs, exposed to the app as ASSETS.<camelCaseName>
  *   src/boot-loader.js   start-up script: loads saved data from IndexedDB, then runs the app
  *   src/early-look.js    first thing in <body>: sets the theme and page colour before the first paint
  *
@@ -17,7 +17,7 @@
  *
  * Safety checks (the build stops with a clear message if one fails):
  *   - each placeholder appears exactly once in the skeleton
- *   - assets really are base64 image data URIs
+ *   - assets really are base64 image or font data URIs
  *   - no inlined code can close its own <script>/<style> block early
  *   - the JavaScript parses (esbuild syntax check), so a typo can't ship as a blank page
  *
@@ -122,14 +122,14 @@ try {
 }
 checkInline(css, 'the CSS', ['</style']);
 
-// ---- embedded images ----
+// ---- embedded images, and the signature font ----
 const assets = {};
 for (const f of readdirSync(join(SRC, 'assets'))
   .filter((n) => n.endsWith('.txt'))
   .sort()) {
   const v = read(join(SRC, 'assets', f)).trim();
-  if (!/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v))
-    fail(`src/assets/${f} is not a base64 image data URI`);
+  if (!/^data:(image\/(png|jpeg|webp|svg\+xml)|font\/woff2);base64,[A-Za-z0-9+/=]+$/.test(v))
+    fail(`src/assets/${f} is not a base64 image or woff2 font data URI`);
   assets[camel(f.replace(/\.txt$/, ''))] = v;
 }
 
