@@ -28,6 +28,15 @@ Rules for code in `src/`:
 - Set up the live review figures: add the GitHub Actions secrets `GOOGLE_PLACES_KEY` and `GOOGLE_PLACE_ID` (Google Cloud, Places API (New)) and `TRUSTPILOT_API_KEY` (Trustpilot Business), and optionally the variable `TRUSTPILOT_DOMAIN` (GitHub: Settings, Secrets and variables, Actions). Then run the "Daily website figures" workflow by hand and check `reviews.json` appears on `main`. Never ask for keys in chat.
 - Turn off "Show the welcome tour every time" in Admin Console, Testing Tools, and change any account PINs still set to 1234.
 
+## Social media review posts (owner's rules)
+
+The posts live on the owner's "Broadland review posts" Claude canvas, not in this repo. 1080 x 1350, one per month.
+- Never use the sash window photo (`uploads/2025/05/hard-scaled.webp` on the company website, white sash window in a brick and flint wall) anywhere again.
+- No door installation photos unless the owner supplies one with the review or approves it. Check crops for doors in the background.
+- No illustrations. Navy or brand blue backgrounds, plain or with a navy-tinted photo; yellow only for the stars and the reviewer's name, never as a block or strip.
+- White logo, centred, same size and position on every post. Text centred, never crowded into a box.
+- Under the stars: "From Trustpilot DD/MM/YY". Name after a dash. Review text in Saira medium. Use only real review wording, names and dates the owner has given.
+
 ## Agent skills
 
 ### Issue tracker
