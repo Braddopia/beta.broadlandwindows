@@ -35,7 +35,7 @@ The posts live on the owner's "Broadland review posts" Claude canvas, not in thi
 - No door installation photos unless the owner supplies one with the review or approves it. Check crops for doors in the background.
 - No illustrations. Navy or brand blue backgrounds, plain or with a navy-tinted photo; yellow only for the stars and the reviewer's name, never as a block or strip.
 - White logo, centred, same size and position on every post. Text centred, never crowded into a box.
-- Under the stars: "From Trustpilot DD/MM/YY". Name after a dash. Review text in Saira medium. Use only real review wording, names and dates the owner has given.
+- Under the stars: "From Trustpilot DD/MM/YY" (or Google, wherever the review was left). Name after a dash. Review text in Saira medium. Use only real review wording, names and dates; the owner allows Google reviews (word for word, with dates, in the Trustindex widget on the company home page).
 
 ## Agent skills
 
