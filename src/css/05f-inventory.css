@@ -205,7 +205,7 @@ body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}
 
 /* (v19.18.108) Edit Supplier, People: as many people as needed, each a row of role, name, phone and email */
 .ppl{margin-top:1rem}
-.ppl-h,.ppl-r{display:grid;grid-template-columns:minmax(8rem,11rem) minmax(0,1fr) minmax(0,.9fr) minmax(0,1.3fr) 2.4rem;gap:.5rem;align-items:center}
+.ppl-h,.ppl-r{display:grid;grid-template-columns:minmax(7.5rem,9.5rem) minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr) 2.4rem;gap:.5rem;align-items:center}
 .ppl-h{margin:0 0 .3rem;font-size:.74rem;font-weight:600;color:var(--muted)}
 #supPpl{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.6rem}
 .ppl-r>*{min-width:0}
@@ -228,4 +228,9 @@ body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}
 .ptr-p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ptr-p a{font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ptr-main .ptr-p{border-color:var(--blue,#2b6cb0)}
-.ppl-r select,.ppl-r input{height:2.6rem}
+/* (v19.18.110, the owner's report) the People rows' boxes look like every other box in Edit Supplier, day and night */
+.ppl-r input,.ppl-r select{width:100%;height:auto;min-height:2.85rem;padding:.6rem .7rem;font:inherit;font-size:1.02rem;border:1.5px solid #7f8ea6;border-radius:10px;background-color:#fff;color:var(--ink)}
+.ppl-r input:focus,.ppl-r select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(3,78,162,.18)}
+.ppl-r input::placeholder{color:var(--muted)}
+body[data-theme=dark] .ppl-r input,body[data-theme=dark] .ppl-r select{background-color:#11161f;border-color:#66717f}
+.ppl-r .mini.del{height:2.85rem;width:2.4rem;padding:0}
