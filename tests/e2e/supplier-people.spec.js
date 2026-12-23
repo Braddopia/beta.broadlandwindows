@@ -83,3 +83,26 @@ test('Stock Take: a standard account reads that an Administrator starts the stoc
   expect(h).toContain('An Administrator starts the stock take');
   expect(h).not.toContain('A manager');
 });
+
+test('Edit Supplier, People: no Other Emails box; emails kept there become people, and saving moves them', async ({
+  app,
+}) => {
+  await app.role('staff');
+  await app.run(() => {
+    Object.assign(state.suppliers[0], {
+      cat: SUPCAT[0],
+      people: [],
+      emails: 'sales@example.com\naccounts@example.com',
+    });
+  });
+  await app.call('editSup', 0);
+  await app.call('wzGo', 3);
+  await expect(app.page.locator('#f_emails')).toHaveCount(0);
+  const em = app.page.locator('#supPpl .ppl-r [data-f=email]');
+  await expect(em).toHaveCount(2);
+  await expect(em.first()).toHaveValue('sales@example.com');
+  await app.call('wzSave');
+  const x = await app.page.evaluate(() => window.CRM.state.suppliers[0]);
+  expect(x.emails).toBe('');
+  expect(x.people.map((p) => p.email)).toEqual(['sales@example.com', 'accounts@example.com']);
+});

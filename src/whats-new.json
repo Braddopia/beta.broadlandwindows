@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.111",
+      "date": "2026-12-23",
+      "notes": [
+        {
+          "t": "No Separate Other Emails Box",
+          "d": "Edit Supplier, People no longer has the big Other Emails box: each email belongs to a person in the people list. Emails already kept there become people with the role Other, ready to be named, and move over when the supplier is saved."
+        }
+      ]
+    },
+    {
       "version": "19.18.110",
       "date": "2026-12-23",
       "notes": [

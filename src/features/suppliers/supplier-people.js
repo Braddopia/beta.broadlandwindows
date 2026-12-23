@@ -15,11 +15,20 @@ const blank = () => ({ role: '', name: '', tel: '', email: '' });
 /** the supplier's people. Older suppliers kept one Area Sales Rep and an Alternative Contact: they become the first
     people until the list is saved */
 export function supPeople(x) {
-  if (Array.isArray(x.people)) return x.people;
+  if (Array.isArray(x.people)) return withEmails(x.people, x);
   const L = [];
   if (x.rep || x.repTel) L.push({ role: 'Area Sales Rep', name: x.rep || '', tel: x.repTel || '', email: '' });
   if (x.altContact) L.push({ role: 'Other', name: x.altContact, tel: '', email: '' });
-  return L;
+  return withEmails(L, x);
+}
+/* (v19.18.111, the owner's request) the old Other Emails box is gone: each email kept there is a person until saved */
+function withEmails(L, x) {
+  const have = new Set(L.map((p) => String(p.email || '').toLowerCase()));
+  const extra = String(x.emails || '')
+    .split(/\n/)
+    .map((e) => e.trim())
+    .filter((e) => e && !have.has(e.toLowerCase()) && e.toLowerCase() != String(x.email || '').toLowerCase());
+  return extra.length ? [...L, ...extra.map((e) => ({ role: 'Other', name: '', tel: '', email: e }))] : L;
 }
 
 /** the rows typed so far, cleaned; rows with nothing in them are left out */
@@ -38,12 +47,12 @@ export function pplRead() {
     .filter((p) => p.name || p.tel || p.email)
     .slice(0, PPL_MAX);
 }
-/** the step's check: every person has a role and a name, and emails look like emails */
+/** the step's check: every person has a role and a name (or at least an email), and emails look like emails */
 export function pplCheck(L) {
-  const i = L.findIndex((p) => !p.name);
+  const i = L.findIndex((p) => !p.name && !p.email);
   if (i > -1) return 'Person ' + (i + 1) + ' needs a name';
   const j = L.findIndex((p) => !p.role);
-  if (j > -1) return 'Pick a role for ' + L[j].name;
+  if (j > -1) return 'Pick a role for ' + (L[j].name || L[j].email);
   const e = L.find((p) => p.email && !SAFE.email(p.email));
   if (e) return e.email + ' does not look like an email address';
   return '';
@@ -98,7 +107,7 @@ export function pplTreeH(x) {
   const L = supPeople(x),
     tel = (t) => String(t || '').replace(/[^\d+]/g, ''),
     card = (p) =>
-      html`<div class="ptr-p"><small>${p.role}</small><b>${p.name}</b>${p.tel ? html`<a href="${'tel:' + tel(p.tel)}">${p.tel}</a>` : ''}${p.email && SAFE.email(p.email) ? html`<a class="nocap" href="${'mailto:' + p.email}">${p.email}</a>` : ''}</div>`;
+      html`<div class="ptr-p"><small>${p.role}</small><b>${p.name || p.email}</b>${p.tel ? html`<a href="${'tel:' + tel(p.tel)}">${p.tel}</a>` : ''}${p.email && SAFE.email(p.email) ? html`<a class="nocap" href="${'mailto:' + p.email}">${p.email}</a>` : ''}</div>`;
   const levels = SUP_TIERS.map(([t, roles]) => [t, L.filter((p) => roles.includes(p.role))]).filter(([, P]) => P.length);
   const main = x.contact
     ? html`<div class="ptr-l ptr-main"><h4>Main Contact</h4><div class="ptr-row">${card({ role: x.role || 'Main Contact', name: x.contact, tel: x.phone, email: x.email })}</div></div>`

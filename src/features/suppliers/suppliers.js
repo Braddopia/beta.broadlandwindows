@@ -425,7 +425,6 @@ export function editSup(i, pre) {
           { k: 'contact', l: 'Main Contact Name', max: 60 },
           { k: 'role', l: 'Their Role', max: 60 },
           { k: 'email', l: 'Main Email', t: 'email' },
-          { k: 'emails', l: 'Other Emails (One Per Line)', t: 'area', max: 600, w: 'full' },
         ],
         /* (v19.18.108, the owner's request) as many people as needed, each with a role: the supplier window's People
            tab shows them as a contact tree */
@@ -524,7 +523,8 @@ export function editSup(i, pre) {
         if (v[k] !== undefined) o[k] = v[k];
       });
       /* the older single rep and alternative contact are now in the people list */
-      if (o.people) Object.assign(o, { rep: '', repTel: '', altContact: '' });
+      /* (v19.18.111) and so are the other emails: each is a person's email now */
+      if (o.people) Object.assign(o, { rep: '', repTel: '', altContact: '', emails: '' });
       if (i == null) {
         repos.suppliers.add(o);
         celebrate('Supplier Added', o.name);

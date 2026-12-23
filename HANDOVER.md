@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-110 (latest)
+## Added in v19.18.63-111 (latest)
 
+- v19.18.111: the supplier `emails` box is gone from the People step; `supPeople` adds each old email as an Other person (`withEmails`), saving clears `emails`; a person needs a name or an email; the window's `emailsOf` is the main email only.
 - v19.18.110: `.ppl-r` input/select styled like the wizard boxes (border #7f8ea6, white / #11161f in dark), wider phone column.
 - v19.18.109: supplier people list (`features/suppliers/supplier-people.js`: `supPeople`, `pplEditH`/`pplRead`/`pplCheck`, `supPplAdd`/`supPplDel`, `pplTreeH`; roles in `SUP_TIERS`/`SUP_ROLES` in config/constants.js; stored as `x.people`, rep/repTel/altContact cleared on save). Supplier window People tab. Wizard steps can have `foot(v)` and `read(v)`. Price increase is last on the Account step with `riseInfoH`. Stock take text says An Administrator. Test: `tests/e2e/supplier-people.spec.js`.
 - v19.18.108: the typed signature (`.sn`) on printed documents uses an embedded font (`src/assets/signature-font.txt`, Dancing Script, OFL; `SIGN_CSS` in `core/assets.js`). The build accepts woff2 assets, and the CSP's `font-src` allows `data:` (print windows inherit the page's policy).

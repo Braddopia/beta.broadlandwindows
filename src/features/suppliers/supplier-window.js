@@ -57,7 +57,8 @@ const phonesOf = (x) => {
     ? conPhones(cc)
     : [x.phone, ...lines(x.phones)].filter(Boolean).map((n, j) => ({ t: j ? 'Phone ' + (j + 1) : 'Phone', n }));
 };
-const emailsOf = (x) => [x.email, ...lines(x.emails)].filter(Boolean);
+/* (v19.18.111) the other emails belong to people now, on the People tab */
+const emailsOf = (x) => [x.email].filter(Boolean);
 
 /** start-up step (run once by main.js): a supplier window brought back after a window on top of it closed (a stock
     request, a delivery, Edit Supplier) is drawn again, so its counts, tabs and Request Low Items are up to date */
