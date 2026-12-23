@@ -31,11 +31,11 @@ Rules for code in `src/`:
 ## Social media review posts (owner's rules)
 
 The posts live on the owner's "Broadland review posts" Claude canvas, not in this repo. 1080 x 1350, one per month.
-- Never use the sash window photo (`uploads/2025/05/hard-scaled.webp` on the company website, white sash window in a brick and flint wall) anywhere again.
+- Never use the sash window photo (`uploads/2025/05/hard-scaled.webp` on the company website, white sash window in a brick and flint wall) or the brick gable window house (`uploads/2025/07/Windows-Norwich.webp`, `uploads/2025/04/win.webp`) anywhere again.
 - No door installation photos unless the owner supplies one with the review or approves it. Check crops for doors in the background.
-- No illustrations. Navy or brand blue backgrounds, plain or with a navy-tinted photo; yellow only for the stars and the reviewer's name, never as a block or strip.
+- No illustrations. Navy or brand blue backgrounds, either with subtle lighter/darker shapes of the same blue or with a navy-tinted photo; yellow only for the stars and the reviewer's name, never as a block or strip.
 - White logo, centred, same size and position on every post. Text centred, never crowded into a box.
-- Under the stars: "From Trustpilot DD/MM/YY" (or Google, wherever the review was left). Name after a dash. Review text in Saira medium. Use only real review wording, names and dates; the owner allows Google reviews (word for word, with dates, in the Trustindex widget on the company home page).
+- Under the stars: "From Trustpilot DD/MM/YY" (or Google, wherever the review was left). Name after a dash. All text in Saira, regular weight (medium for the name), kept small and light, never big and bold. Boards are named by month only. Use only real review wording, names and dates; the owner allows Google reviews (word for word, with dates, in the Trustindex widget on the company home page).
 
 ## Agent skills
 
