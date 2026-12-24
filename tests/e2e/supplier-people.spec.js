@@ -59,6 +59,7 @@ test('Edit Supplier: a person needs a name and a role', async ({ app }) => {
   await app.call('wzStep', 1);
   await expect(app.page.locator('.wz-d')).toContainText('Step 4');
   await expect(app.page.locator('.toast, #toast').last()).toContainText('needs a name');
+  await expect(app.page.locator('#supPpl .ppl-r').first()).toHaveAttribute('open', '');
 });
 
 test('Edit Supplier, Account: the price increase is last, with the last increase and the earlier ones under it', async ({

@@ -205,10 +205,7 @@ body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}
 
 /* (v19.18.108) Edit Supplier, People: as many people as needed, each a row of role, name, phone and email */
 .ppl{margin-top:1rem}
-.ppl-h,.ppl-r{display:grid;grid-template-columns:minmax(8.5rem,10.5rem) minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr) 2.2rem;gap:.4rem;align-items:center}
-.ppl-h{margin:0 0 .3rem;font-size:.74rem;font-weight:600;color:var(--muted)}
 #supPpl{display:flex;flex-direction:column;gap:.5rem;margin-bottom:.6rem}
-.ppl-r>*{min-width:0}
 
 /* Edit Supplier, Account: the price increase history under its box */
 .rise-i{margin-top:.9rem}
@@ -233,15 +230,25 @@ body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}
 .ppl-r input:focus,.ppl-r select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(3,78,162,.18)}
 .ppl-r input::placeholder{color:var(--muted)}
 body[data-theme=dark] .ppl-r input,body[data-theme=dark] .ppl-r select{background-color:#11161f;border-color:#66717f}
-.ppl-r .mini.del{height:2.85rem;width:2.2rem;padding:0}
-.ppl-n{margin:0 0 .6rem}
-/* (v19.18.113) the second line of each person: what the printed Contact Board says about them, and Move Up */
-.ppl-r{padding-bottom:.6rem;border-bottom:1px solid var(--line)}
-.ppl-b{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) 2.2rem;gap:.4rem;align-items:center}
-.ppl-b>*{min-width:0}
-.ppl-r .mini.up{height:2.85rem;width:2.2rem;padding:0;display:grid;place-items:center}
-.ppl-r .mini.up svg{width:1.05rem;height:1.05rem}
-.ppl-r .mini.up:disabled{opacity:.35}
+.ppl-n{margin:0 0 .7rem}
+/* (v19.18.114, the owner's request) each person is one line; clicking it opens their boxes */
+.ppl-r{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ppl-r[open]{border-color:var(--blue)}
+.ppl-r summary{display:flex;align-items:center;gap:.7rem;min-height:3.1rem;padding:.45rem .9rem;list-style:none;cursor:pointer;border-radius:12px}
+.ppl-r summary::-webkit-details-marker{display:none}
+.ppl-r summary:hover{background:var(--blue-bg)}
+.ppl-r summary:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(3,78,162,.25)}
+.ppl-r summary svg{flex:none;width:1.1rem;height:1.1rem;color:var(--muted);transition:transform .2s var(--e-out)}
+.ppl-r[open] summary svg{transform:rotate(180deg)}
+.ppl-w{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .7rem}
+.ppl-w b,.ppl-w small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppl-w b{font-weight:600;color:var(--ink)}
+.ppl-w small{font-size:.85rem;color:var(--muted)}
+.ppl-e{padding:.5rem .9rem .9rem}
+.ppl-e h4{margin:1.1rem 0 .5rem;padding-top:.9rem;border-top:1px solid var(--line);font:600 .92rem var(--body);color:var(--ink)}
+.ppl-a{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.9rem}
+@media(prefers-reduced-motion:reduce){.ppl-r summary svg{transition:none}}
+@media(min-width:601px){.ppl-e .ppl-b{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Edit Supplier, Contact Board: colour and logo with a small picture of the panel's header */
 .bds{display:grid;grid-template-columns:auto 1fr;gap:.8rem 1.2rem;align-items:center;margin-top:1rem}
 .bds-c{display:flex;align-items:center;gap:.7rem;font:600 .92rem var(--body);color:var(--ink)}
@@ -262,5 +269,3 @@ body[data-theme=dark] .ppl-r input,body[data-theme=dark] .ppl-r select{backgroun
 /* (v19.18.112) the People step has no boxes of its own above the list */
 .wz-b .grid:empty{display:none}
 .wz-b .grid:empty+.ppl{margin-top:0}
-/* phones: role and remove on the first line, name and phone on the second, email on the third */
-@media(max-width:600px){.ppl-h{display:none}.ppl-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}.ppl-r [data-f=role]{grid-column:1/3;grid-row:1}.ppl-r .mini.del{grid-column:3;grid-row:1}.ppl-r [data-f=name]{grid-column:1;grid-row:2}.ppl-r [data-f=tel]{grid-column:2/4;grid-row:2}.ppl-r [data-f=email]{grid-column:1/4;grid-row:3}.ppl-b{grid-row:4;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.2rem}.ppl-b [data-f=board]{grid-column:1/3}}

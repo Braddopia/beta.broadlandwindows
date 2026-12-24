@@ -35,7 +35,7 @@ import * as repos from '../../data/repository.js';
 import { form, plugInForms } from '../../ui/forms/form.js';
 import { celebrate } from '../../ui/success.js';
 import { supRedraw } from './supplier-window.js';
-import { pplCheck, pplEditH, pplMain, pplRead, supPeople } from './supplier-people.js';
+import { pplCheck, pplEditH, pplMain, pplOpenBad, pplRead, supPeople } from './supplier-people.js';
 import { boardFoot, boardRead, boardStep } from './supplier-board-step.js';
 
 export const sups = () => state.suppliers;
@@ -425,7 +425,7 @@ export function editSup(i, pre) {
       },
       {
         t: 'People',
-        d: 'Who you speak to: the main contact first, then everyone else at the company',
+        d: 'Who you speak to, main contact first',
         /* (v19.18.112, the owner's request) the main contact is the first person, no boxes of its own */
         f: [],
         /* (v19.18.108, the owner's request) as many people as needed, each with a role: the supplier window's People
@@ -433,7 +433,9 @@ export function editSup(i, pre) {
         foot: (v) => pplEditH(v),
         read: (v) => {
           v.people = pplRead();
-          return pplCheck(v.people);
+          const e = pplCheck(v.people);
+          if (e) pplOpenBad();
+          return e;
         },
       },
       /* (v19.18.113, the owner's request) how the supplier looks on the printed Contact Board (supplier-board.js) */

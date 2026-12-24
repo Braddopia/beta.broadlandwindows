@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-113 (latest)
+## Added in v19.18.63-114 (latest)
 
+- v19.18.114: the owner found the People step cluttered: each person is a `<details name="ppl">` line (`lineH`) that opens their labelled boxes, one at a time; `supPplLook` keeps the line in step, `pplOpenBad` opens the person a check is about. Keep it calm: no more boxes on the closed line.
 - v19.18.113: Supplier Contact Board. `features/suppliers/supplier-board.js` (picker `supBoard`, A3 print `supBoardRun`, own CSS, no `fitPage`), `supplier-board-step.js` (Edit Supplier step 5, colour and logo), layout rules in `domain/supplier-board.js` (four card columns a page, eight down). Supplier fields `boardName`, `boardSub`, `boardCol`, `boardLogo` (small data URL on the record), `boardPlate`, `hours`, `phone`; each person has `job`, `note`, `board` and Move Up (`supPplUp`). Font inside the app: `src/assets/board-font.txt` (Figtree, OFL). Tests: `tests/e2e/supplier-board.spec.js`, `tests/unit/supplier-board.test.mjs`.
 - v19.18.112: the People step has no boxes of its own (`f: []`); `supPeople` puts the old main contact first, and saving copies the first person to `contact`/`role`/`email` (`pplMain`). The People tab shows the first person as Main Contact. `.wz-b .grid:empty` is hidden.
 - v19.18.111: the supplier `emails` box is gone from the People step; `supPeople` adds each old email as an Other person (`withEmails`), saving clears `emails`; a person needs a name or an email; the window's `emailsOf` is the main email only.

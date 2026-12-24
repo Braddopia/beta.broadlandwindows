@@ -92,9 +92,15 @@ test('Edit Supplier: the Contact Board step and each person’s board line save,
   await expect(app.page.locator('#f_boardCol')).toHaveValue('#3182ba');
   await app.call('wzGo', 3);
   const rows = app.page.locator('#supPpl .ppl-r');
+  /* one quiet line each; a click opens one person's boxes and closes the last */
+  await expect(app.page.locator('#supPpl [data-f=name]:visible')).toHaveCount(0);
+  await rows.nth(0).locator('summary').click();
+  await rows.nth(0).locator('[data-f=board]').selectOption('Contact Second');
+  await rows.nth(1).locator('summary').click();
+  await expect(app.page.locator('#supPpl [data-f=name]:visible')).toHaveCount(1);
   await rows.nth(1).locator('[data-f=job]').fill('Glass Orders');
   await rows.nth(1).locator('[data-f=note]').fill('Ext. 12');
-  await rows.nth(0).locator('[data-f=board]').selectOption('Contact Second');
+  await expect(rows.nth(1).locator('summary')).toContainText('Glass Orders');
   await rows.nth(1).locator('.up').click();
   await expect(rows.nth(0).locator('[data-f=name]')).toHaveValue('Person 21');
   await app.call('wzSave');
