@@ -115,3 +115,22 @@ test('Edit Supplier, People: no Other Emails box; emails kept there become peopl
   expect(x.emails).toBe('');
   expect(x.people.map((p) => p.email).slice(-2)).toEqual(['sales@example.com', 'accounts@example.com']);
 });
+
+test('Edit Supplier, People: one person leaves no empty space under the list', async ({ app }) => {
+  await app.role('staff');
+  await app.run(() => {
+    Object.assign(state.suppliers[0], {
+      cat: SUPCAT[0],
+      contact: 'Max Main',
+      people: [{ role: 'Customer Services', name: 'Max Main', tel: '', email: '' }],
+    });
+  });
+  await app.call('editSup', 0);
+  await app.call('wzGo', 3);
+  const gap = await app.page.evaluate(() => {
+    const b = document.querySelector('#mbox .wz-b').getBoundingClientRect(),
+      p = document.querySelector('#mbox .ppl').getBoundingClientRect();
+    return b.bottom - p.bottom;
+  });
+  expect(gap).toBeLessThan(20);
+});

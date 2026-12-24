@@ -269,3 +269,5 @@ body[data-theme=dark] .ppl-r input,body[data-theme=dark] .ppl-r select{backgroun
 /* (v19.18.112) the People step has no boxes of its own above the list */
 .wz-b .grid:empty{display:none}
 .wz-b .grid:empty+.ppl{margin-top:0}
+/* (v19.18.116, the owner's report) a short People list leaves no gap under it */
+.wz-b:has(.ppl){min-height:0}
