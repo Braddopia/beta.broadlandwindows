@@ -32,34 +32,56 @@ test('the first person shown is Contact First, the second contact leads the card
   );
 });
 
-test('three suppliers fill one page, the fullest one double width; nobody is dropped', () => {
-  const [p, ...more] = boardPages([panel('A', 6), panel('B', 12), panel('C', 8)]);
+const shape = (pages) => pages.map((p) => p.shelves.map((g) => g.panels.map((x) => x.name + x.cols)));
+
+test('three big suppliers fill one page side by side, the fullest one double width', () => {
+  const pages = boardPages([panel('A', 6), panel('B', 12), panel('C', 8)]);
+  assert.deepEqual(shape(pages), [[['A1', 'B2', 'C1']]]);
+  assert.equal(pages[0].shelves[0].rows, 8);
+});
+
+test('small suppliers sit in shelves and are enlarged to fill the page', () => {
+  const [p, ...more] = boardPages(['A', 'B', 'C', 'D', 'E', 'F'].map((n) => panel(n, 2)));
   assert.equal(more.length, 0);
-  assert.deepEqual(
-    p.panels.map((x) => x.cols),
-    [1, 2, 1]
-  );
-  assert.equal(p.rows, 8);
+  assert.equal(p.shelves.length, 2);
+  assert.ok(p.zoom > 1);
 });
 
-test('more suppliers than fit go on another page, and a very long list gets more rows', () => {
-  const pages = boardPages(['A', 'B', 'C', 'D', 'E'].map((n) => panel(n, 3)));
-  assert.deepEqual(
-    pages.map((p) => p.panels.length),
-    [4, 1]
-  );
-  assert.equal(pages[1].panels[0].cols, 4);
-  assert.equal(boardPages([panel('Long', 39)])[0].rows, 10);
-  assert.deepEqual(
-    boardPages([panel('A', 4), panel('B', 4)])[0].panels.map((x) => x.cols),
-    [2, 2]
-  );
+test('nobody is dropped, the order is kept and every page has room for its cards, whatever is ticked', () => {
+  const mixes = [
+    [0],
+    [1],
+    [8],
+    [39],
+    [0, 0],
+    [4, 4],
+    [2, 0, 5],
+    [12, 3, 9, 1, 0, 6],
+    Array(17).fill(1),
+    Array(9).fill(7),
+  ];
+  for (const mix of mixes) {
+    const L = mix.map((n, i) => panel('S' + i + '-', n)),
+      pages = boardPages(L),
+      out = pages.flatMap((p) => p.shelves.flatMap((g) => g.panels));
+    assert.deepEqual(
+      out.map((p) => p.name),
+      L.map((p) => p.name),
+      String(mix)
+    );
+    pages.forEach((p) => {
+      p.shelves.forEach((g) => g.panels.forEach((x) => assert.ok(x.across * g.rows >= x.cards.length, String(mix))));
+      if (p.shelves.some((g) => g.rows)) assert.ok(p.card >= 19.4, String(mix));
+    });
+  }
 });
 
-test('a few cards sit side by side only as far as they fill the page down', () => {
-  const one = boardPages([panel('A', 8)])[0];
-  assert.deepEqual([one.panels[0].cols, one.panels[0].across, one.rows], [4, 2, 4]);
-  assert.equal(boardPages([panel('A', 0)])[0].panels[0].across, 1);
+test('suppliers are spread evenly when they need more than one page', () => {
+  const pages = boardPages(Array.from({ length: 5 }, (_, i) => panel('S' + i, 8)));
+  assert.deepEqual(
+    pages.map((p) => p.shelves.flatMap((g) => g.panels).length),
+    [3, 2]
+  );
 });
 
 test('every brand colour stays readable, light ones too', () => {

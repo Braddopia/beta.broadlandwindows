@@ -1,6 +1,16 @@
 {
   "releases": [
     {
+      "version": "19.18.115",
+      "date": "2026-12-24",
+      "notes": [
+        {
+          "t": "Better Spaced Contact Board",
+          "d": "The Supplier Contact Board now sizes itself to fill the page: suppliers with only a few people sit in rows and print larger, and suppliers are spread evenly over the pages. Last Updated always stays at the bottom left."
+        }
+      ]
+    },
+    {
       "version": "19.18.114",
       "date": "2026-12-24",
       "notes": [

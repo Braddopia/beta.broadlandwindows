@@ -69,6 +69,43 @@ test('Contact Board: ticked suppliers print on an A3 board from their own fields
   expect(m[2]).toBeLessThanOrEqual(1);
 });
 
+test('Contact Board: Last Updated stays at the foot of the page and nothing overlaps it, whatever is ticked', async ({
+  app,
+}) => {
+  await app.role('staff');
+  for (const mix of [[0], [1, 0], [3, 3, 3], [0, 0, 0, 0, 0, 0, 0], [12, 4, 8], [2, 9, 0, 5, 1, 7]]) {
+    await app.page.evaluate(
+      (L) => window.CRM.state.suppliers.splice(0, 99, ...L),
+      mix.map((n, i) => ({
+        name: 'Example ' + i,
+        phone: '01632 960 000',
+        hours: i % 2 ? 'Mon To Thu, 8am To 5pm\nFri, 8am To 12pm' : '',
+        people: Array.from({ length: n + 1 }, (_, j) => person(j, { tel: j % 3 ? '' : '01632 960 00' + (j % 9) })),
+      }))
+    );
+    await app.call('supBoard');
+    const [w] = await Promise.all([app.nextPopup(), app.call('supBoardRun')]);
+    await w.evaluate(() => document.fonts.ready);
+    const pages = await w.evaluate(() => {
+      const z = +document.body.style.getPropertyValue('--z') || 1;
+      return [...document.querySelectorAll('.bd')].map((b) => {
+        const B = b.getBoundingClientRect(),
+          mm = (v) => v / z / (96 / 25.4),
+          foot = b.querySelector('footer').getBoundingClientRect(),
+          low = Math.max(...[...b.querySelectorAll('article')].map((a) => a.getBoundingClientRect().bottom)),
+          cut = [...b.querySelectorAll('.cd')].filter((c) => c.scrollHeight > c.clientHeight + 1).length;
+        return { foot: Math.round(mm(B.bottom - foot.bottom) * 10) / 10, clear: mm(foot.top - low), cut };
+      });
+    });
+    for (const p of pages) {
+      expect(p.foot, String(mix)).toBeCloseTo(5.5, 0);
+      expect(p.clear, String(mix)).toBeGreaterThan(1);
+      expect(p.cut, String(mix)).toBe(0);
+    }
+    await w.close();
+  }
+});
+
 test('Edit Supplier: the Contact Board step and each person’s board line save, and Move Up reorders', async ({
   app,
 }) => {

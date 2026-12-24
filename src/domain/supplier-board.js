@@ -3,11 +3,6 @@
 
 /** what a person's row on Edit Supplier, People does on the board. The first person shown is always Contact First. */
 export const BOARD_SHOW = ['Show', 'Contact Second', 'Leave Off'];
-/** an A3 page holds four columns of cards, eight cards down (the owner's poster) */
-export const BOARD_COLS = 4;
-const ROWS = 8,
-  MIN_ROWS = 4;
-
 /** a supplier's panel. people: the supplier's people in order; phone: the main number; colour: used when none is set */
 export function boardPanel(x, people, phone, colour) {
   const L = people.filter((p) => p.board != 'Leave Off' && (p.name || p.email)),
@@ -28,29 +23,105 @@ export function boardPanel(x, people, phone, colour) {
   };
 }
 
-/** the panels shared out over A3 pages: [{ rows, panels: [{ ...panel, cols, across }] }], cols the panel's width and
-    across its cards side by side (fewer when there are not enough cards to fill the width). Each supplier goes on the first page
-    with room; spare width goes to the panels with the most cards down, and every card on a page is the same height. */
+/* ---- sharing out (v19.18.115, the owner's report: boards spaced badly) ----
+   Sizes are mm on the A3 page at normal size: the room for panels, the narrowest column, the gap, a panel's header, the
+   padding round its cards, and the least and most a card's height may be. */
+const PAGE = { w: 400, h: 243, col: 94, gap: 5, cap: 21.5, pad: 6, card: 19.5, cardMax: 36, cardGap: 1.7 };
+/* the largest a board is enlarged, and the smallest when one supplier alone is too long for a page */
+const BIG = 1.4,
+  SMALL = 0.6;
+
+/** how tall a panel's Contact First block is, by the lines in it */
+function firstH(p, wide) {
+  const f = p.first || {},
+    own = f.tel && p.phone && f.tel != p.phone,
+    hours = p.hours ? p.hours.split('\n').length * 5.7 + 0.8 : 0,
+    main = 16 + (f.tel || p.phone ? 11 : 0) + (f.name && f.email ? 6 : 0),
+    more = wide ? (own ? 16 : 0) + (hours ? hours + 5.7 : 0) : (own ? 6.5 : 0) + hours;
+  return 5 + (wide ? Math.max(main, more) : main + more);
+}
+/** one way of laying suppliers out: `cols` columns across, at most `deep` cards down, a new shelf when one is full */
+function shelve(group, cols, deep) {
+  const shelves = [];
+  let left = 0;
+  for (const p of group) {
+    const n = p.cards.length,
+      c = Math.max(1, Math.ceil(n / deep));
+    if (c > cols) return null;
+    if (c > left) {
+      shelves.push([]);
+      left = cols;
+    }
+    shelves[shelves.length - 1].push({ ...p, cols: c });
+    left -= c;
+  }
+  return shelves.map((g) => {
+    const down = (p) => Math.ceil(p.cards.length / p.cols);
+    /* spare columns go to the panel with the most cards down, then to the narrowest */
+    for (let spare = cols - g.reduce((t, p) => t + p.cols, 0); spare > 0; spare--)
+      [...g].sort((x, y) => down(y) - down(x) || x.cols - y.cols)[0].cols++;
+    g.forEach((p) => (p.across = Math.max(1, Math.min(p.cols, p.cards.length))));
+    return {
+      rows: Math.max(...g.map((p) => Math.ceil(p.cards.length / p.across))),
+      head: PAGE.cap + Math.max(...g.map((p) => firstH(p, p.cols > 1))),
+      panels: g,
+    };
+  });
+}
+/** the best layout of these suppliers on one page: the biggest that fits, with the least left empty; null if none does */
+function layout(group, least = 1) {
+  let best = null;
+  const most = Math.max(1, ...group.map((p) => p.cards.length));
+  for (let z = BIG; z > least - 0.01; z -= 0.05) {
+    const room = PAGE.h / z,
+      widest = Math.floor((PAGE.w / z + PAGE.gap) / (PAGE.col + PAGE.gap));
+    for (let cols = 1; cols <= widest; cols++)
+      for (let deep = 1; deep <= Math.min(most, 14); deep++) {
+        const shelves = shelve(group, cols, deep);
+        if (!shelves) continue;
+        const rows = shelves.reduce((t, g) => t + g.rows, 0),
+          fixed = shelves.reduce(
+            (t, g) => t + g.head + (g.rows ? PAGE.pad + (g.rows - 1) * PAGE.cardGap : 0),
+            (shelves.length - 1) * PAGE.gap
+          ),
+          card = rows ? (room - fixed) / rows : 0;
+        if (fixed + rows * PAGE.card > room) continue;
+        /* empty card places inside the panels, and page left over once the cards are as tall as they may be */
+        const places = shelves.reduce((t, g) => t + g.panels.reduce((u, p) => u + p.across * g.rows, 0), 0),
+          cards = group.reduce((t, p) => t + p.cards.length, 0),
+          empty = places ? 1 - cards / places : 0,
+          over = Math.max(0, room - fixed - rows * PAGE.cardMax) / room,
+          score = z - 0.6 * empty - 0.4 * over;
+        if (!best || score > best.score + 1e-6)
+          best = {
+            score,
+            zoom: +z.toFixed(2),
+            cols,
+            card: Math.min(card, PAGE.cardMax),
+            fill: card <= PAGE.cardMax,
+            shelves,
+          };
+      }
+  }
+  return best;
+}
+/** the panels shared out over A3 pages, in the order given: [{ zoom, card, fill, shelves: [{ rows, panels: [{ ...panel,
+    cols, across }] }] }]. zoom: how much the page is enlarged; card: the least height of a card; fill: the cards grow
+    to the foot of the page; cols: a panel's share of the width; across: its cards side by side. Every card on a page is
+    the same height, and suppliers are spread evenly when they need more than one page. */
 export function boardPages(panels) {
   const pages = [];
-  panels.forEach((p) => {
-    const cols = Math.min(BOARD_COLS, Math.max(1, Math.ceil(p.cards.length / ROWS))),
-      used = (g) => g.reduce((a, q) => a + q.cols, 0),
-      g = pages.find((q) => used(q) + cols <= BOARD_COLS);
-    if (g) g.push({ ...p, cols });
-    else pages.push([{ ...p, cols }]);
-  });
-  const deep = (p) => Math.ceil(p.cards.length / p.cols);
-  return pages.map((g) => {
-    let spare = BOARD_COLS - g.reduce((a, q) => a + q.cols, 0);
-    /* equal panels when they fit evenly (two suppliers, or one); else the fullest gets the room */
-    while (spare-- > 0) {
-      const w = [...g].sort((a, b) => deep(b) - deep(a) || a.cols - b.cols)[0];
-      w.cols++;
-    }
-    g.forEach((p) => (p.across = Math.min(p.cols, Math.max(1, Math.ceil(p.cards.length / MIN_ROWS)))));
-    return { rows: Math.max(MIN_ROWS, ...g.map((p) => Math.ceil(p.cards.length / p.across))), panels: g };
-  });
+  let at = 0;
+  while (at < panels.length) {
+    let n = 1;
+    while (at + n < panels.length && layout(panels.slice(at, at + n + 1))) n++;
+    pages.push(panels.slice(at, at + n));
+    at += n;
+  }
+  const each = Math.ceil(panels.length / (pages.length || 1)),
+    even = pages.map((_, i) => panels.slice(i * each, (i + 1) * each)).filter((g) => g.length),
+    done = even.map((g) => layout(g));
+  return done.every(Boolean) ? done : pages.map((g) => layout(g) || layout(g, SMALL));
 }
 
 /* ---- colours ---- */
