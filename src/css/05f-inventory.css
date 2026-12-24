@@ -235,8 +235,32 @@ body[data-theme=dark] .sri-len{background:rgba(90,160,255,.16);color:#9cc4ff}
 body[data-theme=dark] .ppl-r input,body[data-theme=dark] .ppl-r select{background-color:#11161f;border-color:#66717f}
 .ppl-r .mini.del{height:2.85rem;width:2.2rem;padding:0}
 .ppl-n{margin:0 0 .6rem}
+/* (v19.18.113) the second line of each person: what the printed Contact Board says about them, and Move Up */
+.ppl-r{padding-bottom:.6rem;border-bottom:1px solid var(--line)}
+.ppl-b{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) 2.2rem;gap:.4rem;align-items:center}
+.ppl-b>*{min-width:0}
+.ppl-r .mini.up{height:2.85rem;width:2.2rem;padding:0;display:grid;place-items:center}
+.ppl-r .mini.up svg{width:1.05rem;height:1.05rem}
+.ppl-r .mini.up:disabled{opacity:.35}
+/* Edit Supplier, Contact Board: colour and logo with a small picture of the panel's header */
+.bds{display:grid;grid-template-columns:auto 1fr;gap:.8rem 1.2rem;align-items:center;margin-top:1rem}
+.bds-c{display:flex;align-items:center;gap:.7rem;font:600 .92rem var(--body);color:var(--ink)}
+.bds .prow{margin:0;justify-content:flex-start}
+.bds-h{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:5rem;padding:.8rem 1.1rem;border-radius:12px;background:var(--bc);color:var(--bi)}
+.bds-h b{display:block;font:700 1.35rem/1.15 var(--body)}
+.bds-h small{font-size:.95rem}
+.bds-l{display:grid;place-items:center;flex:none;max-width:45%;padding:.35rem .6rem;border-radius:10px}
+.bds-l.w{background:#fff}
+.bds-l img{display:block;max-width:100%;height:2.6rem;object-fit:contain}
+/* Suppliers, Contact Board: pick the suppliers */
+.bdp-t{display:flex;justify-content:space-between;align-items:center;gap:.8rem;margin:.9rem 0 .6rem}
+.bdp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;max-height:50vh;overflow:auto;padding:2px}
+.bdp-r{display:flex;align-items:stretch;gap:.4rem}
+.bdp-r .chc{flex:1;min-width:0;border-left:5px solid var(--bc)!important}
+.bdp-r .mini{min-height:2.75rem;height:auto}
+@media(max-width:700px){.bdp,.bds{grid-template-columns:minmax(0,1fr)}}
 /* (v19.18.112) the People step has no boxes of its own above the list */
 .wz-b .grid:empty{display:none}
 .wz-b .grid:empty+.ppl{margin-top:0}
 /* phones: role and remove on the first line, name and phone on the second, email on the third */
-@media(max-width:600px){.ppl-h{display:none}.ppl-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}.ppl-r [data-f=role]{grid-column:1/3;grid-row:1}.ppl-r .mini.del{grid-column:3;grid-row:1}.ppl-r [data-f=name]{grid-column:1;grid-row:2}.ppl-r [data-f=tel]{grid-column:2/4;grid-row:2}.ppl-r [data-f=email]{grid-column:1/4;grid-row:3}}
+@media(max-width:600px){.ppl-h{display:none}.ppl-r{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--line)}.ppl-r [data-f=role]{grid-column:1/3;grid-row:1}.ppl-r .mini.del{grid-column:3;grid-row:1}.ppl-r [data-f=name]{grid-column:1;grid-row:2}.ppl-r [data-f=tel]{grid-column:2/4;grid-row:2}.ppl-r [data-f=email]{grid-column:1/4;grid-row:3}.ppl-b{grid-row:4;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 2.2rem}.ppl-b [data-f=board]{grid-column:1/3}}

@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.113",
+      "date": "2026-12-24",
+      "notes": [
+        {
+          "t": "Supplier Contact Board",
+          "d": "Suppliers has a Contact Board button: tick the suppliers you want and it makes an A3 wall board of who to contact, in each supplier's own colour with their logo. More suppliers than fit go on another page."
+        },
+        {
+          "t": "Contact Board Details In Edit Supplier",
+          "d": "Edit Supplier has a new Contact Board step for the name, colour, logo, main number and opening times. In People, each person has a second line for what to contact them for, a short note, and whether they are on the board. The arrow moves a person up the list."
+        }
+      ]
+    },
+    {
       "version": "19.18.112",
       "date": "2026-12-23",
       "notes": [

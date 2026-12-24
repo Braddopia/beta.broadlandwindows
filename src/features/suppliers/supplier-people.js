@@ -5,12 +5,15 @@ import { SUP_ROLES, SUP_TIERS } from '../../config/constants.js';
 import { onClick } from '../../core/actions.js';
 import { $, $$ } from '../../core/dom.js';
 import { html, raw } from '../../core/html.js';
+import { svg } from '../../core/icons.js';
 import { SAFE } from '../../data/sanitize.js';
+import { BOARD_SHOW } from '../../domain/supplier-board.js';
 import { fieldControl } from '../../ui/forms/fields.js';
 import { WZ } from '../../ui/forms/wizard.js';
 
 export const PPL_MAX = 40;
-const blank = () => ({ role: '', name: '', tel: '', email: '' });
+/* (v19.18.113) job, note and board are for the printed Contact Board (supplier-board.js) */
+const blank = () => ({ role: '', name: '', tel: '', email: '', job: '', note: '', board: '' });
 
 /** the supplier's people; (v19.18.112, the owner's request) the first is the main contact. Older suppliers kept the
     main contact in boxes of its own, one Area Sales Rep and an Alternative Contact: they become people until saved */
@@ -52,6 +55,9 @@ export function pplRead() {
         name: SAFE.text(v('name'), 60),
         tel: SAFE.text(v('tel'), 30),
         email: SAFE.text(v('email'), 120),
+        job: SAFE.text(v('job'), 40),
+        note: SAFE.text(v('note'), 30),
+        board: BOARD_SHOW.includes(v('board')) ? v('board') : BOARD_SHOW[0],
       };
     })
     .filter((p) => p.name || p.tel || p.email)
@@ -68,6 +74,11 @@ export function pplCheck(L) {
   return '';
 }
 
+const BOARD_LABEL = {
+  Show: 'On The Board',
+  'Contact Second': 'Contact Second',
+  'Leave Off': 'Not On The Board',
+};
 function rowH(p, i) {
   const n = i + 1,
     box = (f, val, label) =>
@@ -77,14 +88,15 @@ function rowH(p, i) {
           '<$1 data-f="' + f.k + '"'
         )
       );
-  return html`<div class="ppl-r">${box({ k: 'role', t: 'select', o: [['', 'Role'], ...SUP_ROLES] }, p.role, 'Role')}${box({ k: 'name', max: 60, ph: 'Name' }, p.name, 'Name')}${box({ k: 'tel', t: 'tel', max: 30, ph: 'Phone' }, p.tel, 'Phone')}${box({ k: 'email', t: 'email', max: 120, ph: 'Email' }, p.email, 'Email')}<button type="button" class="mini del" aria-label="Remove person ${n}" ${raw(onClick('supPplDel', i))}>&times;</button></div>`;
+  return html`<div class="ppl-r">${box({ k: 'role', t: 'select', o: [['', 'Role'], ...SUP_ROLES] }, p.role, 'Role')}${box({ k: 'name', max: 60, ph: 'Name' }, p.name, 'Name')}${box({ k: 'tel', t: 'tel', max: 30, ph: 'Phone' }, p.tel, 'Phone')}${box({ k: 'email', t: 'email', max: 120, ph: 'Email' }, p.email, 'Email')}<button type="button" class="mini del" aria-label="Remove person ${n}" ${raw(onClick('supPplDel', i))}>&times;</button>
+    <div class="ppl-b">${box({ k: 'job', max: 40, ph: 'What To Contact Them For' }, p.job, 'What to contact them for')}${box({ k: 'note', max: 30, ph: 'Note, e.g. Ext. 415' }, p.note, 'Short note')}${box({ k: 'board', t: 'select', o: BOARD_SHOW.map((o) => [o, BOARD_LABEL[o]]) }, p.board || BOARD_SHOW[0], 'On the Contact Board')}<button type="button" class="mini up" aria-label="Move person ${n} up" title="Move Up"${raw(i ? '' : ' disabled')} ${raw(onClick('supPplUp', i))}>${raw(svg('M12 19V5M6 11l6-6 6 6'))}</button></div></div>`;
 }
 /** Edit Supplier, People: the list of people under the main contact */
 export function pplEditH(v) {
   const P = Array.isArray(v.people) ? v.people : supPeople(v),
     L = P.length ? P : [blank()];
   return String(
-    html`<div class="ppl"><p class="hint ppl-n">The first person is the main contact. Add the CEO, Area Sales Rep, Technical, Support and anyone else.</p><div class="ppl-h" aria-hidden="true"><span>Role</span><span>Name</span><span>Phone</span><span>Email</span><span></span></div><div id="supPpl">${L.map(rowH)}</div><button type="button" class="mini" ${raw(onClick('supPplAdd'))}>+ Add Person</button></div>`
+    html`<div class="ppl"><p class="hint ppl-n">The first person is the main contact. Add the CEO, Area Sales Rep, Technical, Support and anyone else. The second line of each person is for the printed Contact Board.</p><div class="ppl-h" aria-hidden="true"><span>Role</span><span>Name</span><span>Phone</span><span>Email</span><span></span></div><div id="supPpl">${L.map(rowH)}</div><button type="button" class="mini" ${raw(onClick('supPplAdd'))}>+ Add Person</button></div>`
   );
 }
 function redraw(L) {
@@ -92,25 +104,37 @@ function redraw(L) {
   const el = $('#supPpl');
   if (el) el.innerHTML = String(html`${(L.length ? L : [blank()]).map(rowH)}`);
 }
+/** every row as typed, empty ones too */
+const pplTyped = () =>
+  $$('#supPpl .ppl-r').map((r) =>
+    Object.fromEntries(
+      Object.keys(blank()).map((f) => [f, (r.querySelector('[data-f="' + f + '"]') || {}).value || ''])
+    )
+  );
 export function supPplAdd() {
   if (!WZ) return;
-  const L = $$('#supPpl .ppl-r').map((r) => {
-    const v = (f) => (r.querySelector('[data-f="' + f + '"]') || {}).value || '';
-    return { role: v('role'), name: v('name'), tel: v('tel'), email: v('email') };
-  });
+  const L = pplTyped();
   if (L.length >= PPL_MAX) return;
   redraw([...L, blank()]);
-  const last = $$('#supPpl .ppl-r select');
+  const last = $$('#supPpl .ppl-r [data-f=role]');
   if (last.length) last[last.length - 1].focus();
 }
 export function supPplDel(i) {
   if (!WZ) return;
-  const L = $$('#supPpl .ppl-r').map((r) => {
-    const v = (f) => (r.querySelector('[data-f="' + f + '"]') || {}).value || '';
-    return { role: v('role'), name: v('name'), tel: v('tel'), email: v('email') };
-  });
+  const L = pplTyped();
   L.splice(i, 1);
   redraw(L);
+}
+
+/** (v19.18.113) move a person up one place: the first person is the main contact, and the board keeps this order */
+export function supPplUp(i) {
+  if (!WZ || !(i > 0)) return;
+  const L = pplTyped();
+  if (!L[i]) return;
+  L.splice(i - 1, 0, L.splice(i, 1)[0]);
+  redraw(L);
+  const b = $$('#supPpl .ppl-r .up')[i - 1];
+  if (b && !b.disabled) b.focus();
 }
 
 /** the supplier window's People tab: the main contact, then each level of the company with its people */

@@ -77,6 +77,8 @@ import * as featuresRecordsAppointments from './features/records/appointments.js
 import * as featuresRecordsAbList from './features/records/ab-list.js';
 import * as featuresSearchSiteIndex from './features/search/site-index.js';
 import * as featuresRecordsRecordPage from './features/records/record-page.js';
+import * as featuresSuppliersSupplierBoard from './features/suppliers/supplier-board.js';
+import * as featuresSuppliersSupplierBoardStep from './features/suppliers/supplier-board-step.js';
 import * as featuresSuppliersSupplierPeople from './features/suppliers/supplier-people.js';
 import * as featuresSuppliersSupplierWindow from './features/suppliers/supplier-window.js';
 import * as featuresContractsContractReports from './features/contracts/contract-reports.js';
@@ -233,6 +235,8 @@ const modules = {
   featuresRecordsAppointments,
   featuresRecordsAbList,
   featuresRecordsRecordPage,
+  featuresSuppliersSupplierBoard,
+  featuresSuppliersSupplierBoardStep,
   featuresSuppliersSupplierPeople,
   featuresSuppliersSupplierWindow,
   featuresContractsContractReports,

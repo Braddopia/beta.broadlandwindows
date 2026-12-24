@@ -36,6 +36,7 @@ import { form, plugInForms } from '../../ui/forms/form.js';
 import { celebrate } from '../../ui/success.js';
 import { supRedraw } from './supplier-window.js';
 import { pplCheck, pplEditH, pplMain, pplRead, supPeople } from './supplier-people.js';
+import { boardFoot, boardRead, boardStep } from './supplier-board-step.js';
 
 export const sups = () => state.suppliers;
 export const SUPN = (cur) => ['', ...new Set([...sups().map((x) => x.name), cur || ''].filter(Boolean))];
@@ -120,7 +121,7 @@ export function vSuppliers() {
       <span class="supw-go">Open ${svg('M9 6l6 6-6 6')}</span></button>`;
     })
     .join('');
-  return `<div class="head"><div><h1>Suppliers</h1><span class="muted">${all.length} supplier${all.length == 1 ? '' : 's'} linked to ${tot.lines} stock line${tot.lines == 1 ? '' : 's'}</span></div><div class="tools"><button class="btn" data-act="editSup">Add Supplier</button></div></div>
+  return `<div class="head"><div><h1>Suppliers</h1><span class="muted">${all.length} supplier${all.length == 1 ? '' : 's'} linked to ${tot.lines} stock line${tot.lines == 1 ? '' : 's'}</span></div><div class="tools">${all.length ? '<button class="btn ghost" data-act="supBoard">Contact Board</button>' : ''}<button class="btn" data-act="editSup">Add Supplier</button></div></div>
   <div class="kpis"><div class="kpi"><small>Suppliers</small><b>${all.length}</b></div><div class="kpi"><small>Lines Linked</small><b>${tot.lines}</b></div><button class="kpi ${tot.none ? 'warn' : ''}" data-act="stockNoSupplier"><small>Lines Without Supplier</small><b>${tot.none}</b></button><button class="kpi ${tot.re ? 'bad' : ''}" ${onClick('invOpen', 'reorder')}><small>Lines To Reorder</small><b>${tot.re}</b></button><button class="kpi" ${onClick('go', 'deliveries')}><small>Deliveries Due</small><b>${tot.del}</b></button></div>
   <div class="sups">${cards || `<div class="panel sup-none">${emptyArt('van', all.length ? 'No suppliers match.' : 'No suppliers yet. Press Add Supplier to add the first one.')}</div>` /* (v19.18.61) full width, like Inventory with no stock */}</div>`;
 }
@@ -216,6 +217,8 @@ export function supFromContact(oldCo, c) {
   }
   audit('Supplier updated from contact book', s.name, '');
 }
+/** a supplier's main number: its own, or the first on its Contact Book card */
+export const supPhone = (x) => x.phone || (conPhones(conOf(x.name))[0] || {}).n || '';
 export function contactFromSup(oldName, s) {
   let c = conOf(oldName) || conOf(s.name);
   /* (v19.18.62) a supplier made from the Inventory window had no Contact Book card: it gets one now */
@@ -285,7 +288,10 @@ export function editSup(i, pre) {
     saveLabel: 'Save supplier',
     title: i == null ? 'Add Supplier' : 'Edit ' + x.name,
     /* (v19.18.31, the owner's request) a new supplier's discounts start at 0 */
-    v: i == null ? { discProfile: 0, discComp: 0, disc: 0, ...x } : { ...x, people: supPeople(x).slice() },
+    v:
+      i == null
+        ? { discProfile: 0, discComp: 0, disc: 0, ...x }
+        : { ...x, phone: supPhone(x), people: supPeople(x).slice() },
     edit: i != null,
     /* (v19.18.62, the owner's request) a new supplier can go straight to any step (discounts are on Account) and be
        saved once the company and what they supply are picked */
@@ -392,8 +398,7 @@ export function editSup(i, pre) {
                   max: 100,
                   dp: 2,
                   w: 'full',
-                  hint:
-                    'e.g. 3.5 raises all ' + supPriced(x).length + ' stock lines once, when you save',
+                  hint: 'e.g. 3.5 raises all ' + supPriced(x).length + ' stock lines once, when you save',
                 },
               ]
             : []),
@@ -431,6 +436,8 @@ export function editSup(i, pre) {
           return pplCheck(v.people);
         },
       },
+      /* (v19.18.113, the owner's request) how the supplier looks on the printed Contact Board (supplier-board.js) */
+      { ...boardStep(), foot: (v) => boardFoot(v, supCol(v.name)), read: boardRead },
       {
         t: 'Quality',
         d: 'Standards and how they are doing',
@@ -509,6 +516,13 @@ export function editSup(i, pre) {
           'orderEmail',
           'people',
           'emails',
+          'phone',
+          'hours',
+          'boardName',
+          'boardSub',
+          'boardCol',
+          'boardLogo',
+          'boardPlate',
           'certs',
           'insExp',
           'rating',
