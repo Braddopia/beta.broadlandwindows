@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "19.18.117",
+      "date": "2026-12-26",
+      "notes": [
+        {
+          "t": "KL001 And KL003 Colours Corrected",
+          "d": "The KL001 swatch is now a proper cream and KL003 a proper dark blue, matching the printed colour guide. Products already saved with them change too."
+        },
+        {
+          "t": "A RAL For SEN003",
+          "d": "The SEN003 (Sand) colour card now shows RAL 7048M, its closest match. Picking it still writes SEN003 (Sand)."
+        }
+      ]
+    },
+    {
       "version": "19.18.116",
       "date": "2026-12-24",
       "notes": [

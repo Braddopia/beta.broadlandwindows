@@ -1,6 +1,6 @@
 /* start/migrations: One-off updates that bring older saved data up to date. Each runs once, in order. */
 import { coLoad } from '../data/company.js';
-import { withRal } from '../config/colours.js';
+import { OLD_SWATCHES, codeIn, withRal } from '../config/colours.js';
 import { LOW, MAX_PHOTOS, SCATS, UNITS, guessCat } from '../config/constants.js';
 import { shortId, uuid } from '../core/ids.js';
 import { today } from '../core/dates.js';
@@ -578,6 +578,21 @@ export function barShareCosts() {
   if (!Array.isArray(state.items)) return;
   const mat = (pid) => (state.prodMat || {})[pid] || ((state.cutProf || {})[pid] ? 'Aluminium' : '');
   if (shareCosts(state.items, mat)) store();
+}
+
+/** (v19.18.117, the owner's request) KL001 and KL003 have new swatches: products saved with the old ones get the new.
+    Only the exact old swatch on that same code changes, so a colour chosen by hand stays. */
+export function reSwatch() {
+  if (!Array.isArray(state.items)) return;
+  let n = 0;
+  for (const r of state.items)
+    for (const k of ['cIn', 'cOut']) {
+      const c = r && codeIn(r[k + 'Name']);
+      if (!c || !OLD_SWATCHES.some(([code, old]) => code == c[0] && old == String(r[k] || '').toLowerCase())) continue;
+      r[k] = c[4];
+      n++;
+    }
+  if (n) store();
 }
 
 /** a device set to keep the sample stock (the automated tests) */

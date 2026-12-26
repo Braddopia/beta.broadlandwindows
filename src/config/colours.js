@@ -23,16 +23,23 @@ export const PRE = [
 /* (v19.18.43, the owner's colour sheet) the colours offered in every colour box, in three ranges.
    [code, short name the office uses, colour name, RAL as on the sheet ("M" Matt, "MST" Matt Structured), swatch].
    WW is gone, KL017 is new (RAL 7038M), KL008 is also called BL and KL009 WP. KL swatches are the RAL colours; SEN
-   and CWD have no RAL, so their swatches are taken from the sheet. */
+   and CWD have no RAL, so their swatches are taken from the sheet. (v19.18.117, the owner's choice) KL001 and KL003 use
+   the shades on the printed colour guide; a sixth value is the closest RAL the owner gave for a colour that has none:
+   it is shown, but the box and orders still say the colour itself ("SEN003 (Sand)"). */
 export const RANGES = [
   ['KL', 'KL'],
   ['SEN', 'SEN'],
   ['CWD', 'CWD'],
 ];
+/** swatches changed after stock was saved with them: [code, old swatch] (start/migrations reSwatch) */
+export const OLD_SWATCHES = [
+  ['KL001', '#e6d690'],
+  ['KL003', '#231a24'],
+];
 export const CODES = [
-  ['KL001', '', 'Light Ivory', '1015M', '#e6d690'],
+  ['KL001', '', 'Light Ivory', '1015M', '#f7e2c7'],
   ['KL002', '', 'Purple Red', '3004M', '#75151e'],
-  ['KL003', '', 'Steel Blue', '5011M', '#231a24'],
+  ['KL003', '', 'Steel Blue', '5011M', '#134462'],
   ['KL004', '', 'Fir Green', '6009M', '#31372b'],
   ['KL005', '', 'Anthracite Grey', '7016M', '#293133'],
   ['KL006', '', 'Sepia Brown', '8014M', '#382c1e'],
@@ -50,7 +57,7 @@ export const CODES = [
   ['SEN001', '', 'White', '', '#f7f7f4'],
   ['SEN022', '', 'White', '', '#f2f1ec'],
   ['SEN002', '', 'Beige', '', '#fec36a'],
-  ['SEN003', '', 'Sand', '', '#f5c873'],
+  ['SEN003', '', 'Sand', '', '#f5c873', '7048M'],
   ['SEN005', '', 'Red', '', '#ad2531'],
   ['SEN032', '', 'Red', '', '#9c2230'],
   ['SEN031', '', 'Light Brown', '', '#c86217'],
@@ -114,7 +121,9 @@ export const codeName = (c) => (c[1] ? '(' + c[1] + ') ' : '') + c[0];
 export const codeLabel = (c) => codeName(c) + ' (' + (c[3] ? 'RAL ' + c[3] : c[2]) + ')';
 /** shown when a swatch is pointed at: "KL005 · Anthracite Grey · RAL 7016M" */
 export const codeTip = (c) =>
-  [codeName(c), c[2] != c[3] ? c[2] : '', c[3] ? 'RAL ' + c[3] : ''].filter(Boolean).join(' · ');
+  [codeName(c), c[2] != c[3] ? c[2] : '', c[3] ? 'RAL ' + c[3] : '', c[5] ? 'RAL ' + c[5] : '']
+    .filter(Boolean)
+    .join(' · ');
 /** (v19.18.70, the owner's choice) a colour as the Products list shows it, short: "(WP) KL009", "KL005", or a
     colour's own name without its RAL ("White"); '' for none */
 export function colShort(n) {

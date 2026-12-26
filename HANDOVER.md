@@ -14,8 +14,9 @@ Read this first, then CLAUDE.md and docs/ARCHITECTURE.md. **Starting a new sessi
 - (v19.18.43, the owner's rule; was 4) This file stays short: only the **latest version** is kept below. When adding a
   new version's section, delete the one before it. Everything older is in git history and in `src/whats-new.json`.
 
-## Added in v19.18.63-116 (latest)
+## Added in v19.18.63-117 (latest)
 
+- v19.18.117: KL001 is `#f7e2c7` and KL003 `#134462` (the printed colour guide); `reSwatch()` in `start/migrations.js` updates products saved with the old swatches (`OLD_SWATCHES`). A sixth value in `CODES` is the closest RAL (SEN003, 7048M): shown on the card and tip, never in `codeLabel` or as the code's own RAL.
 - v19.18.116: `.wz-b:has(.ppl){min-height:0}` so a short supplier People list leaves no gap (the wizard's 12rem minimum).
 - v19.18.115: the Contact Board fills its page: `boardPages` tries sizes, columns and shelves and keeps the best (`layout`, sizes in mm in `PAGE`); the panels sit in a fixed area and the footer is pinned.
 - v19.18.114: the owner found the People step cluttered: each person is a `<details name="ppl">` line (`lineH`) that opens their labelled boxes, one at a time; `supPplLook` keeps the line in step, `pplOpenBad` opens the person a check is about. Keep it calm: no more boxes on the closed line.
